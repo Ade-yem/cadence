@@ -1,190 +1,209 @@
 /**
- * @file Reports and History section for business auditing, shift reconciliation, and data export.
+ * @file Reports & Audit History page backed by `/api/v1/audit-events`.
  */
 
-import React, { useState, useMemo } from 'react';
-import { Download, CheckCircle2 } from 'lucide-react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { FileBarChart, Activity } from 'lucide-react';
 import { useTenant } from '../context/TenantContext';
 import { SearchFilterBar } from '../components/SearchFilterBar';
-import { CLIENT_PERMISSIONS, hasClientPermission } from '../permissions';
 import { PermissionGate } from '../components/PermissionGate';
+import { CLIENT_PERMISSIONS, hasClientPermission } from '../permissions';
 import { AdminPageHeader } from '../../platform-admin/AdminPageHeader';
+import { EmptyState, ErrorState, Pagination } from '../../../components/shared';
+import { SkeletonTable } from '../../../components/loading/Skeleton';
+import { usePagination, paginateArray } from '../../../hooks/usePagination';
 
+/**
+ * @description Renders tenant audit log history with search, type filter, pagination, and awaiting-API state for reconciliation/export.
+ * @returns {React.ReactElement} Reports & History page.
+ */
 export function ReportsHistoryPage(): React.ReactElement {
-  const { activity, currentBusiness, actor } = useTenant();
+  const { activity, actor, resourceStates, refreshActivity } = useTenant();
 
-  const canExport = hasClientPermission(actor, CLIENT_PERMISSIONS.REPORTS_EXPORT);
   const canView = hasClientPermission(actor, CLIENT_PERMISSIONS.REPORTS_VIEW);
 
-  const [activeTab, setActiveTab] = useState<'activity' | 'reconciliation' | 'staff'>('activity');
+  const [activeTab, setActiveTab] = useState<'audit' | 'reconciliation'>('audit');
   const [search, setSearch] = useState('');
-  const [exportNotice, setExportNotice] = useState<string | null>(null);
+  const [typeFilter, setTypeFilter] = useState('all');
+
+  const filteredLogs = useMemo(() => {
+    return activity.filter((log) => {
+      if (search.trim()) {
+        const q = search.toLowerCase();
+        const matchesTitle = log.title.toLowerCase().includes(q);
+        const matchesDesc = log.description.toLowerCase().includes(q);
+        const matchesActor = log.actorName.toLowerCase().includes(q);
+        if (!matchesTitle && !matchesDesc && !matchesActor) return false;
+      }
+      if (typeFilter !== 'all' && log.type !== typeFilter) return false;
+      return true;
+    });
+  }, [activity, search, typeFilter]);
+
+  const pagination = usePagination({
+    initialPage: 1,
+    initialPageSize: 10,
+    totalRecords: filteredLogs.length,
+  });
+
+  useEffect(() => {
+    pagination.resetPage();
+  }, [search, typeFilter, activeTab]);
+
+  const paginatedLogs = useMemo(() => {
+    return paginateArray(filteredLogs, pagination.currentPage, pagination.pageSize).data;
+  }, [filteredLogs, pagination.currentPage, pagination.pageSize]);
 
   if (!canView) {
     return <PermissionGate permission={CLIENT_PERMISSIONS.REPORTS_VIEW} />;
   }
 
-  const filteredLogs = useMemo(() => {
-    return activity.filter((a) => {
-      if (search.trim()) {
-        const q = search.toLowerCase();
-        const matchesTitle = a.title.toLowerCase().includes(q);
-        const matchesDesc = a.description.toLowerCase().includes(q);
-        const matchesActor = a.actorName.toLowerCase().includes(q);
-        if (!matchesTitle && !matchesDesc && !matchesActor) return false;
-      }
-      return true;
-    });
-  }, [activity, search]);
-
-  const handleExport = (format: 'CSV' | 'JSON') => {
-    setExportNotice(`Exporting ${filteredLogs.length} business records as ${format}...`);
-    setTimeout(() => setExportNotice(null), 3000);
-  };
+  const state = resourceStates.activity;
+  const hasFilters = Boolean(search.trim()) || typeFilter !== 'all';
 
   return (
     <div className="space-y-6 font-sans">
-      {/* 1. Standardized Platform Admin Page Header */}
       <AdminPageHeader
-        title="Reports & Activity History"
-        description="Immutable operational logs, staff transaction histories, and business reports."
-        action={
-          canExport ? (
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => handleExport('CSV')}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#D9D3C0] bg-white hover:bg-[#F6F3EA] text-xs font-semibold text-[#10201F] shadow-2xs transition-colors cursor-pointer"
-              >
-                <Download className="w-3.5 h-3.5 text-verdigris" />
-                <span>Export CSV</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleExport('JSON')}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-verdigris hover:bg-verdigris-lift text-flour text-xs font-semibold shadow-xs transition-colors cursor-pointer"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>Export JSON</span>
-              </button>
-            </div>
-          ) : undefined
-        }
+        title="Reports & Audit History"
+        description="Inspect tenant audit events and operational history."
       />
 
-      {exportNotice && (
-        <div className="p-3.5 rounded-2xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold flex items-center gap-2">
-          <CheckCircle2 size={16} />
-          <span>{exportNotice}</span>
-        </div>
-      )}
-
-      {/* 2. Segmented Navigation Tabs */}
-      <div className="inline-flex p-1 rounded-xl bg-[#F6F3EA] border border-[#D9D3C0]">
+      <div className="flex items-center gap-2 border-b border-[#E5E0D0]">
         <button
           type="button"
-          onClick={() => setActiveTab('activity')}
-          className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-            activeTab === 'activity'
-              ? 'bg-[#0B5C63] text-white shadow-2xs'
-              : 'text-[#10201F]/70 hover:text-[#10201F]'
+          onClick={() => setActiveTab('audit')}
+          className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer ${
+            activeTab === 'audit'
+              ? 'border-[#0B5C63] text-[#0B5C63]'
+              : 'border-transparent text-[#10201F]/60 hover:text-[#10201F]'
           }`}
         >
-          Business Activity Log
+          Audit Log
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('reconciliation')}
-          className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+          className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer ${
             activeTab === 'reconciliation'
-              ? 'bg-[#0B5C63] text-white shadow-2xs'
-              : 'text-[#10201F]/70 hover:text-[#10201F]'
+              ? 'border-[#0B5C63] text-[#0B5C63]'
+              : 'border-transparent text-[#10201F]/60 hover:text-[#10201F]'
           }`}
         >
-          Shift Reconciliation Reports
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('staff')}
-          className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-            activeTab === 'staff'
-              ? 'bg-[#0B5C63] text-white shadow-2xs'
-              : 'text-[#10201F]/70 hover:text-[#10201F]'
-          }`}
-        >
-          Staff Shift Audits
+          Reconciliation & Exports
         </button>
       </div>
 
-      {/* 3. Filter Bar */}
-      <SearchFilterBar
-        search={search}
-        onSearchChange={setSearch}
-        searchPlaceholder="Search audit events by title, description, or actor..."
-      />
+      {activeTab === 'reconciliation' ? (
+        <div className="bg-white rounded-2xl border border-rule shadow-2xs p-6">
+          <EmptyState
+            variant="no-data"
+            icon={<FileBarChart className="w-6 h-6" />}
+            title="Reconciliation Reports & Exports Awaiting Backend API"
+            description="Shift reconciliation summaries and CSV/PDF export endpoints are not yet available on the backend API."
+          />
+        </div>
+      ) : (
+        <>
+          <SearchFilterBar
+            search={search}
+            onSearchChange={setSearch}
+            searchPlaceholder="Search audit events by action, description, or actor..."
+            statusFilter={typeFilter}
+            onStatusFilterChange={setTypeFilter}
+            statusOptions={[
+              { label: 'All Events', value: 'all' },
+              { label: 'Branches', value: 'branch' },
+              { label: 'Departments', value: 'department' },
+              { label: 'Staff', value: 'staff' },
+              { label: 'Roles', value: 'role' },
+              { label: 'Operations', value: 'operation' },
+            ]}
+          />
 
-      {/* 4. Audit Log Table matching Platform Admin BusinessTable */}
-      <div className="bg-white border border-[#D9D3C0] rounded-2xl shadow-xs overflow-hidden">
-        {/* Mobile Stacked View */}
-        <div className="md:hidden divide-y divide-[#E5E0D0]">
-          {filteredLogs.map((log) => (
-            <div key={`mobile-${log.id}`} className="p-4 space-y-2 text-xs">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <h4 className="font-bold text-sm text-[#10201F]">{log.title}</h4>
-                  <p className="text-xs text-[#10201F]/70 mt-0.5">{log.description}</p>
+          <div className="bg-white rounded-2xl border border-rule shadow-2xs overflow-hidden">
+            {state.status === 'loading' ? (
+              <div className="p-4">
+                <SkeletonTable rows={5} columns={4} />
+              </div>
+            ) : state.status === 'forbidden' ? (
+              <div className="p-6">
+                <ErrorState
+                  variant="unauthorized"
+                  title="Audit History Restricted"
+                  description={state.error || 'You lack permission to view audit events.'}
+                />
+              </div>
+            ) : state.status === 'error' || state.status === 'unauthorized' ? (
+              <div className="p-6">
+                <ErrorState
+                  variant={state.status === 'unauthorized' ? 'unauthorized' : 'server'}
+                  title="Failed to Load Audit History"
+                  description={state.error || 'Unable to retrieve audit events from the API.'}
+                  onRetry={refreshActivity}
+                />
+              </div>
+            ) : filteredLogs.length === 0 ? (
+              <EmptyState
+                variant={hasFilters ? 'no-search-results' : 'no-activity'}
+                icon={<Activity className="w-6 h-6" />}
+                title={hasFilters ? 'No Matching Audit Events' : 'No Audit Events Recorded'}
+                description={
+                  hasFilters
+                    ? 'No audit events match your current search or filter.'
+                    : 'Tenant audit events will appear here as administrative actions occur.'
+                }
+                action={
+                  hasFilters
+                    ? {
+                        label: 'Clear Filters',
+                        onClick: () => {
+                          setSearch('');
+                          setTypeFilter('all');
+                        },
+                      }
+                    : undefined
+                }
+              />
+            ) : (
+              <>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="border-b border-[#E5E0D0] bg-[#F6F3EA]/50 text-xs font-bold uppercase tracking-wider text-[#10201F]/60">
+                        <th className="py-3.5 px-5">Event</th>
+                        <th className="py-3.5 px-5">Details</th>
+                        <th className="py-3.5 px-5">Actor</th>
+                        <th className="py-3.5 px-5">Timestamp</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#E5E0D0] text-sm">
+                      {paginatedLogs.map((log) => (
+                        <tr key={log.id} className="hover:bg-[#F6F3EA]/40 transition-colors">
+                          <td className="py-4 px-5 font-semibold text-[#10201F]">{log.title}</td>
+                          <td className="py-4 px-5 text-xs text-[#10201F]/70">{log.description}</td>
+                          <td className="py-4 px-5 text-xs font-medium text-[#0B5C63]">{log.actorName}</td>
+                          <td className="py-4 px-5 text-xs text-[#10201F]/60 font-mono">
+                            {log.timestamp}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
-                <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-[#0B5C63]/10 text-[#0B5C63] shrink-0">
-                  {log.departmentName || 'All'}
-                </span>
-              </div>
-              <div className="flex items-center justify-between pt-2 border-t border-[#E5E0D0] text-xs text-[#10201F]/60">
-                <span className="font-semibold text-[#10201F]">{log.actorName}</span>
-                <span>{log.timestamp}</span>
-              </div>
-            </div>
-          ))}
-        </div>
 
-        {/* Desktop Table */}
-        <div className="hidden md:block overflow-x-auto">
-          <table className="w-full text-left text-xs text-[#10201F]">
-            <thead className="border-b border-[#D9D3C0] bg-[#F6F3EA]/60 text-xs font-bold text-[#10201F]/80 uppercase tracking-wider">
-              <tr>
-                <th className="py-3.5 px-5">Event & Activity</th>
-                <th className="py-3.5 px-4">Actor</th>
-                <th className="py-3.5 px-4">Department</th>
-                <th className="py-3.5 px-4">Timestamp</th>
-                <th className="py-3.5 px-5 text-right">Scope</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E5E0D0]">
-              {filteredLogs.map((log) => (
-                <tr key={log.id} className="hover:bg-[#F6F3EA]/40 transition-colors">
-                  <td className="py-3.5 px-5">
-                    <span className="font-bold text-sm text-[#10201F] block">{log.title}</span>
-                    <p className="text-xs text-[#10201F]/70 max-w-md">{log.description}</p>
-                  </td>
-                  <td className="py-3.5 px-4 font-bold text-[#10201F]">
-                    {log.actorName}
-                  </td>
-                  <td className="py-3.5 px-4 font-semibold text-[#10201F]/80">
-                    {log.departmentName || 'Business Wide'}
-                  </td>
-                  <td className="py-3.5 px-4 text-xs text-[#10201F]/60">
-                    {log.timestamp}
-                  </td>
-                  <td className="py-3.5 px-5 text-right">
-                    <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#0B5C63]/10 text-[#0B5C63] uppercase">
-                      Tenant: {currentBusiness.id}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+                <Pagination
+                  currentPage={pagination.currentPage}
+                  totalPages={pagination.totalPages}
+                  pageSize={pagination.pageSize}
+                  totalRecords={pagination.totalRecords}
+                  onPageChange={pagination.setPage}
+                  onPageSizeChange={pagination.setPageSize}
+                />
+              </>
+            )}
+          </div>
+        </>
+      )}
     </div>
   );
 }

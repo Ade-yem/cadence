@@ -44,10 +44,11 @@ const CLIENT_ROUTE_TITLES: Record<string, string> = {
  */
 export function BusinessAdminTopbar({ onToggleSidebar }: BusinessAdminTopbarProps): React.ReactElement {
   const location = useLocation();
-  const { currentBusiness, subscription, actor } = useTenant();
+  const { business, subscription, actor } = useTenant();
 
   const displayTitle = CLIENT_ROUTE_TITLES[location.pathname] || 'Workspace';
-  const isHealthy = subscription.status === 'active';
+  const isHealthy = !subscription || subscription.status === 'active';
+  const statusLabel = subscription ? (isHealthy ? 'Active' : subscription.status) : 'Session Active';
 
   return (
     <header className="sticky top-0 z-20 h-[52px] bg-white border-b border-[#E5E7EB] px-4 sm:px-6 md:px-8 flex items-center justify-between font-sans">
@@ -68,7 +69,7 @@ export function BusinessAdminTopbar({ onToggleSidebar }: BusinessAdminTopbarProp
           </h2>
           <span className="hidden sm:inline text-xs text-[#10201F]/40">•</span>
           <span className="hidden sm:inline text-xs font-medium text-[#10201F]/70 truncate max-w-[200px]">
-            {currentBusiness.name}
+            {business.name}
           </span>
         </div>
       </div>
@@ -82,31 +83,30 @@ export function BusinessAdminTopbar({ onToggleSidebar }: BusinessAdminTopbarProp
               ? 'bg-[#EBF3E8] text-[#3F7A2A] border-[#CBE2C4]'
               : 'bg-[#FEF6E7] text-[#D97706] border-[#FBD89C]'
           }`}
-          title={`Account Status: ${isHealthy ? 'Active' : subscription.status} (${subscription.planName})`}
+          title={`Account Status: ${statusLabel}${subscription ? ` (${subscription.planName})` : ''}`}
         >
           <CheckCircle2 className="w-3.5 h-3.5 text-current" />
-          <span className="capitalize">{isHealthy ? 'Active' : subscription.status}</span>
+          <span className="capitalize">{statusLabel}</span>
         </div>
 
-        {/* Notifications Icon Button */}
+        {/* Notifications Icon Button (no fabricated unread badge) */}
         <button
           type="button"
           aria-label="View notifications"
           className="relative p-1.5 rounded-lg text-[#10201F]/80 hover:text-[#10201F] hover:bg-[#F6F3EA] transition-colors focus:outline-none focus:ring-2 focus:ring-[#0B5C63] cursor-pointer"
         >
           <Bell className="w-5 h-5 text-[#10201F]/80" />
-          <span className="absolute top-0.5 right-0.5 flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-[#A9501A] text-[10px] font-bold text-white shadow-xs">
-            2
-          </span>
         </button>
 
         {/* User Account Profile */}
-        <UserAccountDropdown
-          actor={actor}
-          showEmail={false}
-          showChevron={true}
-          profilePath="/business/profile"
-        />
+        {actor && (
+          <UserAccountDropdown
+            actor={actor}
+            showEmail={false}
+            showChevron={true}
+            profilePath="/business/profile"
+          />
+        )}
       </div>
     </header>
   );

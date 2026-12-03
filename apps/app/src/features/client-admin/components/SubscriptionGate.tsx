@@ -48,9 +48,9 @@ export function SubscriptionGate({
             size="md"
             icon={<ArrowRight size={16} />}
             iconPosition="right"
-            onClick={() => alert('Contacting Cadence account manager for plan upgrade...')}
+            to="/business/profile"
           >
-            Upgrade Plan Tier
+            View Subscription & Profile
           </Button>
           <Button
             variant="ghost"

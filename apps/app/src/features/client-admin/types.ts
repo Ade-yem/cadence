@@ -74,6 +74,8 @@ export interface ClientBranch {
 export interface ClientDepartment {
   id: string;
   businessId: string;
+  branchId?: string;
+  code?: string;
   name: string;
   description: string;
   managerName?: string;

@@ -80,7 +80,7 @@ function SidebarBody({
   onHoverEnd,
   isFloatingHover = false,
 }: SidebarBodyProps): React.ReactElement {
-  const { currentBusiness, subscription } = useTenant();
+  const { business, subscription } = useTenant();
 
   return (
     <div
@@ -128,7 +128,7 @@ function SidebarBody({
                 <span className="text-[#A9501A] ml-1">OPS</span>
               </div>
               <span className="text-[9px] font-bold tracking-wider uppercase text-[#0B5C63] bg-[#0B5C63]/10 px-1.5 py-0.5 rounded mt-0.5 inline-block w-fit truncate">
-                {currentBusiness.name.split(' ')[0]} Admin
+                {business.name.split(' ')[0]} Admin
               </span>
             </div>
           )}
@@ -215,12 +215,17 @@ function SidebarBody({
       {isExpanded && (
         <div className="p-3 border-t border-[#E5E0D0] bg-[#F6F3EA]/30 text-xs text-[#10201F]/60 flex items-center justify-between">
           <div className="flex flex-col truncate pr-2">
-            <span className="truncate font-semibold text-[#10201F]">{currentBusiness.name}</span>
-            <span className="font-mono text-[11px] text-[#10201F]/50">{currentBusiness.id} • {subscription.planName}</span>
+            <span className="truncate font-semibold text-[#10201F]">{business.name}</span>
+            <span className="font-mono text-[11px] text-[#10201F]/50">
+              {business.id}
+              {subscription ? ` • ${subscription.planName}` : ''}
+            </span>
           </div>
-          <span className="font-bold text-[#0B5C63] uppercase tracking-wider text-[10px] bg-[#0B5C63]/10 px-2 py-0.5 rounded-full shrink-0">
-            {subscription.tier}
-          </span>
+          {subscription && (
+            <span className="font-bold text-[#0B5C63] uppercase tracking-wider text-[10px] bg-[#0B5C63]/10 px-2 py-0.5 rounded-full shrink-0">
+              {subscription.tier}
+            </span>
+          )}
         </div>
       )}
     </div>

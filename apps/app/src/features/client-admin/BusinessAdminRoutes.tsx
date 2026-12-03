@@ -5,9 +5,12 @@
 
 import React, { Suspense, lazy } from 'react';
 import { Routes, Route, Navigate, Link } from 'react-router-dom';
-import { TenantProvider } from './context/TenantContext';
+import type { ApiClient } from '../api/http';
+import { useAuth } from '../integration/auth';
+import { TenantProvider, useTenant } from './context/TenantContext';
 import { BusinessAdminLayout } from './layout/BusinessAdminLayout';
 import { RouteSkeleton } from '../../components/loading/RouteSkeleton';
+import { ErrorState } from '../../components/shared/ErrorState';
 
 // Lazy-loaded Client Admin Views
 const BusinessOverviewPage = lazy(() =>
@@ -77,28 +80,85 @@ function BusinessNotFound(): React.ReactElement {
   );
 }
 
-export function BusinessAdminRoutes(): React.ReactElement {
+function TenantSessionGate({ children }: { children: React.ReactNode }): React.ReactElement {
+  const { authStatus, authError } = useTenant();
+  const auth = useAuth();
+
+  if (authStatus === 'loading') {
+    return (
+      <div className="min-h-screen bg-[#F6F3EA] p-6">
+        <RouteSkeleton variant="dashboard" />
+      </div>
+    );
+  }
+
+  if (authStatus !== 'ready') {
+    const title =
+      authStatus === 'no_tenant'
+        ? 'Active Tenant Context Required'
+        : authStatus === 'unavailable'
+          ? 'Authentication Service Unavailable'
+          : 'Authentication Required';
+    const message =
+      authStatus === 'no_tenant'
+        ? 'Your account does not currently have an active tenant workspace selected.'
+        : authError || 'Please sign in with an authorized business account to access the Client Admin dashboard.';
+
+    return (
+      <div className="min-h-screen bg-[#F6F3EA] flex items-center justify-center p-6">
+        <div className="max-w-lg w-full space-y-4">
+          <ErrorState
+            variant={authStatus === 'unauthenticated' || authStatus === 'no_tenant' ? 'unauthorized' : 'server'}
+            title={title}
+            description={message}
+            onRetry={auth.refresh}
+          />
+          <div className="text-center">
+            <Link
+              to="/login"
+              className="inline-flex items-center justify-center px-5 py-2 rounded-full bg-[#0B5C63] text-white text-xs font-semibold hover:bg-[#0F7480] transition-colors"
+            >
+              Go to Sign In
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return <>{children}</>;
+}
+
+/**
+ * @description Client Admin route tree scoped to the authenticated tenant session.
+ * @param {object} [props] - Component props.
+ * @param {ApiClient} [props.api] - Optional injected API client.
+ * @returns {React.ReactElement} Client Admin routes element.
+ */
+export function BusinessAdminRoutes({ api }: { api?: ApiClient } = {}): React.ReactElement {
   return (
-    <TenantProvider>
-      <BusinessAdminLayout>
-        <Suspense fallback={<RouteSkeleton variant="dashboard" />}>
-          <Routes>
-            <Route index element={<Navigate to="dashboard" replace />} />
-            <Route path="dashboard" element={<BusinessOverviewPage />} />
-            <Route path="profile" element={<BusinessProfilePage />} />
-            <Route path="branches" element={<BranchManagementPage />} />
-            <Route path="departments" element={<DepartmentBuilderPage />} />
-            <Route path="departments/config" element={<DepartmentConfigPage />} />
-            <Route path="staff" element={<StaffManagementPage />} />
-            <Route path="roles" element={<RolesPermissionsPage />} />
-            <Route path="shifts" element={<ShiftSchedulingPage />} />
-            <Route path="operations/:moduleKey" element={<BusinessOperationsPage />} />
-            <Route path="reports" element={<ReportsHistoryPage />} />
-            <Route path="settings" element={<BusinessSettingsPage />} />
-            <Route path="*" element={<BusinessNotFound />} />
-          </Routes>
-        </Suspense>
-      </BusinessAdminLayout>
+    <TenantProvider api={api}>
+      <TenantSessionGate>
+        <BusinessAdminLayout>
+          <Suspense fallback={<RouteSkeleton variant="dashboard" />}>
+            <Routes>
+              <Route index element={<Navigate to="dashboard" replace />} />
+              <Route path="dashboard" element={<BusinessOverviewPage />} />
+              <Route path="profile" element={<BusinessProfilePage />} />
+              <Route path="branches" element={<BranchManagementPage />} />
+              <Route path="departments" element={<DepartmentBuilderPage />} />
+              <Route path="departments/config" element={<DepartmentConfigPage />} />
+              <Route path="staff" element={<StaffManagementPage />} />
+              <Route path="roles" element={<RolesPermissionsPage />} />
+              <Route path="shifts" element={<ShiftSchedulingPage />} />
+              <Route path="operations/:moduleKey" element={<BusinessOperationsPage />} />
+              <Route path="reports" element={<ReportsHistoryPage />} />
+              <Route path="settings" element={<BusinessSettingsPage />} />
+              <Route path="*" element={<BusinessNotFound />} />
+            </Routes>
+          </Suspense>
+        </BusinessAdminLayout>
+      </TenantSessionGate>
     </TenantProvider>
   );
 }

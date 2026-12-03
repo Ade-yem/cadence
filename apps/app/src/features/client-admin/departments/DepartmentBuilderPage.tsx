@@ -1,248 +1,302 @@
 /**
- * @file Department Builder page adopting Platform Admin layout and design hierarchy.
+ * @file Department Builder page backed by `/api/v1/departments`.
  */
 
-import React, { useState, useMemo } from 'react';
-import { Link } from 'react-router-dom';
-import { FolderTree, Plus, Edit2, Sliders, Power, Trash2, Users, AlertCircle } from 'lucide-react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { Plus, Edit2, Power, FolderTree } from 'lucide-react';
 import { useTenant } from '../context/TenantContext';
 import type { ClientDepartment } from '../types';
 import { SearchFilterBar } from '../components/SearchFilterBar';
 import { StatusBadge } from '../components/StatusBadge';
-import { ConfirmDialog } from '../components/ConfirmDialog';
-import { DepartmentModal } from './components/DepartmentModal';
+import { DepartmentModal, type DepartmentModalSubmitPayload } from './components/DepartmentModal';
+import { PermissionGate } from '../components/PermissionGate';
 import { CLIENT_PERMISSIONS, hasClientPermission } from '../permissions';
 import { AdminPageHeader } from '../../platform-admin/AdminPageHeader';
-import { EmptyState } from '../../../components/shared';
+import { EmptyState, ErrorState, Pagination } from '../../../components/shared';
+import { SkeletonTable } from '../../../components/loading/Skeleton';
+import { usePagination, paginateArray } from '../../../hooks/usePagination';
 
+/**
+ * @description Renders tenant departments list with create, edit, status toggle, search, filter, and pagination.
+ * @returns {React.ReactElement} Department Builder page.
+ */
 export function DepartmentBuilderPage(): React.ReactElement {
   const {
     departments,
-    subscription,
+    branches,
     actor,
-    createDepartment,
+    resourceStates,
+    refreshDepartments,
+    addDepartment,
     updateDepartment,
-    toggleDepartmentStatus,
-    deleteDepartment,
   } = useTenant();
 
+  const canView = hasClientPermission(actor, CLIENT_PERMISSIONS.DEPARTMENTS_VIEW);
   const canManage = hasClientPermission(actor, CLIENT_PERMISSIONS.DEPARTMENTS_MANAGE);
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingDepartment, setEditingDepartment] = useState<ClientDepartment | null>(null);
-
-  const [deleteTarget, setDeleteTarget] = useState<ClientDepartment | null>(null);
-  const [actionError, setActionError] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [togglingId, setTogglingId] = useState<string | null>(null);
 
   const filteredDepartments = useMemo(() => {
     return departments.filter((d) => {
       if (search.trim()) {
         const q = search.toLowerCase();
         const matchesName = d.name.toLowerCase().includes(q);
+        const matchesCode = (d.code ?? '').toLowerCase().includes(q);
         const matchesDesc = d.description.toLowerCase().includes(q);
-        const matchesManager = d.managerName?.toLowerCase().includes(q);
-        if (!matchesName && !matchesDesc && !matchesManager) return false;
+        if (!matchesName && !matchesCode && !matchesDesc) return false;
       }
       if (statusFilter !== 'all' && d.status !== statusFilter) return false;
       return true;
     });
   }, [departments, search, statusFilter]);
 
-  const handleOpenCreate = () => {
-    setEditingDepartment(null);
-    setIsModalOpen(true);
-    setActionError(null);
-  };
+  const pagination = usePagination({
+    initialPage: 1,
+    initialPageSize: 10,
+    totalRecords: filteredDepartments.length,
+  });
 
-  const handleOpenEdit = (dept: ClientDepartment) => {
-    setEditingDepartment(dept);
-    setIsModalOpen(true);
-    setActionError(null);
-  };
+  useEffect(() => {
+    pagination.resetPage();
+  }, [search, statusFilter]);
 
-  const handleSaveDepartment = (data: Omit<ClientDepartment, 'id' | 'businessId' | 'staffCount' | 'createdAt' | 'updatedAt'>) => {
+  const paginatedDepartments = useMemo(() => {
+    return paginateArray(filteredDepartments, pagination.currentPage, pagination.pageSize).data;
+  }, [filteredDepartments, pagination.currentPage, pagination.pageSize]);
+
+  if (!canView) {
+    return <PermissionGate permission={CLIENT_PERMISSIONS.DEPARTMENTS_VIEW} />;
+  }
+
+  const state = resourceStates.departments;
+  const hasFilters = Boolean(search.trim()) || statusFilter !== 'all';
+
+  const handleSave = async (data: DepartmentModalSubmitPayload) => {
     if (editingDepartment) {
-      updateDepartment(editingDepartment.id, data);
-      return { success: true };
+      const res = await updateDepartment(editingDepartment.id, {
+        name: data.name,
+        code: data.code,
+        description: data.description,
+      });
+      if (res.success) {
+        setFeedback({ type: 'success', message: `Department "${data.name}" updated.` });
+      }
+      return res;
     }
-    return createDepartment(data);
+
+    const res = await addDepartment({
+      branchId: data.branchId,
+      name: data.name,
+      code: data.code,
+      description: data.description,
+    });
+    if (res.success) {
+      setFeedback({ type: 'success', message: `Department "${data.name}" created.` });
+    }
+    return res;
   };
 
-  const handleToggle = (id: string) => {
-    setActionError(null);
-    const res = toggleDepartmentStatus(id);
-    if (!res.success) {
-      setActionError(res.error || 'Cannot modify department status.');
+  const handleToggleStatus = async (dept: ClientDepartment) => {
+    setTogglingId(dept.id);
+    setFeedback(null);
+    const nextStatus = dept.status === 'active' ? 'INACTIVE' : 'ACTIVE';
+    const res = await updateDepartment(dept.id, { status: nextStatus });
+    setTogglingId(null);
+    if (res.success) {
+      setFeedback({
+        type: 'success',
+        message: `Department "${dept.name}" marked ${nextStatus.toLowerCase()}.`,
+      });
+    } else {
+      setFeedback({
+        type: 'error',
+        message: res.error || 'Failed to update department status.',
+      });
     }
-  };
-
-  const handleDeleteConfirm = () => {
-    if (!deleteTarget) return;
-    const res = deleteDepartment(deleteTarget.id);
-    if (!res.success) {
-      setActionError(res.error || 'Cannot delete department.');
-    }
-    setDeleteTarget(null);
   };
 
   return (
     <div className="space-y-6 font-sans">
-      {/* 1. Header with AdminPageHeader */}
       <AdminPageHeader
-        title="Departments & Workspaces"
-        description="Construct custom operational divisions, assign managers, and delegate duties."
+        title="Department Builder"
+        description="Configure branch departments and manage active/inactive operational units."
         action={
           canManage ? (
             <button
               type="button"
-              onClick={handleOpenCreate}
-              disabled={departments.length >= subscription.maxDepartments}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-verdigris hover:bg-verdigris-lift text-flour text-sm font-semibold shadow-xs transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-verdigris disabled:opacity-60 disabled:cursor-not-allowed"
+              onClick={() => {
+                setEditingDepartment(null);
+                setFeedback(null);
+                setIsModalOpen(true);
+              }}
+              disabled={state.status === 'loading'}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-verdigris hover:bg-verdigris-lift text-flour text-sm font-semibold shadow-xs transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-verdigris disabled:opacity-60"
             >
               <Plus className="w-4 h-4" />
-              <span>Create Department</span>
+              <span>Add Department</span>
             </button>
           ) : undefined
         }
       />
 
-      {actionError && (
-        <div className="p-4 rounded-xl bg-status-unbalanced/10 text-status-unbalanced border border-status-unbalanced/20 text-xs flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <AlertCircle size={16} className="shrink-0" />
-            <span>{actionError}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setActionError(null)}
-            className="text-xs underline font-bold"
-          >
-            Dismiss
-          </button>
+      {feedback && (
+        <div
+          role="status"
+          className={`px-4 py-3 rounded-2xl text-xs font-semibold border ${
+            feedback.type === 'success'
+              ? 'bg-[#EBF3E8] border-[#CBE2C4] text-[#3F7A2A]'
+              : 'bg-[#8C1D18]/10 border-[#8C1D18]/20 text-[#8C1D18]'
+          }`}
+        >
+          {feedback.message}
         </div>
       )}
 
-      {/* 2. Filter Bar */}
       <SearchFilterBar
         search={search}
         onSearchChange={setSearch}
-        searchPlaceholder="Search departments by name, manager, or description..."
+        searchPlaceholder="Search departments by name or code..."
         statusFilter={statusFilter}
         onStatusFilterChange={setStatusFilter}
-      >
-        <span className="text-xs text-oven-black/60 font-semibold px-2">
-          {departments.length} of {subscription.maxDepartments} Departments
-        </span>
-      </SearchFilterBar>
+        statusOptions={[
+          { label: 'All Statuses', value: 'all' },
+          { label: 'Active', value: 'active' },
+          { label: 'Inactive', value: 'inactive' },
+        ]}
+      />
 
-      {/* 3. Grid of Department Cards */}
-      {filteredDepartments.length === 0 ? (
-        <EmptyState
-          variant="no-search-results"
-          title="No departments found"
-          description="No departments match your current search and filter criteria. Try adjusting your query or resetting filters."
-        />
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filteredDepartments.map((dept) => (
-            <div
-              key={dept.id}
-              className="bg-white rounded-2xl border border-rule p-5 shadow-2xs hover:border-[#C8C2AD] hover:shadow-xs transition-all flex flex-col justify-between space-y-4"
-            >
-              <div className="space-y-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="w-9 h-9 rounded-xl bg-flour border border-rule text-verdigris flex items-center justify-center shrink-0 shadow-2xs">
-                    <FolderTree className="w-5 h-5" />
-                  </div>
-                  <StatusBadge status={dept.status} />
-                </div>
-
-                <div>
-                  <h3 className="font-extrabold text-base text-oven-black tracking-tight">
-                    {dept.name}
-                  </h3>
-                  <p className="text-xs text-oven-black/70 line-clamp-2 mt-1 leading-relaxed">
-                    {dept.description}
-                  </p>
-                </div>
-              </div>
-
-              <div className="space-y-2.5 pt-3 border-t border-[#E5E0D0] text-xs">
-                <div className="flex items-center justify-between text-xs text-oven-black/70">
-                  <span>Manager:</span>
-                  <span className="font-bold text-oven-black">{dept.managerName || 'Unassigned'}</span>
-                </div>
-                <div className="flex items-center justify-between text-xs text-oven-black/70">
-                  <span className="flex items-center gap-1">
-                    <Users className="w-3.5 h-3.5 text-verdigris" /> Assigned Staff:
-                  </span>
-                  <span className="font-bold text-verdigris">{dept.staffCount} Members</span>
-                </div>
-
-                <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#E5E0D0]">
-                  <Link
-                    to={`/business/departments/config?dept=${dept.id}`}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-flour hover:bg-[#EFEBDB] text-oven-black text-xs font-semibold border border-rule transition-colors cursor-pointer"
-                  >
-                    <Sliders className="w-3.5 h-3.5 text-verdigris" />
-                    <span>Configure Duties</span>
-                  </Link>
-
-                  {canManage && (
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => handleOpenEdit(dept)}
-                        className="p-1.5 rounded-lg text-oven-black/60 hover:text-verdigris hover:bg-flour"
-                        title="Edit department"
-                      >
-                        <Edit2 className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleToggle(dept.id)}
-                        className={`p-1.5 rounded-lg transition-colors ${
-                          dept.status === 'active' ? 'text-status-open hover:bg-amber-50' : 'text-status-balanced hover:bg-emerald-50'
-                        }`}
-                        title={dept.status === 'active' ? 'Deactivate' : 'Activate'}
-                      >
-                        <Power className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDeleteTarget(dept)}
-                        className="p-1.5 rounded-lg text-oven-black/60 hover:text-status-unbalanced hover:bg-rose-50"
-                        title="Delete department"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </div>
+      <div className="bg-white rounded-2xl border border-rule shadow-2xs overflow-hidden">
+        {state.status === 'loading' ? (
+          <div className="p-4">
+            <SkeletonTable rows={5} columns={5} />
+          </div>
+        ) : state.status === 'forbidden' ? (
+          <div className="p-6">
+            <ErrorState
+              variant="unauthorized"
+              title="Department Access Restricted"
+              description={state.error || 'You lack permission to view departments.'}
+            />
+          </div>
+        ) : state.status === 'error' || state.status === 'unauthorized' ? (
+          <div className="p-6">
+            <ErrorState
+              variant={state.status === 'unauthorized' ? 'unauthorized' : 'server'}
+              title="Failed to Load Departments"
+              description={state.error || 'Unable to retrieve departments from the API.'}
+              onRetry={refreshDepartments}
+            />
+          </div>
+        ) : filteredDepartments.length === 0 ? (
+          <EmptyState
+            variant={hasFilters ? 'no-search-results' : 'no-data'}
+            icon={<FolderTree className="w-6 h-6" />}
+            title={hasFilters ? 'No Matching Departments' : 'No Departments Found'}
+            description={
+              hasFilters
+                ? 'No departments match your current search or filter criteria.'
+                : 'Create your first department inside a branch to organize operational teams.'
+            }
+            action={
+              hasFilters
+                ? {
+                    label: 'Clear Filters',
+                    onClick: () => {
+                      setSearch('');
+                      setStatusFilter('all');
+                    },
+                  }
+                : canManage
+                  ? {
+                      label: 'Add Department',
+                      onClick: () => {
+                        setEditingDepartment(null);
+                        setIsModalOpen(true);
+                      },
+                    }
+                  : undefined
+            }
+          />
+        ) : (
+          <>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-[#E5E0D0] bg-[#F6F3EA]/50 text-xs font-bold uppercase tracking-wider text-[#10201F]/60">
+                    <th className="py-3.5 px-5">Department</th>
+                    <th className="py-3.5 px-5">Code</th>
+                    <th className="py-3.5 px-5">Description</th>
+                    <th className="py-3.5 px-5">Status</th>
+                    {canManage && <th className="py-3.5 px-5 text-right">Actions</th>}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E5E0D0] text-sm">
+                  {paginatedDepartments.map((dept) => (
+                    <tr key={dept.id} className="hover:bg-[#F6F3EA]/40 transition-colors">
+                      <td className="py-4 px-5 font-semibold text-[#10201F]">{dept.name}</td>
+                      <td className="py-4 px-5 font-mono text-xs text-[#0B5C63]">
+                        {dept.code || '—'}
+                      </td>
+                      <td className="py-4 px-5 text-xs text-[#10201F]/70">{dept.description || '—'}</td>
+                      <td className="py-4 px-5">
+                        <StatusBadge status={dept.status} />
+                      </td>
+                      {canManage && (
+                        <td className="py-4 px-5 text-right">
+                          <div className="inline-flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingDepartment(dept);
+                                setFeedback(null);
+                                setIsModalOpen(true);
+                              }}
+                              aria-label={`Edit ${dept.name}`}
+                              className="p-2 rounded-xl text-[#10201F]/70 hover:text-[#0B5C63] hover:bg-[#0B5C63]/10 transition-colors cursor-pointer"
+                            >
+                              <Edit2 className="w-4 h-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleToggleStatus(dept)}
+                              disabled={togglingId === dept.id}
+                              aria-label={`Toggle status for ${dept.name}`}
+                              className="p-2 rounded-xl text-[#10201F]/70 hover:text-[#A9501A] hover:bg-[#A9501A]/10 transition-colors cursor-pointer disabled:opacity-50"
+                            >
+                              <Power className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </td>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          ))}
-        </div>
-      )}
 
-      {/* Modals */}
+            <Pagination
+              currentPage={pagination.currentPage}
+              totalPages={pagination.totalPages}
+              pageSize={pagination.pageSize}
+              totalRecords={pagination.totalRecords}
+              onPageChange={pagination.setPage}
+              onPageSizeChange={pagination.setPageSize}
+            />
+          </>
+        )}
+      </div>
+
       <DepartmentModal
         isOpen={isModalOpen}
         department={editingDepartment}
+        branches={branches}
         onClose={() => setIsModalOpen(false)}
-        onSave={handleSaveDepartment}
-      />
-
-      <ConfirmDialog
-        isOpen={Boolean(deleteTarget)}
-        title={`Delete Department: ${deleteTarget?.name}?`}
-        message={`Are you sure you want to delete "${deleteTarget?.name}"? If there are active staff or shifts assigned to this department, deletion will be blocked.`}
-        confirmLabel="Delete Department"
-        variant="danger"
-        onConfirm={handleDeleteConfirm}
-        onCancel={() => setDeleteTarget(null)}
+        onSave={handleSave}
       />
     </div>
   );

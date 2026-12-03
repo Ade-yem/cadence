@@ -5,10 +5,10 @@
 
 import type { LayoutNavGroup, LayoutNavItem } from '../../../components/layout/types';
 import type { BusinessSubscriptionSnapshot, OperationalModuleKey } from '../types';
-import { CLIENT_PERMISSIONS } from '../permissions';
+import { CLIENT_PERMISSIONS, hasAllClientPermissions } from '../permissions';
 
 export interface DynamicNavOptions {
-  subscription: BusinessSubscriptionSnapshot;
+  subscription: BusinessSubscriptionSnapshot | undefined;
   permissions: readonly string[];
   unreadNotificationsCount?: number;
 }
@@ -85,7 +85,13 @@ export function getClientAdminNavGroups({
   subscription,
   permissions,
 }: DynamicNavOptions): LayoutNavGroup[] {
-  const permSet = new Set(permissions);
+  const actorLike = {
+    id: '',
+    fullName: '',
+    email: '',
+    designation: '',
+    permissions: [...permissions],
+  };
 
   // 1. Workspace Group
   const workspaceItems: LayoutNavItem[] = [
@@ -104,8 +110,8 @@ export function getClientAdminNavGroups({
     },
   ];
 
-  // Only show Branches when multi-branch is supported under the subscription
-  if (subscription.isMultiBranchSupported && subscription.maxBranches > 1) {
+  // Only show Branches when multi-branch is supported under the subscription (or when subscription is not yet loaded)
+  if (!subscription || (subscription.isMultiBranchSupported && subscription.maxBranches > 1)) {
     workspaceItems.push({
       label: 'Branches',
       path: '/business/branches',
@@ -148,9 +154,9 @@ export function getClientAdminNavGroups({
     },
   ];
 
-  // 3. Operations Group (strictly filtered by subscription features)
+  // 3. Operations Group (strictly filtered by subscription features when loaded)
   const operationItems: LayoutNavItem[] = ALL_OPERATIONAL_MODULES.filter((mod) =>
-    subscription.enabledModules.includes(mod.key)
+    subscription ? subscription.enabledModules.includes(mod.key) : true
   ).map((mod) => ({
     label: mod.label,
     path: mod.path,
@@ -201,7 +207,7 @@ export function getClientAdminNavGroups({
         if (!item.requiredPermissions || item.requiredPermissions.length === 0) {
           return true;
         }
-        return item.requiredPermissions.every((p) => permSet.has(p));
+        return hasAllClientPermissions(actorLike, item.requiredPermissions);
       }),
     }))
     .filter((group) => group.items.length > 0);

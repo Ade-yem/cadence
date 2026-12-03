@@ -1,84 +1,83 @@
 /**
- * @file Modal dialog for creating and editing staff accounts within plan limits.
+ * @file Modal dialog for adding staff memberships and updating role/department/branch access.
  */
 
 import React, { useState, useEffect } from 'react';
 import { X, UserPlus, AlertCircle } from 'lucide-react';
 import type { ClientStaffMember } from '../../types';
-import { useTenant } from '../../context/TenantContext';
+import { useTenant, type MutationResult } from '../../context/TenantContext';
 import { Button } from '../../../../components/shared/Button';
+
+export interface StaffModalSubmitPayload {
+  userId: string;
+  roleKey: string;
+  branchIds: string[];
+  departmentIds: string[];
+}
 
 export interface StaffModalProps {
   isOpen: boolean;
   staffMember: ClientStaffMember | null;
   onClose: () => void;
-  onSave: (data: Omit<ClientStaffMember, 'id' | 'businessId' | 'createdAt'>) => { success: boolean; error?: string };
+  onSave: (data: StaffModalSubmitPayload) => Promise<MutationResult>;
 }
 
+/**
+ * @description Renders modal dialog for creating a staff membership or updating access scopes.
+ * @param {StaffModalProps} props - Modal props.
+ * @returns {React.ReactElement | null} Modal element or null when closed.
+ */
 export function StaffModal({ isOpen, staffMember, onClose, onSave }: StaffModalProps): React.ReactElement | null {
-  const { departments, roles, branches, subscription } = useTenant();
+  const { departments, roles, branches } = useTenant();
 
-  const [formData, setFormData] = useState({
-    staffId: '',
-    fullName: '',
-    email: '',
-    phone: '',
-    departmentId: '',
-    roleId: '',
-    branchId: '',
-    status: 'active' as 'active' | 'inactive',
-  });
+  const [userId, setUserId] = useState('');
+  const [roleKey, setRoleKey] = useState('');
+  const [branchId, setBranchId] = useState('');
+  const [departmentId, setDepartmentId] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     if (staffMember) {
-      setFormData({
-        staffId: staffMember.staffId,
-        fullName: staffMember.fullName,
-        email: staffMember.email,
-        phone: staffMember.phone,
-        departmentId: staffMember.departmentId,
-        roleId: staffMember.roleId,
-        branchId: staffMember.branchId || '',
-        status: staffMember.status,
-      });
+      setUserId(staffMember.staffId);
+      setRoleKey(staffMember.roleId);
+      setBranchId(staffMember.branchId || '');
+      setDepartmentId(staffMember.departmentId || '');
     } else {
-      setFormData({
-        staffId: `STF-${Math.floor(100 + Math.random() * 900)}`,
-        fullName: '',
-        email: '',
-        phone: '',
-        departmentId: departments[0]?.id || '',
-        roleId: roles[0]?.id || '',
-        branchId: branches[0]?.id || '',
-        status: 'active',
-      });
+      setUserId('');
+      setRoleKey(roles[0]?.code || '');
+      setBranchId(branches[0]?.id || '');
+      setDepartmentId(departments[0]?.id || '');
     }
     setError(null);
+    setIsSubmitting(false);
   }, [staffMember, isOpen, departments, roles, branches]);
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.fullName.trim() || !formData.email.trim() || !formData.departmentId || !formData.roleId) {
-      setError('Full name, email, department, and role are required.');
+    if (!staffMember && !userId.trim()) {
+      setError('User ID is required to add a staff membership.');
+      return;
+    }
+    if (!roleKey.trim()) {
+      setError('Role selection is required.');
       return;
     }
 
-    const selectedDept = departments.find((d) => d.id === formData.departmentId);
-    const selectedRole = roles.find((r) => r.id === formData.roleId);
-    const selectedBranch = branches.find((b) => b.id === formData.branchId);
-
-    const res = onSave({
-      ...formData,
-      departmentName: selectedDept?.name || 'General',
-      roleName: selectedRole?.name || 'Staff',
-      branchName: selectedBranch?.name,
+    setError(null);
+    setIsSubmitting(true);
+    const res = await onSave({
+      userId: userId.trim(),
+      roleKey: roleKey.trim(),
+      branchIds: branchId ? [branchId] : [],
+      departmentIds: departmentId ? [departmentId] : [],
     });
+    setIsSubmitting(false);
 
     if (!res.success) {
-      setError(res.error || 'Failed to save staff account.');
+      setError(res.error || 'Failed to save staff membership.');
     } else {
       onClose();
     }
@@ -98,17 +97,19 @@ export function StaffModal({ isOpen, staffMember, onClose, onSave }: StaffModalP
             </div>
             <div>
               <h3 className="text-lg font-black text-[#10201F]">
-                {staffMember ? 'Edit Staff Profile' : 'Invite Staff Member'}
+                {staffMember ? 'Update Staff Access' : 'Add Staff Membership'}
               </h3>
               <p className="text-2xs text-[#10201F]/60">
-                Assign department duties, roles, and branch locations
+                {staffMember
+                  ? `Update role and branch/department scope for ${staffMember.fullName}`
+                  : 'Assign an existing user account to a role and scope'}
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close modal"
+            aria-label="Close staff modal"
             className="p-1 rounded-xl text-[#10201F]/50 hover:text-[#10201F] hover:bg-[#F6F3EA]"
           >
             <X size={20} />
@@ -123,71 +124,70 @@ export function StaffModal({ isOpen, staffMember, onClose, onSave }: StaffModalP
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          {!staffMember && (
+            <div>
+              <label className="block text-2xs font-bold uppercase tracking-wider text-[#10201F]/70 mb-1">
+                User ID *
+              </label>
+              <input
+                type="text"
+                value={userId}
+                onChange={(e) => setUserId(e.target.value)}
+                placeholder="Existing user UUID"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-[#F6F3EA]/30 text-xs sm:text-sm focus:outline-none focus:border-[#0B5C63] focus:bg-white font-mono"
+                required
+              />
+            </div>
+          )}
+
+          <div>
+            <label className="block text-2xs font-bold uppercase tracking-wider text-[#10201F]/70 mb-1">
+              Role *
+            </label>
+            <select
+              value={roleKey}
+              onChange={(e) => setRoleKey(e.target.value)}
+              className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-[#F6F3EA]/30 text-xs sm:text-sm focus:outline-none focus:border-[#0B5C63] focus:bg-white"
+              required
+            >
+              <option value="">Select role...</option>
+              {roles.map((r) => (
+                <option key={r.id} value={r.code}>
+                  {r.name} ({r.code})
+                </option>
+              ))}
+            </select>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-2xs font-bold uppercase tracking-wider text-[#10201F]/70 mb-1">
-                Full Name *
-              </label>
-              <input
-                type="text"
-                value={formData.fullName}
-                onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                placeholder="e.g. Danladi Bello"
-                className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-[#F6F3EA]/30 text-xs sm:text-sm focus:outline-none focus:border-[#0B5C63] focus:bg-white"
-                required
-              />
-            </div>
-
-            <div>
-              <label className="block text-2xs font-bold uppercase tracking-wider text-[#10201F]/70 mb-1">
-                Staff ID Code
-              </label>
-              <input
-                type="text"
-                value={formData.staffId}
-                onChange={(e) => setFormData({ ...formData, staffId: e.target.value })}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-[#F6F3EA]/30 text-xs sm:text-sm font-mono focus:outline-none focus:border-[#0B5C63] focus:bg-white"
-                required
-              />
-            </div>
-
-            <div>
-              <label className="block text-2xs font-bold uppercase tracking-wider text-[#10201F]/70 mb-1">
-                Email Address *
-              </label>
-              <input
-                type="email"
-                value={formData.email}
-                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                placeholder="staff@bakery.ng"
-                className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-[#F6F3EA]/30 text-xs sm:text-sm focus:outline-none focus:border-[#0B5C63] focus:bg-white"
-                required
-              />
-            </div>
-
-            <div>
-              <label className="block text-2xs font-bold uppercase tracking-wider text-[#10201F]/70 mb-1">
-                Phone Number
-              </label>
-              <input
-                type="tel"
-                value={formData.phone}
-                onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                placeholder="+234..."
-                className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-[#F6F3EA]/30 text-xs sm:text-sm focus:outline-none focus:border-[#0B5C63] focus:bg-white"
-              />
-            </div>
-
-            <div>
-              <label className="block text-2xs font-bold uppercase tracking-wider text-[#10201F]/70 mb-1">
-                Assigned Department *
+                Branch Scope
               </label>
               <select
-                value={formData.departmentId}
-                onChange={(e) => setFormData({ ...formData, departmentId: e.target.value })}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-white text-xs sm:text-sm focus:outline-none focus:border-[#0B5C63]"
-                required
+                value={branchId}
+                onChange={(e) => setBranchId(e.target.value)}
+                className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-[#F6F3EA]/30 text-xs sm:text-sm focus:outline-none focus:border-[#0B5C63] focus:bg-white"
               >
+                <option value="">All / Unassigned</option>
+                {branches.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-2xs font-bold uppercase tracking-wider text-[#10201F]/70 mb-1">
+                Department Scope
+              </label>
+              <select
+                value={departmentId}
+                onChange={(e) => setDepartmentId(e.target.value)}
+                className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-[#F6F3EA]/30 text-xs sm:text-sm focus:outline-none focus:border-[#0B5C63] focus:bg-white"
+              >
+                <option value="">All / Unassigned</option>
                 {departments.map((d) => (
                   <option key={d.id} value={d.id}>
                     {d.name}
@@ -195,52 +195,14 @@ export function StaffModal({ isOpen, staffMember, onClose, onSave }: StaffModalP
                 ))}
               </select>
             </div>
-
-            <div>
-              <label className="block text-2xs font-bold uppercase tracking-wider text-[#10201F]/70 mb-1">
-                Assigned Role *
-              </label>
-              <select
-                value={formData.roleId}
-                onChange={(e) => setFormData({ ...formData, roleId: e.target.value })}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-white text-xs sm:text-sm focus:outline-none focus:border-[#0B5C63]"
-                required
-              >
-                {roles.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {subscription.isMultiBranchSupported && branches.length > 0 && (
-              <div className="sm:col-span-2">
-                <label className="block text-2xs font-bold uppercase tracking-wider text-[#10201F]/70 mb-1">
-                  Assigned Branch
-                </label>
-                <select
-                  value={formData.branchId}
-                  onChange={(e) => setFormData({ ...formData, branchId: e.target.value })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-white text-xs sm:text-sm focus:outline-none focus:border-[#0B5C63]"
-                >
-                  <option value="">No branch restriction</option>
-                  {branches.map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {b.name} ({b.code})
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
           </div>
 
           <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[#D9D3C0]/60">
-            <Button variant="ghost" size="sm" onClick={onClose}>
+            <Button variant="ghost" size="sm" onClick={onClose} disabled={isSubmitting}>
               Cancel
             </Button>
-            <Button variant="primary" size="sm" type="submit">
-              {staffMember ? 'Save Staff Profile' : 'Create Staff Account'}
+            <Button variant="primary" size="sm" type="submit" loading={isSubmitting}>
+              {staffMember ? 'Update Access' : 'Add Staff'}
             </Button>
           </div>
         </form>

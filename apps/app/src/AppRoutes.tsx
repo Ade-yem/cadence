@@ -7,6 +7,8 @@ import { Routes, Route } from 'react-router-dom';
 import { ErrorBoundary } from './components/error/ErrorBoundary';
 import { RouteSkeleton } from './components/loading/RouteSkeleton';
 import { NotFound } from './pages/NotFound';
+import type { ApiClient } from './features/api/http';
+import type { WorkspaceAdapter } from './features/integration/workspace';
 
 // Lazy-loaded pages
 const Login = lazy(() => import('./pages/Login').then((m) => ({ default: m.Login })));
@@ -84,7 +86,12 @@ function SkeletonPreviewPage(): React.ReactElement {
  * @description Master router tree with Suspense loading states and ErrorBoundary protection.
  * @returns {React.ReactElement} Application routes tree.
  */
-export function AppRoutes(): React.ReactElement {
+export function AppRoutes({
+  api,
+}: {
+  workspaceAdapter?: WorkspaceAdapter;
+  api?: ApiClient;
+} = {}): React.ReactElement {
   return (
     <ErrorBoundary>
       <Suspense fallback={<RouteSkeleton variant="general" />}>
@@ -136,7 +143,7 @@ export function AppRoutes(): React.ReactElement {
             path="/business/*"
             element={
               <Suspense fallback={<RouteSkeleton variant="dashboard" />}>
-                <BusinessAdminRoutes />
+                <BusinessAdminRoutes api={api} />
               </Suspense>
             }
           />

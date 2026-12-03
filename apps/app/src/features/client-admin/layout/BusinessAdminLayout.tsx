@@ -48,7 +48,7 @@ export function BusinessAdminLayout({ children }: BusinessAdminLayoutProps): Rea
 
   const navGroups = getClientAdminNavGroups({
     subscription,
-    permissions: actor.permissions,
+    permissions: actor?.permissions ?? [],
   });
 
   return (

@@ -286,7 +286,7 @@ export function ShiftModal({ isOpen, shift, onClose, onSave }: ShiftModalProps):
               </select>
             </div>
 
-            {subscription.isMultiBranchSupported && branches.length > 0 && (
+            {subscription?.isMultiBranchSupported && branches.length > 0 && (
               <div>
                 <label className="block text-2xs font-bold uppercase tracking-wider text-[#10201F]/70 mb-1">
                   Branch Location

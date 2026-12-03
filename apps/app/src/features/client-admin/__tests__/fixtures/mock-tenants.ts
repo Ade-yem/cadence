@@ -8,7 +8,7 @@ import type {
   ClientBranch,
   ClientDepartment,
   ClientDepartmentConfig,
-} from '../types';
+} from '../../types';
 
 /**
  * Tenant 1: Golden Crust Bakery Works (Large commercial bakery, Business Plan with multi-branch).

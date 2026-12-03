@@ -9,8 +9,8 @@ import type {
   BusinessActivityRecord,
   BusinessSettings,
   BusinessPerformanceOverview,
-} from '../types';
-import { CLIENT_PERMISSIONS } from '../permissions';
+} from '../../types';
+import { CLIENT_PERMISSIONS } from '../../permissions';
 
 /**
  * Roles & permissions list.

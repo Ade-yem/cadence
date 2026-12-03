@@ -1,57 +1,87 @@
 /**
- * @file Modal dialog for creating and editing dynamic departments.
+ * @file Modal dialog for creating and editing departments via `/api/v1/departments`.
  */
 
 import React, { useState, useEffect } from 'react';
 import { X, FolderTree, AlertCircle } from 'lucide-react';
-import type { ClientDepartment } from '../../types';
+import type { ClientDepartment, ClientBranch } from '../../types';
+import type { MutationResult } from '../../context/TenantContext';
 import { Button } from '../../../../components/shared/Button';
+
+export interface DepartmentModalSubmitPayload {
+  branchId: string;
+  name: string;
+  code: string;
+  description?: string;
+  status?: 'ACTIVE' | 'INACTIVE';
+}
 
 export interface DepartmentModalProps {
   isOpen: boolean;
   department: ClientDepartment | null;
+  branches: ClientBranch[];
   onClose: () => void;
-  onSave: (data: Omit<ClientDepartment, 'id' | 'businessId' | 'staffCount' | 'createdAt' | 'updatedAt'>) => { success: boolean; error?: string };
+  onSave: (data: DepartmentModalSubmitPayload) => Promise<MutationResult>;
 }
 
-export function DepartmentModal({ isOpen, department, onClose, onSave }: DepartmentModalProps): React.ReactElement | null {
-  const [formData, setFormData] = useState({
-    name: '',
-    description: '',
-    managerName: '',
-    status: 'active' as 'active' | 'inactive',
-  });
+/**
+ * @description Renders modal dialog for creating or updating a tenant department.
+ * @param {DepartmentModalProps} props - Modal props.
+ * @returns {React.ReactElement | null} Modal element or null when closed.
+ */
+export function DepartmentModal({
+  isOpen,
+  department,
+  branches,
+  onClose,
+  onSave,
+}: DepartmentModalProps): React.ReactElement | null {
+  const [branchId, setBranchId] = useState('');
+  const [name, setName] = useState('');
+  const [code, setCode] = useState('');
+  const [description, setDescription] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     if (department) {
-      setFormData({
-        name: department.name,
-        description: department.description,
-        managerName: department.managerName || '',
-        status: department.status,
-      });
+      setBranchId(department.branchId || branches[0]?.id || '');
+      setName(department.name);
+      setCode(department.code || '');
+      setDescription(department.description);
     } else {
-      setFormData({
-        name: '',
-        description: '',
-        managerName: '',
-        status: 'active',
-      });
+      setBranchId(branches[0]?.id || '');
+      setName('');
+      setCode('');
+      setDescription('');
     }
     setError(null);
-  }, [department, isOpen]);
+    setIsSubmitting(false);
+  }, [department, branches, isOpen]);
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name.trim() || !formData.description.trim()) {
-      setError('Department name and operational description are required.');
+    if (!department && !branchId) {
+      setError('Please select a branch for this department.');
+      return;
+    }
+    if (!name.trim() || !code.trim()) {
+      setError('Department name and code are required.');
       return;
     }
 
-    const res = onSave(formData);
+    setError(null);
+    setIsSubmitting(true);
+    const res = await onSave({
+      branchId,
+      name: name.trim(),
+      code: code.trim().toUpperCase(),
+      description: description.trim() || undefined,
+    });
+    setIsSubmitting(false);
+
     if (!res.success) {
       setError(res.error || 'Failed to save department.');
     } else {
@@ -73,10 +103,10 @@ export function DepartmentModal({ isOpen, department, onClose, onSave }: Departm
             </div>
             <div>
               <h3 className="text-lg font-black text-[#10201F]">
-                {department ? 'Edit Department' : 'Create Custom Department'}
+                {department ? 'Edit Department' : 'Create Department'}
               </h3>
               <p className="text-2xs text-[#10201F]/60">
-                Define an operational workspace unit for your business
+                Define an operational department within a branch
               </p>
             </div>
           </div>
@@ -98,15 +128,36 @@ export function DepartmentModal({ isOpen, department, onClose, onSave }: Departm
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          {!department && (
+            <div>
+              <label className="block text-2xs font-bold uppercase tracking-wider text-[#10201F]/70 mb-1">
+                Branch *
+              </label>
+              <select
+                value={branchId}
+                onChange={(e) => setBranchId(e.target.value)}
+                className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-[#F6F3EA]/30 text-xs sm:text-sm focus:outline-none focus:border-[#0B5C63] focus:bg-white"
+                required
+              >
+                <option value="">Select branch...</option>
+                {branches.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name} ({b.code})
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
           <div>
             <label className="block text-2xs font-bold uppercase tracking-wider text-[#10201F]/70 mb-1">
               Department Name *
             </label>
             <input
               type="text"
-              value={formData.name}
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              placeholder="e.g. Pastry & Confectionery"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="e.g. Specialty Pastry Lab"
               className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-[#F6F3EA]/30 text-xs sm:text-sm focus:outline-none focus:border-[#0B5C63] focus:bg-white"
               required
             />
@@ -114,36 +165,36 @@ export function DepartmentModal({ isOpen, department, onClose, onSave }: Departm
 
           <div>
             <label className="block text-2xs font-bold uppercase tracking-wider text-[#10201F]/70 mb-1">
-              Operational Scope & Description *
-            </label>
-            <textarea
-              value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              rows={3}
-              placeholder="Describe the department's core responsibilities and functions..."
-              className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-[#F6F3EA]/30 text-xs sm:text-sm focus:outline-none focus:border-[#0B5C63] focus:bg-white"
-              required
-            />
-          </div>
-
-          <div>
-            <label className="block text-2xs font-bold uppercase tracking-wider text-[#10201F]/70 mb-1">
-              Department Manager / Head
+              Department Code *
             </label>
             <input
               type="text"
-              value={formData.managerName}
-              onChange={(e) => setFormData({ ...formData, managerName: e.target.value })}
-              placeholder="Manager full name"
+              value={code}
+              onChange={(e) => setCode(e.target.value.toUpperCase())}
+              placeholder="e.g. PASTRY"
+              className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-[#F6F3EA]/30 text-xs sm:text-sm focus:outline-none focus:border-[#0B5C63] focus:bg-white uppercase font-mono"
+              required
+            />
+          </div>
+
+          <div>
+            <label className="block text-2xs font-bold uppercase tracking-wider text-[#10201F]/70 mb-1">
+              Operational Description
+            </label>
+            <textarea
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              rows={3}
+              placeholder="Describe department operational scope..."
               className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-[#F6F3EA]/30 text-xs sm:text-sm focus:outline-none focus:border-[#0B5C63] focus:bg-white"
             />
           </div>
 
           <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[#D9D3C0]/60">
-            <Button variant="ghost" size="sm" onClick={onClose}>
+            <Button variant="ghost" size="sm" onClick={onClose} disabled={isSubmitting}>
               Cancel
             </Button>
-            <Button variant="primary" size="sm" type="submit">
+            <Button variant="primary" size="sm" type="submit" loading={isSubmitting}>
               {department ? 'Save Department' : 'Create Department'}
             </Button>
           </div>

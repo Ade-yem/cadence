@@ -38,7 +38,7 @@ export function QuickActionsBar(): React.ReactElement {
       path: '/business/shifts',
       icon: <CalendarPlus className="w-4 h-4 text-copper" />,
     },
-    subscription.isMultiBranchSupported
+    subscription?.isMultiBranchSupported
       ? {
           id: 'branches',
           label: 'Add Branch',

@@ -77,7 +77,40 @@ export const MODULE_VIEW_PERMISSIONS: Record<OperationalModuleKey, ClientPermiss
 };
 
 /**
- * @description Evaluates whether an authenticated actor possesses a specific client admin permission.
+ * Canonical backend permission keys (from `GET /api/v1/me` & `GET /api/v1/permissions`)
+ * that satisfy each Client Admin UI permission check.
+ */
+export const BACKEND_PERMISSION_ALIASES: Record<string, readonly string[]> = {
+  [CLIENT_PERMISSIONS.OVERVIEW_VIEW]: ['tenant:read', 'branches:read', 'departments:read', 'staff:read'],
+  [CLIENT_PERMISSIONS.PROFILE_VIEW]: ['tenant:read'],
+  [CLIENT_PERMISSIONS.PROFILE_EDIT]: ['tenant:update'],
+  [CLIENT_PERMISSIONS.BRANCHES_VIEW]: ['branches:read'],
+  [CLIENT_PERMISSIONS.BRANCHES_MANAGE]: ['branches:manage'],
+  [CLIENT_PERMISSIONS.DEPARTMENTS_VIEW]: ['departments:read'],
+  [CLIENT_PERMISSIONS.DEPARTMENTS_MANAGE]: ['departments:manage'],
+  [CLIENT_PERMISSIONS.DEPARTMENTS_CONFIG_VIEW]: ['departments:read'],
+  [CLIENT_PERMISSIONS.DEPARTMENTS_CONFIG_MANAGE]: ['departments:manage'],
+  [CLIENT_PERMISSIONS.STAFF_VIEW]: ['staff:read'],
+  [CLIENT_PERMISSIONS.STAFF_MANAGE]: ['staff:manage'],
+  [CLIENT_PERMISSIONS.ROLES_VIEW]: ['roles:read'],
+  [CLIENT_PERMISSIONS.ROLES_MANAGE]: ['roles:manage'],
+  [CLIENT_PERMISSIONS.SHIFTS_VIEW]: ['departments:read', 'staff:read'],
+  [CLIENT_PERMISSIONS.SHIFTS_MANAGE]: ['staff:manage'],
+  [CLIENT_PERMISSIONS.INVENTORY_VIEW]: ['items:read'],
+  [CLIENT_PERMISSIONS.INVENTORY_MANAGE]: ['items:manage'],
+  [CLIENT_PERMISSIONS.PROCUREMENT_VIEW]: ['suppliers:read'],
+  [CLIENT_PERMISSIONS.PROCUREMENT_MANAGE]: ['suppliers:manage'],
+  [CLIENT_PERMISSIONS.ORDERS_VIEW]: ['customers:read'],
+  [CLIENT_PERMISSIONS.ORDERS_MANAGE]: ['customers:manage'],
+  [CLIENT_PERMISSIONS.REPORTS_VIEW]: ['audit:read'],
+  [CLIENT_PERMISSIONS.REPORTS_EXPORT]: ['audit:read'],
+  [CLIENT_PERMISSIONS.SETTINGS_VIEW]: ['tenant:read', 'subscription:read'],
+  [CLIENT_PERMISSIONS.SETTINGS_MANAGE]: ['tenant:update', 'subscription:manage'],
+};
+
+/**
+ * @description Evaluates whether an authenticated actor possesses a specific client admin permission
+ * or any canonical backend permission key mapped to it.
  * @param {AuthenticatedActor | undefined} actor - Authenticated actor record.
  * @param {string} permission - Target permission to check.
  * @returns {boolean} True if the actor holds the permission.
@@ -93,7 +126,12 @@ export function hasClientPermission(
   if (!actor || !actor.permissions) {
     return false;
   }
-  return actor.permissions.includes(permission);
+  const permSet = new Set(actor.permissions);
+  if (permSet.has(permission)) {
+    return true;
+  }
+  const aliases = BACKEND_PERMISSION_ALIASES[permission];
+  return aliases ? aliases.some((alias) => permSet.has(alias)) : false;
 }
 
 /**
@@ -113,8 +151,7 @@ export function hasAllClientPermissions(
   if (!actor || !actor.permissions) {
     return false;
   }
-  const permSet = new Set(actor.permissions);
-  return permissions.every((p) => permSet.has(p));
+  return permissions.every((p) => hasClientPermission(actor, p));
 }
 
 /**

@@ -1,384 +1,436 @@
 /**
- * @file Multi-tenant React Context Provider managing active business workspace state,
- * subscription feature limits, and tenant-scoped data mutations.
+ * @file Session-scoped tenant context for Client Admin dashboard bound to AuthProvider and ApiClient.
  */
 
-import React, { createContext, useContext, useState, useMemo } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
+import { createApiClient, type ApiClient } from '../../api/http';
+import { useAuth } from '../../integration/auth';
 import type { AuthenticatedActor } from '../../../components/layout/types';
+import { hasClientPermission, CLIENT_PERMISSIONS } from '../permissions';
+import {
+  fetchBranches,
+  createBranch,
+  fetchDepartments,
+  createDepartment,
+  updateDepartment as updateDepartmentApi,
+  fetchStaff,
+  createStaff,
+  updateStaffAccess,
+  updateStaffStatus as updateStaffStatusApi,
+  removeStaff,
+  fetchRoles,
+  createRole,
+  updateRole as updateRoleApi,
+  deleteRole as deleteRoleApi,
+  fetchSubscription,
+  fetchAuditEvents,
+  classifyClientAdminError,
+  getSafeClientAdminErrorMessage,
+  type CreateBranchInput,
+  type CreateDepartmentInput,
+  type UpdateDepartmentInput,
+  type CreateStaffInput,
+  type UpdateStaffAccessInput,
+  type CreateRoleInput,
+  type UpdateRoleInput,
+} from '../services/client-admin-api';
 import type {
   ClientBusinessProfile,
   BusinessSubscriptionSnapshot,
   ClientBranch,
   ClientDepartment,
   ClientDepartmentConfig,
-  ClientStaffMember,
   ClientRole,
+  ClientStaffMember,
   ClientShift,
-  BusinessPerformanceOverview,
   BusinessActivityRecord,
   BusinessSettings,
 } from '../types';
-import { CLIENT_PERMISSIONS } from '../permissions';
-import {
-  MOCK_BUSINESS_GOLDEN_CRUST,
-  MOCK_SUBSCRIPTION_GOLDEN_CRUST,
-  MOCK_BUSINESS_IKEJA_ARTISAN,
-  MOCK_SUBSCRIPTION_IKEJA_ARTISAN,
-  INITIAL_BRANCHES,
-  INITIAL_DEPARTMENTS,
-  INITIAL_DEPARTMENT_CONFIGS,
-  INITIAL_ROLES,
-  INITIAL_STAFF,
-  INITIAL_SHIFTS,
-  MOCK_PERFORMANCE_GOLDEN_CRUST,
-  INITIAL_ACTIVITY,
-  INITIAL_SETTINGS,
-} from '../data/mock-tenants';
 
-export interface TenantContextValue {
-  currentBusiness: ClientBusinessProfile;
-  subscription: BusinessSubscriptionSnapshot;
-  actor: AuthenticatedActor;
-  availableBusinesses: ClientBusinessProfile[];
-  branches: ClientBranch[];
-  departments: ClientDepartment[];
-  staff: ClientStaffMember[];
-  roles: ClientRole[];
-  shifts: ClientShift[];
-  performance: BusinessPerformanceOverview;
-  activity: BusinessActivityRecord[];
-  settings: BusinessSettings;
-  switchTenant: (businessId: string) => void;
-  updateBusinessProfile: (updates: Partial<ClientBusinessProfile>) => void;
-  createBranch: (data: Omit<ClientBranch, 'id' | 'businessId' | 'createdAt' | 'updatedAt'>) => { success: boolean; error?: string };
-  updateBranch: (id: string, updates: Partial<ClientBranch>) => void;
-  toggleBranchStatus: (id: string) => void;
-  createDepartment: (data: Omit<ClientDepartment, 'id' | 'businessId' | 'staffCount' | 'createdAt' | 'updatedAt'>) => { success: boolean; error?: string };
-  updateDepartment: (id: string, updates: Partial<ClientDepartment>) => void;
-  toggleDepartmentStatus: (id: string) => { success: boolean; error?: string };
-  deleteDepartment: (id: string) => { success: boolean; error?: string };
-  getDepartmentConfig: (departmentId: string) => ClientDepartmentConfig | undefined;
-  saveDepartmentConfig: (config: ClientDepartmentConfig) => void;
-  createStaff: (data: Omit<ClientStaffMember, 'id' | 'businessId' | 'createdAt'>) => { success: boolean; error?: string };
-  updateStaff: (id: string, updates: Partial<ClientStaffMember>) => void;
-  toggleStaffStatus: (id: string) => void;
-  createRole: (data: Omit<ClientRole, 'id' | 'businessId' | 'staffCount' | 'createdAt'>) => { success: boolean; error?: string };
-  updateRole: (id: string, updates: Partial<ClientRole>) => void;
-  createShift: (data: Omit<ClientShift, 'id' | 'businessId' | 'createdAt'>) => { success: boolean; error?: string };
-  updateShift: (id: string, updates: Partial<ClientShift>) => void;
-  deleteShift: (id: string) => void;
-  updateSettings: (updates: Partial<BusinessSettings>) => void;
+export type ResourceStatus = 'idle' | 'loading' | 'ready' | 'error' | 'forbidden' | 'unauthorized';
+
+export interface ResourceLoadState {
+  status: ResourceStatus;
+  error?: string;
 }
 
-const TenantContext = createContext<TenantContextValue | null>(null);
+export interface MutationResult {
+  success: boolean;
+  error?: string;
+}
 
-const TENANT_OPTIONS = [MOCK_BUSINESS_GOLDEN_CRUST, MOCK_BUSINESS_IKEJA_ARTISAN];
+export interface TenantContextValue {
+  authStatus: 'loading' | 'unavailable' | 'unauthenticated' | 'no_tenant' | 'ready' | 'error';
+  authError?: string;
+  businessId: string;
+  business: ClientBusinessProfile;
+  subscription: BusinessSubscriptionSnapshot | undefined;
+  actor: AuthenticatedActor | undefined;
+  branches: ClientBranch[];
+  departments: ClientDepartment[];
+  departmentConfigs: ClientDepartmentConfig[];
+  roles: ClientRole[];
+  staff: ClientStaffMember[];
+  shifts: ClientShift[];
+  activity: BusinessActivityRecord[];
+  settings: BusinessSettings | null;
+  resourceStates: {
+    branches: ResourceLoadState;
+    departments: ResourceLoadState;
+    staff: ResourceLoadState;
+    roles: ResourceLoadState;
+    subscription: ResourceLoadState;
+    activity: ResourceLoadState;
+  };
+  refreshBranches: () => Promise<void>;
+  refreshDepartments: () => Promise<void>;
+  refreshStaff: () => Promise<void>;
+  refreshRoles: () => Promise<void>;
+  refreshSubscription: () => Promise<void>;
+  refreshActivity: () => Promise<void>;
+  refreshAll: () => Promise<void>;
+  addBranch: (input: CreateBranchInput) => Promise<MutationResult>;
+  addDepartment: (input: CreateDepartmentInput) => Promise<MutationResult>;
+  updateDepartment: (id: string, input: UpdateDepartmentInput) => Promise<MutationResult>;
+  addStaff: (input: CreateStaffInput) => Promise<MutationResult>;
+  updateStaff: (membershipId: string, input: UpdateStaffAccessInput) => Promise<MutationResult>;
+  updateStaffStatus: (
+    membershipId: string,
+    status: 'ACTIVE' | 'INACTIVE' | 'SUSPENDED'
+  ) => Promise<MutationResult>;
+  deleteStaff: (membershipId: string) => Promise<MutationResult>;
+  addRole: (input: CreateRoleInput) => Promise<MutationResult>;
+  updateRole: (roleId: string, input: UpdateRoleInput) => Promise<MutationResult>;
+  deleteRole: (roleId: string) => Promise<MutationResult>;
+}
 
-export function TenantProvider({ children }: { children: React.ReactNode }): React.ReactElement {
-  const [selectedBusinessId, setSelectedBusinessId] = useState<string>('TEN-001');
+const TenantContext = createContext<TenantContextValue | undefined>(undefined);
 
-  // Business state
-  const [businesses, setBusinesses] = useState<ClientBusinessProfile[]>(TENANT_OPTIONS);
+const DEFAULT_RESOURCE_STATE: ResourceLoadState = { status: 'idle' };
 
-  // Tenant-scoped datasets
-  const [allBranches, setAllBranches] = useState<ClientBranch[]>(INITIAL_BRANCHES);
-  const [allDepartments, setAllDepartments] = useState<ClientDepartment[]>(INITIAL_DEPARTMENTS);
-  const [allDepartmentConfigs, setAllDepartmentConfigs] = useState<Record<string, ClientDepartmentConfig>>(INITIAL_DEPARTMENT_CONFIGS);
-  const [allRoles, setAllRoles] = useState<ClientRole[]>(INITIAL_ROLES);
-  const [allStaff, setAllStaff] = useState<ClientStaffMember[]>(INITIAL_STAFF);
-  const [allShifts, setAllShifts] = useState<ClientShift[]>(INITIAL_SHIFTS);
-  const [activityRecords] = useState<BusinessActivityRecord[]>(INITIAL_ACTIVITY);
-  const [settings, setSettings] = useState<BusinessSettings>(INITIAL_SETTINGS);
+/**
+ * @description Provides authenticated, tenant-isolated Client Admin state and API-backed operations.
+ * @param {object} props - Provider props.
+ * @param {React.ReactNode} props.children - Child subtree.
+ * @param {ApiClient} [props.api] - Optional injected API client.
+ * @returns {React.ReactElement} Provider element.
+ */
+export function TenantProvider({
+  children,
+  api: injectedApi,
+}: {
+  children: React.ReactNode;
+  api?: ApiClient;
+}): React.ReactElement {
+  const auth = useAuth();
+  const api = useMemo(() => injectedApi ?? createApiClient(), [injectedApi]);
 
-  const currentBusiness = useMemo(
-    () => businesses.find((b) => b.id === selectedBusinessId) || businesses[0],
-    [businesses, selectedBusinessId]
-  );
+  const sessionTenantId = auth.session?.tenantId ?? '';
 
-  const subscription = useMemo<BusinessSubscriptionSnapshot>(() => {
-    if (currentBusiness.id === 'TEN-003') {
-      return MOCK_SUBSCRIPTION_IKEJA_ARTISAN;
-    }
-    return MOCK_SUBSCRIPTION_GOLDEN_CRUST;
-  }, [currentBusiness.id]);
-
-  const actor = useMemo<AuthenticatedActor>(() => {
+  const actor: AuthenticatedActor | undefined = useMemo(() => {
+    const session = auth.session;
+    if (!session) return undefined;
     return {
-      id: `actor-${currentBusiness.id}`,
-      fullName: currentBusiness.id === 'TEN-003' ? 'Chioma Adeleke' : 'Adaeze Okonkwo',
-      email: currentBusiness.email,
-      designation: currentBusiness.id === 'TEN-003' ? 'Bakery Owner' : 'Operations Director',
-      roleBadge: 'Business Admin',
-      initials: currentBusiness.id === 'TEN-003' ? 'CA' : 'AO',
-      tenantName: currentBusiness.name,
-      permissions: Object.values(CLIENT_PERMISSIONS),
+      id: session.userId,
+      fullName: session.displayName,
+      email: session.email,
+      designation: session.role,
+      permissions: session.permissions,
     };
-  }, [currentBusiness]);
+  }, [auth.session]);
 
-  // Strict tenant filtering
-  const branches = useMemo(
-    () => allBranches.filter((b) => b.businessId === currentBusiness.id),
-    [allBranches, currentBusiness.id]
+  const authStatus: TenantContextValue['authStatus'] = useMemo(() => {
+    if (auth.status === 'loading') return 'loading';
+    if (auth.status === 'unavailable') return 'unavailable';
+    if (auth.status === 'error') return 'error';
+    if (!auth.session) return 'unauthenticated';
+    if (!sessionTenantId) return 'no_tenant';
+    return 'ready';
+  }, [auth.status, auth.session, sessionTenantId]);
+
+  const business: ClientBusinessProfile = useMemo(
+    () => ({
+      id: sessionTenantId || 'unscoped',
+      name:
+        auth.session?.tenantName ||
+        (sessionTenantId ? `Tenant ${sessionTenantId.slice(0, 8)}` : 'No Active Tenant'),
+      email: '',
+      phone: '',
+      address: '',
+      businessType: 'Bakery & Operations',
+      status: 'active',
+      createdAt: '',
+      updatedAt: '',
+    }),
+    [sessionTenantId, auth.session?.tenantName]
   );
 
-  const departments = useMemo(
-    () => allDepartments.filter((d) => d.businessId === currentBusiness.id),
-    [allDepartments, currentBusiness.id]
+  const [branches, setBranches] = useState<ClientBranch[]>([]);
+  const [departments, setDepartments] = useState<ClientDepartment[]>([]);
+  const [roles, setRoles] = useState<ClientRole[]>([]);
+  const [staff, setStaff] = useState<ClientStaffMember[]>([]);
+  const [subscription, setSubscription] = useState<BusinessSubscriptionSnapshot | undefined>(undefined);
+  const [activity, setActivity] = useState<BusinessActivityRecord[]>([]);
+
+  const [branchesState, setBranchesState] = useState<ResourceLoadState>(DEFAULT_RESOURCE_STATE);
+  const [departmentsState, setDepartmentsState] = useState<ResourceLoadState>(DEFAULT_RESOURCE_STATE);
+  const [staffState, setStaffState] = useState<ResourceLoadState>(DEFAULT_RESOURCE_STATE);
+  const [rolesState, setRolesState] = useState<ResourceLoadState>(DEFAULT_RESOURCE_STATE);
+  const [subscriptionState, setSubscriptionState] = useState<ResourceLoadState>(DEFAULT_RESOURCE_STATE);
+  const [activityState, setActivityState] = useState<ResourceLoadState>(DEFAULT_RESOURCE_STATE);
+
+  const loadResource = useCallback(
+    async <T,>(
+      canRead: boolean,
+      fetcher: () => Promise<T>,
+      onSuccess: (data: T) => void,
+      setState: React.Dispatch<React.SetStateAction<ResourceLoadState>>,
+      fallbackMsg: string
+    ) => {
+      if (!sessionTenantId || authStatus !== 'ready') return;
+      if (!canRead) {
+        setState({ status: 'forbidden', error: 'You do not have permission to view this resource.' });
+        return;
+      }
+      setState({ status: 'loading' });
+      try {
+        const data = await fetcher();
+        onSuccess(data);
+        setState({ status: 'ready' });
+      } catch (err) {
+        const kind = classifyClientAdminError(err);
+        setState({
+          status: kind === 'unauthorized' ? 'unauthorized' : kind === 'forbidden' ? 'forbidden' : 'error',
+          error: getSafeClientAdminErrorMessage(err, fallbackMsg),
+        });
+      }
+    },
+    [sessionTenantId, authStatus]
   );
 
-  const staff = useMemo(
-    () => allStaff.filter((s) => s.businessId === currentBusiness.id),
-    [allStaff, currentBusiness.id]
+  const refreshBranches = useCallback(
+    () =>
+      loadResource(
+        hasClientPermission(actor, CLIENT_PERMISSIONS.BRANCHES_VIEW),
+        () => fetchBranches(api, sessionTenantId),
+        setBranches,
+        setBranchesState,
+        'Failed to load branches.'
+      ),
+    [loadResource, actor, api, sessionTenantId]
   );
 
-  const roles = useMemo(
-    () => allRoles.filter((r) => r.businessId === currentBusiness.id),
-    [allRoles, currentBusiness.id]
+  const refreshDepartments = useCallback(
+    () =>
+      loadResource(
+        hasClientPermission(actor, CLIENT_PERMISSIONS.DEPARTMENTS_VIEW),
+        () => fetchDepartments(api, sessionTenantId),
+        setDepartments,
+        setDepartmentsState,
+        'Failed to load departments.'
+      ),
+    [loadResource, actor, api, sessionTenantId]
   );
 
-  const shifts = useMemo(
-    () => allShifts.filter((s) => s.businessId === currentBusiness.id),
-    [allShifts, currentBusiness.id]
+  const refreshStaff = useCallback(
+    () =>
+      loadResource(
+        hasClientPermission(actor, CLIENT_PERMISSIONS.STAFF_VIEW),
+        () => fetchStaff(api, sessionTenantId),
+        setStaff,
+        setStaffState,
+        'Failed to load staff members.'
+      ),
+    [loadResource, actor, api, sessionTenantId]
   );
 
-  const activity = useMemo(
-    () => activityRecords.filter((a) => a.businessId === currentBusiness.id),
-    [activityRecords, currentBusiness.id]
+  const refreshRoles = useCallback(
+    () =>
+      loadResource(
+        hasClientPermission(actor, CLIENT_PERMISSIONS.ROLES_VIEW),
+        () => fetchRoles(api, sessionTenantId),
+        setRoles,
+        setRolesState,
+        'Failed to load roles.'
+      ),
+    [loadResource, actor, api, sessionTenantId]
   );
 
-  const switchTenant = (businessId: string) => {
-    setSelectedBusinessId(businessId);
-  };
+  const refreshSubscription = useCallback(
+    () =>
+      loadResource(
+        Boolean(actor?.permissions.includes('subscription:read')),
+        () => fetchSubscription(api, sessionTenantId),
+        (sub) => setSubscription(sub ?? undefined),
+        setSubscriptionState,
+        'Failed to load subscription details.'
+      ),
+    [loadResource, actor, api, sessionTenantId]
+  );
 
-  const updateBusinessProfile = (updates: Partial<ClientBusinessProfile>) => {
-    setBusinesses((prev) =>
-      prev.map((b) =>
-        b.id === currentBusiness.id
-          ? { ...b, ...updates, updatedAt: new Date().toISOString() }
-          : b
-      )
-    );
-  };
+  const refreshActivity = useCallback(
+    () =>
+      loadResource(
+        hasClientPermission(actor, CLIENT_PERMISSIONS.REPORTS_VIEW),
+        () => fetchAuditEvents(api, sessionTenantId, 50),
+        setActivity,
+        setActivityState,
+        'Failed to load audit events.'
+      ),
+    [loadResource, actor, api, sessionTenantId]
+  );
 
-  // Branch operations with subscription limit enforcement
-  const createBranch = (data: Omit<ClientBranch, 'id' | 'businessId' | 'createdAt' | 'updatedAt'>) => {
-    if (!subscription.isMultiBranchSupported) {
-      return { success: false, error: 'Your current subscription plan does not include multi-branch support.' };
+  const refreshAll = useCallback(async () => {
+    await Promise.all([
+      refreshBranches(),
+      refreshDepartments(),
+      refreshStaff(),
+      refreshRoles(),
+      refreshSubscription(),
+      refreshActivity(),
+    ]);
+  }, [refreshBranches, refreshDepartments, refreshStaff, refreshRoles, refreshSubscription, refreshActivity]);
+
+  useEffect(() => {
+    if (authStatus === 'ready' && sessionTenantId) {
+      void refreshAll();
+    } else {
+      setBranches([]);
+      setDepartments([]);
+      setRoles([]);
+      setStaff([]);
+      setSubscription(undefined);
+      setActivity([]);
     }
-    if (branches.length >= subscription.maxBranches) {
-      return { success: false, error: `Branch limit of ${subscription.maxBranches} reached for plan ${subscription.planName}.` };
-    }
-    const newBranch: ClientBranch = {
-      ...data,
-      id: `br-${Date.now()}`,
-      businessId: currentBusiness.id,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
-    setAllBranches((prev) => [newBranch, ...prev]);
-    return { success: true };
-  };
+  }, [authStatus, sessionTenantId, refreshAll]);
 
-  const updateBranch = (id: string, updates: Partial<ClientBranch>) => {
-    setAllBranches((prev) =>
-      prev.map((b) => (b.id === id ? { ...b, ...updates, updatedAt: new Date().toISOString() } : b))
-    );
-  };
+  const runMutation = useCallback(
+    async (action: () => Promise<void>, refresh: () => Promise<void>, fallback: string): Promise<MutationResult> => {
+      try {
+        await action();
+        await refresh();
+        return { success: true };
+      } catch (err) {
+        return { success: false, error: getSafeClientAdminErrorMessage(err, fallback) };
+      }
+    },
+    []
+  );
 
-  const toggleBranchStatus = (id: string) => {
-    setAllBranches((prev) =>
-      prev.map((b) =>
-        b.id === id ? { ...b, status: b.status === 'active' ? 'inactive' : 'active', updatedAt: new Date().toISOString() } : b
-      )
-    );
-  };
+  const addBranch = useCallback(
+    (input: CreateBranchInput) =>
+      runMutation(() => createBranch(api, sessionTenantId, input).then(() => undefined), refreshBranches, 'Failed to create branch.'),
+    [runMutation, api, sessionTenantId, refreshBranches]
+  );
 
-  // Department operations
-  const createDepartment = (data: Omit<ClientDepartment, 'id' | 'businessId' | 'staffCount' | 'createdAt' | 'updatedAt'>) => {
-    if (departments.length >= subscription.maxDepartments) {
-      return { success: false, error: `Department limit of ${subscription.maxDepartments} reached for plan ${subscription.planName}.` };
-    }
-    const newDept: ClientDepartment = {
-      ...data,
-      id: `dept-${Date.now()}`,
-      businessId: currentBusiness.id,
-      staffCount: 0,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
-    setAllDepartments((prev) => [...prev, newDept]);
-    return { success: true };
-  };
+  const addDepartment = useCallback(
+    (input: CreateDepartmentInput) =>
+      runMutation(() => createDepartment(api, sessionTenantId, input).then(() => undefined), refreshDepartments, 'Failed to create department.'),
+    [runMutation, api, sessionTenantId, refreshDepartments]
+  );
 
-  const updateDepartment = (id: string, updates: Partial<ClientDepartment>) => {
-    setAllDepartments((prev) =>
-      prev.map((d) => (d.id === id ? { ...d, ...updates, updatedAt: new Date().toISOString() } : d))
-    );
-  };
+  const updateDepartment = useCallback(
+    (id: string, input: UpdateDepartmentInput) =>
+      runMutation(() => updateDepartmentApi(api, sessionTenantId, id, input).then(() => undefined), refreshDepartments, 'Failed to update department.'),
+    [runMutation, api, sessionTenantId, refreshDepartments]
+  );
 
-  const toggleDepartmentStatus = (id: string) => {
-    const target = departments.find((d) => d.id === id);
-    if (!target) return { success: false, error: 'Department not found' };
-    if (target.status === 'active' && target.staffCount > 0) {
-      return {
-        success: false,
-        error: `Cannot deactivate department with ${target.staffCount} assigned staff members. Please reassign them first.`,
-      };
-    }
-    setAllDepartments((prev) =>
-      prev.map((d) => (d.id === id ? { ...d, status: d.status === 'active' ? 'inactive' : 'active' } : d))
-    );
-    return { success: true };
-  };
+  const addStaff = useCallback(
+    (input: CreateStaffInput) =>
+      runMutation(() => createStaff(api, sessionTenantId, input).then(() => undefined), refreshStaff, 'Failed to add staff member.'),
+    [runMutation, api, sessionTenantId, refreshStaff]
+  );
 
-  const deleteDepartment = (id: string) => {
-    const target = departments.find((d) => d.id === id);
-    if (!target) return { success: false, error: 'Department not found' };
-    if (target.staffCount > 0) {
-      return {
-        success: false,
-        error: `Cannot delete department with ${target.staffCount} assigned staff members. Please reassign them first.`,
-      };
-    }
-    setAllDepartments((prev) => prev.filter((d) => d.id !== id));
-    return { success: true };
-  };
+  const updateStaff = useCallback(
+    (membershipId: string, input: UpdateStaffAccessInput) =>
+      runMutation(() => updateStaffAccess(api, sessionTenantId, membershipId, input), refreshStaff, 'Failed to update staff access.'),
+    [runMutation, api, sessionTenantId, refreshStaff]
+  );
 
-  const getDepartmentConfig = (departmentId: string): ClientDepartmentConfig | undefined => {
-    return allDepartmentConfigs[departmentId] || {
-      departmentId,
-      businessId: currentBusiness.id,
-      duties: [],
-      enabledModules: subscription.enabledModules,
-      availableActions: ['view', 'create'],
-      recordTypes: ['GeneralRecord'],
-      permissionRules: { canCrossBranchView: false, requireShiftActive: false },
-      updatedAt: new Date().toISOString(),
-    };
-  };
+  const updateStaffStatus = useCallback(
+    (membershipId: string, status: 'ACTIVE' | 'INACTIVE' | 'SUSPENDED') =>
+      runMutation(() => updateStaffStatusApi(api, sessionTenantId, membershipId, status), refreshStaff, 'Failed to update staff status.'),
+    [runMutation, api, sessionTenantId, refreshStaff]
+  );
 
-  const saveDepartmentConfig = (config: ClientDepartmentConfig) => {
-    setAllDepartmentConfigs((prev) => ({
-      ...prev,
-      [config.departmentId]: config,
-    }));
-  };
+  const deleteStaff = useCallback(
+    (membershipId: string) =>
+      runMutation(() => removeStaff(api, sessionTenantId, membershipId), refreshStaff, 'Failed to remove staff member.'),
+    [runMutation, api, sessionTenantId, refreshStaff]
+  );
 
-  // Staff operations with limit enforcement
-  const createStaff = (data: Omit<ClientStaffMember, 'id' | 'businessId' | 'createdAt'>) => {
-    if (staff.length >= subscription.maxStaff) {
-      return { success: false, error: `Staff account limit of ${subscription.maxStaff} reached for plan ${subscription.planName}.` };
-    }
-    const newStaff: ClientStaffMember = {
-      ...data,
-      id: `staff-${Date.now()}`,
-      businessId: currentBusiness.id,
-      createdAt: new Date().toISOString(),
-    };
-    setAllStaff((prev) => [...prev, newStaff]);
-    // Increment department staff count
-    setAllDepartments((prev) =>
-      prev.map((d) => (d.id === data.departmentId ? { ...d, staffCount: d.staffCount + 1 } : d))
-    );
-    return { success: true };
-  };
+  const addRole = useCallback(
+    (input: CreateRoleInput) =>
+      runMutation(() => createRole(api, sessionTenantId, input).then(() => undefined), refreshRoles, 'Failed to create role.'),
+    [runMutation, api, sessionTenantId, refreshRoles]
+  );
 
-  const updateStaff = (id: string, updates: Partial<ClientStaffMember>) => {
-    setAllStaff((prev) => prev.map((s) => (s.id === id ? { ...s, ...updates } : s)));
-  };
+  const updateRole = useCallback(
+    (roleId: string, input: UpdateRoleInput) =>
+      runMutation(() => updateRoleApi(api, sessionTenantId, roleId, input).then(() => undefined), refreshRoles, 'Failed to update role.'),
+    [runMutation, api, sessionTenantId, refreshRoles]
+  );
 
-  const toggleStaffStatus = (id: string) => {
-    setAllStaff((prev) =>
-      prev.map((s) => (s.id === id ? { ...s, status: s.status === 'active' ? 'inactive' : 'active' } : s))
-    );
-  };
-
-  // Roles operations
-  const createRole = (data: Omit<ClientRole, 'id' | 'businessId' | 'staffCount' | 'createdAt'>) => {
-    const newRole: ClientRole = {
-      ...data,
-      id: `role-${Date.now()}`,
-      businessId: currentBusiness.id,
-      staffCount: 0,
-      createdAt: new Date().toISOString(),
-    };
-    setAllRoles((prev) => [...prev, newRole]);
-    return { success: true };
-  };
-
-  const updateRole = (id: string, updates: Partial<ClientRole>) => {
-    setAllRoles((prev) => prev.map((r) => (r.id === id ? { ...r, ...updates } : r)));
-  };
-
-  // Shift operations
-  const createShift = (data: Omit<ClientShift, 'id' | 'businessId' | 'createdAt'>) => {
-    const newShift: ClientShift = {
-      ...data,
-      id: `sh-${Date.now()}`,
-      businessId: currentBusiness.id,
-      createdAt: new Date().toISOString(),
-    };
-    setAllShifts((prev) => [...prev, newShift]);
-    return { success: true };
-  };
-
-  const updateShift = (id: string, updates: Partial<ClientShift>) => {
-    setAllShifts((prev) => prev.map((s) => (s.id === id ? { ...s, ...updates } : s)));
-  };
-
-  const deleteShift = (id: string) => {
-    setAllShifts((prev) => prev.filter((s) => s.id !== id));
-  };
-
-  const updateSettings = (updates: Partial<BusinessSettings>) => {
-    setSettings((prev) => ({
-      ...prev,
-      ...updates,
-    }));
-  };
+  const deleteRole = useCallback(
+    (roleId: string) =>
+      runMutation(() => deleteRoleApi(api, sessionTenantId, roleId), refreshRoles, 'Failed to delete role.'),
+    [runMutation, api, sessionTenantId, refreshRoles]
+  );
 
   const value: TenantContextValue = {
-    currentBusiness,
+    authStatus,
+    authError: auth.error ?? undefined,
+    businessId: sessionTenantId,
+    business,
     subscription,
     actor,
-    availableBusinesses: businesses,
     branches,
     departments,
-    staff,
+    departmentConfigs: [],
     roles,
-    shifts,
-    performance: MOCK_PERFORMANCE_GOLDEN_CRUST,
+    staff,
+    shifts: [],
     activity,
-    settings,
-    switchTenant,
-    updateBusinessProfile,
-    createBranch,
-    updateBranch,
-    toggleBranchStatus,
-    createDepartment,
+    settings: null,
+    resourceStates: {
+      branches: branchesState,
+      departments: departmentsState,
+      staff: staffState,
+      roles: rolesState,
+      subscription: subscriptionState,
+      activity: activityState,
+    },
+    refreshBranches,
+    refreshDepartments,
+    refreshStaff,
+    refreshRoles,
+    refreshSubscription,
+    refreshActivity,
+    refreshAll,
+    addBranch,
+    addDepartment,
     updateDepartment,
-    toggleDepartmentStatus,
-    deleteDepartment,
-    getDepartmentConfig,
-    saveDepartmentConfig,
-    createStaff,
+    addStaff,
     updateStaff,
-    toggleStaffStatus,
-    createRole,
+    updateStaffStatus,
+    deleteStaff,
+    addRole,
     updateRole,
-    createShift,
-    updateShift,
-    deleteShift,
-    updateSettings,
+    deleteRole,
   };
 
   return <TenantContext.Provider value={value}>{children}</TenantContext.Provider>;
 }
 
+/**
+ * @description Accesses the current authenticated Client Admin tenant context.
+ * @returns {TenantContextValue} Tenant context value.
+ * @throws {Error} When called outside `<TenantProvider>`.
+ */
 export function useTenant(): TenantContextValue {
-  const context = useContext(TenantContext);
-  if (!context) {
+  const ctx = useContext(TenantContext);
+  if (!ctx) {
     throw new Error('useTenant must be used within a TenantProvider');
   }
-  return context;
+  return ctx;
 }

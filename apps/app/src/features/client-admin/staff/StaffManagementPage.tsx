@@ -1,29 +1,49 @@
 /**
- * @file Staff Management directory adopting Platform Admin table and filter patterns.
+ * @file Staff Management page backed by `/api/v1/staff`.
  */
 
 import React, { useState, useMemo, useEffect } from 'react';
-import { UserPlus, Edit2, Power } from 'lucide-react';
+import { Plus, Edit2, Power, Trash2, Users } from 'lucide-react';
 import { useTenant } from '../context/TenantContext';
 import type { ClientStaffMember } from '../types';
 import { SearchFilterBar } from '../components/SearchFilterBar';
 import { StatusBadge } from '../components/StatusBadge';
-import { StaffModal } from './components/StaffModal';
+import { ConfirmDialog } from '../components/ConfirmDialog';
+import { StaffModal, type StaffModalSubmitPayload } from './components/StaffModal';
+import { PermissionGate } from '../components/PermissionGate';
 import { CLIENT_PERMISSIONS, hasClientPermission } from '../permissions';
 import { AdminPageHeader } from '../../platform-admin/AdminPageHeader';
-import { EmptyState, Pagination } from '../../../components/shared';
+import { EmptyState, ErrorState, Pagination } from '../../../components/shared';
+import { SkeletonTable } from '../../../components/loading/Skeleton';
 import { usePagination, paginateArray } from '../../../hooks/usePagination';
 
+/**
+ * @description Renders tenant staff directory with add, access update, status toggle, removal, and pagination.
+ * @returns {React.ReactElement} Staff Management page.
+ */
 export function StaffManagementPage(): React.ReactElement {
-  const { staff, departments, subscription, actor, createStaff, updateStaff, toggleStaffStatus } = useTenant();
+  const {
+    staff,
+    subscription,
+    actor,
+    resourceStates,
+    refreshStaff,
+    addStaff,
+    updateStaff,
+    updateStaffStatus,
+    deleteStaff,
+  } = useTenant();
 
+  const canView = hasClientPermission(actor, CLIENT_PERMISSIONS.STAFF_VIEW);
   const canManage = hasClientPermission(actor, CLIENT_PERMISSIONS.STAFF_MANAGE);
 
   const [search, setSearch] = useState('');
-  const [deptFilter, setDeptFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingStaff, setEditingStaff] = useState<ClientStaffMember | null>(null);
+  const [confirmRemove, setConfirmRemove] = useState<ClientStaffMember | null>(null);
+  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
 
   const filteredStaff = useMemo(() => {
     return staff.filter((s) => {
@@ -31,15 +51,13 @@ export function StaffManagementPage(): React.ReactElement {
         const q = search.toLowerCase();
         const matchesName = s.fullName.toLowerCase().includes(q);
         const matchesEmail = s.email.toLowerCase().includes(q);
-        const matchesId = s.staffId.toLowerCase().includes(q);
         const matchesRole = s.roleName.toLowerCase().includes(q);
-        if (!matchesName && !matchesEmail && !matchesId && !matchesRole) return false;
+        if (!matchesName && !matchesEmail && !matchesRole) return false;
       }
-      if (deptFilter !== 'all' && s.departmentId !== deptFilter) return false;
       if (statusFilter !== 'all' && s.status !== statusFilter) return false;
       return true;
     });
-  }, [staff, search, deptFilter, statusFilter]);
+  }, [staff, search, statusFilter]);
 
   const pagination = usePagination({
     initialPage: 1,
@@ -47,255 +65,260 @@ export function StaffManagementPage(): React.ReactElement {
     totalRecords: filteredStaff.length,
   });
 
-  // Reset pagination when search, department or status filter changes
   useEffect(() => {
     pagination.resetPage();
-  }, [search, deptFilter, statusFilter]);
+  }, [search, statusFilter]);
 
   const paginatedStaff = useMemo(() => {
     return paginateArray(filteredStaff, pagination.currentPage, pagination.pageSize).data;
   }, [filteredStaff, pagination.currentPage, pagination.pageSize]);
 
-  const handleOpenCreate = () => {
-    setEditingStaff(null);
-    setIsModalOpen(true);
-  };
+  if (!canView) {
+    return <PermissionGate permission={CLIENT_PERMISSIONS.STAFF_VIEW} />;
+  }
 
-  const handleOpenEdit = (member: ClientStaffMember) => {
-    setEditingStaff(member);
-    setIsModalOpen(true);
-  };
+  const state = resourceStates.staff;
+  const maxStaffReached = subscription ? staff.length >= subscription.maxStaff : false;
+  const hasFilters = Boolean(search.trim()) || statusFilter !== 'all';
 
-  const handleSaveStaff = (data: Omit<ClientStaffMember, 'id' | 'businessId' | 'createdAt'>) => {
+  const handleSave = async (data: StaffModalSubmitPayload) => {
     if (editingStaff) {
-      updateStaff(editingStaff.id, data);
-      return { success: true };
+      const res = await updateStaff(editingStaff.id, {
+        roleKey: data.roleKey,
+        branchIds: data.branchIds,
+        departmentIds: data.departmentIds,
+      });
+      if (res.success) {
+        setFeedback({ type: 'success', message: `Updated access for ${editingStaff.fullName}.` });
+      }
+      return res;
     }
-    return createStaff(data);
+
+    const res = await addStaff(data);
+    if (res.success) {
+      setFeedback({ type: 'success', message: 'Staff membership added.' });
+    }
+    return res;
+  };
+
+  const handleToggleStatus = async (member: ClientStaffMember) => {
+    setBusyId(member.id);
+    setFeedback(null);
+    const nextStatus = member.status === 'active' ? 'INACTIVE' : 'ACTIVE';
+    const res = await updateStaffStatus(member.id, nextStatus);
+    setBusyId(null);
+    if (res.success) {
+      setFeedback({
+        type: 'success',
+        message: `${member.fullName} marked ${nextStatus.toLowerCase()}.`,
+      });
+    } else {
+      setFeedback({ type: 'error', message: res.error || 'Failed to update staff status.' });
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!confirmRemove) return;
+    setBusyId(confirmRemove.id);
+    const res = await deleteStaff(confirmRemove.id);
+    setBusyId(null);
+    setConfirmRemove(null);
+    if (res.success) {
+      setFeedback({ type: 'success', message: `Removed ${confirmRemove.fullName} from tenant.` });
+    } else {
+      setFeedback({ type: 'error', message: res.error || 'Failed to remove staff member.' });
+    }
   };
 
   return (
     <div className="space-y-6 font-sans">
-      {/* 1. Standardized Header */}
       <AdminPageHeader
-        title="Staff & Workforce"
-        description="Directory of registered bakery employees, assigned roles, and branch postings."
+        title="Staff Management"
+        description="Manage tenant staff memberships, role assignments, and branch/department scopes."
         action={
           canManage ? (
             <button
               type="button"
-              onClick={handleOpenCreate}
-              disabled={staff.length >= subscription.maxStaff}
+              onClick={() => {
+                setEditingStaff(null);
+                setFeedback(null);
+                setIsModalOpen(true);
+              }}
+              disabled={maxStaffReached || state.status === 'loading'}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-verdigris hover:bg-verdigris-lift text-flour text-sm font-semibold shadow-xs transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-verdigris disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              <UserPlus className="w-4 h-4" />
-              <span>Invite Staff</span>
+              <Plus className="w-4 h-4" />
+              <span>Add Staff</span>
             </button>
           ) : undefined
         }
       />
 
-      {/* 2. Filter Bar */}
+      {feedback && (
+        <div
+          role="status"
+          className={`px-4 py-3 rounded-2xl text-xs font-semibold border ${
+            feedback.type === 'success'
+              ? 'bg-[#EBF3E8] border-[#CBE2C4] text-[#3F7A2A]'
+              : 'bg-[#8C1D18]/10 border-[#8C1D18]/20 text-[#8C1D18]'
+          }`}
+        >
+          {feedback.message}
+        </div>
+      )}
+
       <SearchFilterBar
         search={search}
         onSearchChange={setSearch}
-        searchPlaceholder="Search staff by name, email, role, or ID..."
+        searchPlaceholder="Search staff by name, email, or role..."
         statusFilter={statusFilter}
         onStatusFilterChange={setStatusFilter}
-      >
-        <select
-          value={deptFilter}
-          onChange={(e) => setDeptFilter(e.target.value)}
-          aria-label="Filter by department"
-          className="px-3.5 py-2.5 bg-[#F6F3EA]/50 border border-[#D9D3C0] rounded-xl text-sm text-[#10201F] focus:outline-none focus:ring-2 focus:ring-[#0B5C63] focus:border-transparent transition-all cursor-pointer font-medium"
-        >
-          <option value="all">All Departments</option>
-          {departments.map((d) => (
-            <option key={d.id} value={d.id}>
-              {d.name}
-            </option>
-          ))}
-        </select>
-        <span className="text-xs text-oven-black/60 font-semibold px-2">
-          {staff.length} of {subscription.maxStaff} Accounts
-        </span>
-      </SearchFilterBar>
+        statusOptions={[
+          { label: 'All Statuses', value: 'all' },
+          { label: 'Active', value: 'active' },
+          { label: 'Inactive', value: 'inactive' },
+          { label: 'Suspended', value: 'suspended' },
+        ]}
+      />
 
-      {/* 3. Data Table matching Platform Admin BusinessTable */}
-      <div className="bg-white border border-[#D9D3C0] rounded-2xl shadow-xs overflow-hidden">
-        {filteredStaff.length === 0 ? (
+      <div className="bg-white rounded-2xl border border-rule shadow-2xs overflow-hidden">
+        {state.status === 'loading' ? (
+          <div className="p-4">
+            <SkeletonTable rows={5} columns={5} />
+          </div>
+        ) : state.status === 'forbidden' ? (
+          <div className="p-6">
+            <ErrorState
+              variant="unauthorized"
+              title="Staff Directory Restricted"
+              description={state.error || 'You lack permission to view staff memberships.'}
+            />
+          </div>
+        ) : state.status === 'error' || state.status === 'unauthorized' ? (
+          <div className="p-6">
+            <ErrorState
+              variant={state.status === 'unauthorized' ? 'unauthorized' : 'server'}
+              title="Failed to Load Staff"
+              description={state.error || 'Unable to retrieve staff memberships from the API.'}
+              onRetry={refreshStaff}
+            />
+          </div>
+        ) : filteredStaff.length === 0 ? (
           <EmptyState
-            variant="no-search-results"
-            title="No staff accounts found"
-            description="No employees match your search and filter criteria. Adjust your query or clear filters."
-            action={{
-              label: 'Reset Filters',
-              onClick: () => {
-                setSearch('');
-                setDeptFilter('all');
-                setStatusFilter('all');
-              },
-            }}
+            variant={hasFilters ? 'no-search-results' : 'no-data'}
+            icon={<Users className="w-6 h-6" />}
+            title={hasFilters ? 'No Matching Staff' : 'No Staff Members Found'}
+            description={
+              hasFilters
+                ? 'No staff memberships match your search or status filter.'
+                : 'Add staff memberships to assign operational roles across your branches and departments.'
+            }
+            action={
+              hasFilters
+                ? {
+                    label: 'Clear Filters',
+                    onClick: () => {
+                      setSearch('');
+                      setStatusFilter('all');
+                    },
+                  }
+                : canManage
+                  ? { label: 'Add Staff', onClick: () => setIsModalOpen(true) }
+                  : undefined
+            }
           />
         ) : (
           <>
-            {/* Mobile Cards */}
-            <div className="md:hidden divide-y divide-[#E5E0D0]">
-              {paginatedStaff.map((s) => (
-                <div key={`mobile-${s.id}`} className="p-4 space-y-3 text-xs">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-lg bg-verdigris text-flour font-bold flex items-center justify-center text-xs">
-                        {s.fullName.slice(0, 2).toUpperCase()}
-                      </div>
-                      <div>
-                        <h4 className="font-bold text-sm text-[#10201F]">{s.fullName}</h4>
-                        <span className="font-mono text-xs text-[#10201F]/60">{s.staffId}</span>
-                      </div>
-                    </div>
-                    <StatusBadge status={s.status} />
-                  </div>
-
-                  <div className="space-y-1 text-xs text-[#10201F]/70 border-t border-[#E5E0D0] pt-2">
-                    <div className="flex justify-between">
-                      <span>Department:</span>
-                      <strong className="text-oven-black">{s.departmentName}</strong>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Role:</span>
-                      <span className="font-semibold text-verdigris">{s.roleName}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Branch:</span>
-                      <span>{s.branchName || 'All Branches'}</span>
-                    </div>
-                  </div>
-
-                  {canManage && (
-                    <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E5E0D0]">
-                      <button
-                        type="button"
-                        onClick={() => handleOpenEdit(s)}
-                        className="px-3 py-1 rounded-lg text-xs font-semibold text-verdigris hover:bg-[#F6F3EA] cursor-pointer"
-                      >
-                        Edit
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => toggleStaffStatus(s.id)}
-                        className="px-3 py-1 rounded-lg text-xs font-semibold text-[#10201F]/70 hover:bg-[#F6F3EA] cursor-pointer"
-                      >
-                        {s.status === 'active' ? 'Deactivate' : 'Activate'}
-                      </button>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-
-            {/* Desktop Table */}
-            <div className="hidden md:block overflow-x-auto">
+            <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-[#D9D3C0] bg-[#F6F3EA]/60 text-xs font-bold text-[#10201F]/80 uppercase tracking-wider">
-                    <th scope="col" className="py-3.5 px-4 sm:px-6">Staff Member</th>
-                    <th scope="col" className="py-3.5 px-4">Department</th>
-                    <th scope="col" className="py-3.5 px-4">Role</th>
-                    <th scope="col" className="py-3.5 px-4">Branch Location</th>
-                    <th scope="col" className="py-3.5 px-4">Status</th>
-                    <th scope="col" className="py-3.5 px-4 sm:px-6 text-right">Actions</th>
+                  <tr className="border-b border-[#E5E0D0] bg-[#F6F3EA]/50 text-xs font-bold uppercase tracking-wider text-[#10201F]/60">
+                    <th className="py-3.5 px-5">Staff Member</th>
+                    <th className="py-3.5 px-5">Role</th>
+                    <th className="py-3.5 px-5">Status</th>
+                    {canManage && <th className="py-3.5 px-5 text-right">Actions</th>}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E5E0D0] text-sm">
-                  {paginatedStaff.map((s) => (
-                    <tr key={s.id} className="hover:bg-[#F9F7F1]/60 transition-colors group">
-                      <td className="py-3.5 px-4 sm:px-6">
-                        <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-xl bg-verdigris text-flour flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
-                            {s.fullName.slice(0, 2).toUpperCase()}
-                          </div>
-                          <div>
-                            <div className="font-bold text-[#10201F] text-sm">{s.fullName}</div>
-                            <div className="flex items-center gap-2 text-xs text-[#10201F]/60">
-                              <code className="font-mono text-[11px] font-bold text-copper">{s.staffId}</code>
-                              <span>•</span>
-                              <span>{s.email}</span>
-                            </div>
-                          </div>
-                        </div>
+                  {paginatedStaff.map((member) => (
+                    <tr key={member.id} className="hover:bg-[#F6F3EA]/40 transition-colors">
+                      <td className="py-4 px-5">
+                        <div className="font-semibold text-[#10201F]">{member.fullName}</div>
+                        <div className="text-xs text-[#10201F]/60">{member.email || member.staffId}</div>
                       </td>
-
-                      <td className="py-3.5 px-4 text-xs font-semibold text-[#10201F]">
-                        {s.departmentName}
+                      <td className="py-4 px-5 text-xs font-semibold text-[#0B5C63]">{member.roleName}</td>
+                      <td className="py-4 px-5">
+                        <StatusBadge status={member.status} />
                       </td>
-
-                      <td className="py-3.5 px-4">
-                        <span className="px-2.5 py-0.5 rounded-full bg-verdigris/10 text-verdigris text-xs font-bold border border-verdigris/20">
-                          {s.roleName}
-                        </span>
-                      </td>
-
-                      <td className="py-3.5 px-4 text-xs text-[#10201F]/70">
-                        {s.branchName || 'All Branches'}
-                      </td>
-
-                      <td className="py-3.5 px-4">
-                        <StatusBadge status={s.status} />
-                      </td>
-
-                      <td className="py-3.5 px-4 sm:px-6 text-right">
-                        {canManage && (
+                      {canManage && (
+                        <td className="py-4 px-5 text-right">
                           <div className="inline-flex items-center gap-1.5">
                             <button
                               type="button"
-                              onClick={() => handleOpenEdit(s)}
-                              className="p-1.5 rounded-lg text-oven-black/60 hover:text-verdigris hover:bg-flour transition-colors"
-                              title="Edit staff account"
+                              onClick={() => {
+                                setEditingStaff(member);
+                                setFeedback(null);
+                                setIsModalOpen(true);
+                              }}
+                              aria-label={`Edit ${member.fullName}`}
+                              className="p-2 rounded-xl text-[#10201F]/70 hover:text-[#0B5C63] hover:bg-[#0B5C63]/10 transition-colors cursor-pointer"
                             >
                               <Edit2 className="w-4 h-4" />
                             </button>
                             <button
                               type="button"
-                              onClick={() => toggleStaffStatus(s.id)}
-                              className={`p-1.5 rounded-lg transition-colors ${
-                                s.status === 'active'
-                                  ? 'text-status-open hover:bg-amber-50'
-                                  : 'text-status-balanced hover:bg-emerald-50'
-                              }`}
-                              title={s.status === 'active' ? 'Deactivate staff account' : 'Activate staff account'}
+                              onClick={() => handleToggleStatus(member)}
+                              disabled={busyId === member.id}
+                              aria-label={`Toggle status for ${member.fullName}`}
+                              className="p-2 rounded-xl text-[#10201F]/70 hover:text-[#A9501A] hover:bg-[#A9501A]/10 transition-colors cursor-pointer disabled:opacity-50"
                             >
                               <Power className="w-4 h-4" />
                             </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmRemove(member)}
+                              disabled={busyId === member.id}
+                              aria-label={`Remove ${member.fullName}`}
+                              className="p-2 rounded-xl text-[#10201F]/70 hover:text-[#8C1D18] hover:bg-[#8C1D18]/10 transition-colors cursor-pointer disabled:opacity-50"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
                           </div>
-                        )}
-                      </td>
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
+
+            <Pagination
+              currentPage={pagination.currentPage}
+              totalPages={pagination.totalPages}
+              pageSize={pagination.pageSize}
+              totalRecords={pagination.totalRecords}
+              onPageChange={pagination.setPage}
+              onPageSizeChange={pagination.setPageSize}
+            />
           </>
         )}
       </div>
 
-      {/* 4. Standardized Pagination */}
-      {filteredStaff.length > 0 && (
-        <Pagination
-          currentPage={pagination.currentPage}
-          pageSize={pagination.pageSize}
-          totalRecords={filteredStaff.length}
-          totalPages={pagination.totalPages}
-          onPageChange={pagination.setPage}
-          onPageSizeChange={pagination.setPageSize}
-        />
-      )}
-
-      {/* Staff Modal */}
       <StaffModal
         isOpen={isModalOpen}
         staffMember={editingStaff}
         onClose={() => setIsModalOpen(false)}
-        onSave={handleSaveStaff}
+        onSave={handleSave}
+      />
+
+      <ConfirmDialog
+        isOpen={Boolean(confirmRemove)}
+        title="Remove Staff Membership"
+        message={`Are you sure you want to remove ${confirmRemove?.fullName ?? 'this staff member'} from the tenant?`}
+        confirmLabel="Remove"
+        variant="danger"
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setConfirmRemove(null)}
       />
     </div>
   );
