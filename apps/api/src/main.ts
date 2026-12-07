@@ -1,4 +1,8 @@
+import { setDefaultAutoSelectFamily } from 'node:net';
 import { NestFactory } from '@nestjs/core';
+
+// Disable Happy Eyeballs auto-select-family so Node fetch/Resend does not stall on dual-stack/IPv6 routes.
+setDefaultAutoSelectFamily(false);
 import { ConfigService } from '@nestjs/config';
 import { configureApp } from './app.config.js';
 import { AppModule } from './app.module.js';

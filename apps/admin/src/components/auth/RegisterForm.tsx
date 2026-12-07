@@ -9,16 +9,11 @@ import { Building2, User, Mail, Lock, Eye, EyeOff, CheckCircle2, AlertCircle } f
 import { validateRegisterForm } from '../../utils/validation';
 import type { RegisterFormValues } from '../../types';
 
-export interface RegisterFormProps {
-  selectedPlan: string;
-}
-
 /**
  * @description Form component handling new bakery account inputs and validation.
- * @param {RegisterFormProps} props - Plan context.
  * @returns {React.ReactElement} Form element.
  */
-export function RegisterForm({ selectedPlan }: RegisterFormProps): React.ReactElement {
+export function RegisterForm(): React.ReactElement {
   const auth = useAuth();
   const navigate = useNavigate();
   const [pending, setPending] = useState(false);
@@ -64,7 +59,7 @@ export function RegisterForm({ selectedPlan }: RegisterFormProps): React.ReactEl
     if (pending) return;
     setPending(true);
     try {
-      await requireAuthClient(auth.client).register(values, selectedPlan);
+      await requireAuthClient(auth.client).register(values);
       await auth.refresh();
       navigate('/workspace', { state: { businessName: values.businessName } });
       setValues((current) => ({ ...current, password: '', confirmPassword: '' }));

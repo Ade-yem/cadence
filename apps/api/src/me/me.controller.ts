@@ -18,6 +18,7 @@ import {
   ROLE_CEILINGS,
   VALID_PERMISSIONS,
 } from '../access-control/permissions.js';
+import { resolveTenantLogoUrl } from '../tenants/tenant-branding.js';
 
 /**
  * Controller exposing identity and active operational context discovery.
@@ -42,7 +43,7 @@ export class MeController {
   @ApiOperation({
     summary: 'Discover authenticated identity and scopes',
     description:
-      'Resolves the authenticated user, active tenant memberships, roles, and effective permissions without leaking sensitive secrets.',
+      'Resolves the authenticated user, active tenant memberships, roles, effective permissions, and the active tenant display name and logo URL without leaking sensitive secrets.',
   })
   @ApiOkResponse({
     description: 'Identity and scopes summary successfully resolved.',
@@ -65,7 +66,20 @@ export class MeController {
     const primaryMembership = activeMemberships[0];
 
     let permissions: string[] = [];
+    let tenantName = '';
+    let tenantLogoUrl: string | null = null;
     if (primaryMembership) {
+      const [tenant] = await this.db
+        .select({
+          name: schema.tenants.name,
+          settings: schema.tenants.settings,
+        })
+        .from(schema.tenants)
+        .where(eq(schema.tenants.id, primaryMembership.tenantId))
+        .limit(1);
+      tenantName = tenant?.name ?? '';
+      tenantLogoUrl = resolveTenantLogoUrl(tenant?.settings);
+
       const ceiling = ROLE_CEILINGS[primaryMembership.roleKey] || new Set();
       const basePerms =
         DEFAULT_ROLE_PERMISSIONS[primaryMembership.roleKey] || [];
@@ -92,6 +106,8 @@ export class MeController {
             membershipId: primaryMembership.id,
             role: primaryMembership.roleKey,
             permissions,
+            tenantName,
+            tenantLogoUrl,
           }
         : null,
     };

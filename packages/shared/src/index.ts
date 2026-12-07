@@ -92,19 +92,79 @@ export interface ApiResponse<T> {
   success: boolean;
 }
 
+// Operational Department Types
+export const DEPARTMENT_TYPES = [
+  'RECEPTION',
+  'PRODUCTION',
+  'DISPATCH',
+  'STORE',
+] as const;
+
+export type DepartmentType = (typeof DEPARTMENT_TYPES)[number];
+
+// Unified Permission Keys (Foundation + v1 Operational)
+export const PERMISSION_KEYS = {
+  TENANT_READ: 'tenant:read',
+  TENANT_UPDATE: 'tenant:update',
+  BRANCHES_READ: 'branches:read',
+  BRANCHES_MANAGE: 'branches:manage',
+  DEPARTMENTS_READ: 'departments:read',
+  DEPARTMENTS_MANAGE: 'departments:manage',
+  STAFF_READ: 'staff:read',
+  STAFF_MANAGE: 'staff:manage',
+  ROLES_READ: 'roles:read',
+  ROLES_MANAGE: 'roles:manage',
+  ITEMS_READ: 'items:read',
+  ITEMS_MANAGE: 'items:manage',
+  ITEMS_PRICE_READ: 'items:price:read',
+  SUPPLIERS_READ: 'suppliers:read',
+  SUPPLIERS_MANAGE: 'suppliers:manage',
+  CUSTOMERS_READ: 'customers:read',
+  CUSTOMERS_MANAGE: 'customers:manage',
+  CUSTOMERS_CONTACT_READ: 'customers:contact:read',
+  AUDIT_READ: 'audit:read',
+  SUBSCRIPTION_READ: 'subscription:read',
+  SUBSCRIPTION_MANAGE: 'subscription:manage',
+  // Procurement / Store
+  PROCUREMENT_READ: 'procurement:read',
+  PROCUREMENT_CREATE: 'procurement:create',
+  INVENTORY_RAW_READ: 'inventory:raw:read',
+  // Production
+  PRODUCTION_READ: 'production:read',
+  PRODUCTION_CREATE: 'production:create',
+  // Transfers / Dispatch
+  TRANSFER_CREATE: 'transfer:create',
+  TRANSFER_ACCEPT: 'transfer:accept',
+  FULFILLMENT_READ: 'fulfillment:read',
+  FULFILLMENT_COMPLETE: 'fulfillment:complete',
+  // Orders / Payments / Reception
+  ORDERS_READ: 'orders:read',
+  ORDERS_CREATE: 'orders:create',
+  PAYMENTS_CREATE: 'payments:create',
+  EXPENSES_CREATE: 'expenses:create',
+  // Shifts & Reconciliation
+  SHIFTS_READ: 'shifts:read',
+  SHIFTS_OPEN: 'shifts:open',
+  SHIFTS_SEAL: 'shifts:seal',
+  RECONCILIATION_READ: 'reconciliation:read',
+} as const;
+
+export type PermissionKey =
+  (typeof PERMISSION_KEYS)[keyof typeof PERMISSION_KEYS];
+
 // Dynamic Departments & Roles DTOs
 export interface CreateDepartmentDto {
   branchId: string;
   name: string;
   code: string;
-  type?: string;
+  type: DepartmentType;
   description?: string;
 }
 
 export interface UpdateDepartmentDto {
   name?: string;
   code?: string;
-  type?: string;
+  type?: DepartmentType;
   description?: string;
   status?: 'ACTIVE' | 'INACTIVE';
 }
@@ -115,7 +175,7 @@ export interface DepartmentDto {
   branchId: string;
   name: string;
   code: string;
-  type: string;
+  type: DepartmentType;
   description: string | null;
   status: 'ACTIVE' | 'INACTIVE';
   createdAt: Date | string;

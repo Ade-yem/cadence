@@ -53,6 +53,10 @@ export interface Identity {
     membershipId: string;
     role: string;
     permissions: string[];
+    /** Business display name; null when the API does not provide it. */
+    tenantName: string | null;
+    /** Server-validated https logo URL; null when none is configured. */
+    tenantLogoUrl: string | null;
   } | null;
 }
 export function parseIdentity(value: unknown): Identity {
@@ -73,6 +77,8 @@ export function parseIdentity(value: unknown): Identity {
         membershipId: text(c.membershipId),
         role: text(c.role),
         permissions: strings(c.permissions),
+        tenantName: optionalText(c.tenantName),
+        tenantLogoUrl: optionalText(c.tenantLogoUrl),
       }
     : null;
   if (

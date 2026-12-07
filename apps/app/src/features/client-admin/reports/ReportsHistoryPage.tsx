@@ -5,6 +5,9 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { FileBarChart, Activity } from 'lucide-react';
 import { useTenant } from '../context/TenantContext';
+import { getBusinessDisplayName } from '../business-identity';
+import { describeActivity, formatRelativeTime } from '../overview/activity-copy';
+import { getActivityIcon } from '../overview/activity-icons';
 import { SearchFilterBar } from '../components/SearchFilterBar';
 import { PermissionGate } from '../components/PermissionGate';
 import { CLIENT_PERMISSIONS, hasClientPermission } from '../permissions';
@@ -18,7 +21,9 @@ import { usePagination, paginateArray } from '../../../hooks/usePagination';
  * @returns {React.ReactElement} Reports & History page.
  */
 export function ReportsHistoryPage(): React.ReactElement {
-  const { activity, actor, resourceStates, refreshActivity } = useTenant();
+  const { activity, actor, business, resourceStates, refreshActivity } = useTenant();
+  const businessName = getBusinessDisplayName(business);
+  const [now] = useState(() => new Date());
 
   const canView = hasClientPermission(actor, CLIENT_PERMISSIONS.REPORTS_VIEW);
 
@@ -26,19 +31,23 @@ export function ReportsHistoryPage(): React.ReactElement {
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState('all');
 
+  const describedLogs = useMemo(
+    () => activity.map((log) => ({ log, ...describeActivity(log, { businessName }) })),
+    [activity, businessName]
+  );
+
   const filteredLogs = useMemo(() => {
-    return activity.filter((log) => {
+    return describedLogs.filter(({ log, sentence, category }) => {
       if (search.trim()) {
         const q = search.toLowerCase();
-        const matchesTitle = log.title.toLowerCase().includes(q);
-        const matchesDesc = log.description.toLowerCase().includes(q);
-        const matchesActor = log.actorName.toLowerCase().includes(q);
-        if (!matchesTitle && !matchesDesc && !matchesActor) return false;
+        const matchesSentence = sentence.toLowerCase().includes(q);
+        const matchesActor = (log.actorName ?? '').toLowerCase().includes(q);
+        if (!matchesSentence && !matchesActor) return false;
       }
-      if (typeFilter !== 'all' && log.type !== typeFilter) return false;
+      if (typeFilter !== 'all' && category !== typeFilter) return false;
       return true;
     });
-  }, [activity, search, typeFilter]);
+  }, [describedLogs, search, typeFilter]);
 
   const pagination = usePagination({
     initialPage: 1,
@@ -65,7 +74,7 @@ export function ReportsHistoryPage(): React.ReactElement {
     <div className="space-y-6 font-sans">
       <AdminPageHeader
         title="Reports & Audit History"
-        description="Inspect tenant audit events and operational history."
+        description="See what has changed across your business and who made each change."
       />
 
       <div className="flex items-center gap-2 border-b border-[#E5E0D0]">
@@ -107,23 +116,24 @@ export function ReportsHistoryPage(): React.ReactElement {
           <SearchFilterBar
             search={search}
             onSearchChange={setSearch}
-            searchPlaceholder="Search audit events by action, description, or actor..."
+            searchPlaceholder="Search activity or people..."
             statusFilter={typeFilter}
             onStatusFilterChange={setTypeFilter}
             statusOptions={[
-              { label: 'All Events', value: 'all' },
-              { label: 'Branches', value: 'branch' },
-              { label: 'Departments', value: 'department' },
-              { label: 'Staff', value: 'staff' },
-              { label: 'Roles', value: 'role' },
-              { label: 'Operations', value: 'operation' },
+              { label: 'All activity', value: 'all' },
+              { label: 'Business', value: 'business' },
+              { label: 'Roles & access', value: 'roles' },
+              { label: 'Products', value: 'catalog' },
+              { label: 'Customers & suppliers', value: 'people' },
+              { label: 'Billing', value: 'billing' },
+              { label: 'Other', value: 'general' },
             ]}
           />
 
           <div className="bg-white rounded-2xl border border-rule shadow-2xs overflow-hidden">
             {state.status === 'loading' ? (
               <div className="p-4">
-                <SkeletonTable rows={5} columns={4} />
+                <SkeletonTable rows={5} columns={3} />
               </div>
             ) : state.status === 'forbidden' ? (
               <div className="p-6">
@@ -150,7 +160,7 @@ export function ReportsHistoryPage(): React.ReactElement {
                 description={
                   hasFilters
                     ? 'No audit events match your current search or filter.'
-                    : 'Tenant audit events will appear here as administrative actions occur.'
+                    : 'Changes to your business will appear here as they happen.'
                 }
                 action={
                   hasFilters
@@ -170,23 +180,35 @@ export function ReportsHistoryPage(): React.ReactElement {
                   <table className="w-full text-left border-collapse">
                     <thead>
                       <tr className="border-b border-[#E5E0D0] bg-[#F6F3EA]/50 text-xs font-bold uppercase tracking-wider text-[#10201F]/60">
-                        <th className="py-3.5 px-5">Event</th>
-                        <th className="py-3.5 px-5">Details</th>
-                        <th className="py-3.5 px-5">Actor</th>
-                        <th className="py-3.5 px-5">Timestamp</th>
+                        <th className="py-3.5 px-5">What happened</th>
+                        <th className="py-3.5 px-5">By</th>
+                        <th className="py-3.5 px-5">When</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#E5E0D0] text-sm">
-                      {paginatedLogs.map((log) => (
-                        <tr key={log.id} className="hover:bg-[#F6F3EA]/40 transition-colors">
-                          <td className="py-4 px-5 font-semibold text-[#10201F]">{log.title}</td>
-                          <td className="py-4 px-5 text-xs text-[#10201F]/70">{log.description}</td>
-                          <td className="py-4 px-5 text-xs font-medium text-[#0B5C63]">{log.actorName}</td>
-                          <td className="py-4 px-5 text-xs text-[#10201F]/60 font-mono">
-                            {log.timestamp}
-                          </td>
-                        </tr>
-                      ))}
+                      {paginatedLogs.map(({ log, sentence, category }) => {
+                        const time = formatRelativeTime(log.timestamp, now);
+                        return (
+                          <tr key={log.id} className="hover:bg-[#F6F3EA]/40 transition-colors">
+                            <td className="py-4 px-5 text-[#10201F]">
+                              <div className="flex items-center gap-3">
+                                <span className="p-1.5 rounded-lg bg-[#F6F3EA] border border-[#D9D3C0] shrink-0" aria-hidden="true">
+                                  {getActivityIcon(category)}
+                                </span>
+                                <span className="font-medium">{sentence}</span>
+                              </div>
+                            </td>
+                            <td className="py-4 px-5 text-xs font-medium text-[#0B5C63]">
+                              {log.actorName ?? '—'}
+                            </td>
+                            <td className="py-4 px-5 text-xs text-[#10201F]/60 whitespace-nowrap">
+                              <time dateTime={log.timestamp} title={time.full || undefined}>
+                                {time.label}
+                              </time>
+                            </td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>

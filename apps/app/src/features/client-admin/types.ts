@@ -2,7 +2,7 @@
  * @file Type definitions and contracts for the Cadence Client Admin Dashboard.
  */
 
-import type { SubscriptionTier } from '@repo/shared';
+import type { DepartmentType, SubscriptionTier } from '@repo/shared';
 
 /**
  * Operational modules available across the Cadence platform.
@@ -76,6 +76,7 @@ export interface ClientDepartment {
   businessId: string;
   branchId?: string;
   code?: string;
+  type?: DepartmentType;
   name: string;
   description: string;
   managerName?: string;
@@ -203,17 +204,19 @@ export interface BusinessPerformanceOverview {
 }
 
 /**
- * Business activity audit record.
+ * Business activity audit record parsed from the safe `/api/v1/audit-events` DTO.
+ * `action` and `subjectType` drive plain-language copy and are never rendered raw.
  */
 export interface BusinessActivityRecord {
   id: string;
   businessId: string;
-  type: 'order' | 'sale' | 'production' | 'shift' | 'staff' | 'config';
-  title: string;
-  description: string;
-  actorId: string;
-  actorName: string;
-  departmentName?: string;
+  action: string;
+  subjectType: string;
+  /** Allowlisted, human-readable context (names, codes, counts). */
+  summary: Record<string, string | number>;
+  /** Same-tenant member display name; null for system or provider events. */
+  actorName: string | null;
+  /** ISO-8601 timestamp. */
   timestamp: string;
 }
 

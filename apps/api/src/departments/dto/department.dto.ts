@@ -6,6 +6,7 @@ import {
   IsUUID,
   IsIn,
 } from 'class-validator';
+import { DEPARTMENT_TYPES, type DepartmentType } from '@repo/shared';
 
 export class CreateDepartmentDto {
   @ApiProperty({
@@ -35,13 +36,12 @@ export class CreateDepartmentDto {
 
   @ApiProperty({
     description: 'Department functional classification type',
+    enum: DEPARTMENT_TYPES,
     example: 'PRODUCTION',
-    required: false,
-    default: 'CUSTOM',
   })
-  @IsString()
-  @IsOptional()
-  type?: string;
+  @IsIn(DEPARTMENT_TYPES)
+  @IsNotEmpty()
+  type!: DepartmentType;
 
   @ApiProperty({
     description:
@@ -75,12 +75,13 @@ export class UpdateDepartmentDto {
 
   @ApiProperty({
     description: 'Updated functional classification type',
+    enum: DEPARTMENT_TYPES,
     example: 'STORE',
     required: false,
   })
-  @IsString()
+  @IsIn(DEPARTMENT_TYPES)
   @IsOptional()
-  type?: string;
+  type?: DepartmentType;
 
   @ApiProperty({
     description: 'Updated department description',

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, Navigate } from 'react-router';
-import { useAuth, type StaffSession } from '../integration/auth';
+import { PERMISSION_KEYS, type DepartmentType } from '@repo/shared';
+import { useAuth, type Department, type StaffSession } from '../integration/auth';
 import { StaffShell } from '../staff-workspace/StaffShell';
 import { StaffHeading } from '../staff-workspace/StaffPages';
 import { SuppliersPage } from '../staff-workspace/procurement/SuppliersPage';
@@ -10,10 +11,26 @@ import { type ApiClient } from './http';
 import { CustomerDirectory, CatalogueDirectory } from './ReferenceDirectories';
 import './api.css';
 
+function resolveDepartmentType(
+  departmentType: DepartmentType | undefined,
+  legacyDepartment: Department
+): DepartmentType {
+  if (departmentType) return departmentType;
+  const fallback: Record<Department, DepartmentType> = {
+    production: 'PRODUCTION',
+    reception: 'RECEPTION',
+    disbursement: 'DISPATCH',
+    procurement: 'STORE',
+  };
+  return fallback[legacyDepartment];
+}
+
 export function LiveWorkspace({ api, session }: { api: ApiClient; session: StaffSession }) {
   const auth = useAuth(),
     { pathname } = useLocation(),
-    base = `/workspace/${session.department}`;
+    departmentId = session.departmentId ?? session.department,
+    departmentType = resolveDepartmentType(session.departmentType, session.department),
+    base = `/workspace/${departmentId}`;
   const page = pathname.slice(base.length).replace(/\/$/, '');
   const [loaded, setLoaded] = useState<{ data: ReferenceData | null; error: string }>({
     data: null,
@@ -55,32 +72,33 @@ export function LiveWorkspace({ api, session }: { api: ApiClient; session: Staff
       </section>
     );
   const can = (permission: string) => session.permissions.includes(permission);
-  const labels = {
-    production: 'Production',
-    reception: 'Reception',
-    disbursement: 'Disbursement',
-    procurement: 'Procurement',
+  const labels: Record<DepartmentType, string> = {
+    PRODUCTION: 'Production',
+    RECEPTION: 'Reception',
+    DISPATCH: 'Dispatch',
+    STORE: 'Store',
   };
+  const departmentLabel = session.departmentName ?? labels[departmentType];
   const links = (
     [
       { path: base, label: 'Overview' },
       {
         path: `${base}/catalogue`,
         label:
-          session.department === 'production' || session.department === 'procurement'
+          departmentType === 'PRODUCTION' || departmentType === 'STORE'
             ? 'Material catalogue'
             : 'Product catalogue',
-        permission: 'items:read',
+        permission: PERMISSION_KEYS.ITEMS_READ,
       },
-      ...(session.department === 'procurement'
+      ...(departmentType === 'STORE'
         ? [
-          { path: `${base}/suppliers`, label: 'Suppliers', permission: 'suppliers:read' },
+          { path: `${base}/suppliers`, label: 'Suppliers', permission: PERMISSION_KEYS.SUPPLIERS_READ },
           { path: `${base}/purchase-orders`, label: 'Purchase orders' },
           { path: `${base}/records`, label: 'Receiving ledger' },
         ]
-        : session.department === 'reception'
+        : departmentType === 'RECEPTION'
           ? [
-            { path: `${base}/customers`, label: 'Customers', permission: 'customers:read' },
+            { path: `${base}/customers`, label: 'Customers', permission: PERMISSION_KEYS.CUSTOMERS_READ },
             { path: `${base}/records`, label: 'Orders & payments' },
           ]
           : [{ path: `${base}/records`, label: 'Department records' }]),
@@ -105,7 +123,7 @@ export function LiveWorkspace({ api, session }: { api: ApiClient; session: Staff
               ['Email', session.email],
               ['Role', session.role],
               ['Branch', session.branchName],
-              ['Department', session.departmentName ?? labels[session.department]],
+              ['Department', departmentLabel],
             ].map(([label, value]) => (
               <div key={label}>
                 <dt>{label}</dt>
@@ -161,9 +179,9 @@ export function LiveWorkspace({ api, session }: { api: ApiClient; session: Staff
       />
     );
   else if (
-    (page === '/suppliers' && (session.department !== 'procurement' || !can('suppliers:read'))) ||
-    (page === '/customers' && (session.department !== 'reception' || !can('customers:read'))) ||
-    (page === '/catalogue' && !can('items:read'))
+    (page === '/suppliers' && (departmentType !== 'STORE' || !can(PERMISSION_KEYS.SUPPLIERS_READ))) ||
+    (page === '/customers' && (departmentType !== 'RECEPTION' || !can(PERMISSION_KEYS.CUSTOMERS_READ))) ||
+    (page === '/catalogue' && !can(PERMISSION_KEYS.ITEMS_READ))
   )
     content = (
       <StaffHeading
@@ -207,7 +225,7 @@ export function LiveWorkspace({ api, session }: { api: ApiClient; session: Staff
       <>
         <StaffHeading
           title={`Welcome, ${session.displayName}.`}
-          description={`${session.departmentName ?? labels[session.department]} · ${session.branchName}`}
+          description={`${departmentLabel} · ${session.branchName}`}
         />
         <section className="sw-stats">
           {[
@@ -256,7 +274,7 @@ export function LiveWorkspace({ api, session }: { api: ApiClient; session: Staff
           phone: s.contactPhone ?? '',
           email: s.contactEmail ?? '',
         }))}
-        onOpenAddSupplier={can('suppliers:manage') ? () => setDialog('supplier') : undefined}
+        onOpenAddSupplier={can(PERMISSION_KEYS.SUPPLIERS_MANAGE) ? () => setDialog('supplier') : undefined}
       />
     );
   else if (page === '/customers')
@@ -279,7 +297,7 @@ export function LiveWorkspace({ api, session }: { api: ApiClient; session: Staff
   return (
     <StaffShell
       base={base}
-      department={labels[session.department]}
+      department={departmentLabel}
       navigationLinks={links}
       dialog={
         dialog ? (

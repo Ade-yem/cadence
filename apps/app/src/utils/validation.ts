@@ -54,7 +54,52 @@ export function validateRequired(value: string, fieldName: string): FieldValidat
 }
 
 /**
- * @description Validates password strength (minimum 8 characters).
+ * Represents a single password strength requirement and whether it is satisfied.
+ */
+export interface PasswordRequirement {
+  key: 'minLength' | 'uppercase' | 'lowercase' | 'number' | 'special';
+  label: string;
+  met: boolean;
+}
+
+/**
+ * Evaluates all password strength requirements for live helper feedback.
+ *
+ * @param {string} password - Candidate password string.
+ * @returns {PasswordRequirement[]} Ordered list of requirements with `met` status.
+ */
+export function getPasswordRequirements(password: string): PasswordRequirement[] {
+  return [
+    {
+      key: 'minLength',
+      label: 'At least 8 characters',
+      met: password.length >= 8,
+    },
+    {
+      key: 'uppercase',
+      label: 'At least one uppercase letter (A-Z)',
+      met: /[A-Z]/.test(password),
+    },
+    {
+      key: 'lowercase',
+      label: 'At least one lowercase letter (a-z)',
+      met: /[a-z]/.test(password),
+    },
+    {
+      key: 'number',
+      label: 'At least one number (0-9)',
+      met: /\d/.test(password),
+    },
+    {
+      key: 'special',
+      label: 'At least one special character (!@#$%^&*...)',
+      met: /[^A-Za-z0-9]/.test(password),
+    },
+  ];
+}
+
+/**
+ * @description Validates password strength against all required complexity rules.
  * @param {string} password - The password string to validate.
  * @returns {FieldValidationResult} Object indicating validity and optional error message.
  */
@@ -62,8 +107,12 @@ export function validatePassword(password: string): FieldValidationResult {
   if (!password) {
     return { isValid: false, error: 'Password is required' };
   }
-  if (password.length < 8) {
-    return { isValid: false, error: 'Password must be at least 8 characters long' };
+  const unmet = getPasswordRequirements(password).filter((req) => !req.met);
+  if (unmet.length > 0) {
+    return {
+      isValid: false,
+      error: `Password must include: ${unmet.map((req) => req.label.toLowerCase()).join(', ')}`,
+    };
   }
   return { isValid: true };
 }

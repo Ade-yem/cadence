@@ -1,6 +1,8 @@
 import { createContext, useContext } from 'react';
+import type { DepartmentType } from '@repo/shared';
 import type { RegisterFormValues } from '../../types';
 
+/** @deprecated Transitional slug derived from departmentType; do not use for identity/routing. */
 export type Department = 'production' | 'reception' | 'disbursement' | 'procurement';
 export interface StaffSession {
   userId: string;
@@ -9,6 +11,8 @@ export interface StaffSession {
   role: string;
   tenantId: string;
   tenantName: string | null;
+  /** Server-validated https logo URL for the active business; absent or null when none. */
+  tenantLogoUrl?: string | null;
   branchId: string;
   branchName: string;
   department: Department;
@@ -17,6 +21,7 @@ export interface StaffSession {
   subscriptionStatus: 'ACTIVE' | 'PAST_DUE' | 'EXPIRED' | 'UNKNOWN';
   departmentId?: string;
   departmentName?: string;
+  departmentType?: DepartmentType;
   enabledModules: string[];
   planModules: string[];
   permissions: string[];
@@ -26,7 +31,7 @@ export type AuthenticatedSession = StaffSession | AccountSession;
 export interface WorkspaceChoice {
   branchId: string;
   branchName: string;
-  departments: { id: string; name: string; department: Department }[];
+  departments: { id: string; name: string; department: Department; type?: DepartmentType }[];
 }
 /** Implement with the team's authenticated transport; never persist a session token here. */
 export interface AuthClient {
@@ -37,9 +42,23 @@ export interface AuthClient {
   workspaces?(): Promise<WorkspaceChoice[]>;
   selectWorkspace?(branchId: string, departmentId: string): Promise<StaffSession>;
   onboardBusiness?(name: string): Promise<AuthenticatedSession>;
+  checkBusinessNameAvailable?(name: string): Promise<boolean>;
   signOut(): Promise<void>;
-  register(values: RegisterFormValues, plan: string): Promise<void>;
+  register(values: RegisterFormValues): Promise<void>;
   requestPasswordReset(email: string): Promise<void>;
+  resetPassword?(token: string, newPassword: string): Promise<void>;
+}
+
+/**
+ * Resolves the post-login destination path based on the authenticated session's role and department.
+ *
+ * @param session - Verified authenticated session returned after sign-in.
+ * @returns Target route path (`/business` for owners, `/workspace/:departmentId` for assigned staff, or `/workspace`).
+ */
+export function resolvePostLoginPath(session: AuthenticatedSession): string {
+  if (session.role === 'OWNER') return '/business';
+  if (session.departmentId) return `/workspace/${session.departmentId}`;
+  return '/workspace';
 }
 export function requireAuthClient(client: AuthClient | null): AuthClient {
   if (!client) throw new Error('Sign-in is currently unavailable. Please try again later.');
@@ -59,6 +78,9 @@ export function validateSession(value: unknown): AuthenticatedSession | null {
           !String(session[key as keyof StaffSession]).trim())
     ) ||
     (session.tenantName !== null && typeof session.tenantName !== 'string') ||
+    (session.tenantLogoUrl !== undefined &&
+      session.tenantLogoUrl !== null &&
+      typeof session.tenantLogoUrl !== 'string') ||
     !Number.isFinite(session.expiresAt) ||
     !['ACTIVE', 'SUSPENDED', 'INACTIVE'].includes(session.accountStatus) ||
     !['ACTIVE', 'PAST_DUE', 'EXPIRED', 'UNKNOWN'].includes(session.subscriptionStatus) ||

@@ -4,21 +4,17 @@
 
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { requireAuthClient, useAuth } from '../../features/integration/auth';
+import { requireAuthClient, resolvePostLoginPath, useAuth } from '../../features/integration/auth';
 import { Building2, User, Mail, Lock, Eye, EyeOff, CheckCircle2, AlertCircle } from 'lucide-react';
 import { validateRegisterForm } from '../../utils/validation';
 import type { RegisterFormValues } from '../../types';
-
-export interface RegisterFormProps {
-  selectedPlan: string;
-}
+import { PasswordRequirementsHelper } from './PasswordRequirementsHelper';
 
 /**
  * @description Form component handling new bakery account inputs and validation.
- * @param {RegisterFormProps} props - Plan context.
  * @returns {React.ReactElement} Form element.
  */
-export function RegisterForm({ selectedPlan }: RegisterFormProps): React.ReactElement {
+export function RegisterForm(): React.ReactElement {
   const auth = useAuth();
   const navigate = useNavigate();
   const [pending, setPending] = useState(false);
@@ -50,6 +46,22 @@ export function RegisterForm({ selectedPlan }: RegisterFormProps): React.ReactEl
     setStatusNotice(null);
   };
 
+  const handleBusinessNameBlur = async () => {
+    const trimmed = values.businessName.trim();
+    if (!trimmed || !auth.client?.checkBusinessNameAvailable) return;
+    try {
+      const available = await auth.client.checkBusinessNameAvailable(trimmed);
+      if (!available) {
+        setErrors((prev) => ({
+          ...prev,
+          businessName: 'A business with this name already exists. Please choose another.',
+        }));
+      }
+    } catch {
+      /* Submit handler and server will still enforce uniqueness. */
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const result = validateRegisterForm(values);
@@ -64,14 +76,32 @@ export function RegisterForm({ selectedPlan }: RegisterFormProps): React.ReactEl
     if (pending) return;
     setPending(true);
     try {
-      await requireAuthClient(auth.client).register(values, selectedPlan);
+      const client = requireAuthClient(auth.client);
+      if (client.checkBusinessNameAvailable) {
+        const available = await client.checkBusinessNameAvailable(values.businessName);
+        if (!available) {
+          setErrors({
+            businessName: 'A business with this name already exists. Please choose another.',
+          });
+          return;
+        }
+      }
+      await client.register(values);
+      const session = await client.getSession();
       await auth.refresh();
-      navigate('/workspace', { state: { businessName: values.businessName } });
       setValues((current) => ({ ...current, password: '', confirmPassword: '' }));
-      setStatusNotice({
-        type: 'success',
-        message: 'Your registration request was accepted.',
-      });
+      if (session) {
+        navigate(resolvePostLoginPath(session), { state: { businessName: values.businessName } });
+        setStatusNotice({
+          type: 'success',
+          message: 'Your registration request was accepted.',
+        });
+      } else {
+        setStatusNotice({
+          type: 'success',
+          message: `Account created! Please check ${values.email.trim()} to confirm your email address before signing in.`,
+        });
+      }
     } catch (error) {
       setStatusNotice({
         type: 'error',
@@ -93,14 +123,14 @@ export function RegisterForm({ selectedPlan }: RegisterFormProps): React.ReactEl
         <div
           role={statusNotice.type === 'error' ? 'alert' : 'status'}
           className={`mb-5 p-4 rounded-r-xl rounded-l-md border-l-4 text-sm flex items-start gap-3 shadow-xs ${statusNotice.type === 'error'
-              ? 'bg-[#B3261E]/[0.08] border-[#B3261E] text-[#8C1D18]'
-              : 'bg-[#3F7A2A]/[0.08] border-[#3F7A2A] text-[#2C571D]'
+              ? 'bg-status-unbalanced/8 border-status-unbalanced text-status-unbalanced'
+              : 'bg-status-balanced/8 border-status-balanced text-status-balanced'
             }`}
         >
           {statusNotice.type === 'error' ? (
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#B3261E]" />
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-status-unbalanced" />
           ) : (
-            <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-[#3F7A2A]" />
+            <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-status-balanced" />
           )}
           <span>{statusNotice.message}</span>
         </div>
@@ -123,6 +153,7 @@ export function RegisterForm({ selectedPlan }: RegisterFormProps): React.ReactEl
                 type="text"
                 value={values.businessName}
                 onChange={handleChange}
+                onBlur={() => void handleBusinessNameBlur()}
                 placeholder="Business Name"
                 aria-label="Business Name"
                 aria-invalid={!!errors.businessName}
@@ -215,7 +246,9 @@ export function RegisterForm({ selectedPlan }: RegisterFormProps): React.ReactEl
                 placeholder="Password (min 8 chars)"
                 aria-label="Password"
                 aria-invalid={!!errors.password}
-                aria-describedby={errors.password ? 'reg-pw-err' : undefined}
+                aria-describedby={
+                  errors.password ? 'reg-pw-err reg-pw-helpers' : 'reg-pw-helpers'
+                }
                 className="w-full px-3.5 py-2.5 text-sm text-oven-black placeholder-oven-black/40 focus:outline-none bg-transparent"
               />
               <button
@@ -232,6 +265,10 @@ export function RegisterForm({ selectedPlan }: RegisterFormProps): React.ReactEl
                 {errors.password}
               </p>
             )}
+            <PasswordRequirementsHelper
+              password={values.password}
+              visible={Boolean(values.password || errors.password)}
+            />
           </div>
 
           {/* Confirm Password */}
@@ -282,8 +319,25 @@ export function RegisterForm({ selectedPlan }: RegisterFormProps): React.ReactEl
               />
               <span className="text-xs text-oven-black/80 leading-snug">
                 I agree to the{' '}
-                <span className="font-semibold text-verdigris">Terms of Service</span> and{' '}
-                <span className="font-semibold text-verdigris">Privacy Policy</span>
+                <a
+                  href="/terms"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="font-semibold text-verdigris underline hover:text-[#08484E]"
+                >
+                  Terms of Service
+                </a>{' '}
+                and{' '}
+                <a
+                  href="/privacy"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="font-semibold text-verdigris underline hover:text-[#08484E]"
+                >
+                  Privacy Policy
+                </a>
               </span>
             </label>
             {errors.agreeToTerms && (

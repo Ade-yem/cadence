@@ -1,5 +1,6 @@
-import { Injectable, Inject } from '@nestjs/common';
+import { Injectable, Inject, ConflictException } from '@nestjs/common';
 import { getDrizzleToken } from '@nestjs/drizzle';
+import { sql } from 'drizzle-orm';
 import type { Database } from '../database/database.types.js';
 import * as schema from '../database/schema/index.js';
 import { AuditService } from '../audit/audit.service.js';
@@ -13,6 +14,27 @@ export class TenantsService {
     private readonly auditService: AuditService,
     private readonly seederService: TenantTemplateSeederService,
   ) {}
+
+  /**
+   * Checks whether a business name is available (case-insensitive, trimmed).
+   *
+   * @param name - Candidate business name to check.
+   * @returns `true` if no existing tenant uses that name, `false` otherwise.
+   */
+  async isBusinessNameAvailable(name: string): Promise<boolean> {
+    const normalizedName = name.trim().toLowerCase();
+    if (!normalizedName) {
+      return false;
+    }
+
+    const [existing] = await this.db
+      .select({ id: schema.tenants.id })
+      .from(schema.tenants)
+      .where(sql`lower(trim(${schema.tenants.name})) = ${normalizedName}`)
+      .limit(1);
+
+    return !existing;
+  }
 
   /**
    * Onboards a new bakery tenant organization within an atomic database transaction.
@@ -33,11 +55,25 @@ export class TenantsService {
     userName: string;
   }) {
     return this.db.transaction(async (tx) => {
+      const normalizedName = input.tenantName.trim().toLowerCase();
+      const [existingTenant] = await tx
+        .select({ id: schema.tenants.id })
+        .from(schema.tenants)
+        .where(sql`lower(trim(${schema.tenants.name})) = ${normalizedName}`)
+        .limit(1);
+
+      if (existingTenant) {
+        throw new ConflictException({
+          code: 'BUSINESS_NAME_TAKEN',
+          message: 'A business with this name already exists.',
+        });
+      }
+
       // 1. Create tenant
       const [tenant] = await tx
         .insert(schema.tenants)
         .values({
-          name: input.tenantName,
+          name: input.tenantName.trim(),
           status: 'ACTIVE',
           subscriptionTier: 'STANDARD',
           subscriptionStatus: 'ACTIVE',

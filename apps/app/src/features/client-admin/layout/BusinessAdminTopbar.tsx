@@ -8,6 +8,7 @@ import { useLocation } from 'react-router';
 import { Menu, Bell, CheckCircle2 } from 'lucide-react';
 import { UserAccountDropdown } from '../../../components/layout/UserAccountDropdown';
 import { useTenant } from '../context/TenantContext';
+import { getBusinessDisplayName } from '../business-identity';
 
 export interface BusinessAdminTopbarProps {
   /** Callback to trigger mobile sidebar toggle. */
@@ -69,7 +70,7 @@ export function BusinessAdminTopbar({ onToggleSidebar }: BusinessAdminTopbarProp
           </h2>
           <span className="hidden sm:inline text-xs text-[#10201F]/40">•</span>
           <span className="hidden sm:inline text-xs font-medium text-[#10201F]/70 truncate max-w-[200px]">
-            {business.name}
+            {getBusinessDisplayName(business)}
           </span>
         </div>
       </div>

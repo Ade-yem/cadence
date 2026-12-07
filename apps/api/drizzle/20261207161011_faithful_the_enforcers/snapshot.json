@@ -1,0 +1,457 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "703cc80d-5091-4a5b-946b-fdb9f68412c2",
+  "prevIds": [
+    "07a96e67-babb-4490-8815-37120b9a209c"
+  ],
+  "footprints": [
+    {
+      "statementType": "recreate_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "branches"
+      ],
+      "writes": [
+        "s|fk|public.branches.branches_tenant_id_tenants_id_fkey",
+        "n|fk|public.branches.branches_tenant_id_tenants_id_fkey",
+        "e|fk|public.branches.branches_tenant_id_tenants_id_fkey",
+        "n|con|public.branches.branches_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.branches",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.branches.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ],
+      "sqlHash": "99f9b19034af9eed"
+    },
+    {
+      "statementType": "recreate_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "departments"
+      ],
+      "writes": [
+        "s|fk|public.departments.departments_tenant_branch_fk",
+        "n|fk|public.departments.departments_tenant_branch_fk",
+        "e|fk|public.departments.departments_tenant_branch_fk",
+        "n|con|public.departments.departments_tenant_branch_fk"
+      ],
+      "reads": [
+        "n|tbl|public.departments",
+        "n|sch|public",
+        "n|tbl|public.branches",
+        "n|sch|public",
+        "n|col|public.departments.tenant_id",
+        "n|col|public.departments.branch_id",
+        "n|col|public.branches.tenant_id",
+        "n|col|public.branches.id",
+        "e|uniqueness|public.branches.id.tenant_id"
+      ],
+      "sqlHash": "28aacbb4128dfdef"
+    },
+    {
+      "statementType": "recreate_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "membership_branches"
+      ],
+      "writes": [
+        "s|fk|public.membership_branches.membership_branches_membership_fk",
+        "n|fk|public.membership_branches.membership_branches_membership_fk",
+        "e|fk|public.membership_branches.membership_branches_membership_fk",
+        "n|con|public.membership_branches.membership_branches_membership_fk"
+      ],
+      "reads": [
+        "n|tbl|public.membership_branches",
+        "n|sch|public",
+        "n|tbl|public.tenant_memberships",
+        "n|sch|public",
+        "n|col|public.membership_branches.tenant_id",
+        "n|col|public.membership_branches.membership_id",
+        "n|col|public.tenant_memberships.tenant_id",
+        "n|col|public.tenant_memberships.id",
+        "e|uniqueness|public.tenant_memberships.id.tenant_id"
+      ],
+      "sqlHash": "ceb2aa88972db71d"
+    },
+    {
+      "statementType": "recreate_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "membership_branches"
+      ],
+      "writes": [
+        "s|fk|public.membership_branches.membership_branches_branch_fk",
+        "n|fk|public.membership_branches.membership_branches_branch_fk",
+        "e|fk|public.membership_branches.membership_branches_branch_fk",
+        "n|con|public.membership_branches.membership_branches_branch_fk"
+      ],
+      "reads": [
+        "n|tbl|public.membership_branches",
+        "n|sch|public",
+        "n|tbl|public.branches",
+        "n|sch|public",
+        "n|col|public.membership_branches.tenant_id",
+        "n|col|public.membership_branches.branch_id",
+        "n|col|public.branches.tenant_id",
+        "n|col|public.branches.id",
+        "e|uniqueness|public.branches.id.tenant_id"
+      ],
+      "sqlHash": "12659d55225db5cf"
+    },
+    {
+      "statementType": "recreate_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "membership_departments"
+      ],
+      "writes": [
+        "s|fk|public.membership_departments.membership_departments_membership_fk",
+        "n|fk|public.membership_departments.membership_departments_membership_fk",
+        "e|fk|public.membership_departments.membership_departments_membership_fk",
+        "n|con|public.membership_departments.membership_departments_membership_fk"
+      ],
+      "reads": [
+        "n|tbl|public.membership_departments",
+        "n|sch|public",
+        "n|tbl|public.tenant_memberships",
+        "n|sch|public",
+        "n|col|public.membership_departments.tenant_id",
+        "n|col|public.membership_departments.membership_id",
+        "n|col|public.tenant_memberships.tenant_id",
+        "n|col|public.tenant_memberships.id",
+        "e|uniqueness|public.tenant_memberships.id.tenant_id"
+      ],
+      "sqlHash": "6064233d311416de"
+    },
+    {
+      "statementType": "recreate_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "membership_departments"
+      ],
+      "writes": [
+        "s|fk|public.membership_departments.membership_departments_department_fk",
+        "n|fk|public.membership_departments.membership_departments_department_fk",
+        "e|fk|public.membership_departments.membership_departments_department_fk",
+        "n|con|public.membership_departments.membership_departments_department_fk"
+      ],
+      "reads": [
+        "n|tbl|public.membership_departments",
+        "n|sch|public",
+        "n|tbl|public.departments",
+        "n|sch|public",
+        "n|col|public.membership_departments.tenant_id",
+        "n|col|public.membership_departments.department_id",
+        "n|col|public.departments.tenant_id",
+        "n|col|public.departments.id",
+        "e|uniqueness|public.departments.id.tenant_id"
+      ],
+      "sqlHash": "3475abcb06f49390"
+    },
+    {
+      "statementType": "recreate_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "role_permissions"
+      ],
+      "writes": [
+        "s|fk|public.role_permissions.role_permissions_tenant_id_tenants_id_fkey",
+        "n|fk|public.role_permissions.role_permissions_tenant_id_tenants_id_fkey",
+        "e|fk|public.role_permissions.role_permissions_tenant_id_tenants_id_fkey",
+        "n|con|public.role_permissions.role_permissions_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.role_permissions",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.role_permissions.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ],
+      "sqlHash": "6c69a4cc27cba3cd"
+    },
+    {
+      "statementType": "recreate_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "tenant_memberships"
+      ],
+      "writes": [
+        "s|fk|public.tenant_memberships.tenant_memberships_tenant_id_tenants_id_fkey",
+        "n|fk|public.tenant_memberships.tenant_memberships_tenant_id_tenants_id_fkey",
+        "e|fk|public.tenant_memberships.tenant_memberships_tenant_id_tenants_id_fkey",
+        "n|con|public.tenant_memberships.tenant_memberships_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.tenant_memberships",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.tenant_memberships.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ],
+      "sqlHash": "24563d6bf6243317"
+    },
+    {
+      "statementType": "recreate_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "audit_events"
+      ],
+      "writes": [
+        "s|fk|public.audit_events.audit_events_tenant_id_tenants_id_fkey",
+        "n|fk|public.audit_events.audit_events_tenant_id_tenants_id_fkey",
+        "e|fk|public.audit_events.audit_events_tenant_id_tenants_id_fkey",
+        "n|con|public.audit_events.audit_events_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.audit_events",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.audit_events.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ],
+      "sqlHash": "62d5839b4220f09d"
+    },
+    {
+      "statementType": "recreate_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "catalog_items"
+      ],
+      "writes": [
+        "s|fk|public.catalog_items.catalog_items_tenant_id_tenants_id_fkey",
+        "n|fk|public.catalog_items.catalog_items_tenant_id_tenants_id_fkey",
+        "e|fk|public.catalog_items.catalog_items_tenant_id_tenants_id_fkey",
+        "n|con|public.catalog_items.catalog_items_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.catalog_items",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.catalog_items.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ],
+      "sqlHash": "e61be53cf640490a"
+    },
+    {
+      "statementType": "recreate_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "customers"
+      ],
+      "writes": [
+        "s|fk|public.customers.customers_tenant_id_tenants_id_fkey",
+        "n|fk|public.customers.customers_tenant_id_tenants_id_fkey",
+        "e|fk|public.customers.customers_tenant_id_tenants_id_fkey",
+        "n|con|public.customers.customers_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.customers",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.customers.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ],
+      "sqlHash": "4bda6c0e7427491f"
+    },
+    {
+      "statementType": "recreate_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "idempotency_records"
+      ],
+      "writes": [
+        "s|fk|public.idempotency_records.idempotency_records_tenant_id_tenants_id_fkey",
+        "n|fk|public.idempotency_records.idempotency_records_tenant_id_tenants_id_fkey",
+        "e|fk|public.idempotency_records.idempotency_records_tenant_id_tenants_id_fkey",
+        "n|con|public.idempotency_records.idempotency_records_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.idempotency_records",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.idempotency_records.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ],
+      "sqlHash": "efff555bfcda4b73"
+    },
+    {
+      "statementType": "recreate_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "suppliers"
+      ],
+      "writes": [
+        "s|fk|public.suppliers.suppliers_tenant_id_tenants_id_fkey",
+        "n|fk|public.suppliers.suppliers_tenant_id_tenants_id_fkey",
+        "e|fk|public.suppliers.suppliers_tenant_id_tenants_id_fkey",
+        "n|con|public.suppliers.suppliers_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.suppliers",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.suppliers.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ],
+      "sqlHash": "52238fbb4c21174d"
+    },
+    {
+      "statementType": "recreate_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "tenant_roles"
+      ],
+      "writes": [
+        "s|fk|public.tenant_roles.tenant_roles_tenant_id_tenants_id_fkey",
+        "n|fk|public.tenant_roles.tenant_roles_tenant_id_tenants_id_fkey",
+        "e|fk|public.tenant_roles.tenant_roles_tenant_id_tenants_id_fkey",
+        "n|con|public.tenant_roles.tenant_roles_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.tenant_roles",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.tenant_roles.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ],
+      "sqlHash": "550bcd6d992b5656"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "fks\u0000[\"public\",\"branches\",\"branches_tenant_id_tenants_id_fkey\"]",
+      "set": {
+        "onDelete": "CASCADE"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "fks\u0000[\"public\",\"departments\",\"departments_tenant_branch_fk\"]",
+      "set": {
+        "onDelete": "CASCADE"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "fks\u0000[\"public\",\"membership_branches\",\"membership_branches_membership_fk\"]",
+      "set": {
+        "onDelete": "CASCADE"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "fks\u0000[\"public\",\"membership_branches\",\"membership_branches_branch_fk\"]",
+      "set": {
+        "onDelete": "CASCADE"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "fks\u0000[\"public\",\"membership_departments\",\"membership_departments_membership_fk\"]",
+      "set": {
+        "onDelete": "CASCADE"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "fks\u0000[\"public\",\"membership_departments\",\"membership_departments_department_fk\"]",
+      "set": {
+        "onDelete": "CASCADE"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "fks\u0000[\"public\",\"role_permissions\",\"role_permissions_tenant_id_tenants_id_fkey\"]",
+      "set": {
+        "onDelete": "CASCADE"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "fks\u0000[\"public\",\"tenant_memberships\",\"tenant_memberships_tenant_id_tenants_id_fkey\"]",
+      "set": {
+        "onDelete": "CASCADE"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "fks\u0000[\"public\",\"audit_events\",\"audit_events_tenant_id_tenants_id_fkey\"]",
+      "set": {
+        "onDelete": "CASCADE"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "fks\u0000[\"public\",\"catalog_items\",\"catalog_items_tenant_id_tenants_id_fkey\"]",
+      "set": {
+        "onDelete": "CASCADE"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "fks\u0000[\"public\",\"customers\",\"customers_tenant_id_tenants_id_fkey\"]",
+      "set": {
+        "onDelete": "CASCADE"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "fks\u0000[\"public\",\"idempotency_records\",\"idempotency_records_tenant_id_tenants_id_fkey\"]",
+      "set": {
+        "onDelete": "CASCADE"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "fks\u0000[\"public\",\"suppliers\",\"suppliers_tenant_id_tenants_id_fkey\"]",
+      "set": {
+        "onDelete": "CASCADE"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "fks\u0000[\"public\",\"tenant_roles\",\"tenant_roles_tenant_id_tenants_id_fkey\"]",
+      "set": {
+        "onDelete": "CASCADE"
+      }
+    }
+  ]
+}

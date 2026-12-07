@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import type { LayoutNavGroup } from '../../../components/layout/types';
 import { useTenant } from '../context/TenantContext';
+import { getBusinessDisplayName } from '../business-identity';
 
 export interface BusinessAdminSidebarProps {
   groups: LayoutNavGroup[];
@@ -128,7 +129,7 @@ function SidebarBody({
                 <span className="text-[#A9501A] ml-1">OPS</span>
               </div>
               <span className="text-[9px] font-bold tracking-wider uppercase text-[#0B5C63] bg-[#0B5C63]/10 px-1.5 py-0.5 rounded mt-0.5 inline-block w-fit truncate">
-                {business.name.split(' ')[0]} Admin
+                Business admin
               </span>
             </div>
           )}
@@ -215,11 +216,10 @@ function SidebarBody({
       {isExpanded && (
         <div className="p-3 border-t border-[#E5E0D0] bg-[#F6F3EA]/30 text-xs text-[#10201F]/60 flex items-center justify-between">
           <div className="flex flex-col truncate pr-2">
-            <span className="truncate font-semibold text-[#10201F]">{business.name}</span>
-            <span className="font-mono text-[11px] text-[#10201F]/50">
-              {business.id}
-              {subscription ? ` • ${subscription.planName}` : ''}
-            </span>
+            <span className="truncate font-semibold text-[#10201F]">{getBusinessDisplayName(business)}</span>
+            {subscription && (
+              <span className="text-[11px] text-[#10201F]/50">{subscription.planName} plan</span>
+            )}
           </div>
           {subscription && (
             <span className="font-bold text-[#0B5C63] uppercase tracking-wider text-[10px] bg-[#0B5C63]/10 px-2 py-0.5 rounded-full shrink-0">

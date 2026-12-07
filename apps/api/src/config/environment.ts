@@ -9,6 +9,8 @@ export interface EnvironmentVariables {
   FLW_SECRET_KEY?: string;
   FLW_WEBHOOK_HASH?: string;
   FLW_V3_BASE_URL: string;
+  RESEND_API_KEY?: string;
+  SENDER_EMAIL?: string;
 }
 
 const nodeEnvironments = new Set<EnvironmentVariables['NODE_ENV']>([
@@ -120,5 +122,15 @@ export function validateEnvironment(
       values.FLW_V3_BASE_URL.trim().length > 0
         ? values.FLW_V3_BASE_URL.trim()
         : 'https://api.flutterwave.com/v3',
+    RESEND_API_KEY:
+      typeof values.RESEND_API_KEY === 'string' &&
+      values.RESEND_API_KEY.trim().length > 0
+        ? values.RESEND_API_KEY.trim()
+        : undefined,
+    SENDER_EMAIL:
+      typeof values.SENDER_EMAIL === 'string' &&
+      values.SENDER_EMAIL.trim().length > 0
+        ? values.SENDER_EMAIL.trim()
+        : undefined,
   };
 }

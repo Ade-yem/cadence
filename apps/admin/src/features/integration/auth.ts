@@ -38,7 +38,7 @@ export interface AuthClient {
   selectWorkspace?(branchId: string, departmentId: string): Promise<StaffSession>;
   onboardBusiness?(name: string): Promise<AuthenticatedSession>;
   signOut(): Promise<void>;
-  register(values: RegisterFormValues, plan: string): Promise<void>;
+  register(values: RegisterFormValues): Promise<void>;
   requestPasswordReset(email: string): Promise<void>;
 }
 export function requireAuthClient(client: AuthClient | null): AuthClient {

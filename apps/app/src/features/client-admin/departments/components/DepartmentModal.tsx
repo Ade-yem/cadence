@@ -4,14 +4,23 @@
 
 import React, { useState, useEffect } from 'react';
 import { X, FolderTree, AlertCircle } from 'lucide-react';
+import { DEPARTMENT_TYPES, type DepartmentType } from '@repo/shared';
 import type { ClientDepartment, ClientBranch } from '../../types';
 import type { MutationResult } from '../../context/TenantContext';
 import { Button } from '../../../../components/shared/Button';
+
+const DEPARTMENT_TYPE_LABELS: Record<DepartmentType, string> = {
+  RECEPTION: 'RECEPTION — Orders & Cash Collection',
+  PRODUCTION: 'PRODUCTION — Production & Bakehouse',
+  DISPATCH: 'DISPATCH — Fulfillment & Staging',
+  STORE: 'STORE — Raw Materials & Procurement',
+};
 
 export interface DepartmentModalSubmitPayload {
   branchId: string;
   name: string;
   code: string;
+  type: DepartmentType;
   description?: string;
   status?: 'ACTIVE' | 'INACTIVE';
 }
@@ -36,10 +45,13 @@ export function DepartmentModal({
   onClose,
   onSave,
 }: DepartmentModalProps): React.ReactElement | null {
-  const [branchId, setBranchId] = useState('');
-  const [name, setName] = useState('');
-  const [code, setCode] = useState('');
-  const [description, setDescription] = useState('');
+  const [branchId, setBranchId] = useState(
+    () => department?.branchId || branches[0]?.id || ''
+  );
+  const [name, setName] = useState(() => department?.name ?? '');
+  const [code, setCode] = useState(() => department?.code ?? '');
+  const [type, setType] = useState<DepartmentType | ''>(() => department?.type ?? '');
+  const [description, setDescription] = useState(() => department?.description ?? '');
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -48,11 +60,13 @@ export function DepartmentModal({
       setBranchId(department.branchId || branches[0]?.id || '');
       setName(department.name);
       setCode(department.code || '');
+      setType(department.type || '');
       setDescription(department.description);
     } else {
       setBranchId(branches[0]?.id || '');
       setName('');
       setCode('');
+      setType('');
       setDescription('');
     }
     setError(null);
@@ -71,6 +85,10 @@ export function DepartmentModal({
       setError('Department name and code are required.');
       return;
     }
+    if (!type) {
+      setError('Please select an operational department type.');
+      return;
+    }
 
     setError(null);
     setIsSubmitting(true);
@@ -78,6 +96,7 @@ export function DepartmentModal({
       branchId,
       name: name.trim(),
       code: code.trim().toUpperCase(),
+      type,
       description: description.trim() || undefined,
     });
     setIsSubmitting(false);
@@ -175,6 +194,30 @@ export function DepartmentModal({
               className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-[#F6F3EA]/30 text-xs sm:text-sm focus:outline-none focus:border-[#0B5C63] focus:bg-white uppercase font-mono"
               required
             />
+          </div>
+
+          <div>
+            <label
+              htmlFor="department-type-select"
+              className="block text-2xs font-bold uppercase tracking-wider text-[#10201F]/70 mb-1"
+            >
+              Operational Type *
+            </label>
+            <select
+              id="department-type-select"
+              value={type}
+              onChange={(e) => setType(e.target.value as DepartmentType | '')}
+              aria-required="true"
+              required
+              className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-[#F6F3EA]/30 text-xs sm:text-sm focus:outline-none focus:border-[#0B5C63] focus:bg-white"
+            >
+              <option value="">Select operational type...</option>
+              {DEPARTMENT_TYPES.map((deptType) => (
+                <option key={deptType} value={deptType}>
+                  {DEPARTMENT_TYPE_LABELS[deptType]}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div>

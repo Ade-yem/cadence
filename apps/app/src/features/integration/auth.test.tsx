@@ -30,4 +30,29 @@ describe('production authentication boundary', () => {
     ).toThrow();
     expect(validateSession(null)).toBeNull();
   });
+  it('TEST-ODX-CLI-SES-003: accepts a string or null logo URL and rejects other types', () => {
+    const session = {
+      userId: 'u1',
+      email: 'owner@example.com',
+      displayName: 'Owner',
+      role: 'OWNER',
+      tenantId: 't1',
+      tenantName: 'Bakery',
+      branchId: '',
+      branchName: '',
+      department: null,
+      expiresAt: Date.now() + 60_000,
+      accountStatus: 'ACTIVE',
+      subscriptionStatus: 'UNKNOWN',
+      enabledModules: [],
+      planModules: [],
+      permissions: [],
+    };
+    expect(validateSession(session)).not.toBeNull();
+    expect(validateSession({ ...session, tenantLogoUrl: null })).not.toBeNull();
+    expect(
+      validateSession({ ...session, tenantLogoUrl: 'https://cdn.example.com/l.png' })
+    ).not.toBeNull();
+    expect(() => validateSession({ ...session, tenantLogoUrl: 42 })).toThrow();
+  });
 });

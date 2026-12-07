@@ -1,0 +1,1 @@
+ALTER TABLE "departments" ADD COLUMN "slug" varchar(100) NOT NULL;

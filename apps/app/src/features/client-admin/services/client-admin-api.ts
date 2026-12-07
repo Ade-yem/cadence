@@ -2,6 +2,7 @@
  * @file API service layer for Client Admin tenant-scoped resources.
  */
 
+import { DEPARTMENT_TYPES, type DepartmentType } from '@repo/shared';
 import { ApiError, type ApiClient } from '../../api/http';
 import {
   rows,
@@ -35,14 +36,14 @@ export interface CreateDepartmentInput {
   branchId: string;
   name: string;
   code: string;
-  type?: string;
+  type: DepartmentType;
   description?: string;
 }
 
 export interface UpdateDepartmentInput {
   name?: string;
   code?: string;
-  type?: string;
+  type?: DepartmentType;
   description?: string;
   status?: 'ACTIVE' | 'INACTIVE';
 }
@@ -117,12 +118,16 @@ function mapBranch(raw: unknown, fallbackTenantId: string): ClientBranch {
 function mapDepartment(raw: unknown, fallbackTenantId: string): ClientDepartment {
   const parsed = parseDepartment(raw);
   const src = record(raw);
+  const resolvedType = DEPARTMENT_TYPES.includes(parsed.type as DepartmentType)
+    ? (parsed.type as DepartmentType)
+    : undefined;
   return {
     id: parsed.id,
     businessId: optionalText(src.tenantId) ?? fallbackTenantId,
     branchId: parsed.branchId,
     name: parsed.name,
     code: optionalText(src.code) ?? undefined,
+    type: resolvedType,
     description: optionalText(src.description) ?? parsed.type ?? '',
     managerName: optionalText(src.managerName) ?? undefined,
     staffCount: typeof src.staffCount === 'number' ? src.staffCount : 0,
@@ -287,7 +292,7 @@ export async function createDepartment(
       branchId: input.branchId,
       name: input.name.trim(),
       code: input.code.trim().toUpperCase(),
-      ...(input.type ? { type: input.type } : {}),
+      type: input.type,
       ...(input.description ? { description: input.description.trim() } : {}),
     },
   });
@@ -549,11 +554,11 @@ export async function fetchSubscription(
 }
 
 /**
- * @description Fetches tenant audit events for operational history & audit logs.
+ * @description Fetches tenant audit events as safe activity records for the overview and audit log.
  * @param {ApiClient} api - Configured API client.
  * @param {string} tenantId - Active tenant UUID.
  * @param {number} limit - Maximum number of events to request.
- * @returns {Promise<ClientActivityEvent[]>} Mapped activity events.
+ * @returns {Promise<BusinessActivityRecord[]>} Parsed activity records.
  * @throws {ApiError} On unauthorized, forbidden, or server failures.
  */
 export async function fetchAuditEvents(
@@ -564,25 +569,27 @@ export async function fetchAuditEvents(
   const response = await api.request(`/api/v1/audit-events?limit=${limit}`, { scope: { tenantId } });
   return rows(response, (item) => {
     const src = record(item);
-    const action = optionalText(src.action) ?? optionalText(src.eventType) ?? 'AUDIT_EVENT';
-    const entityType = optionalText(src.entityType) ?? 'tenant';
-    const actorName = optionalText(src.actorName) ?? optionalText(src.actorId) ?? 'System';
-    const entityId = optionalText(src.entityId);
+    const createdAt = optionalText(src.createdAt) ?? new Date(0).toISOString();
+    const action = optionalText(src.action) ?? '';
     return {
-      id: optionalText(src.id) ?? `${action}-${optionalText(src.createdAt) ?? ''}`,
-      businessId: optionalText(src.tenantId) ?? tenantId,
-      type: entityType.includes('staff')
-        ? 'staff'
-        : entityType.includes('shift')
-          ? 'shift'
-          : 'config',
-      title: action,
-      description:
-        optionalText(src.description) ??
-        `${action} on ${entityType}${entityId ? ` (${entityId})` : ''}`,
-      actorId: optionalText(src.actorId) ?? 'system',
-      actorName,
-      timestamp: optionalText(src.createdAt) ?? new Date(0).toISOString(),
+      id: optionalText(src.id) ?? `${action}-${createdAt}`,
+      businessId: tenantId,
+      action,
+      subjectType: optionalText(src.subjectType) ?? '',
+      summary: primitiveSummary(src.summary),
+      actorName: optionalText(src.actorName),
+      timestamp: createdAt,
     };
   });
+}
+
+function primitiveSummary(value: unknown): Record<string, string | number> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+  const result: Record<string, string | number> = {};
+  for (const [key, entry] of Object.entries(value as Record<string, unknown>)) {
+    if (typeof entry === 'string' || (typeof entry === 'number' && Number.isFinite(entry))) {
+      result[key] = entry;
+    }
+  }
+  return result;
 }

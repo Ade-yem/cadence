@@ -1,6 +1,7 @@
 import {
   Injectable,
   Inject,
+  BadRequestException,
   ConflictException,
   NotFoundException,
 } from '@nestjs/common';
@@ -8,7 +9,12 @@ import { getDrizzleToken } from '@nestjs/drizzle';
 import type { Database } from '../database/database.types.js';
 import * as schema from '../database/schema/index.js';
 import { eq, and, ne, or } from 'drizzle-orm';
-import type { CreateDepartmentDto, UpdateDepartmentDto } from '@repo/shared';
+import {
+  DEPARTMENT_TYPES,
+  ERROR_CODES,
+  type CreateDepartmentDto,
+  type UpdateDepartmentDto,
+} from '@repo/shared';
 
 export type CreateDepartmentInput = CreateDepartmentDto;
 export type UpdateDepartmentInput = UpdateDepartmentDto;
@@ -41,12 +47,20 @@ export class DepartmentsService {
    * Creates a new department within a branch belonging to the tenant.
    *
    * @param tenantId - The UUID of the tenant owning the department.
-   * @param input - The department creation parameters.
+   * @param input - The department creation parameters including a valid DepartmentType.
    * @returns The created department database record.
+   * @throws {BadRequestException} If type is missing or not in DEPARTMENT_TYPES.
    * @throws {NotFoundException} If the specified branchId does not belong to the tenant.
    * @throws {ConflictException} If a department with the same name or code already exists in the branch.
    */
   async create(tenantId: string, input: CreateDepartmentInput) {
+    if (!input.type || !DEPARTMENT_TYPES.includes(input.type)) {
+      throw new BadRequestException({
+        code: ERROR_CODES.VALIDATION_FAILED,
+        message: `Department type must be one of: ${DEPARTMENT_TYPES.join(', ')}`,
+      });
+    }
+
     // 1. Verify branch belongs to this tenant (cross-tenant protection)
     const [branch] = await this.db
       .select({ id: schema.branches.id })
@@ -100,9 +114,10 @@ export class DepartmentsService {
       .values({
         tenantId,
         branchId: input.branchId,
+        slug: input.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
         name: input.name,
         code: input.code,
-        type: input.type || 'PRODUCTION',
+        type: input.type,
         description: input.description || null,
         status: 'ACTIVE',
       })
@@ -118,6 +133,7 @@ export class DepartmentsService {
    * @param departmentId - The UUID of the department to update.
    * @param input - The update fields.
    * @returns The updated department database record.
+   * @throws {BadRequestException} If a provided type is not in DEPARTMENT_TYPES.
    * @throws {NotFoundException} If the department is not found in the tenant.
    * @throws {ConflictException} If name or code conflicts with another department in the branch.
    */
@@ -126,6 +142,13 @@ export class DepartmentsService {
     departmentId: string,
     input: UpdateDepartmentInput,
   ) {
+    if (input.type !== undefined && !DEPARTMENT_TYPES.includes(input.type)) {
+      throw new BadRequestException({
+        code: ERROR_CODES.VALIDATION_FAILED,
+        message: `Department type must be one of: ${DEPARTMENT_TYPES.join(', ')}`,
+      });
+    }
+
     // 1. Locate department within tenant scope
     const [department] = await this.db
       .select()

@@ -260,4 +260,51 @@ describe('TenantScopeGuard - Department Scope & Inactive Department Check', () =
     const allowed = await guard.canActivate(recoveryContext);
     expect(allowed).toBe(true);
   });
+
+  it('TEST-DOF-SEC-004: rejects x-department-id pointing to an INACTIVE department with 403 SCOPE_FORBIDDEN', async () => {
+    const mockMembership = {
+      id: 'membership-1',
+      tenantId,
+      authUserId: userId,
+      roleKey: 'MANAGER',
+      status: 'ACTIVE',
+    };
+
+    let queryCount = 0;
+    mockDb = {
+      select: vi.fn().mockReturnValue({
+        from: vi.fn().mockReturnValue({
+          where: vi.fn().mockImplementation(() => {
+            queryCount++;
+            if (queryCount === 1) return Promise.resolve([mockMembership]);
+            if (queryCount === 2) return Promise.resolve([{ id: tenantId, status: 'ACTIVE' }]);
+            if (queryCount === 3) return Promise.resolve([{ branchId: 'branch-1' }]);
+            if (queryCount === 4) return Promise.resolve([{ departmentId: inactiveDeptId }]);
+            if (queryCount === 5) {
+              return Promise.resolve([
+                { id: inactiveDeptId, tenantId, status: 'INACTIVE', name: 'Old Bakery' },
+              ]);
+            }
+            return Promise.resolve([]);
+          }),
+        }),
+      }),
+    } as unknown as Database;
+
+    guard = new TenantScopeGuard(mockDb);
+    const context = createMockContext({
+      'x-tenant-id': tenantId,
+      'x-department-id': inactiveDeptId,
+    });
+
+    try {
+      await guard.canActivate(context);
+      expect.unreachable('Expected ForbiddenException');
+    } catch (error) {
+      expect(error).toBeInstanceOf(ForbiddenException);
+      expect((error as ForbiddenException).getResponse()).toMatchObject({
+        code: 'SCOPE_FORBIDDEN',
+      });
+    }
+  });
 });

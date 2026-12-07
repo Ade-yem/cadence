@@ -3,7 +3,7 @@
  */
 
 import React from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link } from 'react-router';
 import { Logo } from '@repo/ui/component/Logo';
 import { RegisterForm } from '../components/auth/RegisterForm';
 
@@ -12,9 +12,6 @@ import { RegisterForm } from '../components/auth/RegisterForm';
  * @returns {React.ReactElement} Registration page view.
  */
 export function Register(): React.ReactElement {
-  const [searchParams] = useSearchParams();
-  const selectedPlan = searchParams.get('plan') || 'starter';
-
   return (
     <div className="relative min-h-screen flex flex-col justify-between items-center py-10 px-4 sm:px-6 overflow-hidden font-sans">
       {/* Spacer to push card towards optical center */}
@@ -37,13 +34,10 @@ export function Register(): React.ReactElement {
               </h1>
               <div className="w-10 h-1 bg-copper mt-1.5 rounded-full" />
             </div>
-            <span className="text-[11px] font-semibold text-copper uppercase tracking-wider bg-[#A9501A]/10 px-2.5 py-1 rounded-full">
-              {selectedPlan} Plan
-            </span>
           </div>
 
           {/* Form */}
-          <RegisterForm selectedPlan={selectedPlan} />
+          <RegisterForm/>
 
           {/* Switch to Login */}
           <div className="mt-5 pt-4 border-t border-[#E5E0D0] text-center text-xs text-oven-black/70">

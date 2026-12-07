@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { offlineShell } from './tooling/offline-shell.ts';
 import { defineConfig, loadEnv } from 'vite';
 import { fileURLToPath } from 'node:url';
@@ -8,8 +9,10 @@ import tailwindcss from '@tailwindcss/vite';
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, fileURLToPath(new URL('.', import.meta.url)), '');
+  const target =
+    env.CADENCE_API_ORIGIN || (mode === 'production' ? API_ORIGIN : 'http://localhost:3000');
   const proxy = {
-    '/api': { target: env.CADENCE_API_ORIGIN || API_ORIGIN, changeOrigin: true, secure: true },
+    '/api': { target, changeOrigin: true, secure: target.startsWith('https://') },
   };
   return {
     plugins: [react(), tailwindcss(), offlineShell()],
@@ -18,5 +21,9 @@ export default defineConfig(({ mode }) => {
     },
     server: { proxy },
     preview: { proxy },
+    test: {
+      // Process react-router through Vite so it shares the deduped React instance in tests.
+      server: { deps: { inline: ['react-router'] } },
+    },
   };
 });

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createAuthClient } from './auth-client';
-import { ApiError, type ApiClient } from './http';
+import { createAuthClient, resolveFrontendUrl } from './auth-client';
+import { ApiError, createApiClient, type ApiClient } from './http';
+import { resolvePostLoginPath, type AuthenticatedSession } from '../integration/auth';
 const user = { id: 'user', email: 'staff@example.test', name: 'Assigned staff' };
 function setup() {
   let signedIn = true,
@@ -125,6 +126,23 @@ describe('documented cookie authentication', () => {
       permissions: context.permissions,
     });
   });
+  it('TEST-ODX-CLI-SES-001: carries the server-resolved business name and logo into the session', async () => {
+    const { client, context } = setup();
+    Object.assign(context, {
+      tenantName: 'Grand Flourish Bakery',
+      tenantLogoUrl: 'https://cdn.example.com/logo.png',
+    });
+    const session = await client.getSession();
+    expect(session).toMatchObject({
+      tenantName: 'Grand Flourish Bakery',
+      tenantLogoUrl: 'https://cdn.example.com/logo.png',
+    });
+  });
+  it('TEST-ODX-CLI-SES-002: tolerates an older /me without business name or logo', async () => {
+    const { client } = setup();
+    const session = await client.getSession();
+    expect(session).toMatchObject({ tenantName: null, tenantLogoUrl: null });
+  });
   it('signs in with email and obtains the actual cookie session', async () => {
     const { client, request, signOut } = setup();
     signOut();
@@ -199,21 +217,24 @@ describe('documented cookie authentication', () => {
   });
   it('registers only documented identity fields and leaves business creation separate', async () => {
     const { client, request } = setup();
-    await client.register(
-      {
-        businessName: 'Business',
-        fullName: user.name,
-        email: user.email,
-        username: 'not-supported',
-        password: 'test-password',
-        confirmPassword: 'test-password',
-        agreeToTerms: true,
-      },
-      'starter'
-    );
+    await client.register({
+      businessName: 'Business',
+      fullName: user.name,
+      email: user.email,
+      username: 'not-supported',
+      password: 'test-password',
+      confirmPassword: 'test-password',
+      agreeToTerms: true,
+    });
     expect(request).toHaveBeenCalledWith('/api/auth/sign-up/email', {
       method: 'POST',
-      body: { name: user.name, email: user.email, password: 'test-password' },
+      body: {
+        name: user.name,
+        email: user.email,
+        password: 'test-password',
+        businessName: 'Business',
+        callbackURL: resolveFrontendUrl('/'),
+      },
     });
     expect(request).not.toHaveBeenCalledWith('/api/v1/tenants', expect.anything());
   });
@@ -228,13 +249,18 @@ describe('documented cookie authentication', () => {
     await client.onboardBusiness!('Bakery');
     expect(request.mock.calls.filter(([path]) => path === '/api/v1/tenants')).toHaveLength(1);
   });
-  it('does not fabricate a reset email when backend delivery is unconfigured', async () => {
+  it('requests a password reset email when backend email delivery is configured', async () => {
     const { client, request } = setup();
-    expect(client.passwordResetAvailable).toBe(false);
-    await expect(client.requestPasswordReset(user.email)).rejects.toMatchObject({
-      code: 'RESET_UNAVAILABLE',
+    const original = request.getMockImplementation()!;
+    request.mockImplementation(async (path, options) =>
+      path === '/api/auth/request-password-reset' ? { status: true } : original(path, options)
+    );
+    expect(client.passwordResetAvailable).toBe(true);
+    await client.requestPasswordReset(user.email);
+    expect(request).toHaveBeenCalledWith('/api/auth/request-password-reset', {
+      method: 'POST',
+      body: { email: user.email, redirectTo: resolveFrontendUrl('/reset-password') },
     });
-    expect(request).not.toHaveBeenCalled();
   });
   it('signs out on the server and clears only scope selectors', async () => {
     const { client, stored } = setup();
@@ -268,4 +294,79 @@ it('keeps inactive memberships out of business onboarding and operational access
     code: 'ACCOUNT_UNAVAILABLE',
   });
   expect(request).not.toHaveBeenCalledWith('/api/v1/tenants', expect.anything());
+});
+
+describe('frontend redirect URL & duplicate sign-up error mapping', () => {
+  it('resolves full frontend URL when window.location.origin is available and falls back to path otherwise', () => {
+    vi.stubGlobal('window', { location: { origin: 'http://localhost:5173' } });
+    expect(resolveFrontendUrl('/')).toBe('http://localhost:5173/');
+    expect(resolveFrontendUrl('/reset-password')).toBe('http://localhost:5173/reset-password');
+    vi.unstubAllGlobals();
+    expect(resolveFrontendUrl('/')).toBe('/');
+  });
+
+  it('maps EMAIL_NOT_VERIFIED_RESENT to a clear message telling the user verification email was sent', async () => {
+    const api = createApiClient({
+      fetcher: async () =>
+        new Response(
+          JSON.stringify({
+            code: 'EMAIL_NOT_VERIFIED_RESENT',
+            message: 'raw',
+          }),
+          { status: 409, headers: { 'Content-Type': 'application/json' } }
+        ),
+    });
+
+    await expect(
+      api.request('/api/auth/sign-up/email', {
+        method: 'POST',
+        body: { name: 'Test', email: 'unverified@example.com', password: 'Password123!' },
+      })
+    ).rejects.toMatchObject({
+      status: 409,
+      code: 'EMAIL_NOT_VERIFIED_RESENT',
+      message:
+        'Your email address is not verified. A new verification email has been sent to your email.',
+    });
+  });
+
+  it('routes verified OWNER sessions to /business and staff sessions to their designated department', () => {
+    const base: AuthenticatedSession = {
+      userId: 'u1',
+      email: 'owner@example.com',
+      displayName: 'Owner',
+      role: 'OWNER',
+      tenantId: 't1',
+      tenantName: 'Bakery',
+      branchId: 'b1',
+      branchName: 'Main',
+      department: null,
+      expiresAt: Date.now() + 60_000,
+      accountStatus: 'ACTIVE',
+      subscriptionStatus: 'ACTIVE',
+      enabledModules: [],
+      planModules: [],
+      permissions: [],
+    };
+
+    expect(resolvePostLoginPath(base)).toBe('/business');
+    expect(
+      resolvePostLoginPath({
+        ...base,
+        role: 'PRODUCTION_SUPERVISOR',
+        department: 'production',
+        departmentId: 'dept-prod-1',
+      })
+    ).toBe('/workspace/dept-prod-1');
+  });
+
+  it('checks business name availability via /api/v1/tenants/check-name', async () => {
+    const request = vi.fn<ApiClient['request']>(async () => ({ available: false }));
+    const client = createAuthClient({ request });
+
+    const available = await client.checkBusinessNameAvailable!('Adeh Labs');
+
+    expect(request).toHaveBeenCalledWith('/api/v1/tenants/check-name?name=Adeh%20Labs');
+    expect(available).toBe(false);
+  });
 });

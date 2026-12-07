@@ -65,7 +65,7 @@ export const branches = pgTable(
     id: uuid('id').defaultRandom().primaryKey(),
     tenantId: uuid('tenant_id')
       .notNull()
-      .references(() => tenants.id, { onDelete: 'restrict' }),
+      .references(() => tenants.id, { onDelete: 'cascade' }),
     name: varchar('name', { length: 160 }).notNull(),
     code: varchar('code', { length: 50 }).notNull(),
     timezone: varchar('timezone', { length: 100 }).notNull(),
@@ -89,6 +89,7 @@ export const departments = pgTable(
     id: uuid('id').defaultRandom().primaryKey(),
     tenantId: uuid('tenant_id').notNull(),
     branchId: uuid('branch_id').notNull(),
+    slug: varchar('slug', { length: 100 }).notNull(),
     name: varchar('name', { length: 160 }).notNull(),
     code: varchar('code', { length: 50 }).notNull(),
     type: varchar('type', { length: 100 }).default('PRODUCTION').notNull(),
@@ -101,7 +102,7 @@ export const departments = pgTable(
       name: 'departments_tenant_branch_fk',
       columns: [table.tenantId, table.branchId],
       foreignColumns: [branches.tenantId, branches.id],
-    }).onDelete('restrict'),
+    }).onDelete('cascade'),
     unique('departments_tenant_id_id_unique').on(table.tenantId, table.id),
     unique('departments_branch_code_unique').on(
       table.tenantId,
@@ -127,7 +128,7 @@ export const tenantMemberships = pgTable(
     id: uuid('id').defaultRandom().primaryKey(),
     tenantId: uuid('tenant_id')
       .notNull()
-      .references(() => tenants.id, { onDelete: 'restrict' }),
+      .references(() => tenants.id, { onDelete: 'cascade' }),
     authUserId: varchar('auth_user_id', { length: 255 }).notNull(),
     displayName: varchar('display_name', { length: 160 }).notNull(),
     roleKey: varchar('role_key', { length: 100 }).notNull(),
@@ -168,12 +169,12 @@ export const membershipBranches = pgTable(
       name: 'membership_branches_membership_fk',
       columns: [table.tenantId, table.membershipId],
       foreignColumns: [tenantMemberships.tenantId, tenantMemberships.id],
-    }).onDelete('restrict'),
+    }).onDelete('cascade'),
     foreignKey({
       name: 'membership_branches_branch_fk',
       columns: [table.tenantId, table.branchId],
       foreignColumns: [branches.tenantId, branches.id],
-    }).onDelete('restrict'),
+    }).onDelete('cascade'),
     index('membership_branches_branch_idx').on(table.tenantId, table.branchId),
   ],
 );
@@ -196,12 +197,12 @@ export const membershipDepartments = pgTable(
       name: 'membership_departments_membership_fk',
       columns: [table.tenantId, table.membershipId],
       foreignColumns: [tenantMemberships.tenantId, tenantMemberships.id],
-    }).onDelete('restrict'),
+    }).onDelete('cascade'),
     foreignKey({
       name: 'membership_departments_department_fk',
       columns: [table.tenantId, table.departmentId],
       foreignColumns: [departments.tenantId, departments.id],
-    }).onDelete('restrict'),
+    }).onDelete('cascade'),
     index('membership_departments_department_idx').on(
       table.tenantId,
       table.departmentId,
@@ -214,7 +215,7 @@ export const rolePermissions = pgTable(
   {
     tenantId: uuid('tenant_id')
       .notNull()
-      .references(() => tenants.id, { onDelete: 'restrict' }),
+      .references(() => tenants.id, { onDelete: 'cascade' }),
     roleKey: varchar('role_key', { length: 100 }).notNull(),
     permissionKey: varchar('permission_key', { length: 160 }).notNull(),
     createdAt: timestamp('created_at', { withTimezone: true })
@@ -235,7 +236,7 @@ export const tenantRoles = pgTable(
     id: uuid('id').defaultRandom().primaryKey(),
     tenantId: uuid('tenant_id')
       .notNull()
-      .references(() => tenants.id, { onDelete: 'restrict' }),
+      .references(() => tenants.id, { onDelete: 'cascade' }),
     code: varchar('code', { length: 50 }).notNull(),
     name: varchar('name', { length: 160 }).notNull(),
     description: text('description'),

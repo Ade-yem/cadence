@@ -7,7 +7,9 @@
   "main": "./dist/index.js",
   "exports": {
     "./styles/variables.css": "./src/styles/variables.css",
-    "./component/Logo": "./src/component/Logo.tsx"
+    "./component/Logo": "./src/component/Logo.tsx",
+    "./assets/favicon.svg": "./src/assets/cadence-favicon.svg",
+    "./assets/logo-light.svg": "./src/assets/cadence-light-mode-logo.svg"
   },
   "scripts": {
     "build": "tsc",

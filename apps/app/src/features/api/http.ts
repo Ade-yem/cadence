@@ -24,6 +24,12 @@ const messages: Record<string, string> = {
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL:
     'An account with this email already exists. Please sign in.',
   INVALID_PASSWORD: 'The password is incorrect.',
+  EMAIL_NOT_VERIFIED:
+    'Please verify your email address before signing in. Check your inbox for the confirmation link.',
+  EMAIL_NOT_VERIFIED_RESENT:
+    'Your email address is not verified. A new verification email has been sent to your email.',
+  BUSINESS_NAME_TAKEN: 'A business with this name already exists. Please choose another.',
+  INVALID_TOKEN: 'This verification or reset link is invalid or has expired.',
   SCOPE_FORBIDDEN: 'You do not have access to this workspace.',
   ACTIVE_TENANT_REQUIRED: 'An active business membership is required.',
   ROLE_ASSIGNMENT_FORBIDDEN: 'Your assigned access does not allow this action.',

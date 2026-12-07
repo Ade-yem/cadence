@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "07a96e67-babb-4490-8815-37120b9a209c",
+  "prevIds": [
+    "50d3b269-79f8-41e6-9372-b8fabf9f0537"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "departments",
+        "slug"
+      ],
+      "writes": [
+        "s|col|public.departments.slug",
+        "n|col|public.departments.slug",
+        "e|col|public.departments.slug"
+      ],
+      "reads": [
+        "n|tbl|public.departments",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "departments",
+        "name": "slug",
+        "type": "varchar(100)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

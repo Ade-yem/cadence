@@ -78,6 +78,7 @@ async function seed() {
           tenantId: tenant.id,
           branchId: branch.id,
           name,
+          slug: name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
           code,
           type,
           status: 'ACTIVE',

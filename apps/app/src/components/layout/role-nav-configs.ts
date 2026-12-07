@@ -2,6 +2,7 @@
  * @file Declares role-specific navigation configurations with declared permission gates.
  */
 
+import { PERMISSION_KEYS } from '@repo/shared';
 import type { LayoutNavGroup } from './types';
 
 /**
@@ -131,25 +132,25 @@ export const STAFF_NAV_GROUPS: LayoutNavGroup[] = [
         label: 'Department Tasks',
         path: '/workspace/tasks',
         icon: 'ClipboardList',
-        requiredPermissions: ['production:view'],
+        requiredPermissions: [PERMISSION_KEYS.PRODUCTION_READ, PERMISSION_KEYS.ORDERS_READ, PERMISSION_KEYS.FULFILLMENT_READ, PERMISSION_KEYS.PROCUREMENT_READ],
       },
       {
         label: 'My Records',
         path: '/workspace/records',
         icon: 'Files',
-        requiredPermissions: ['records:view'],
+        requiredPermissions: [PERMISSION_KEYS.ITEMS_READ],
       },
       {
         label: 'Activity History',
         path: '/workspace/history',
         icon: 'History',
-        requiredPermissions: ['history:view'],
+        requiredPermissions: [PERMISSION_KEYS.SHIFTS_READ],
       },
       {
         label: 'My Schedule',
         path: '/workspace/schedule',
         icon: 'CalendarDays',
-        requiredPermissions: ['schedule:view'],
+        requiredPermissions: [PERMISSION_KEYS.SHIFTS_READ],
       },
       {
         label: 'My Profile',

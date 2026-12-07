@@ -41,7 +41,7 @@ describe('DepartmentsService - Dynamic Factory Department Management', () => {
               branchId: branchA,
               name: 'Oven Bay 1',
               code: 'OB-01',
-              type: 'BAKING',
+              type: 'PRODUCTION',
               description: 'Primary continuous tunnel oven zone',
               status: 'ACTIVE',
             },
@@ -55,12 +55,12 @@ describe('DepartmentsService - Dynamic Factory Department Management', () => {
       branchId: branchA,
       name: 'Oven Bay 1',
       code: 'OB-01',
-      type: 'BAKING',
+      type: 'PRODUCTION',
       description: 'Primary continuous tunnel oven zone',
     });
 
     expect(result.id).toBe('dept-custom-1');
-    expect(result.type).toBe('BAKING');
+    expect(result.type).toBe('PRODUCTION');
     expect(result.code).toBe('OB-01');
     expect(result.status).toBe('ACTIVE');
   });
@@ -99,6 +99,7 @@ describe('DepartmentsService - Dynamic Factory Department Management', () => {
         branchId: branchA,
         name: 'Oven Bay 2',
         code: 'OB-01',
+        type: 'PRODUCTION',
       }),
     ).rejects.toThrow(ConflictException);
   });
@@ -121,6 +122,7 @@ describe('DepartmentsService - Dynamic Factory Department Management', () => {
         branchId: 'foreign-branch-id',
         name: 'Quality Lab',
         code: 'QA-01',
+        type: 'STORE',
       }),
     ).rejects.toThrow(NotFoundException);
   });
@@ -160,7 +162,7 @@ describe('DepartmentsService - Dynamic Factory Department Management', () => {
                 ...existingDept,
                 name: 'Packaging Line A',
                 code: 'PKG-A',
-                type: 'PACKAGING_AUTOMATED',
+                type: 'DISPATCH',
                 status: 'INACTIVE',
               },
             ]),
@@ -174,13 +176,13 @@ describe('DepartmentsService - Dynamic Factory Department Management', () => {
     const result = await departmentsService.update(tenantA, 'dept-1', {
       name: 'Packaging Line A',
       code: 'PKG-A',
-      type: 'PACKAGING_AUTOMATED',
+      type: 'DISPATCH',
       status: 'INACTIVE',
     });
 
     expect(result.name).toBe('Packaging Line A');
     expect(result.code).toBe('PKG-A');
-    expect(result.type).toBe('PACKAGING_AUTOMATED');
+    expect(result.type).toBe('DISPATCH');
     expect(result.status).toBe('INACTIVE');
   });
 
@@ -216,5 +218,66 @@ describe('DepartmentsService - Dynamic Factory Department Management', () => {
     expect(result).toHaveLength(2);
     expect(result[0].name).toBe('Reception');
     expect(result[0].code).toBe('REC');
+  });
+
+  it('TEST-DOF-API-004: allows creating multiple PRODUCTION departments in the same branch with distinct name and code, and rejects missing type', async () => {
+    let selectCallCount = 0;
+    const insertedValues: Array<Record<string, unknown>> = [];
+    mockDb = {
+      select: vi.fn().mockReturnValue({
+        from: vi.fn().mockReturnValue({
+          where: vi.fn().mockReturnValue({
+            limit: vi.fn().mockImplementation(() => {
+              selectCallCount++;
+              // Odd calls are branch verification, even calls are duplicate checks
+              if (selectCallCount % 2 === 1) {
+                return Promise.resolve([{ id: branchA, tenantId: tenantA }]);
+              }
+              return Promise.resolve([]);
+            }),
+          }),
+        }),
+      }),
+      insert: vi.fn().mockReturnValue({
+        values: vi.fn().mockImplementation((vals: Record<string, unknown>) => {
+          insertedValues.push(vals);
+          return {
+            returning: vi.fn().mockResolvedValue([
+              {
+                id: `dept-${insertedValues.length}`,
+                ...vals,
+              },
+            ]),
+          };
+        }),
+      }),
+    } as unknown as Database;
+
+    departmentsService = new DepartmentsService(mockDb);
+
+    const breadKitchen = await departmentsService.create(tenantA, {
+      branchId: branchA,
+      name: 'Bread Kitchen',
+      code: 'BREAD',
+      type: 'PRODUCTION',
+    });
+    const pastryKitchen = await departmentsService.create(tenantA, {
+      branchId: branchA,
+      name: 'Pastry Kitchen',
+      code: 'PASTRY',
+      type: 'PRODUCTION',
+    });
+
+    expect(breadKitchen.id).not.toBe(pastryKitchen.id);
+    expect(breadKitchen.type).toBe('PRODUCTION');
+    expect(pastryKitchen.type).toBe('PRODUCTION');
+
+    await expect(
+      departmentsService.create(tenantA, {
+        branchId: branchA,
+        name: 'Missing Type Dept',
+        code: 'MISS',
+      } as never),
+    ).rejects.toThrow();
   });
 });

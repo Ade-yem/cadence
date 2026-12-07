@@ -3,7 +3,7 @@
  */
 
 import React, { useState } from 'react';
-import { useAuth } from '../../features/integration/auth';
+import { resolvePostLoginPath, useAuth } from '../../features/integration/auth';
 import { Link, useNavigate } from 'react-router';
 import { Mail, Lock, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import { validateLoginForm } from '../../utils/validation';
@@ -60,7 +60,7 @@ export function LoginForm({ onSuccess }: LoginFormProps): React.ReactElement {
     try {
       const session = await auth.signIn(values.identifier, values.password);
       onSuccess?.();
-      navigate(session.department ? `/workspace/${session.department}` : '/workspace', {
+      navigate(resolvePostLoginPath(session), {
         replace: true,
       });
     } catch (error) {

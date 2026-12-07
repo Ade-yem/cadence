@@ -85,7 +85,7 @@ export function WorkspaceRoute({
         />
       </AssignedAccess.Provider>
     );
-  const base = `/workspace/${session.department}`;
+  const base = `/workspace/${session.departmentId ?? session.department}`;
   if (pathname === '/workspace' || pathname === '/workspace/')
     return <Navigate to={base} replace />;
   if (pathname !== base && !pathname.startsWith(`${base}/`)) {
@@ -137,7 +137,10 @@ export function WorkspaceRoute({
         <WorkspaceProvider adapter={adapter}>
           <StaffShell
             base={base}
-            department={session.department.charAt(0).toUpperCase() + session.department.slice(1)}
+            department={
+              session.departmentName ??
+              session.department.charAt(0).toUpperCase() + session.department.slice(1)
+            }
           >
             <JournalPage department={session.department} />
           </StaffShell>

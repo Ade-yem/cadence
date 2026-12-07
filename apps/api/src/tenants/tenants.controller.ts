@@ -1,4 +1,13 @@
-import { Controller, Post, Body, UseGuards, Req } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  Post,
+  Query,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import {
   ApiTags,
   ApiOperation,
@@ -31,6 +40,30 @@ interface AuthenticatedRequest extends Request {
 @Controller('tenants')
 export class TenantsController {
   constructor(private readonly tenantsService: TenantsService) {}
+
+  /**
+   * Checks whether a business name is available for registration.
+   *
+   * @param name - Candidate business name query parameter.
+   * @returns Object with `available: boolean`.
+   * @throws {BadRequestException} When `name` is missing or blank.
+   */
+  @Get('check-name')
+  @ApiOperation({
+    summary: 'Check business name availability',
+    description:
+      'Checks whether a candidate business name is unique (case-insensitive) before registration.',
+  })
+  async checkBusinessName(
+    @Query('name') name: string,
+  ): Promise<{ available: boolean }> {
+    if (typeof name !== 'string' || name.trim().length === 0) {
+      throw new BadRequestException('Business name is required.');
+    }
+
+    const available = await this.tenantsService.isBusinessNameAvailable(name);
+    return { available };
+  }
 
   /**
    * Onboards a new bakery business / tenant organization.

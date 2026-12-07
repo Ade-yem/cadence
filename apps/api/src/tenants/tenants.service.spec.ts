@@ -1,4 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { ConflictException } from '@nestjs/common';
 import { TenantsService } from './tenants.service.js';
 import type { Database } from '../database/database.types.js';
 import { AuditService } from '../audit/audit.service.js';
@@ -9,8 +10,10 @@ describe('TenantsService - Baseline Catalog Seeding', () => {
   let mockDb: any;
   let mockAuditService: any;
   let mockSeederService: any;
+  let mockExistingTenants: { id: string }[];
 
   beforeEach(() => {
+    mockExistingTenants = [];
     mockAuditService = {
       log: vi.fn().mockResolvedValue(undefined),
     };
@@ -49,6 +52,13 @@ describe('TenantsService - Baseline Catalog Seeding', () => {
     };
 
     const mockTx = {
+      select: vi.fn(() => ({
+        from: () => ({
+          where: () => ({
+            limit: async () => mockExistingTenants,
+          }),
+        }),
+      })),
       insert: vi.fn((_tableObj) => ({
         values: (vals: any) => ({
           returning: () => {
@@ -61,6 +71,13 @@ describe('TenantsService - Baseline Catalog Seeding', () => {
     };
 
     mockDb = {
+      select: vi.fn(() => ({
+        from: () => ({
+          where: () => ({
+            limit: async () => mockExistingTenants,
+          }),
+        }),
+      })),
       transaction: vi.fn(async (cb: (tx: any) => Promise<any>) => cb(mockTx)),
     } as unknown as Database;
 
@@ -113,5 +130,25 @@ describe('TenantsService - Baseline Catalog Seeding', () => {
       }),
       expect.anything(),
     );
+  });
+
+  it('checks business name availability and rejects duplicate tenant names on onboard', async () => {
+    expect(await tenantsService.isBusinessNameAvailable('Artisan Bakery')).toBe(
+      true,
+    );
+
+    mockExistingTenants = [{ id: 'tenant-uuid-1' }];
+    expect(await tenantsService.isBusinessNameAvailable('Artisan Bakery')).toBe(
+      false,
+    );
+
+    await expect(
+      tenantsService.onboardTenant({
+        tenantName: 'Artisan Bakery',
+        actorAuthUserId: 'user-auth-1',
+        userEmail: 'owner@artisan.com',
+        userName: 'Alice Baker',
+      }),
+    ).rejects.toThrow(ConflictException);
   });
 });

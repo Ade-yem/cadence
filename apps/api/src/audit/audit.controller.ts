@@ -18,6 +18,21 @@ import type { ActorContext } from '../auth/actor-context.js';
 import { AuditService } from './audit.service.js';
 import { PERMISSION_KEYS } from '../access-control/permissions.js';
 
+const DEFAULT_AUDIT_LIMIT = 50;
+const MAX_AUDIT_LIMIT = 100;
+
+/**
+ * Parses and clamps the audit `limit` query parameter to 1..100 (default 50).
+ *
+ * @param limit - Raw query string value.
+ * @returns A safe integer limit.
+ */
+export function clampAuditLimit(limit?: string): number {
+  const parsed = limit === undefined ? Number.NaN : Number.parseInt(limit, 10);
+  if (!Number.isFinite(parsed)) return DEFAULT_AUDIT_LIMIT;
+  return Math.min(MAX_AUDIT_LIMIT, Math.max(1, parsed));
+}
+
 /**
  * Controller exposing endpoints for immutable tenant operational audit logs.
  */
@@ -49,13 +64,15 @@ export class AuditController {
   })
   @ApiQuery({
     name: 'limit',
-    description: 'Maximum number of audit events to return (default: 50)',
+    description:
+      'Maximum number of audit events to return (1-100, default: 50)',
     required: false,
     type: Number,
     example: 50,
   })
   @ApiOkResponse({
-    description: 'List of audit event records.',
+    description:
+      'List of client-safe audit events: id, action, subjectType, actorName, allowlisted summary, createdAt.',
   })
   @ApiUnauthorizedResponse({
     description: 'Authentication is required.',
@@ -67,7 +84,6 @@ export class AuditController {
     @CurrentActor() actor: ActorContext,
     @Query('limit') limit?: string,
   ) {
-    const lim = limit ? parseInt(limit, 10) : 50;
-    return this.auditService.list(actor.tenantId, lim);
+    return this.auditService.list(actor.tenantId, clampAuditLimit(limit));
   }
 }

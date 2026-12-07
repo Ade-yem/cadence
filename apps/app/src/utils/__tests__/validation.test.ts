@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+  getPasswordRequirements,
   validateEmail,
   validateRequired,
   validatePassword,
@@ -45,12 +46,28 @@ describe('Validation Utilities', () => {
 
   describe('validatePassword', () => {
     it('rejects passwords shorter than 8 characters', () => {
-      const res = validatePassword('Pass1');
+      const res = validatePassword('Pass1!');
       expect(res.isValid).toBe(false);
       expect(res.error).toContain('at least 8 characters');
     });
 
-    it('accepts passwords with 8 or more characters', () => {
+    it('rejects passwords missing uppercase, lowercase, number, or special character', () => {
+      expect(validatePassword('lowercase1!').isValid).toBe(false);
+      expect(validatePassword('UPPERCASE1!').isValid).toBe(false);
+      expect(validatePassword('NoNumbers!!').isValid).toBe(false);
+      expect(validatePassword('NoSpecial123').isValid).toBe(false);
+    });
+
+    it('returns per-requirement status from getPasswordRequirements', () => {
+      const reqs = getPasswordRequirements('pass');
+      expect(reqs.find((r) => r.key === 'minLength')?.met).toBe(false);
+      expect(reqs.find((r) => r.key === 'lowercase')?.met).toBe(true);
+      expect(reqs.find((r) => r.key === 'uppercase')?.met).toBe(false);
+      expect(reqs.find((r) => r.key === 'number')?.met).toBe(false);
+      expect(reqs.find((r) => r.key === 'special')?.met).toBe(false);
+    });
+
+    it('accepts passwords meeting all strength requirements', () => {
       const res = validatePassword('SecurePass123!');
       expect(res.isValid).toBe(true);
     });

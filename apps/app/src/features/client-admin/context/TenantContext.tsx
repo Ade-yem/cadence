@@ -151,9 +151,9 @@ export function TenantProvider({
   const business: ClientBusinessProfile = useMemo(
     () => ({
       id: sessionTenantId || 'unscoped',
-      name:
-        auth.session?.tenantName ||
-        (sessionTenantId ? `Tenant ${sessionTenantId.slice(0, 8)}` : 'No Active Tenant'),
+      // Never derive a display name from the tenant ID; the UI shows a neutral placeholder instead.
+      name: auth.session?.tenantName?.trim() ?? '',
+      logoUrl: auth.session?.tenantLogoUrl ?? undefined,
       email: '',
       phone: '',
       address: '',
@@ -162,7 +162,7 @@ export function TenantProvider({
       createdAt: '',
       updatedAt: '',
     }),
-    [sessionTenantId, auth.session?.tenantName]
+    [sessionTenantId, auth.session?.tenantName, auth.session?.tenantLogoUrl]
   );
 
   const [branches, setBranches] = useState<ClientBranch[]>([]);

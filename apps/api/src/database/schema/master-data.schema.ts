@@ -26,7 +26,7 @@ export const catalogItems = pgTable(
     id: uuid('id').defaultRandom().primaryKey(),
     tenantId: uuid('tenant_id')
       .notNull()
-      .references(() => tenants.id, { onDelete: 'restrict' }),
+      .references(() => tenants.id, { onDelete: 'cascade' }),
     itemType: varchar('item_type', { length: 50 }).notNull(),
     sku: varchar('sku', { length: 100 }).notNull(),
     name: varchar('name', { length: 255 }).notNull(),
@@ -50,7 +50,7 @@ export const suppliers = pgTable(
     id: uuid('id').defaultRandom().primaryKey(),
     tenantId: uuid('tenant_id')
       .notNull()
-      .references(() => tenants.id, { onDelete: 'restrict' }),
+      .references(() => tenants.id, { onDelete: 'cascade' }),
     name: varchar('name', { length: 255 }).notNull(),
     normalizedName: varchar('normalized_name', { length: 255 }).notNull(),
     externalReference: varchar('external_reference', { length: 100 }),
@@ -69,7 +69,7 @@ export const customers = pgTable(
     id: uuid('id').defaultRandom().primaryKey(),
     tenantId: uuid('tenant_id')
       .notNull()
-      .references(() => tenants.id, { onDelete: 'restrict' }),
+      .references(() => tenants.id, { onDelete: 'cascade' }),
     displayName: varchar('display_name', { length: 255 }).notNull(),
     normalizedName: varchar('normalized_name', { length: 255 }).notNull(),
     externalReference: varchar('external_reference', { length: 100 }),
@@ -91,7 +91,7 @@ export const auditEvents = pgTable(
     id: uuid('id').defaultRandom().primaryKey(),
     tenantId: uuid('tenant_id')
       .notNull()
-      .references(() => tenants.id, { onDelete: 'restrict' }),
+      .references(() => tenants.id, { onDelete: 'cascade' }),
     actorAuthUserId: text('actor_auth_user_id').notNull(),
     actorMembershipId: uuid('actor_membership_id').notNull(),
     action: varchar('action', { length: 100 }).notNull(),
@@ -112,7 +112,7 @@ export const idempotencyRecords = pgTable(
     id: uuid('id').defaultRandom().primaryKey(),
     tenantId: uuid('tenant_id')
       .notNull()
-      .references(() => tenants.id, { onDelete: 'restrict' }),
+      .references(() => tenants.id, { onDelete: 'cascade' }),
     idempotencyKey: varchar('idempotency_key', { length: 255 }).notNull(),
     operation: varchar('operation', { length: 100 }).notNull(),
     requestFingerprint: varchar('request_fingerprint', {

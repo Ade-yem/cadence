@@ -1,3 +1,4 @@
+import type { DepartmentType } from '@repo/shared';
 import type {
   AuthClient,
   AccountSession,
@@ -19,6 +20,25 @@ import {
   type Identity,
 } from './contracts';
 const selectionKey = 'cadence:workspace-selection:v1';
+
+/**
+ * Resolves a frontend application path to a full origin URL when running in a browser,
+ * so auth email links (verification, password reset) redirect back to the frontend app
+ * rather than the API server root.
+ *
+ * @param path - Relative frontend route path starting with `/`.
+ * @returns Full URL including `window.location.origin` when available, otherwise `path`.
+ */
+export function resolveFrontendUrl(path: string): string {
+  if (
+    typeof window !== 'undefined' &&
+    typeof window.location?.origin === 'string' &&
+    window.location.origin !== 'null'
+  ) {
+    return `${window.location.origin}${path}`;
+  }
+  return path;
+}
 interface Selection {
   userId: string;
   tenantId: string;
@@ -55,7 +75,8 @@ export function createAuthClient(
       displayName: me.user.name,
       role: me.activeContext?.role ?? 'UNASSIGNED',
       tenantId: me.activeContext?.tenantId ?? '',
-      tenantName: null,
+      tenantName: me.activeContext?.tenantName ?? null,
+      tenantLogoUrl: me.activeContext?.tenantLogoUrl ?? null,
       branchId: '',
       branchName: '',
       department: null,
@@ -129,6 +150,7 @@ export function createAuthClient(
       department: kind,
       departmentId: department.id,
       departmentName: department.name,
+      departmentType: department.type as DepartmentType,
     };
   }
   async function getSession(): Promise<AuthenticatedSession | null> {
@@ -170,7 +192,7 @@ export function createAuthClient(
   }
   return {
     getSession,
-    passwordResetAvailable: false,
+    passwordResetAvailable: true,
     clearWorkspace() {
       selection = null;
       readSavedSelection = false;
@@ -205,6 +227,12 @@ export function createAuthClient(
         /* Server session has already been invalidated. */
       }
     },
+    async checkBusinessNameAvailable(name) {
+      const result = record(
+        await api.request(`/api/v1/tenants/check-name?name=${encodeURIComponent(name.trim())}`)
+      );
+      return result.available === true;
+    },
     async register(values) {
       const result = record(
         await api.request('/api/auth/sign-up/email', {
@@ -213,18 +241,25 @@ export function createAuthClient(
             name: values.fullName.trim(),
             email: values.email.trim(),
             password: values.password,
+            businessName: values.businessName.trim(),
+            callbackURL: resolveFrontendUrl('/'),
           },
         })
       );
       if (text(record(result.user).email).toLowerCase() !== values.email.trim().toLowerCase())
         throw invalid();
     },
-    async requestPasswordReset() {
-      throw new ApiError(
-        503,
-        'RESET_UNAVAILABLE',
-        'Password reset is currently unavailable. Contact your business administrator.'
-      );
+    async requestPasswordReset(email) {
+      await api.request('/api/auth/request-password-reset', {
+        method: 'POST',
+        body: { email: email.trim(), redirectTo: resolveFrontendUrl('/reset-password') },
+      });
+    },
+    async resetPassword(token, newPassword) {
+      await api.request('/api/auth/reset-password', {
+        method: 'POST',
+        body: { token: token.trim(), newPassword },
+      });
     },
     async workspaces(): Promise<WorkspaceChoice[]> {
       const current = await identity();
@@ -235,7 +270,12 @@ export function createAuthClient(
         branchName: b.name,
         departments: departments
           .filter((d) => d.branchId === b.id && departmentKind(d.type))
-          .map((d) => ({ id: d.id, name: d.name, department: departmentKind(d.type)! })),
+          .map((d) => ({
+            id: d.id,
+            name: d.name,
+            department: departmentKind(d.type)!,
+            type: d.type as DepartmentType,
+          })),
       }));
     },
     async selectWorkspace(branchId, departmentId) {

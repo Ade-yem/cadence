@@ -81,6 +81,7 @@ export function DepartmentBuilderPage(): React.ReactElement {
       const res = await updateDepartment(editingDepartment.id, {
         name: data.name,
         code: data.code,
+        type: data.type,
         description: data.description,
       });
       if (res.success) {
@@ -93,6 +94,7 @@ export function DepartmentBuilderPage(): React.ReactElement {
       branchId: data.branchId,
       name: data.name,
       code: data.code,
+      type: data.type,
       description: data.description,
     });
     if (res.success) {
@@ -230,6 +232,7 @@ export function DepartmentBuilderPage(): React.ReactElement {
                   <tr className="border-b border-[#E5E0D0] bg-[#F6F3EA]/50 text-xs font-bold uppercase tracking-wider text-[#10201F]/60">
                     <th className="py-3.5 px-5">Department</th>
                     <th className="py-3.5 px-5">Code</th>
+                    <th className="py-3.5 px-5">Type</th>
                     <th className="py-3.5 px-5">Description</th>
                     <th className="py-3.5 px-5">Status</th>
                     {canManage && <th className="py-3.5 px-5 text-right">Actions</th>}
@@ -241,6 +244,9 @@ export function DepartmentBuilderPage(): React.ReactElement {
                       <td className="py-4 px-5 font-semibold text-[#10201F]">{dept.name}</td>
                       <td className="py-4 px-5 font-mono text-xs text-[#0B5C63]">
                         {dept.code || '—'}
+                      </td>
+                      <td className="py-4 px-5 font-mono text-xs text-[#10201F]/80">
+                        {dept.type || '—'}
                       </td>
                       <td className="py-4 px-5 text-xs text-[#10201F]/70">{dept.description || '—'}</td>
                       <td className="py-4 px-5">

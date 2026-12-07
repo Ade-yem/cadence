@@ -46,11 +46,6 @@ export function Login(): React.ReactElement {
           </div>
         </div>
       </div>
-
-      {/* Bottom Ribbon Banner (Matching Reference) */}
-      <div className="relative z-10 mt-6 w-full max-w-md bg-verdigris text-white/95 text-xs py-2.5 px-4 rounded-md shadow-md flex items-center justify-center gap-2 border-l-4 border-[#A9501A] font-medium tracking-wide">
-        <span>2026 © Cadence Operations & Reconciliation Platform</span>
-      </div>
     </div>
   );
 }

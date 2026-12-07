@@ -133,6 +133,7 @@ describe('client-admin-api', () => {
       branchId: 'br-1',
       name: 'Dispatch',
       code: 'DISP',
+      type: 'DISPATCH',
     });
     expect(created.id).toBe('dept-2');
 
@@ -269,20 +270,40 @@ describe('client-admin-api', () => {
     await expect(fetchSubscription(api, tenantId)).rejects.toThrow(ApiError);
   });
 
-  it('fetches audit events with limit parameter', async () => {
+  it('TEST-ODX-CLI-API-001: parses the safe audit DTO into activity records', async () => {
     const api = createMockApi(() => [
       {
         id: 'evt-1',
+        action: 'role:create',
+        subjectType: 'role',
         actorName: 'Adaeze',
-        action: 'BRANCH_CREATED',
-        entityType: 'branch',
+        summary: { name: 'Supervisor', permissionCount: 3, nested: { x: 1 } },
         createdAt: '2026-03-01T10:00:00.000Z',
       },
     ]);
 
     const events = await fetchAuditEvents(api, tenantId, 25);
     expect(api.request).toHaveBeenCalledWith('/api/v1/audit-events?limit=25', { scope: { tenantId } });
-    expect(events[0].title).toBe('BRANCH_CREATED');
+    expect(events).toEqual([
+      {
+        id: 'evt-1',
+        businessId: tenantId,
+        action: 'role:create',
+        subjectType: 'role',
+        actorName: 'Adaeze',
+        summary: { name: 'Supervisor', permissionCount: 3 },
+        timestamp: '2026-03-01T10:00:00.000Z',
+      },
+    ]);
+  });
+
+  it('TEST-ODX-CLI-API-002: keeps a missing actor as null instead of inventing one', async () => {
+    const api = createMockApi(() => [
+      { id: 'evt-2', action: 'tenant:onboard', subjectType: 'tenant', actorName: null, summary: {}, createdAt: '2026-03-01T10:00:00.000Z' },
+    ]);
+
+    const [event] = await fetchAuditEvents(api, tenantId);
+    expect(event.actorName).toBeNull();
   });
 
   it('classifies 401, 403, and 5xx errors safely', () => {
