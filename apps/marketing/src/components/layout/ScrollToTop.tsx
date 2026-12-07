@@ -3,7 +3,7 @@
  */
 
 import { useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router';
 
 /**
  * @description Automatically scrolls window to top on location pathname changes.

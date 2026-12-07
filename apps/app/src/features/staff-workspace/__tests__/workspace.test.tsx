@@ -3,7 +3,7 @@ import { WorkspaceRoute } from '../WorkspaceRoute';
 /** @file Staff UI checks for role boundaries, routes and integration states. */
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from 'react-router';
 import { StaffWorkspace } from '../StaffWorkspace';
 
 describe('Production staff workspace', () => {

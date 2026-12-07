@@ -3,7 +3,7 @@
  */
 
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { Logo } from '../../../../../packages/ui/src/component/Logo.js';
 import { FOOTER_SECTIONS } from '../../data/navigation';
 

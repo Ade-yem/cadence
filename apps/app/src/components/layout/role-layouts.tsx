@@ -3,26 +3,13 @@
  */
 
 import React, { type ReactNode } from 'react';
-import { CheckCircle2, Bell } from 'lucide-react';
 import { AuthenticatedAppLayout } from './AuthenticatedAppLayout';
 import {
-  PLATFORM_ADMIN_NAV_GROUPS,
   BUSINESS_OWNER_NAV_GROUPS,
   MANAGER_NAV_GROUPS,
   STAFF_NAV_GROUPS,
 } from './role-nav-configs';
 import type { AuthenticatedActor } from './types';
-import { PLATFORM_PERMISSIONS } from '../../features/platform-admin/permissions';
-
-const DEFAULT_ADMIN_ACTOR: AuthenticatedActor = {
-  id: 'admin-default',
-  fullName: 'Amara Okafor',
-  email: 'admin@tallybakery.app',
-  designation: 'Platform Super Admin',
-  roleBadge: 'Super Admin',
-  initials: 'AO',
-  permissions: Object.values(PLATFORM_PERMISSIONS),
-};
 
 const DEFAULT_OWNER_ACTOR: AuthenticatedActor = {
   id: 'owner-default',
@@ -91,54 +78,6 @@ export interface RoleLayoutProps {
   breadcrumbs?: Array<{ label: string; to?: string }>;
   /** Sign out callback. */
   onSignOut?: () => void;
-}
-
-/**
- * @description Platform Administrator master layout implementing shared layout primitives.
- * @param {RoleLayoutProps} props - Role layout properties.
- * @returns {React.ReactElement} Admin layout element.
- */
-export function PlatformAdminLayout({
-  actor = DEFAULT_ADMIN_ACTOR,
-  children,
-  title = 'Platform Overview',
-  breadcrumbs,
-  onSignOut,
-}: RoleLayoutProps): React.ReactElement {
-  return (
-    <AuthenticatedAppLayout
-      actor={actor}
-      navGroups={PLATFORM_ADMIN_NAV_GROUPS}
-      title={title}
-      breadcrumbs={breadcrumbs}
-      brandSubtitle="Platform Admin"
-      brandHomeHref="/admin/dashboard"
-      topbarActions={
-        <div className="flex items-center gap-2">
-          <div
-            className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-[#EBF3E8] text-[#3F7A2A] border border-[#CBE2C4]"
-            title="All systems operational and database gateways connected"
-          >
-            <CheckCircle2 className="w-3.5 h-3.5 text-[#3F7A2A]" />
-            <span>Platform Healthy</span>
-          </div>
-          <button
-            type="button"
-            aria-label="View notifications"
-            className="relative p-2 rounded-lg text-[#10201F]/70 hover:text-[#10201F] hover:bg-[#F6F3EA] transition-colors focus:outline-none focus:ring-2 focus:ring-[#0B5C63] cursor-pointer"
-          >
-            <Bell className="w-5 h-5" />
-            <span className="absolute top-1.5 right-1.5 flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-[#A9501A] text-[10px] font-bold text-white shadow-xs">
-              3
-            </span>
-          </button>
-        </div>
-      }
-      onSignOut={onSignOut}
-    >
-      {children}
-    </AuthenticatedAppLayout>
-  );
 }
 
 /**

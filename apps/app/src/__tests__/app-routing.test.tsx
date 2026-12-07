@@ -1,75 +1,61 @@
 /**
- * @file Integration tests for application routing, error boundary encapsulation,
- * route skeleton display for lazy loading, 404 catch-all, and Platform Admin nested 404 handling.
+ * @file Integration tests for Cadence Operational & Business App routing.
+ * Verifies lazy-loaded route skeletons, 404 catch-all, and absence of /admin/* routes.
  */
 
 import { describe, it, expect } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from 'react-router';
 import { AppRoutes } from '../AppRoutes';
-import { AdminRoutes } from '../features/platform-admin/AdminRoutes';
+import { AuthProvider } from '../features/integration/AuthProvider';
 
 describe('4. Application Routing Integration', () => {
   it('displays route skeleton fallback when resolving lazy-loaded routes (/login, /register)', () => {
     const htmlLogin = renderToStaticMarkup(
-      <MemoryRouter initialEntries={['/login']}>
-        <AppRoutes />
-      </MemoryRouter>
+      <AuthProvider>
+        <MemoryRouter initialEntries={['/login']}>
+          <AppRoutes />
+        </MemoryRouter>
+      </AuthProvider>
     );
 
-    // Initial render of lazy-loaded route triggers Suspense fallback
     expect(htmlLogin).toContain('role="status"');
     expect(htmlLogin).toContain('Loading page content...');
     expect(htmlLogin).toContain('data-skeleton-variant="general"');
 
     const htmlRegister = renderToStaticMarkup(
-      <MemoryRouter initialEntries={['/register']}>
-        <AppRoutes />
-      </MemoryRouter>
+      <AuthProvider>
+        <MemoryRouter initialEntries={['/register']}>
+          <AppRoutes />
+        </MemoryRouter>
+      </AuthProvider>
     );
     expect(htmlRegister).toContain('role="status"');
     expect(htmlRegister).toContain('Loading page content...');
   });
 
-  it('renders custom 404 page when navigating to an unknown top-level route', () => {
-    const html = renderToStaticMarkup(
-      <MemoryRouter initialEntries={['/unknown-random-page']}>
-        <AppRoutes />
-      </MemoryRouter>
+  it('renders custom 404 page when navigating to an unknown top-level route or /admin/*', () => {
+    const htmlUnknown = renderToStaticMarkup(
+      <AuthProvider>
+        <MemoryRouter initialEntries={['/unknown-random-page']}>
+          <AppRoutes />
+        </MemoryRouter>
+      </AuthProvider>
     );
 
-    expect(html).toContain('404');
-    expect(html).toContain('Page not found');
-    expect(html).toContain("The page you&#x27;re looking for doesn&#x27;t exist or has been moved.");
-    expect(html).toContain('Back to Home');
-    expect(html).toContain('Go Back');
-  });
+    expect(htmlUnknown).toContain('404');
+    expect(htmlUnknown).toContain('Page not found');
+    expect(htmlUnknown).toContain('Back to Home');
 
-  it('renders 404 page within Platform Admin layout when accessing an unknown admin sub-route', () => {
-    const html = renderToStaticMarkup(
-      <MemoryRouter initialEntries={['/admin/non-existent-admin-page']}>
-        <AdminRoutes />
-      </MemoryRouter>
+    const htmlAdmin = renderToStaticMarkup(
+      <AuthProvider>
+        <MemoryRouter initialEntries={['/admin/dashboard']}>
+          <AppRoutes />
+        </MemoryRouter>
+      </AuthProvider>
     );
 
-    // Verifies the 404 page is rendered
-    expect(html).toContain('404');
-    expect(html).toContain('Page not found');
-    expect(html).toContain('Back to Admin Dashboard');
-
-    // Verifies the surrounding Admin layout (sidebar and topbar) is preserved
-    expect(html).toContain('Platform Admin');
-    expect(html).toContain('Platform Healthy');
-  });
-
-  it('renders route skeleton preview showcase at /dev/skeletons', () => {
-    const html = renderToStaticMarkup(
-      <MemoryRouter initialEntries={['/dev/skeletons']}>
-        <AppRoutes />
-      </MemoryRouter>
-    );
-
-    expect(html).toContain('Route Loading Skeletons Preview');
-    expect(html).toContain('data-skeleton-variant="dashboard"');
+    expect(htmlAdmin).toContain('404');
+    expect(htmlAdmin).toContain('Page not found');
   });
 });

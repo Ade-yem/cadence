@@ -6,7 +6,7 @@
 
 import { describe, it, expect, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from 'react-router';
 import { EmptyState } from '../EmptyState';
 import { Sparkles } from 'lucide-react';
 

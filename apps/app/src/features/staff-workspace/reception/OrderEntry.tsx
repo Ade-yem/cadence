@@ -1,7 +1,7 @@
 import { useWorkspace as useFormWorkspace } from '../../integration/workspace';
 /** @file New-order workspace; totals and split tenders are validated before local capture. */
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { Plus, Trash2, ArrowLeft } from 'lucide-react';
 import { Button } from '../../../components/shared/Button';
 import { money } from './data';
@@ -146,10 +146,10 @@ export function OrderEntry({ base, onSave }: Props) {
                           lines.map((item) =>
                             item.sku === line.sku
                               ? {
-                                  ...item,
-                                  quantity:
-                                    event.target.value === '' ? NaN : Number(event.target.value),
-                                }
+                                ...item,
+                                quantity:
+                                  event.target.value === '' ? NaN : Number(event.target.value),
+                              }
                               : item
                           )
                         )

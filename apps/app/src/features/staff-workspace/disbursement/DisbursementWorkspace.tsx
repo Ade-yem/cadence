@@ -6,7 +6,7 @@ import { balances, type Product } from './model';
 import { DisbursementStock } from './DisbursementStock';
 import { DisbursementPersonal } from './DisbursementPersonal';
 import { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router';
 import { X } from 'lucide-react';
 import { StaffShell } from '../StaffShell';
 import { StaffHeading } from '../StaffPages';

@@ -1,6 +1,6 @@
 /** @file Interactive hospital e-procurement client demo preview at /workspace-preview/procurement. */
 import { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { X } from 'lucide-react';
 import { AuthContext, type AuthState, type StaffSession } from '../../integration/auth';
 import { StaffShell } from '../StaffShell';
@@ -90,7 +90,7 @@ export function ProcurementPreviewWorkspace() {
     status: 'ready',
     session: previewSession,
     client: null,
-    refresh: async () => {},
+    refresh: async () => { },
     signIn: async () => previewSession,
     signOut: async () => {
       navigate('/login');

@@ -6,7 +6,7 @@ import { StaffShell } from './StaffShell';
 import { AssignedAccess, canOpenStaffPath, isKnownStaffPath } from './policy';
 import { StaffState } from './StaffState';
 import { useEffect, useState } from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router';
 import { StaffWorkspace } from './StaffWorkspace';
 import { ReceptionWorkspace } from './reception/ReceptionWorkspace';
 import { DisbursementWorkspace } from './disbursement/DisbursementWorkspace';

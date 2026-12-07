@@ -1,6 +1,6 @@
 /** @file Read-only production record table shared by home and records pages. */
 import { ArrowUpRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { useProductionRecords } from './production-store';
 interface Props {
   base: string;

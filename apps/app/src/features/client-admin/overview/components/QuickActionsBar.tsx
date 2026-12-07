@@ -3,7 +3,7 @@
  */
 
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import {
   FolderPlus,
   UserPlus,
@@ -40,19 +40,19 @@ export function QuickActionsBar(): React.ReactElement {
     },
     subscription?.isMultiBranchSupported
       ? {
-          id: 'branches',
-          label: 'Add Branch',
-          description: 'Register a new retail counter or production facility',
-          path: '/business/branches',
-          icon: <PlusCircle className="w-4 h-4 text-verdigris" />,
-        }
+        id: 'branches',
+        label: 'Add Branch',
+        description: 'Register a new retail counter or production facility',
+        path: '/business/branches',
+        icon: <PlusCircle className="w-4 h-4 text-verdigris" />,
+      }
       : {
-          id: 'profile',
-          label: 'Business Profile',
-          description: 'Update organization legal identity and brand logo',
-          path: '/business/profile',
-          icon: <PlusCircle className="w-4 h-4 text-copper" />,
-        },
+        id: 'profile',
+        label: 'Business Profile',
+        description: 'Update organization legal identity and brand logo',
+        path: '/business/profile',
+        icon: <PlusCircle className="w-4 h-4 text-copper" />,
+      },
   ];
 
   return (

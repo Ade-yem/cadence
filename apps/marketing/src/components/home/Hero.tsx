@@ -6,7 +6,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { Ambient3DBackground } from '../motion/Ambient3DBackground';
 
 // Official brand palette & operational highlight colors for cycling typewriter

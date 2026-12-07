@@ -5,7 +5,7 @@
 
 import { describe, it, expect, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import { MemoryRouter, Routes, Route } from 'react-router';
 import { AuthProvider } from '../../integration/AuthProvider';
 import type { AuthClient, AuthenticatedSession } from '../../integration/auth';
 import { BusinessAdminRoutes } from '../BusinessAdminRoutes';

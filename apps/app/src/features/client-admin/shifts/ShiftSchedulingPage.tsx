@@ -7,7 +7,7 @@ import { CalendarClock } from 'lucide-react';
 import { useTenant } from '../context/TenantContext';
 import { PermissionGate } from '../components/PermissionGate';
 import { CLIENT_PERMISSIONS, hasClientPermission } from '../permissions';
-import { AdminPageHeader } from '../../platform-admin/AdminPageHeader';
+import { AdminPageHeader } from '../components/AdminPageHeader';
 import { EmptyState } from '../../../components/shared';
 
 /**

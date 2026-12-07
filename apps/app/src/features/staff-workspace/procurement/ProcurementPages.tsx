@@ -2,7 +2,7 @@ import { useStaffIdentity } from '../useStaffIdentity';
 import { useDepartmentData } from '../../integration/workspace';
 import { ShiftBadge } from '../ShiftBadge';
 import { Allowed } from '../Allowed';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { ArrowRight, PackagePlus, Files, Truck } from 'lucide-react';
 import { StaffHeading } from '../StaffPages';
 import { type Receipt } from './model';

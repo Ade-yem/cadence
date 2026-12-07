@@ -7,7 +7,7 @@
 
 import { describe, it, expect, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from 'react-router';
 import { ErrorState } from '../ErrorState';
 
 describe('4. Standardized ErrorState Component', () => {

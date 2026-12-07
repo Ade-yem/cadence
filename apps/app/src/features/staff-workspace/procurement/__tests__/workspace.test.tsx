@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from 'react-router';
 import { ProcurementPreviewWorkspace } from '../ProcurementPreviewWorkspace';
 import { CreatePoDialog } from '../CreatePoDialog';
 import { ProcurementOverview } from '../ProcurementOverview';
@@ -36,7 +36,7 @@ describe('Procurement workspace integration', () => {
     const lowGloves = initialProcurementSnapshot.materials.find((m) => m.id === 'RM-001')!;
     const overviewHtml = renderToStaticMarkup(
       <MemoryRouter>
-        <ProcurementOverview snapshot={initialProcurementSnapshot} onReorder={() => {}} />
+        <ProcurementOverview snapshot={initialProcurementSnapshot} onReorder={() => { }} />
       </MemoryRouter>
     );
     expect(overviewHtml).toContain('Sterile Nitrile Gloves');
@@ -46,7 +46,7 @@ describe('Procurement workspace integration', () => {
       <CreatePoDialog
         snapshot={initialProcurementSnapshot}
         prefilledMaterial={lowGloves}
-        onClose={() => {}}
+        onClose={() => { }}
         onSubmit={() => null}
       />
     );
@@ -79,10 +79,10 @@ describe('Procurement workspace integration', () => {
     const poHtml = renderToStaticMarkup(
       <PurchaseOrdersPage
         snapshot={afterReceive}
-        onCreate={() => {}}
-        onReceive={() => {}}
-        onDirectReceipt={() => {}}
-        onCancel={() => {}}
+        onCreate={() => { }}
+        onReceive={() => { }}
+        onDirectReceipt={() => { }}
+        onCancel={() => { }}
       />
     );
     expect(poHtml).toContain('PO-0103');
@@ -92,7 +92,7 @@ describe('Procurement workspace integration', () => {
       <RawMaterialStockPage
         materials={afterReceive.materials}
         suppliers={afterReceive.suppliers}
-        onReorder={() => {}}
+        onReorder={() => { }}
       />
     );
     expect(stockHtml).toContain('<strong>16</strong> box');
@@ -102,14 +102,14 @@ describe('Procurement workspace integration', () => {
         receipts={afterReceive.receipts}
         movements={afterReceive.movements}
         suppliers={afterReceive.suppliers}
-        onRecordDirectReceipt={() => {}}
+        onRecordDirectReceipt={() => { }}
       />
     );
     expect(ledgerHtml).toContain('INV-9981');
     expect(ledgerHtml).toContain(formatMoney(18500000));
 
     const overviewHtml = renderToStaticMarkup(
-      <ProcurementOverview snapshot={afterReceive} onReorder={() => {}} />
+      <ProcurementOverview snapshot={afterReceive} onReorder={() => { }} />
     );
     expect(overviewHtml).toContain(formatMoney(18500000));
   });
@@ -127,7 +127,7 @@ describe('Procurement workspace integration', () => {
       <CreatePoDialog
         snapshot={withNewSupplier}
         prefilledMaterial={null}
-        onClose={() => {}}
+        onClose={() => { }}
         onSubmit={() => null}
       />
     );

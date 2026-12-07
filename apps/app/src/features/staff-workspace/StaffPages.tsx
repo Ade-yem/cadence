@@ -5,7 +5,7 @@ import { useProductionRecords } from './production-store';
 import { Button } from '../../components/shared/Button';
 /** @file Supporting staff pages; records are supplied by the assigned workspace. */
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { ArrowLeft, ArrowUpRight, Search } from 'lucide-react';
 import { StaffTable } from './StaffTable';
 interface Props {

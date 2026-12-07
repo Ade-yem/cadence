@@ -5,7 +5,7 @@ import { useProductionRecords } from './production-store';
 import { Button } from '../../components/shared/Button';
 /** @file Production staff home, with assigned work above routine history. */
 import { ArrowRight, ArrowUpRight, Clock3, ClipboardList, PackageCheck, Wheat } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { useDepartmentData } from '../integration/workspace';
 import { StaffTable } from './StaffTable';
 interface Props {

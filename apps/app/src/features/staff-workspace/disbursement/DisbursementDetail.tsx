@@ -2,7 +2,7 @@ import { useWorkspace as useFormWorkspace } from '../../integration/workspace';
 import { useDepartmentData } from '../../integration/workspace';
 import { useStaffActions } from '../policy';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { StaffHeading } from '../StaffPages';
 import { balances, type Action, type State } from './model';
 

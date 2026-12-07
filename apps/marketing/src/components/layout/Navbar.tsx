@@ -3,7 +3,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { NavLink, useLocation, Link } from 'react-router-dom';
+import { NavLink, useLocation, Link } from 'react-router';
 import { Menu, X, ArrowUpRight } from 'lucide-react';
 import { Logo } from '@repo/ui/component/Logo';
 

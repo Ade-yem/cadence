@@ -3,7 +3,7 @@ import { TestWorkspace } from './fixtures/workspace';
 /** @file Brand consistency contract with the existing landing/auth components. */
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from 'react-router';
 import { Logo } from '@repo/ui/component/Logo';
 import { StaffWorkspace } from '../StaffWorkspace';
 import { readFileSync } from 'node:fs';

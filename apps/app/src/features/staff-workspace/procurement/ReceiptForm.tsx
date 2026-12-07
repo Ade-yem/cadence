@@ -1,7 +1,7 @@
 import { useWorkspace as useFormWorkspace } from '../../integration/workspace';
 import { useDepartmentData, useDraftKey } from '../../integration/workspace';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { StaffHeading } from '../StaffPages';
 import { parseDraft, receiptTotal, formatMoney, type ReceiptInput } from './model';
 
@@ -58,10 +58,10 @@ export function ReceiptForm({
   try {
     total = formatMoney(
       receiptTotal(values.quantity, values.unitCost) +
-        (values.additionalLines ?? []).reduce(
-          (sum, line) => sum + receiptTotal(line.quantity, line.unitCost),
-          0
-        )
+      (values.additionalLines ?? []).reduce(
+        (sum, line) => sum + receiptTotal(line.quantity, line.unitCost),
+        0
+      )
     );
   } catch {
     /* Incomplete inputs. */

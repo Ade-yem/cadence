@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation, Navigate } from 'react-router-dom';
+import { Link, useLocation, Navigate } from 'react-router';
 import { useAuth, type StaffSession } from '../integration/auth';
 import { StaffShell } from '../staff-workspace/StaffShell';
 import { StaffHeading } from '../staff-workspace/StaffPages';
@@ -74,15 +74,15 @@ export function LiveWorkspace({ api, session }: { api: ApiClient; session: Staff
       },
       ...(session.department === 'procurement'
         ? [
-            { path: `${base}/suppliers`, label: 'Suppliers', permission: 'suppliers:read' },
-            { path: `${base}/purchase-orders`, label: 'Purchase orders' },
-            { path: `${base}/records`, label: 'Receiving ledger' },
-          ]
+          { path: `${base}/suppliers`, label: 'Suppliers', permission: 'suppliers:read' },
+          { path: `${base}/purchase-orders`, label: 'Purchase orders' },
+          { path: `${base}/records`, label: 'Receiving ledger' },
+        ]
         : session.department === 'reception'
           ? [
-              { path: `${base}/customers`, label: 'Customers', permission: 'customers:read' },
-              { path: `${base}/records`, label: 'Orders & payments' },
-            ]
+            { path: `${base}/customers`, label: 'Customers', permission: 'customers:read' },
+            { path: `${base}/records`, label: 'Orders & payments' },
+          ]
           : [{ path: `${base}/records`, label: 'Department records' }]),
       { path: `${base}/tasks`, label: 'Department tasks' },
       { path: `${base}/history`, label: 'Activity history' },

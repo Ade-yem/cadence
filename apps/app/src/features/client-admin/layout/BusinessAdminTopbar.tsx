@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router';
 import { Menu, Bell, CheckCircle2 } from 'lucide-react';
 import { UserAccountDropdown } from '../../../components/layout/UserAccountDropdown';
 import { useTenant } from '../context/TenantContext';
@@ -78,11 +78,10 @@ export function BusinessAdminTopbar({ onToggleSidebar }: BusinessAdminTopbarProp
       <div className="flex items-center gap-3 sm:gap-4">
         {/* Status Pill */}
         <div
-          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${
-            isHealthy
+          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${isHealthy
               ? 'bg-[#EBF3E8] text-[#3F7A2A] border-[#CBE2C4]'
               : 'bg-[#FEF6E7] text-[#D97706] border-[#FBD89C]'
-          }`}
+            }`}
           title={`Account Status: ${statusLabel}${subscription ? ` (${subscription.planName})` : ''}`}
         >
           <CheckCircle2 className="w-3.5 h-3.5 text-current" />

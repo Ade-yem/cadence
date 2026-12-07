@@ -5,7 +5,7 @@
 import React, { useState, useEffect } from 'react';
 import { requireAuthClient, useAuth } from '../../features/integration/auth';
 import { Mail, CheckCircle2, ArrowLeft, RotateCw } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { validateForgotPasswordForm } from '../../utils/validation';
 import { maskEmail } from '../../utils/format';
 import type { ForgotPasswordFormValues } from '../../types';
@@ -120,9 +120,8 @@ export function ForgotPasswordForm({ onSuccess }: ForgotPasswordFormProps): Reac
             {/* Email Address Field */}
             <div>
               <div
-                className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${
-                  errors.email ? 'border-[#B3261E]' : 'border-rule'
-                }`}
+                className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${errors.email ? 'border-[#B3261E]' : 'border-rule'
+                  }`}
               >
                 <div className="flex items-center justify-center px-3.5 py-2.5 text-verdigris border-r border-[#E5E0D0] bg-[#F9F7F1]/60">
                   <Mail className="w-4 h-4" />

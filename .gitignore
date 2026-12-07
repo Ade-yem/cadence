@@ -31,3 +31,4 @@ coverage/
 .vercel/
 **/**/package-manifest.json
 .vercel
+docs/implementation-status-report.md

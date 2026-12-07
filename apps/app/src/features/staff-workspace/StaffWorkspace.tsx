@@ -2,7 +2,7 @@ import { useStaffActions } from './policy';
 import { useDepartmentData, useWorkspace, useDraftKey } from '../integration/workspace';
 /** @file Production staff pages; the router owns session enforcement. */
 import { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router';
 import { X } from 'lucide-react';
 import { StaffShell } from './StaffShell';
 import { StaffHome } from './StaffHome';

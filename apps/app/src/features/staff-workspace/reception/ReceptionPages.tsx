@@ -3,7 +3,7 @@ import { StaffPersonal } from '../StaffPersonal';
 import { outstanding } from './repayments';
 /** @file Reception lists, customers, credit and personal pages. */
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { Search, ArrowUpRight } from 'lucide-react';
 import { Button } from '../../../components/shared/Button';
 import { money, statusLabels } from './data';
@@ -188,11 +188,11 @@ export function ReceptionCustomers({
       <section className="sw-panel">
         {((credits && orders.every((order) => outstanding(order, ledger.entries) === 0)) ||
           (!credits && !customers.length)) && (
-          <div className="sw-empty">
-            <h2>{credits ? 'No customer credit recorded' : 'No named customers yet'}</h2>
-            <p>Customer records appear when an order includes customer details.</p>
-          </div>
-        )}
+            <div className="sw-empty">
+              <h2>{credits ? 'No customer credit recorded' : 'No named customers yet'}</h2>
+              <p>Customer records appear when an order includes customer details.</p>
+            </div>
+          )}
         <div className="sw-table-scroll">
           <table className="sw-table">
             <thead>

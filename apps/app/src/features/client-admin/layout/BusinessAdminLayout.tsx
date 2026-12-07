@@ -4,7 +4,7 @@
  */
 
 import React, { useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet } from 'react-router';
 import { BusinessAdminSidebar } from './BusinessAdminSidebar';
 import { BusinessAdminTopbar } from './BusinessAdminTopbar';
 import { getClientAdminNavGroups } from './nav-config';

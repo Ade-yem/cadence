@@ -3,7 +3,7 @@
  */
 
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { Logo } from '@repo/ui/component/Logo';
 import { LoginForm } from '../components/auth/LoginForm';
 

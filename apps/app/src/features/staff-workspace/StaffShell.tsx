@@ -2,7 +2,7 @@ import { AssignedAccess, canOpenStaffPath } from './policy';
 import { useAuth, type Department } from '../integration/auth';
 /** @file Shared staff shell; department pages supply only their own authorized UI. */
 import { useContext, useEffect, useState, type ReactNode } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router';
 import {
   LayoutDashboard,
   ClipboardList,
@@ -95,34 +95,34 @@ export function StaffShell({
         <nav aria-label="Staff navigation" onClick={() => setMenuOpen(false)}>
           {navigationLinks
             ? navigationLinks.map((item) => (
-                <NavLink end={item.path === base} key={item.path} to={item.path}>
-                  <Files size={18} strokeWidth={1.6} />
-                  <span>{item.label}</span>
-                </NavLink>
-              ))
+              <NavLink end={item.path === base} key={item.path} to={item.path}>
+                <Files size={18} strokeWidth={1.6} />
+                <span>{item.label}</span>
+              </NavLink>
+            ))
             : getStaffNavigation(effectiveAccess)
-                .filter(
-                  (item) =>
-                    !assigned ||
-                    canOpenStaffPath(
-                      department.toLowerCase() as Department,
-                      item.path.replace('/workspace', ''),
-                      effectiveAccess
-                    )
-                )
-                .map((item) => {
-                  const Icon = navigationIcons[item.path as keyof typeof navigationIcons];
-                  return (
-                    <NavLink
-                      end={item.path === '/workspace'}
-                      key={item.path}
-                      to={item.path.replace('/workspace', base)}
-                    >
-                      <Icon size={18} strokeWidth={1.6} />
-                      <span>{navigationLabels[item.path] ?? item.label}</span>
-                    </NavLink>
-                  );
-                })}
+              .filter(
+                (item) =>
+                  !assigned ||
+                  canOpenStaffPath(
+                    department.toLowerCase() as Department,
+                    item.path.replace('/workspace', ''),
+                    effectiveAccess
+                  )
+              )
+              .map((item) => {
+                const Icon = navigationIcons[item.path as keyof typeof navigationIcons];
+                return (
+                  <NavLink
+                    end={item.path === '/workspace'}
+                    key={item.path}
+                    to={item.path.replace('/workspace', base)}
+                  >
+                    <Icon size={18} strokeWidth={1.6} />
+                    <span>{navigationLabels[item.path] ?? item.label}</span>
+                  </NavLink>
+                );
+              })}
           {effectiveAccess.enabledModules.length > 0 && (
             <NavLink to={`${base}/sync`}>
               <ShieldCheck size={18} />

@@ -7,7 +7,7 @@ const parseState = (raw: string) => parseLedger(raw, source);
 import { TestWorkspace } from '../__tests__/fixtures/workspace';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from 'react-router';
 import { DisbursementWorkspace } from './DisbursementWorkspace';
 import { applyAction as apply, initialState, parseState as parseLedger } from './model';
 

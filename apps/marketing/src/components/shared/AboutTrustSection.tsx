@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { Layers, ShieldCheck, Scale, Award } from 'lucide-react';
 
 const TRUST_POINTS = [

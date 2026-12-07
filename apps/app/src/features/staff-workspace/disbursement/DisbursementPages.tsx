@@ -1,7 +1,7 @@
 import { useStaffIdentity } from '../useStaffIdentity';
 import { useDepartmentData } from '../../integration/workspace';
 import { ShiftBadge } from '../ShiftBadge';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { ArrowRight, PackageCheck, Boxes, ClipboardCheck } from 'lucide-react';
 import { StaffHeading } from '../StaffPages';
 import { balances, type State } from './model';

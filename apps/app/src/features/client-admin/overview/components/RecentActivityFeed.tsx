@@ -3,7 +3,7 @@
  */
 
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { Activity, ShoppingCart, Flame, Users, Shield, ArrowRight } from 'lucide-react';
 import { useTenant } from '../../context/TenantContext';
 import { SkeletonList } from '../../../../components/loading/Skeleton';

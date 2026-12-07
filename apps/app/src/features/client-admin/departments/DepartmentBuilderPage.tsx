@@ -11,7 +11,7 @@ import { StatusBadge } from '../components/StatusBadge';
 import { DepartmentModal, type DepartmentModalSubmitPayload } from './components/DepartmentModal';
 import { PermissionGate } from '../components/PermissionGate';
 import { CLIENT_PERMISSIONS, hasClientPermission } from '../permissions';
-import { AdminPageHeader } from '../../platform-admin/AdminPageHeader';
+import { AdminPageHeader } from '../components/AdminPageHeader';
 import { EmptyState, ErrorState, Pagination } from '../../../components/shared';
 import { SkeletonTable } from '../../../components/loading/Skeleton';
 import { usePagination, paginateArray } from '../../../hooks/usePagination';

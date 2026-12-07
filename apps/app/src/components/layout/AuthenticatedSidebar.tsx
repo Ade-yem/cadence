@@ -3,7 +3,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { NavLink, Link } from 'react-router-dom';
+import { NavLink, Link } from 'react-router';
 import {
   LayoutDashboard,
   TrendingUp,
@@ -110,17 +110,15 @@ function SidebarBody({
     <div
       onMouseEnter={onHoverStart}
       onMouseLeave={onHoverEnd}
-      className={`flex flex-col h-full bg-white text-[#10201F] border-r border-[#D9D3C0] font-sans select-none ${
-        isMobile
+      className={`flex flex-col h-full bg-white text-[#10201F] border-r border-[#D9D3C0] font-sans select-none ${isMobile
           ? 'w-full rounded-none'
           : 'rounded-t-2xl md:rounded-tr-2xl md:rounded-br-2xl transition-all duration-200'
-      } overflow-hidden ${isFloatingHover ? 'shadow-2xl ring-1 ring-[#10201F]/10' : 'shadow-xs'}`}
+        } overflow-hidden ${isFloatingHover ? 'shadow-2xl ring-1 ring-[#10201F]/10' : 'shadow-xs'}`}
     >
       {/* Brand Header */}
       <div
-        className={`h-14 flex items-center ${
-          !isExpanded ? 'justify-center' : 'justify-between px-4'
-        } border-b border-[#E5E0D0] shrink-0`}
+        className={`h-14 flex items-center ${!isExpanded ? 'justify-center' : 'justify-between px-4'
+          } border-b border-[#E5E0D0] shrink-0`}
       >
         <Link
           to={brandHomeHref}
@@ -152,7 +150,7 @@ function SidebarBody({
               <div className="flex items-center tracking-tight font-extrabold text-sm uppercase">
                 <span className="sr-only">{brandTitle}</span>
                 <span className="text-[#0B5C63]">CADENCE</span>
-                 <span className="text-[#A9501A] ml-1">PLATFORM</span>
+                <span className="text-[#A9501A] ml-1">PLATFORM</span>
               </div>
               {brandSubtitle && (
                 <span className="text-[9px] font-bold tracking-wider uppercase text-[#0B5C63] bg-[#0B5C63]/10 px-1.5 py-0.5 rounded mt-0.5 inline-block w-fit">
@@ -228,14 +226,12 @@ function SidebarBody({
                       if (onHoverEnd) onHoverEnd();
                     }}
                     className={({ isActive }) =>
-                      `flex items-center ${
-                        !isExpanded
-                          ? 'justify-center w-11 h-11 mx-auto'
-                          : 'justify-between px-3.5 py-2.5'
-                      } rounded-xl text-[15px] transition-all ${
-                        isActive
-                          ? 'bg-[#EFEBDB] text-[#10201F] font-semibold shadow-2xs'
-                          : 'text-[#10201F]/80 font-medium hover:text-[#10201F] hover:bg-[#F6F3EA]'
+                      `flex items-center ${!isExpanded
+                        ? 'justify-center w-11 h-11 mx-auto'
+                        : 'justify-between px-3.5 py-2.5'
+                      } rounded-xl text-[15px] transition-all ${isActive
+                        ? 'bg-[#EFEBDB] text-[#10201F] font-semibold shadow-2xs'
+                        : 'text-[#10201F]/80 font-medium hover:text-[#10201F] hover:bg-[#F6F3EA]'
                       }`
                     }
                   >

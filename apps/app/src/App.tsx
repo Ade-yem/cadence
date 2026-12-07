@@ -3,7 +3,7 @@
  */
 
 import React from 'react';
-import { BrowserRouter } from 'react-router-dom';
+import { BrowserRouter } from 'react-router';
 import type { ApiClient } from './features/api/http';
 import type { WorkspaceAdapter } from './features/integration/workspace';
 import type { AuthClient } from './features/integration/auth';

@@ -4,7 +4,7 @@
 
 import React, { useState } from 'react';
 import { useAuth } from '../../features/integration/auth';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router';
 import { Mail, Lock, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import { validateLoginForm } from '../../utils/validation';
 import type { LoginFormValues } from '../../types';
@@ -92,9 +92,8 @@ export function LoginForm({ onSuccess }: LoginFormProps): React.ReactElement {
           {/* Email Address Field */}
           <div>
             <div
-              className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${
-                errors.identifier ? 'border-[#B3261E]' : 'border-rule'
-              }`}
+              className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${errors.identifier ? 'border-[#B3261E]' : 'border-rule'
+                }`}
             >
               <div className="flex items-center justify-center px-3.5 py-2.5 text-verdigris border-r border-[#E5E0D0] bg-[#F9F7F1]/60">
                 <Mail className="w-4 h-4" />
@@ -123,9 +122,8 @@ export function LoginForm({ onSuccess }: LoginFormProps): React.ReactElement {
           {/* Password Field */}
           <div>
             <div
-              className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${
-                errors.password ? 'border-[#B3261E]' : 'border-rule'
-              }`}
+              className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${errors.password ? 'border-[#B3261E]' : 'border-rule'
+                }`}
             >
               <div className="flex items-center justify-center px-3.5 py-2.5 text-verdigris border-r border-[#E5E0D0] bg-[#F9F7F1]/60">
                 <Lock className="w-4 h-4" />

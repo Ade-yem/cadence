@@ -1,7 +1,7 @@
 import { useDepartmentData } from '../../integration/workspace';
 import { Allowed } from '../Allowed';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { Search, ArrowUpRight } from 'lucide-react';
 import { StaffHeading } from '../StaffPages';
 import { formatMoney, receiptTotal, type Receipt } from './model';
@@ -190,7 +190,7 @@ export function ReceiptDetail({ receipt, base }: { receipt?: Receipt; base: stri
             [
               'Recorded',
               new Date(receipt.recordedAt).toLocaleString('en-GB', { timeZone: 'Africa/Lagos' }) +
-                ' WAT',
+              ' WAT',
             ],
           ].map(([label, value]) => (
             <div key={label}>

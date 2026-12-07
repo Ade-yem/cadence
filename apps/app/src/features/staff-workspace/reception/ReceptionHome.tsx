@@ -3,7 +3,7 @@ import { useDepartmentData } from '../../integration/workspace';
 import { ShiftBadge } from '../ShiftBadge';
 import { Allowed } from '../Allowed';
 /** @file Shift-focused Reception overview, following the existing staff visual system. */
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { ArrowRight, ArrowUpRight, Banknote, ClipboardList, Send, CreditCard } from 'lucide-react';
 import { Button } from '../../../components/shared/Button';
 import { money } from './data';

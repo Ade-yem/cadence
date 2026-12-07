@@ -1,7 +1,7 @@
 import { useStaffActions } from '../policy';
 import { useDepartmentData, useWorkspace, useDraftKey } from '../../integration/workspace';
 import { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { X } from 'lucide-react';
 import { StaffShell } from '../StaffShell';
 import { StaffHeading } from '../StaffPages';

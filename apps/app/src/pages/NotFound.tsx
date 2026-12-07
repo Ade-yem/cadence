@@ -3,7 +3,7 @@
  */
 
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router';
 import { ArrowLeft, Home, Compass } from 'lucide-react';
 
 export interface NotFoundProps {

@@ -3,7 +3,7 @@
  */
 
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { requireAuthClient, useAuth } from '../../features/integration/auth';
 import { Building2, User, Mail, Lock, Eye, EyeOff, CheckCircle2, AlertCircle } from 'lucide-react';
 import { validateRegisterForm } from '../../utils/validation';
@@ -92,11 +92,10 @@ export function RegisterForm({ selectedPlan }: RegisterFormProps): React.ReactEl
       {statusNotice && (
         <div
           role={statusNotice.type === 'error' ? 'alert' : 'status'}
-          className={`mb-5 p-4 rounded-r-xl rounded-l-md border-l-4 text-sm flex items-start gap-3 shadow-xs ${
-            statusNotice.type === 'error'
+          className={`mb-5 p-4 rounded-r-xl rounded-l-md border-l-4 text-sm flex items-start gap-3 shadow-xs ${statusNotice.type === 'error'
               ? 'bg-[#B3261E]/[0.08] border-[#B3261E] text-[#8C1D18]'
               : 'bg-[#3F7A2A]/[0.08] border-[#3F7A2A] text-[#2C571D]'
-          }`}
+            }`}
         >
           {statusNotice.type === 'error' ? (
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#B3261E]" />
@@ -112,9 +111,8 @@ export function RegisterForm({ selectedPlan }: RegisterFormProps): React.ReactEl
           {/* Bakery Business Name */}
           <div>
             <div
-              className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${
-                errors.businessName ? 'border-[#B3261E]' : 'border-rule'
-              }`}
+              className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${errors.businessName ? 'border-[#B3261E]' : 'border-rule'
+                }`}
             >
               <div className="flex items-center justify-center px-3.5 py-2.5 text-verdigris border-r border-[#E5E0D0] bg-[#F9F7F1]/60">
                 <Building2 className="w-4 h-4" />
@@ -143,9 +141,8 @@ export function RegisterForm({ selectedPlan }: RegisterFormProps): React.ReactEl
           <div className="grid grid-cols-1 gap-3">
             <div>
               <div
-                className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${
-                  errors.fullName ? 'border-[#B3261E]' : 'border-rule'
-                }`}
+                className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${errors.fullName ? 'border-[#B3261E]' : 'border-rule'
+                  }`}
               >
                 <div className="flex items-center justify-center px-3 py-2.5 text-verdigris border-r border-[#E5E0D0] bg-[#F9F7F1]/60">
                   <User className="w-4 h-4" />
@@ -174,9 +171,8 @@ export function RegisterForm({ selectedPlan }: RegisterFormProps): React.ReactEl
           {/* Email Address */}
           <div>
             <div
-              className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${
-                errors.email ? 'border-[#B3261E]' : 'border-rule'
-              }`}
+              className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${errors.email ? 'border-[#B3261E]' : 'border-rule'
+                }`}
             >
               <div className="flex items-center justify-center px-3.5 py-2.5 text-verdigris border-r border-[#E5E0D0] bg-[#F9F7F1]/60">
                 <Mail className="w-4 h-4" />
@@ -204,9 +200,8 @@ export function RegisterForm({ selectedPlan }: RegisterFormProps): React.ReactEl
           {/* Password */}
           <div>
             <div
-              className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${
-                errors.password ? 'border-[#B3261E]' : 'border-rule'
-              }`}
+              className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${errors.password ? 'border-[#B3261E]' : 'border-rule'
+                }`}
             >
               <div className="flex items-center justify-center px-3.5 py-2.5 text-verdigris border-r border-[#E5E0D0] bg-[#F9F7F1]/60">
                 <Lock className="w-4 h-4" />
@@ -242,9 +237,8 @@ export function RegisterForm({ selectedPlan }: RegisterFormProps): React.ReactEl
           {/* Confirm Password */}
           <div>
             <div
-              className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${
-                errors.confirmPassword ? 'border-[#B3261E]' : 'border-rule'
-              }`}
+              className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${errors.confirmPassword ? 'border-[#B3261E]' : 'border-rule'
+                }`}
             >
               <div className="flex items-center justify-center px-3.5 py-2.5 text-verdigris border-r border-[#E5E0D0] bg-[#F9F7F1]/60">
                 <Lock className="w-4 h-4" />
@@ -283,9 +277,8 @@ export function RegisterForm({ selectedPlan }: RegisterFormProps): React.ReactEl
                 onChange={handleChange}
                 aria-invalid={!!errors.agreeToTerms}
                 aria-describedby={errors.agreeToTerms ? 'reg-terms-err' : undefined}
-                className={`w-4 h-4 mt-0.5 rounded border text-verdigris focus:ring-verdigris focus:ring-offset-0 cursor-pointer accent-verdigris shrink-0 transition-colors ${
-                  errors.agreeToTerms ? 'border-[#B3261E] ring-1 ring-[#B3261E]' : 'border-rule'
-                }`}
+                className={`w-4 h-4 mt-0.5 rounded border text-verdigris focus:ring-verdigris focus:ring-offset-0 cursor-pointer accent-verdigris shrink-0 transition-colors ${errors.agreeToTerms ? 'border-[#B3261E] ring-1 ring-[#B3261E]' : 'border-rule'
+                  }`}
               />
               <span className="text-xs text-oven-black/80 leading-snug">
                 I agree to the{' '}

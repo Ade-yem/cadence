@@ -3,7 +3,7 @@ import { useDepartmentData, useWorkspace } from '../../integration/workspace';
 import { RepaymentPage } from './RepaymentPage';
 /** @file Reception application pages using the current local data implementation. */
 import { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { X } from 'lucide-react';
 import { StaffShell } from '../StaffShell';
 import type { ReceptionOrder } from './orders';

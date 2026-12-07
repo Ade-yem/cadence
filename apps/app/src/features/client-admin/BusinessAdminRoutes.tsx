@@ -4,7 +4,7 @@
  */
 
 import React, { Suspense, lazy } from 'react';
-import { Routes, Route, Navigate, Link } from 'react-router-dom';
+import { Routes, Route, Navigate, Link } from 'react-router';
 import type { ApiClient } from '../api/http';
 import { useAuth } from '../integration/auth';
 import { TenantProvider, useTenant } from './context/TenantContext';

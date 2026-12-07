@@ -1,7 +1,7 @@
 import { useStaffActions } from '../policy';
 /** @file Reception order detail, payment evidence and explicit manual dispatch. */
 import { useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Button } from '../../../components/shared/Button';
 import { money, statusLabels } from './data';

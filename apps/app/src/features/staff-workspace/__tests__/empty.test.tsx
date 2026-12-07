@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from 'react-router';
 import { TestWorkspace } from './fixtures/workspace';
 import { dataFor } from './fixtures/data';
 import { StaffHistory } from '../StaffPages';

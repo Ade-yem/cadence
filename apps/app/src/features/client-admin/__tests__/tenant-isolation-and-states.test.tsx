@@ -4,7 +4,7 @@
 
 import { describe, it, expect, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from 'react-router';
 import { AuthProvider } from '../../integration/AuthProvider';
 import type { AuthClient, AuthenticatedSession } from '../../integration/auth';
 import type { ApiClient } from '../../api/http';

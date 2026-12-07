@@ -3,14 +3,14 @@
  */
 
 import React from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams } from 'react-router';
 import { Package } from 'lucide-react';
 import { useTenant } from '../context/TenantContext';
 import type { OperationalModuleKey } from '../types';
 import { MODULE_VIEW_PERMISSIONS, hasClientPermission, isModuleSubscribed } from '../permissions';
 import { PermissionGate } from '../components/PermissionGate';
 import { SubscriptionGate } from '../components/SubscriptionGate';
-import { AdminPageHeader } from '../../platform-admin/AdminPageHeader';
+import { AdminPageHeader } from '../components/AdminPageHeader';
 import { EmptyState } from '../../../components/shared';
 
 const MODULE_TITLES: Record<OperationalModuleKey, string> = {

@@ -1,7 +1,7 @@
 import { TestWorkspace } from '../__tests__/fixtures/workspace';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from 'react-router';
 import { ProcurementWorkspace } from './ProcurementWorkspace';
 import { parseDraft } from './model';
 afterEach(() => vi.unstubAllGlobals());

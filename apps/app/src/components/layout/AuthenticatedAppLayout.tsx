@@ -3,7 +3,7 @@
  */
 
 import React, { useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet } from 'react-router';
 import { AuthenticatedSidebar } from './AuthenticatedSidebar';
 import { AuthenticatedTopbar } from './AuthenticatedTopbar';
 import type { AuthenticatedAppLayoutProps } from './types';

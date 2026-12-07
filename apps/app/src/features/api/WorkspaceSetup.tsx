@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router';
 import { Logo } from '@repo/ui/component/Logo';
 import { useAuth, type WorkspaceChoice } from '../integration/auth';
 import { ApiError } from './http';

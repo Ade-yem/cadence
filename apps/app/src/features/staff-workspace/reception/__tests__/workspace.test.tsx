@@ -2,7 +2,7 @@ import { TestWorkspace } from '../../__tests__/fixtures/workspace';
 /** @file Reception rendering and privacy boundaries. */
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from 'react-router';
 import { ReceptionWorkspace } from '../ReceptionWorkspace';
 for (const path of [
   '',
