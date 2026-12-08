@@ -14,7 +14,7 @@ const tokens = readFileSync(
 const globalStyles = readFileSync(new URL('../../../styles/global.css', import.meta.url), 'utf8');
 
 describe('Shared visual identity', () => {
-  it('uses the existing loaf logo in the staff workspace rather than a second brand mark', () => {
+  it('uses the shared Cadence logo mark in the staff workspace rather than a second brand mark', () => {
     const html = renderToStaticMarkup(
       <MemoryRouter>
         <TestWorkspace department="production">
@@ -22,7 +22,7 @@ describe('Shared visual identity', () => {
         </TestWorkspace>
       </MemoryRouter>
     );
-    expect(html).toContain('M4 15C4 10.5');
+    expect(html).toContain('alt="Cadence"');
     expect(html).not.toContain('sw-brand-mark');
   });
   it('preserves the default logo destination used by existing auth screens', () => {
