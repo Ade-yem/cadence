@@ -204,10 +204,23 @@ describe('DepartmentsService - Dynamic Factory Department Management', () => {
       },
     ];
 
+    let callCount = 0;
     mockDb = {
       select: vi.fn().mockReturnValue({
         from: vi.fn().mockReturnValue({
-          where: vi.fn().mockResolvedValue(tenantDepts),
+          where: vi.fn().mockImplementation(() => {
+            callCount++;
+            if (callCount === 1) {
+              return {
+                orderBy: vi.fn().mockReturnValue({
+                  limit: vi.fn().mockReturnValue({
+                    offset: vi.fn().mockResolvedValue(tenantDepts),
+                  }),
+                }),
+              };
+            }
+            return Promise.resolve([{ value: tenantDepts.length }]);
+          }),
         }),
       }),
     } as unknown as Database;
@@ -215,9 +228,10 @@ describe('DepartmentsService - Dynamic Factory Department Management', () => {
     departmentsService = new DepartmentsService(mockDb);
     const result = await departmentsService.list(tenantA);
 
-    expect(result).toHaveLength(2);
-    expect(result[0].name).toBe('Reception');
-    expect(result[0].code).toBe('REC');
+    expect(result.data).toHaveLength(2);
+    expect(result.page.totalRecords).toBe(2);
+    expect(result.data[0]!.name).toBe('Reception');
+    expect(result.data[0]!.code).toBe('REC');
   });
 
   it('TEST-DOF-API-004: allows creating multiple PRODUCTION departments in the same branch with distinct name and code, and rejects missing type', async () => {

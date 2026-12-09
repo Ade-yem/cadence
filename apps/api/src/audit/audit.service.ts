@@ -5,10 +5,15 @@ import {
   Optional,
 } from '@nestjs/common';
 import { getDrizzleToken } from '@nestjs/drizzle';
+import type { CursorPage } from '@repo/shared';
 import type { Database } from '../database/database.types.js';
 import { TenantDbService } from '../database/tenant-db.service.js';
 import * as schema from '../database/schema/index.js';
-import { and, eq, desc } from 'drizzle-orm';
+import { and, eq, desc, lt, or } from 'drizzle-orm';
+import {
+  decodeKeysetCursor,
+  encodeKeysetCursor,
+} from '../common/pagination/index.js';
 import {
   toAuditEventDto,
   type AuditEventDto,
@@ -112,8 +117,30 @@ export class AuditService {
    * @param limit - Maximum number of records to return.
    * @returns Array of public audit event DTOs.
    */
-  async list(tenantId: string, limit = 50): Promise<AuditEventDto[]> {
+  async list(
+    tenantId: string,
+    limit = 50,
+    cursor?: string,
+  ): Promise<CursorPage<AuditEventDto>> {
+    const decoded = cursor ? decodeKeysetCursor(cursor) : null;
+    const cursorDate = decoded ? new Date(decoded.createdAt) : null;
+
     const run = async (client: Database) => {
+      const baseCondition = eq(schema.auditEvents.tenantId, tenantId);
+      const whereClause =
+        decoded && cursorDate
+          ? and(
+              baseCondition,
+              or(
+                lt(schema.auditEvents.createdAt, cursorDate),
+                and(
+                  eq(schema.auditEvents.createdAt, cursorDate),
+                  lt(schema.auditEvents.id, decoded.id),
+                ),
+              ),
+            )
+          : baseCondition;
+
       const rows = await client
         .select({
           event: schema.auditEvents,
@@ -130,13 +157,29 @@ export class AuditService {
             eq(schema.tenantMemberships.tenantId, schema.auditEvents.tenantId),
           ),
         )
-        .where(eq(schema.auditEvents.tenantId, tenantId))
-        .orderBy(desc(schema.auditEvents.createdAt))
-        .limit(limit);
+        .where(whereClause)
+        .orderBy(
+          desc(schema.auditEvents.createdAt),
+          desc(schema.auditEvents.id),
+        )
+        .limit(limit + 1);
 
-      return rows.map((row) =>
-        toAuditEventDto(row.event, row.actorName ?? null),
-      );
+      const hasMore = rows.length > limit;
+      const items = hasMore ? rows.slice(0, limit) : rows;
+      const last = items.at(-1);
+
+      return {
+        data: items.map((row) =>
+          toAuditEventDto(row.event, row.actorName ?? null),
+        ),
+        page: {
+          limit,
+          nextCursor:
+            hasMore && last
+              ? encodeKeysetCursor(last.event.createdAt, last.event.id)
+              : null,
+        },
+      };
     };
 
     if (this.tenantDb) {

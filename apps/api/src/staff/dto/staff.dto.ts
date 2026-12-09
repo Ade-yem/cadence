@@ -1,21 +1,44 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
 import {
+  IsEmail,
   IsNotEmpty,
   IsOptional,
   IsString,
   IsArray,
   IsIn,
+  IsUUID,
+  MaxLength,
+  ValidateIf,
 } from 'class-validator';
 
 export class CreateStaffDto {
   @ApiProperty({
     description:
-      'User authentication identifier to associate with tenant membership',
+      'Deprecated: User authentication identifier to associate with tenant membership',
     example: 'auth-user-jane-123',
+    required: false,
+    deprecated: true,
   })
+  @ValidateIf((o) => !o.email)
   @IsString()
   @IsNotEmpty()
-  authUserId!: string;
+  @IsOptional()
+  authUserId?: string;
+
+  @ApiProperty({
+    description: 'Invitee email address (triggers email invitation flow)',
+    example: 'jane@bakery.test',
+    required: false,
+  })
+  @ValidateIf((o) => !o.authUserId)
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.trim().toLowerCase() : value,
+  )
+  @IsEmail()
+  @MaxLength(255)
+  @IsOptional()
+  email?: string;
 
   @ApiProperty({
     description: 'Staff member display or legal name within this bakery',
@@ -41,6 +64,7 @@ export class CreateStaffDto {
     type: [String],
   })
   @IsArray()
+  @IsUUID('4', { each: true })
   @IsOptional()
   branchIds?: string[];
 
@@ -52,6 +76,7 @@ export class CreateStaffDto {
     type: [String],
   })
   @IsArray()
+  @IsUUID('4', { each: true })
   @IsOptional()
   departmentIds?: string[];
 

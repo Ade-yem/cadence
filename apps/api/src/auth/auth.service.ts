@@ -5,6 +5,7 @@ import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { eq } from 'drizzle-orm';
 import { Resend } from 'resend';
+import { deliverWithResend } from '../common/mail/mail.service.js';
 import type { Database } from '../database/database.types.js';
 import type { EnvironmentVariables } from '../config/environment.js';
 import * as schema from '../database/schema/index.js';
@@ -30,25 +31,15 @@ export async function sendAuthEmail(
   subject: string,
   html: string,
 ): Promise<void> {
-  if (!resend || !from) {
-    authLogger.warn(
-      `Skipping auth email ("${subject}") because RESEND_API_KEY or SENDER_EMAIL is not configured.`,
-    );
-    return;
-  }
-
-  const { error } = await resend.emails.send({
+  const status = await deliverWithResend(
+    resend,
     from,
-    to,
-    subject,
-    html,
-  });
-
-  if (error) {
-    authLogger.error(`Failed to send "${subject}" email: ${error.message}`);
-    throw new Error(`Email delivery failed: ${error.message}`);
+    { to, subject, html },
+    authLogger,
+  );
+  if (status === 'FAILED') {
+    throw new Error(`Email delivery failed for "${subject}"`);
   }
-  authLogger.log("Email sent successfully")
 }
 
 /**

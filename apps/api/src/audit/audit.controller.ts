@@ -83,7 +83,12 @@ export class AuditController {
   async list(
     @CurrentActor() actor: ActorContext,
     @Query('limit') limit?: string,
+    @Query('cursor') cursor?: string,
   ) {
-    return this.auditService.list(actor.tenantId, clampAuditLimit(limit));
+    return this.auditService.list(
+      actor.tenantId,
+      clampAuditLimit(limit),
+      cursor,
+    );
   }
 }

@@ -8,7 +8,11 @@ import {
   Optional,
 } from '@nestjs/common';
 import { getDrizzleToken } from '@nestjs/drizzle';
-import { and, desc, eq } from 'drizzle-orm';
+import { and, desc, eq, lt, or } from 'drizzle-orm';
+import {
+  decodeKeysetCursor,
+  encodeKeysetCursor,
+} from '../common/pagination/index.js';
 import type { Database } from '../database/database.types.js';
 import { TenantDbService } from '../database/tenant-db.service.js';
 import * as schema from '../database/schema/index.js';
@@ -18,6 +22,7 @@ import {
 } from './flutterwave.service.js';
 import { AuditService } from '../audit/audit.service.js';
 import { IdempotencyService } from '../common/idempotency/idempotency.service.js';
+import { EntitlementService } from './entitlement.service.js';
 import type { ActorContext } from '../auth/actor-context.js';
 import {
   ERROR_CODES,
@@ -48,6 +53,8 @@ export class SubscriptionsService {
     private readonly idempotencyService?: IdempotencyService,
     @Optional()
     private readonly tenantDb?: TenantDbService,
+    @Optional()
+    private readonly entitlementService?: EntitlementService,
   ) {}
 
   private withTenant<T>(
@@ -127,6 +134,13 @@ export class SubscriptionsService {
       .where(eq(schema.subscriptionPlans.id, sub.planId))
       .limit(1);
 
+    const [entitlements, usage] = this.entitlementService
+      ? await Promise.all([
+          this.entitlementService.resolve(tenantId, client),
+          this.entitlementService.getUsage(tenantId, client),
+        ])
+      : [undefined, undefined];
+
     return {
       id: sub.id,
       tenantId: sub.tenantId,
@@ -151,6 +165,8 @@ export class SubscriptionsService {
             active: plan.active,
           }
         : undefined,
+      ...(entitlements ? { entitlements } : {}),
+      ...(usage ? { usage } : {}),
     };
     });
   }
@@ -675,20 +691,42 @@ export class SubscriptionsService {
   async listInvoices(
     tenantId: string,
     limit: number = 20,
+    cursor?: string,
   ): Promise<CursorPage<SubscriptionInvoiceDto>> {
     const safeLimit = Math.min(Math.max(limit, 1), 50);
+    const decoded = cursor ? decodeKeysetCursor(cursor) : null;
+    const cursorDate = decoded ? new Date(decoded.createdAt) : null;
+
+    const baseCondition = eq(schema.subscriptionInvoices.tenantId, tenantId);
+    const whereClause =
+      decoded && cursorDate
+        ? and(
+            baseCondition,
+            or(
+              lt(schema.subscriptionInvoices.createdAt, cursorDate),
+              and(
+                eq(schema.subscriptionInvoices.createdAt, cursorDate),
+                lt(schema.subscriptionInvoices.id, decoded.id),
+              ),
+            ),
+          )
+        : baseCondition;
 
     const rows = await this.withTenant(tenantId, (client) =>
       client
         .select()
         .from(schema.subscriptionInvoices)
-        .where(eq(schema.subscriptionInvoices.tenantId, tenantId))
-        .orderBy(desc(schema.subscriptionInvoices.createdAt))
+        .where(whereClause)
+        .orderBy(
+          desc(schema.subscriptionInvoices.createdAt),
+          desc(schema.subscriptionInvoices.id),
+        )
         .limit(safeLimit + 1),
     );
 
     const hasMore = rows.length > safeLimit;
     const items = hasMore ? rows.slice(0, safeLimit) : rows;
+    const last = items.at(-1);
 
     return {
       data: items.map((r) => ({
@@ -706,7 +744,10 @@ export class SubscriptionsService {
       })),
       page: {
         limit: safeLimit,
-        nextCursor: null,
+        nextCursor:
+          hasMore && last
+            ? encodeKeysetCursor(last.createdAt, last.id)
+            : null,
       },
     };
   }

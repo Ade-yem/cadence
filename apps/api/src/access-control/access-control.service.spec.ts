@@ -232,8 +232,19 @@ describe('AccessControlService - Dynamic Factory Role & Department Catalog', () 
         from: vi.fn().mockReturnValue({
           where: vi.fn().mockImplementation(() => {
             selectCallCount++;
-            if (selectCallCount === 1) return Promise.resolve(rolesFromDb);
-            if (selectCallCount === 2) return Promise.resolve(permsFromDb);
+            if (selectCallCount === 1) {
+              return {
+                orderBy: vi.fn().mockReturnValue({
+                  limit: vi.fn().mockReturnValue({
+                    offset: vi.fn().mockResolvedValue(rolesFromDb),
+                  }),
+                }),
+              };
+            }
+            if (selectCallCount === 2) {
+              return Promise.resolve([{ value: 1 }]);
+            }
+            if (selectCallCount === 3) return Promise.resolve(permsFromDb);
             return Promise.resolve(deptsFromDb);
           }),
         }),
@@ -246,10 +257,11 @@ describe('AccessControlService - Dynamic Factory Role & Department Catalog', () 
     );
     const result = await service.listRoles(tenantA);
 
-    expect(result.roles).toHaveLength(1);
-    expect(result.roles[0].code).toBe('OPERATOR');
-    expect(result.roles[0].permissions).toEqual([PERMISSION_KEYS.ITEMS_READ]);
-    expect(result.roles[0].departmentIds).toEqual(['dept-baking-1']);
+    expect(result.data).toHaveLength(1);
+    expect(result.page.totalRecords).toBe(1);
+    expect(result.data[0]!.code).toBe('OPERATOR');
+    expect(result.data[0]!.permissions).toEqual([PERMISSION_KEYS.ITEMS_READ]);
+    expect(result.data[0]!.departmentIds).toEqual(['dept-baking-1']);
   });
 
   it('TEST-SEC-ROLE-003: createRole requires baseRoleKey, rejects OWNER (403), and rejects permissions outside actor.permissions (403)', async () => {

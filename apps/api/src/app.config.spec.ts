@@ -46,6 +46,7 @@ describe('API root / logo endpoint', () => {
 
     const mockApp = {
       setGlobalPrefix: vi.fn(),
+      useGlobalPipes: vi.fn(),
       getHttpAdapter: vi.fn(() => mockHttpAdapter),
     } as unknown as INestApplication;
 

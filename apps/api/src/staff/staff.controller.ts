@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Controller,
   Get,
   Post,
@@ -6,10 +7,15 @@ import {
   Patch,
   Delete,
   Body,
+  Headers,
   Param,
+  Query,
+  Res,
   UseGuards,
 } from '@nestjs/common';
 import {
+  ApiBody,
+  ApiExtraModels,
   ApiTags,
   ApiOperation,
   ApiOkResponse,
@@ -21,19 +27,25 @@ import {
   ApiCookieAuth,
   ApiHeader,
   ApiParam,
+  getSchemaPath,
 } from '@nestjs/swagger';
+import { ERROR_CODES } from '@repo/shared';
+import type { Response } from 'express';
+import { randomUUID } from 'node:crypto';
 import { SessionGuard } from '../auth/guards/session.guard.js';
 import { TenantScopeGuard } from '../auth/guards/tenant-scope.guard.js';
 import { PermissionGuard } from '../auth/guards/permission.guard.js';
 import { RequirePermission } from '../auth/decorators/require-permission.decorator.js';
 import { CurrentActor } from '../auth/decorators/current-actor.decorator.js';
 import type { ActorContext } from '../auth/actor-context.js';
-import { StaffService } from './staff.service.js';
+import { ListStaffQueryDto, StaffService } from './staff.service.js';
+import { StaffInvitationsService } from './staff-invitations.service.js';
 import {
   CreateStaffDto,
   UpdateStaffAccessDto,
   UpdateStaffStatusDto,
 } from './dto/staff.dto.js';
+import { CreateStaffInvitationDto } from './dto/staff-invitation.dto.js';
 import { PERMISSION_KEYS } from '../access-control/permissions.js';
 
 /**
@@ -41,6 +53,7 @@ import { PERMISSION_KEYS } from '../access-control/permissions.js';
  * role/department access updates, status transitions, and removal.
  */
 @ApiTags('Staff')
+@ApiExtraModels(CreateStaffInvitationDto, CreateStaffDto)
 @ApiCookieAuth('better-auth.session_token')
 @ApiHeader({
   name: 'x-tenant-id',
@@ -50,7 +63,10 @@ import { PERMISSION_KEYS } from '../access-control/permissions.js';
 @Controller('staff')
 @UseGuards(SessionGuard, TenantScopeGuard, PermissionGuard)
 export class StaffController {
-  constructor(private readonly staffService: StaffService) {}
+  constructor(
+    private readonly staffService: StaffService,
+    private readonly staffInvitationsService: StaffInvitationsService,
+  ) {}
 
   /**
    * Retrieves all staff memberships for the authenticated tenant.
@@ -74,8 +90,11 @@ export class StaffController {
   @ApiForbiddenResponse({
     description: 'Caller lacks staff:read permission.',
   })
-  async list(@CurrentActor() actor: ActorContext) {
-    return this.staffService.list(actor.tenantId);
+  async list(
+    @CurrentActor() actor: ActorContext,
+    @Query() query: ListStaffQueryDto,
+  ) {
+    return this.staffService.list(actor.tenantId, query);
   }
 
   /**
@@ -90,7 +109,15 @@ export class StaffController {
   @ApiOperation({
     summary: 'Add or invite a staff member',
     description:
-      'Associates a user identity with the tenant, setting assigned role and authorized branch/department scopes.',
+      'Sends a staff email invitation (202) when email is provided, or associates an existing user identity (deprecated).',
+  })
+  @ApiBody({
+    schema: {
+      oneOf: [
+        { $ref: getSchemaPath(CreateStaffInvitationDto) },
+        { $ref: getSchemaPath(CreateStaffDto) },
+      ],
+    },
   })
   @ApiCreatedResponse({
     description: 'Staff member created successfully.',
@@ -113,8 +140,52 @@ export class StaffController {
   async create(
     @CurrentActor() actor: ActorContext,
     @Body() body: CreateStaffDto,
+    @Res({ passthrough: true }) res: Response,
+    @Headers('idempotency-key') idempotencyKey?: string,
   ) {
-    return this.staffService.create(actor.tenantId, body, actor);
+    if (body.email && body.authUserId) {
+      throw new BadRequestException({
+        code: ERROR_CODES.VALIDATION_FAILED,
+        message: 'Provide either email or authUserId, not both.',
+        requestId: actor.requestId ?? randomUUID(),
+      });
+    }
+
+    if (body.email) {
+      res.status(202);
+      return this.staffInvitationsService.create(
+        actor,
+        {
+          email: body.email,
+          displayName: body.displayName,
+          roleKey: body.roleKey,
+          branchIds: body.branchIds ?? [],
+          departmentIds: body.departmentIds ?? [],
+        },
+        idempotencyKey,
+      );
+    }
+
+    if (!body.authUserId) {
+      throw new BadRequestException({
+        code: ERROR_CODES.VALIDATION_FAILED,
+        message: 'Either email or authUserId is required.',
+        requestId: actor.requestId ?? randomUUID(),
+      });
+    }
+
+    return this.staffService.create(
+      actor.tenantId,
+      {
+        authUserId: body.authUserId,
+        displayName: body.displayName,
+        roleKey: body.roleKey,
+        branchIds: body.branchIds,
+        departmentIds: body.departmentIds,
+        status: body.status,
+      },
+      actor,
+    );
   }
 
   /**

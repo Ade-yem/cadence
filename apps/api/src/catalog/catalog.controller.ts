@@ -1,24 +1,38 @@
-import { Controller, Get, Post, Body, UseGuards } from '@nestjs/common';
 import {
-  ApiTags,
-  ApiOperation,
-  ApiOkResponse,
-  ApiCreatedResponse,
-  ApiUnauthorizedResponse,
-  ApiForbiddenResponse,
+  Body,
+  Controller,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
+import {
   ApiConflictResponse,
   ApiCookieAuth,
+  ApiCreatedResponse,
+  ApiForbiddenResponse,
   ApiHeader,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+  ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
+import type { ActorContext } from '../auth/actor-context.js';
+import { CurrentActor } from '../auth/decorators/current-actor.decorator.js';
+import { RequirePermission } from '../auth/decorators/require-permission.decorator.js';
+import { PermissionGuard } from '../auth/guards/permission.guard.js';
 import { SessionGuard } from '../auth/guards/session.guard.js';
 import { TenantScopeGuard } from '../auth/guards/tenant-scope.guard.js';
-import { PermissionGuard } from '../auth/guards/permission.guard.js';
-import { RequirePermission } from '../auth/decorators/require-permission.decorator.js';
-import { CurrentActor } from '../auth/decorators/current-actor.decorator.js';
-import type { ActorContext } from '../auth/actor-context.js';
-import { CatalogService } from './catalog.service.js';
-import { CreateCatalogItemDto } from './dto/catalog.dto.js';
 import { PERMISSION_KEYS } from '../access-control/permissions.js';
+import { createUuidPipe } from '../common/pipes/parse-uuid.pipe.js';
+import { CatalogService } from './catalog.service.js';
+import {
+  CreateCatalogItemDto,
+  ListCatalogItemsQueryDto,
+  UpdateCatalogItemDto,
+} from './dto/catalog.dto.js';
 
 /**
  * Controller exposing endpoints for master catalog inventory items.
@@ -35,52 +49,34 @@ import { PERMISSION_KEYS } from '../access-control/permissions.js';
 export class CatalogController {
   constructor(private readonly catalogService: CatalogService) {}
 
-  /**
-   * Lists catalog items visible to the caller in the active tenant.
-   *
-   * @param actor - The authenticated actor context.
-   * @returns Array of catalog item records.
-   */
   @Get()
   @RequirePermission(PERMISSION_KEYS.ITEMS_READ)
   @ApiOperation({
     summary: 'List catalog items',
     description:
-      'Retrieves tenant inventory items with role and price visibility restrictions applied.',
+      'Retrieves paginated tenant inventory items with role and price visibility restrictions applied.',
   })
-  @ApiOkResponse({
-    description: 'List of catalog items.',
-  })
-  @ApiUnauthorizedResponse({
-    description: 'Authentication is required.',
-  })
-  @ApiForbiddenResponse({
-    description: 'Caller lacks items:read permission.',
-  })
-  async list(@CurrentActor() actor: ActorContext) {
-    const items = await this.catalogService.list(actor.tenantId);
-    const canReadPrice = actor.permissions.has(
-      PERMISSION_KEYS.ITEMS_PRICE_READ,
-    );
-    const itemType = new Map([
-      ['PRODUCTION_SUPERVISOR', 'RAW_MATERIAL'],
-      ['RECEPTIONIST', 'FINISHED_GOOD'],
-      ['DISPATCH_OFFICER', 'FINISHED_GOOD'],
-    ]).get(actor.role);
-    return items
-      .filter((item) => !itemType || item.itemType === itemType)
-      .map((item) =>
-        canReadPrice ? item : { ...item, sellingPrice: null, currency: null },
-      );
+  @ApiOkResponse({ description: 'Paginated list of catalog items.' })
+  @ApiUnauthorizedResponse({ description: 'Authentication is required.' })
+  @ApiForbiddenResponse({ description: 'Caller lacks items:read permission.' })
+  async list(
+    @CurrentActor() actor: ActorContext,
+    @Query() query: ListCatalogItemsQueryDto,
+  ) {
+    return this.catalogService.list(actor.tenantId, query, actor);
   }
 
-  /**
-   * Registers a new item in the tenant master catalog.
-   *
-   * @param actor - The authenticated actor context.
-   * @param body - The item creation payload.
-   * @returns The created catalog item record.
-   */
+  @Get(':id')
+  @RequirePermission(PERMISSION_KEYS.ITEMS_READ)
+  @ApiOperation({ summary: 'Get catalog item by ID' })
+  @ApiOkResponse({ description: 'Catalog item record.' })
+  async findOne(
+    @CurrentActor() actor: ActorContext,
+    @Param('id', createUuidPipe()) id: string,
+  ) {
+    return this.catalogService.findById(actor, id);
+  }
+
   @Post()
   @RequirePermission(PERMISSION_KEYS.ITEMS_MANAGE)
   @ApiOperation({
@@ -88,15 +84,11 @@ export class CatalogController {
     description:
       'Registers a new raw material, finished product, or packaging item with unique SKU and unit of measure.',
   })
-  @ApiCreatedResponse({
-    description: 'Catalog item created successfully.',
-  })
+  @ApiCreatedResponse({ description: 'Catalog item created successfully.' })
   @ApiConflictResponse({
     description: 'An item with this SKU already exists in the tenant.',
   })
-  @ApiUnauthorizedResponse({
-    description: 'Authentication is required.',
-  })
+  @ApiUnauthorizedResponse({ description: 'Authentication is required.' })
   @ApiForbiddenResponse({
     description: 'Caller lacks items:manage permission.',
   })
@@ -105,5 +97,17 @@ export class CatalogController {
     @Body() body: CreateCatalogItemDto,
   ) {
     return this.catalogService.create(actor.tenantId, actor, body);
+  }
+
+  @Patch(':id')
+  @RequirePermission(PERMISSION_KEYS.ITEMS_MANAGE)
+  @ApiOperation({ summary: 'Update a catalog item' })
+  @ApiOkResponse({ description: 'Updated catalog item record.' })
+  async update(
+    @CurrentActor() actor: ActorContext,
+    @Param('id', createUuidPipe()) id: string,
+    @Body() body: UpdateCatalogItemDto,
+  ) {
+    return this.catalogService.update(actor, id, body);
   }
 }

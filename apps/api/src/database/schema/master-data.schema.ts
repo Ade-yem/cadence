@@ -1,4 +1,5 @@
 import {
+  check,
   pgTable,
   uuid,
   varchar,
@@ -10,6 +11,7 @@ import {
   index,
   jsonb,
 } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
 import { tenants } from './tenancy.schema.js';
 
 const timestamps = {
@@ -42,6 +44,16 @@ export const catalogItems = pgTable(
   (table) => [
     unique('catalog_items_tenant_sku_unique').on(table.tenantId, table.sku),
     index('catalog_items_tenant_idx').on(table.tenantId),
+    index('catalog_items_tenant_status_created_at_id_idx').on(
+      table.tenantId,
+      table.status,
+      table.createdAt,
+      table.id,
+    ),
+    check(
+      'catalog_items_status_check',
+      sql`${table.status} IN ('ACTIVE', 'INACTIVE')`,
+    ),
   ],
 );
 
@@ -61,7 +73,19 @@ export const suppliers = pgTable(
     status: varchar('status', { length: 50 }).default('ACTIVE').notNull(),
     ...timestamps,
   },
-  (table) => [index('suppliers_tenant_idx').on(table.tenantId)],
+  (table) => [
+    index('suppliers_tenant_idx').on(table.tenantId),
+    index('suppliers_tenant_status_created_at_id_idx').on(
+      table.tenantId,
+      table.status,
+      table.createdAt,
+      table.id,
+    ),
+    check(
+      'suppliers_status_check',
+      sql`${table.status} IN ('ACTIVE', 'INACTIVE')`,
+    ),
+  ],
 );
 
 export const customers = pgTable(
@@ -83,7 +107,19 @@ export const customers = pgTable(
     status: varchar('status', { length: 50 }).default('ACTIVE').notNull(),
     ...timestamps,
   },
-  (table) => [index('customers_tenant_idx').on(table.tenantId)],
+  (table) => [
+    index('customers_tenant_idx').on(table.tenantId),
+    index('customers_tenant_status_created_at_id_idx').on(
+      table.tenantId,
+      table.status,
+      table.createdAt,
+      table.id,
+    ),
+    check(
+      'customers_status_check',
+      sql`${table.status} IN ('ACTIVE', 'INACTIVE')`,
+    ),
+  ],
 );
 
 export const auditEvents = pgTable(
@@ -104,7 +140,14 @@ export const auditEvents = pgTable(
       .defaultNow()
       .notNull(),
   },
-  (table) => [index('audit_events_tenant_idx').on(table.tenantId)],
+  (table) => [
+    index('audit_events_tenant_idx').on(table.tenantId),
+    index('audit_events_tenant_created_at_id_desc_idx').on(
+      table.tenantId,
+      table.createdAt.desc(),
+      table.id.desc(),
+    ),
+  ],
 );
 
 export const idempotencyRecords = pgTable(

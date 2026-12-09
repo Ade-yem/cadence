@@ -1,4 +1,14 @@
-import { Controller, Get, Post, Body, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import {
   ApiTags,
   ApiOperation,
@@ -18,6 +28,8 @@ import { CurrentActor } from '../auth/decorators/current-actor.decorator.js';
 import type { ActorContext } from '../auth/actor-context.js';
 import { BranchesService } from './branches.service.js';
 import { CreateBranchDto } from './dto/create-branch.dto.js';
+import { UpdateBranchDto } from './dto/update-branch.dto.js';
+import { OffsetPaginationQueryDto } from '../common/pagination/index.js';
 import { PERMISSION_KEYS } from '../access-control/permissions.js';
 
 /**
@@ -58,8 +70,11 @@ export class BranchesController {
     description:
       'Caller does not have an active membership in the tenant or lacks branches:read permission.',
   })
-  async list(@CurrentActor() actor: ActorContext) {
-    return this.branchesService.list(actor.tenantId);
+  async list(
+    @CurrentActor() actor: ActorContext,
+    @Query() query: OffsetPaginationQueryDto,
+  ) {
+    return this.branchesService.list(actor.tenantId, query, actor);
   }
 
   /**
@@ -94,5 +109,29 @@ export class BranchesController {
     @Body() body: CreateBranchDto,
   ) {
     return this.branchesService.create(actor.tenantId, body);
+  }
+
+  /**
+   * Updates an existing branch's profile, manager assignment, or active status.
+   *
+   * @param actor - The authenticated actor context.
+   * @param branchId - Target branch UUID.
+   * @param body - Branch update payload.
+   * @returns The updated branch DTO.
+   */
+  @Patch(':branchId')
+  @RequirePermission(PERMISSION_KEYS.BRANCHES_MANAGE)
+  @ApiOperation({
+    summary: 'Update a branch',
+    description:
+      'Updates branch metadata, manager assignment, or active status within tenant and plan limits.',
+  })
+  @ApiOkResponse({ description: 'Branch updated successfully.' })
+  async update(
+    @CurrentActor() actor: ActorContext,
+    @Param('branchId', ParseUUIDPipe) branchId: string,
+    @Body() body: UpdateBranchDto,
+  ) {
+    return this.branchesService.update(actor, branchId, body);
   }
 }

@@ -9,11 +9,16 @@ import { Building2, User, Mail, Lock, Eye, EyeOff, CheckCircle2, AlertCircle } f
 import { validateRegisterForm } from '../../utils/validation';
 import type { RegisterFormValues } from '../../types';
 
+export interface RegisterFormProps {
+  selectedPlan?: string;
+}
+
 /**
  * @description Form component handling new bakery account inputs and validation.
+ * @param {RegisterFormProps} props Component props.
  * @returns {React.ReactElement} Form element.
  */
-export function RegisterForm(): React.ReactElement {
+export function RegisterForm({ selectedPlan: _selectedPlan }: RegisterFormProps): React.ReactElement {
   const auth = useAuth();
   const navigate = useNavigate();
   const [pending, setPending] = useState(false);

@@ -1,6 +1,13 @@
+import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import type { INestApplication } from '@nestjs/common';
+import {
+  BadRequestException,
+  ValidationPipe,
+  type INestApplication,
+  type ValidationError,
+} from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { ERROR_CODES } from '@repo/shared';
 
 const CADENCE_FAVICON_SVG = readFileSync(
   new URL('../../../packages/ui/src/assets/cadence-favicon.svg', import.meta.url),
@@ -45,8 +52,28 @@ export function renderApiRootHtml(): string {
 </html>`;
 }
 
+function flattenValidationErrors(
+  errors: ValidationError[],
+  prefix = '',
+): Array<{ field: string; constraints: string[] }> {
+  const result: Array<{ field: string; constraints: string[] }> = [];
+  for (const error of errors) {
+    const field = prefix ? `${prefix}.${error.property}` : error.property;
+    if (error.constraints) {
+      result.push({
+        field,
+        constraints: Object.values(error.constraints),
+      });
+    }
+    if (error.children?.length) {
+      result.push(...flattenValidationErrors(error.children, field));
+    }
+  }
+  return result;
+}
+
 /**
- * Configures global API prefix, root logo landing route, and Swagger documentation.
+ * Configures global API prefix, validation pipe, root logo landing route, and Swagger documentation.
  *
  * @param app - NestJS application instance.
  */
@@ -54,6 +81,25 @@ export function configureApp(app: INestApplication): void {
   app.setGlobalPrefix('api/v1', {
     exclude: ['api/auth/{*path}', 'docs/{*path}', 'health/{*path}'],
   });
+
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+      exceptionFactory: (errors: ValidationError[]) => {
+        const details = flattenValidationErrors(errors);
+        const firstMessage =
+          details[0]?.constraints[0] ?? 'Request validation failed.';
+        return new BadRequestException({
+          code: ERROR_CODES.VALIDATION_FAILED,
+          message: firstMessage,
+          requestId: randomUUID(),
+          details,
+        });
+      },
+    }),
+  );
 
   app
     .getHttpAdapter()

@@ -1,10 +1,11 @@
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
+import { Pool } from 'pg';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { configureApp } from '../src/app.config.js';
 import { AppModule } from '../src/app.module.js';
-import type { Database } from '../src/database/database.types.js';
+import { setPlan } from './admin-readiness/fixtures.js';
 
 describe('Module 1: Identity, Tenancy, Branch & Access Control (E2E)', () => {
   let app: INestApplication;
@@ -156,6 +157,20 @@ describe('Module 1: Identity, Tenancy, Branch & Access Control (E2E)', () => {
       // Verify owner membership role
       expect(res.body.membership.roleKey).toBe('OWNER');
       expect(res.body.membership.status).toBe('ACTIVE');
+
+      const pool = new Pool({
+        connectionString: process.env.DATABASE_MIGRATION_URL,
+      });
+      try {
+        await setPlan(pool, tenantId, {
+          tier: 'ENTERPRISE',
+          maxBranches: 10,
+          maxDepartments: 100,
+          maxStaff: 100,
+        });
+      } finally {
+        await pool.end();
+      }
     });
 
     it('TEST-E2E-ONBOARD-002: /me reflects active tenant context after onboarding', async () => {
@@ -196,8 +211,8 @@ describe('Module 1: Identity, Tenancy, Branch & Access Control (E2E)', () => {
         .set('x-tenant-id', tenantId);
 
       expect(listRes.status).toBe(200);
-      expect(Array.isArray(listRes.body)).toBe(true);
-      const branchIds = (listRes.body as Array<{ id: string }>).map(
+      expect(Array.isArray(listRes.body.data)).toBe(true);
+      const branchIds = (listRes.body.data as Array<{ id: string }>).map(
         (b) => b.id,
       );
       expect(branchIds).toContain(primaryBranchId);
@@ -285,7 +300,7 @@ describe('Module 1: Identity, Tenancy, Branch & Access Control (E2E)', () => {
         .set('x-tenant-id', tenantId);
 
       expect(listRes.status).toBe(200);
-      const ids = (listRes.body as Array<{ id: string }>).map((s) => s.id);
+      const ids = (listRes.body.data as Array<{ id: string }>).map((s) => s.id);
       expect(ids).toContain(staffMembershipId);
     });
 
@@ -367,7 +382,9 @@ describe('Module 1: Identity, Tenancy, Branch & Access Control (E2E)', () => {
         .set('Cookie', ownerCookie)
         .set('x-tenant-id', tenantId);
 
-      const activeIds = (listRes.body as Array<{ id: string; status: string }>)
+      const activeIds = (
+        listRes.body.data as Array<{ id: string; status: string }>
+      )
         .filter((s) => s.status === 'ACTIVE')
         .map((s) => s.id);
       expect(activeIds).not.toContain(staffMembershipId);
@@ -430,7 +447,8 @@ describe('Module 1: Identity, Tenancy, Branch & Access Control (E2E)', () => {
         .get('/api/v1/departments')
         .set('Cookie', tenantBOwnerCookie)
         .set('x-tenant-id', tenantBId);
-      const tenantBDeptId = (listDeptRes.body as Array<{ id: string }>)[0]!.id;
+      const tenantBDeptId = (listDeptRes.body.data as Array<{ id: string }>)[0]!
+        .id;
 
       // Caller A tries to patch Tenant B department
       const patchRes = await request(app.getHttpServer())

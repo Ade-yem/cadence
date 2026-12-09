@@ -212,7 +212,6 @@ describe('Security Hardening HTTP E2E Suite (cadence_app)', () => {
     expect(meStaff.status).toBe(200);
     expect(meStaff.body.activeContext.permissions.sort()).toEqual([
       'items:read',
-      'production:read',
       'tenant:read',
     ]);
 

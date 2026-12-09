@@ -35,29 +35,32 @@ describe('AuditService.list', () => {
     const result = await service.list('tenant-1', 10);
 
     expect(chain.leftJoin).toHaveBeenCalledTimes(1);
-    expect(chain.limit).toHaveBeenCalledWith(10);
-    expect(result).toEqual([
-      {
-        id: 'evt-1',
-        action: 'role:create',
-        subjectType: 'role',
-        actorName: 'Ada Owner',
-        summary: { name: 'Supervisor', code: 'SUP' },
-        createdAt: '2026-12-07T10:00:00.000Z',
-      },
-    ]);
-    expect(result[0]).not.toHaveProperty('requestId');
-    expect(result[0]).not.toHaveProperty('actorAuthUserId');
-    expect(result[0]).not.toHaveProperty('actorMembershipId');
-    expect(result[0]).not.toHaveProperty('subjectId');
+    expect(chain.limit).toHaveBeenCalledWith(11);
+    expect(result).toEqual({
+      data: [
+        {
+          id: 'evt-1',
+          action: 'role:create',
+          subjectType: 'role',
+          actorName: 'Ada Owner',
+          summary: { name: 'Supervisor', code: 'SUP' },
+          createdAt: '2026-12-07T10:00:00.000Z',
+        },
+      ],
+      page: { limit: 10, nextCursor: null },
+    });
+    expect(result.data[0]).not.toHaveProperty('requestId');
+    expect(result.data[0]).not.toHaveProperty('actorAuthUserId');
+    expect(result.data[0]).not.toHaveProperty('actorMembershipId');
+    expect(result.data[0]).not.toHaveProperty('subjectId');
   });
 
   it('TEST-ODX-API-AUD-003/004: returns null actor names when no same-tenant membership matched', async () => {
     const { db } = createMockDb([{ event, actorName: null }]);
     const service = new AuditService(db);
 
-    const [dto] = await service.list('tenant-1', 50);
+    const { data: [dto] } = await service.list('tenant-1', 50);
 
-    expect(dto.actorName).toBeNull();
+    expect(dto!.actorName).toBeNull();
   });
 });

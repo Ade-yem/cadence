@@ -11,7 +11,17 @@ import { getDrizzleToken } from '@nestjs/drizzle';
 import type { Database } from '../database/database.types.js';
 import { TenantDbService } from '../database/tenant-db.service.js';
 import * as schema from '../database/schema/index.js';
-import { eq, and } from 'drizzle-orm';
+import {
+  eq,
+  and,
+  asc,
+  count,
+  desc,
+  ilike,
+  inArray,
+  or,
+  type SQL,
+} from 'drizzle-orm';
 import { AuditService } from '../audit/audit.service.js';
 import {
   VALID_PERMISSIONS,
@@ -19,7 +29,18 @@ import {
   DEFAULT_ROLE_PERMISSIONS,
   type PermissionKey,
 } from './permissions.js';
-import type { CreateRoleDto, UpdateRoleDto } from '@repo/shared';
+import {
+  BASE_ROLE_KEYS,
+  type CreateRoleDto,
+  type OffsetPage,
+  type RoleDto,
+  type UpdateRoleDto,
+} from '@repo/shared';
+import {
+  normalizeOffsetPagination,
+  paginate,
+  type OffsetPaginationQueryDto,
+} from '../common/pagination/index.js';
 import type { ActorContext } from '../auth/actor-context.js';
 
 export interface CloneRoleInput {
@@ -74,99 +95,125 @@ export class AccessControlService {
    * @param tenantId - The UUID of the tenant.
    * @returns An array of role definitions with metadata, permissions, and department mappings.
    */
-  async listRoles(tenantId: string) {
+  async listRoles(
+    tenantId: string,
+    query: OffsetPaginationQueryDto = {},
+  ): Promise<OffsetPage<RoleDto>> {
+    const norm = normalizeOffsetPagination(query, [
+      'createdAt',
+      'name',
+      'code',
+      'status',
+    ]);
+
     return this.withTenant(tenantId, async () => {
-    const rolesFromDb = await this.client
-      .select()
-      .from(schema.tenantRoles)
-      .where(eq(schema.tenantRoles.tenantId, tenantId));
+      const conditions: SQL[] = [eq(schema.tenantRoles.tenantId, tenantId)];
 
-    if (!rolesFromDb || rolesFromDb.length === 0) {
-      // Fallback for backwards compatibility / unmigrated tenants
-      const roleRows = await this.client
-        .select({
-          roleKey: schema.rolePermissions.roleKey,
-          permissionKey: schema.rolePermissions.permissionKey,
-        })
-        .from(schema.rolePermissions)
-        .where(eq(schema.rolePermissions.tenantId, tenantId));
-
-      const legacyRoles: Record<string, string[]> = {};
-      if (!roleRows || roleRows.length === 0) {
-        for (const [key, perms] of Object.entries(DEFAULT_ROLE_PERMISSIONS)) {
-          legacyRoles[key] = [...perms];
-        }
-      } else {
-        for (const row of roleRows) {
-          if (!legacyRoles[row.roleKey]) {
-            legacyRoles[row.roleKey] = [];
-          }
-          legacyRoles[row.roleKey]!.push(row.permissionKey);
-        }
+      if (norm.status === 'ACTIVE' || norm.status === 'INACTIVE') {
+        conditions.push(eq(schema.tenantRoles.status, norm.status));
+      }
+      if (norm.search) {
+        const pattern = `%${norm.search}%`;
+        conditions.push(
+          or(
+            ilike(schema.tenantRoles.name, pattern),
+            ilike(schema.tenantRoles.code, pattern),
+          )!,
+        );
       }
 
-      return {
-        roles: Object.entries(legacyRoles).map(([code, perms]) => ({
-          id: code,
-          tenantId,
-          code,
-          name: code,
-          description: null,
-          isSystem: code === 'OWNER',
-          baseRoleKey: code,
-          permissionsCustomized: true,
-          status: 'ACTIVE' as const,
-          permissions: perms,
-          departmentIds: [],
-        })),
-      };
-    }
+      const whereClause = and(...conditions);
+      const sortCol =
+        norm.sort === 'name'
+          ? schema.tenantRoles.name
+          : norm.sort === 'code'
+            ? schema.tenantRoles.code
+            : norm.sort === 'status'
+              ? schema.tenantRoles.status
+              : schema.tenantRoles.createdAt;
+      const orderFn = norm.order === 'asc' ? asc : desc;
 
-    const perms = await this.client
-      .select({
-        roleKey: schema.rolePermissions.roleKey,
-        permissionKey: schema.rolePermissions.permissionKey,
-      })
-      .from(schema.rolePermissions)
-      .where(eq(schema.rolePermissions.tenantId, tenantId));
+      return paginate(
+        async () => {
+          const rolesFromDb = await this.client
+            .select()
+            .from(schema.tenantRoles)
+            .where(whereClause)
+            .orderBy(orderFn(sortCol), orderFn(schema.tenantRoles.id))
+            .limit(norm.pageSize)
+            .offset(norm.offset);
 
-    const depts = await this.client
-      .select({
-        roleId: schema.roleDepartments.roleId,
-        departmentId: schema.roleDepartments.departmentId,
-      })
-      .from(schema.roleDepartments)
-      .where(eq(schema.roleDepartments.tenantId, tenantId));
+          if (!rolesFromDb || rolesFromDb.length === 0) {
+            return [];
+          }
 
-    const permsByRole: Record<string, string[]> = {};
-    for (const p of perms) {
-      if (!permsByRole[p.roleKey]) permsByRole[p.roleKey] = [];
-      permsByRole[p.roleKey]!.push(p.permissionKey);
-    }
+          const roleCodes = rolesFromDb.map((r) => r.code);
+          const roleIds = rolesFromDb.map((r) => r.id);
 
-    const deptsByRole: Record<string, string[]> = {};
-    for (const d of depts) {
-      if (!deptsByRole[d.roleId]) deptsByRole[d.roleId] = [];
-      deptsByRole[d.roleId]!.push(d.departmentId);
-    }
+          const perms = await this.client
+            .select({
+              roleKey: schema.rolePermissions.roleKey,
+              permissionKey: schema.rolePermissions.permissionKey,
+            })
+            .from(schema.rolePermissions)
+            .where(
+              and(
+                eq(schema.rolePermissions.tenantId, tenantId),
+                inArray(schema.rolePermissions.roleKey, roleCodes),
+              ),
+            );
 
-    const mapped = rolesFromDb.map((role) => ({
-      id: role.id,
-      tenantId: role.tenantId,
-      code: role.code,
-      baseRoleKey: role.baseRoleKey,
-      name: role.name,
-      description: role.description,
-      isSystem: role.isSystem,
-      permissionsCustomized: role.permissionsCustomized,
-      status: role.status,
-      permissions: permsByRole[role.code] || [],
-      departmentIds: deptsByRole[role.id] || [],
-      createdAt: role.createdAt,
-      updatedAt: role.updatedAt,
-    }));
+          const depts = await this.client
+            .select({
+              roleId: schema.roleDepartments.roleId,
+              departmentId: schema.roleDepartments.departmentId,
+            })
+            .from(schema.roleDepartments)
+            .where(
+              and(
+                eq(schema.roleDepartments.tenantId, tenantId),
+                inArray(schema.roleDepartments.roleId, roleIds),
+              ),
+            );
 
-    return { roles: mapped };
+          const permsByRole: Record<string, string[]> = {};
+          for (const p of perms) {
+            if (!permsByRole[p.roleKey]) permsByRole[p.roleKey] = [];
+            permsByRole[p.roleKey]!.push(p.permissionKey);
+          }
+
+          const deptsByRole: Record<string, string[]> = {};
+          for (const d of depts) {
+            if (!deptsByRole[d.roleId]) deptsByRole[d.roleId] = [];
+            deptsByRole[d.roleId]!.push(d.departmentId);
+          }
+
+          return rolesFromDb.map((role) => ({
+            id: role.id,
+            tenantId: role.tenantId,
+            code: role.code,
+            baseRoleKey: role.baseRoleKey,
+            name: role.name,
+            description: role.description,
+            isSystem: role.isSystem,
+            permissionsCustomized: role.permissionsCustomized,
+            status: role.status,
+            permissions: permsByRole[role.code] || [],
+            departmentIds: deptsByRole[role.id] || [],
+            createdAt: role.createdAt,
+            updatedAt: role.updatedAt,
+          }));
+        },
+        async () => {
+          const [row] = await this.client
+            .select({ value: count() })
+            .from(schema.tenantRoles)
+            .where(whereClause);
+          return Number(row?.value ?? 0);
+        },
+        norm.page,
+        norm.pageSize,
+      );
     });
   }
 
@@ -202,7 +249,7 @@ export class AccessControlService {
       );
     }
 
-    if (actor) {
+    if (actor && actor.baseRoleKey !== BASE_ROLE_KEYS.OWNER) {
       const actorViolations = permissions.filter(
         (p) => !actor.permissions.has(p as PermissionKey),
       );
@@ -364,7 +411,8 @@ export class AccessControlService {
     }
 
     if (
-      (role.isSystem || role.code === 'OWNER') &&
+      (role.code === BASE_ROLE_KEYS.OWNER ||
+        role.baseRoleKey === BASE_ROLE_KEYS.OWNER) &&
       (input.status === 'INACTIVE' ||
         input.permissions !== undefined ||
         input.resetToDefaults)
@@ -632,9 +680,8 @@ export class AccessControlService {
     }
 
     if (
-      roleRow.isSystem ||
-      roleRow.code === 'OWNER' ||
-      roleRow.baseRoleKey === 'OWNER'
+      roleRow.code === BASE_ROLE_KEYS.OWNER ||
+      roleRow.baseRoleKey === BASE_ROLE_KEYS.OWNER
     ) {
       throw new ForbiddenException(
         'System OWNER role permissions cannot be modified or reduced',

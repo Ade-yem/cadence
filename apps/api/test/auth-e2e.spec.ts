@@ -104,7 +104,7 @@ describe('Authentication & Session Flow (e2e)', () => {
       .set('x-tenant-id', tenantId)
       .expect(200);
 
-    branchId = branchesRes.body[0].id;
+    branchId = branchesRes.body.data[0].id;
 
     const deptsRes = await request(app.getHttpServer())
       .get('/api/v1/departments')
@@ -112,7 +112,7 @@ describe('Authentication & Session Flow (e2e)', () => {
       .set('x-tenant-id', tenantId)
       .expect(200);
 
-    departmentId = deptsRes.body[0].id;
+    departmentId = deptsRes.body.data[0].id;
 
     await request(app.getHttpServer())
       .get('/api/v1/departments')
