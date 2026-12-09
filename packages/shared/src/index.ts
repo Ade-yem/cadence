@@ -20,6 +20,13 @@ export const ERROR_CODES = {
   SUBSCRIPTION_EXPIRED: 'SUBSCRIPTION_EXPIRED',
   PAYMENT_VERIFICATION_FAILED: 'PAYMENT_VERIFICATION_FAILED',
   INVALID_WEBHOOK_SIGNATURE: 'INVALID_WEBHOOK_SIGNATURE',
+  PLAN_LIMIT_REACHED: 'PLAN_LIMIT_REACHED',
+  STALE_SETTINGS: 'STALE_SETTINGS',
+  STALE_RECORD: 'STALE_RECORD',
+  INVITATION_UNAVAILABLE: 'INVITATION_UNAVAILABLE',
+  ALREADY_MEMBER: 'ALREADY_MEMBER',
+  RATE_LIMITED: 'RATE_LIMITED',
+  ROLE_NOT_FOUND: 'ROLE_NOT_FOUND',
 } as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[keyof typeof ERROR_CODES];
@@ -48,16 +55,21 @@ export interface CursorPaginationParams {
 }
 
 // Roles & Status Enums
-export const ROLE_KEYS = {
+export const BASE_ROLE_KEYS = {
   OWNER: 'OWNER',
   MANAGER: 'MANAGER',
-  CASHIER: 'CASHIER',
-  PRODUCTION: 'PRODUCTION',
-  RECEPTION: 'RECEPTION',
-  DISPATCH: 'DISPATCH',
+  RECEPTIONIST: 'RECEPTIONIST',
+  PRODUCTION_SUPERVISOR: 'PRODUCTION_SUPERVISOR',
+  DISPATCH_OFFICER: 'DISPATCH_OFFICER',
 } as const;
 
-export type RoleKey = (typeof ROLE_KEYS)[keyof typeof ROLE_KEYS];
+export type BaseRoleKey = (typeof BASE_ROLE_KEYS)[keyof typeof BASE_ROLE_KEYS];
+
+/** @deprecated Use `BASE_ROLE_KEYS` instead. */
+export const ROLE_KEYS = BASE_ROLE_KEYS;
+
+/** @deprecated Use `BaseRoleKey` instead. */
+export type RoleKey = BaseRoleKey;
 
 export const STATUS_KEYS = {
   ACTIVE: 'ACTIVE',
@@ -124,6 +136,9 @@ export const PERMISSION_KEYS = {
   CUSTOMERS_READ: 'customers:read',
   CUSTOMERS_MANAGE: 'customers:manage',
   CUSTOMERS_CONTACT_READ: 'customers:contact:read',
+  CUSTOMERS_CREDIT_MANAGE: 'customers:credit:manage',
+  SETTINGS_READ: 'settings:read',
+  SETTINGS_MANAGE: 'settings:manage',
   AUDIT_READ: 'audit:read',
   SUBSCRIPTION_READ: 'subscription:read',
   SUBSCRIPTION_MANAGE: 'subscription:manage',
@@ -306,4 +321,301 @@ export interface SubscriptionInvoiceDto {
 export interface VerifySubscriptionDto {
   transactionId: string;
   txRef: string;
+}
+
+// Bounded Offset Pagination Contract
+export interface OffsetPaginationParams {
+  page?: number;
+  pageSize?: number;
+  search?: string;
+  status?: string;
+  sort?: string;
+  order?: 'asc' | 'desc';
+}
+
+export interface OffsetPageMeta {
+  page: number;
+  pageSize: number;
+  totalRecords: number;
+  totalPages: number;
+}
+
+export interface OffsetPage<T> {
+  data: T[];
+  page: OffsetPageMeta;
+}
+
+// Plan Modules & Entitlements
+export const MODULE_KEYS = [
+  'inventory',
+  'sales',
+  'orders',
+  'procurement',
+  'production',
+  'payments',
+  'credits',
+] as const;
+
+export type ModuleKey = (typeof MODULE_KEYS)[number];
+
+export const MODULE_PERMISSIONS: Record<ModuleKey, readonly PermissionKey[]> = {
+  inventory: [PERMISSION_KEYS.INVENTORY_RAW_READ],
+  sales: [PERMISSION_KEYS.RECONCILIATION_READ],
+  orders: [
+    PERMISSION_KEYS.ORDERS_READ,
+    PERMISSION_KEYS.ORDERS_CREATE,
+    PERMISSION_KEYS.FULFILLMENT_READ,
+    PERMISSION_KEYS.FULFILLMENT_COMPLETE,
+    PERMISSION_KEYS.TRANSFER_ACCEPT,
+  ],
+  procurement: [
+    PERMISSION_KEYS.PROCUREMENT_READ,
+    PERMISSION_KEYS.PROCUREMENT_CREATE,
+  ],
+  production: [
+    PERMISSION_KEYS.PRODUCTION_READ,
+    PERMISSION_KEYS.PRODUCTION_CREATE,
+    PERMISSION_KEYS.TRANSFER_CREATE,
+  ],
+  payments: [
+    PERMISSION_KEYS.PAYMENTS_CREATE,
+    PERMISSION_KEYS.EXPENSES_CREATE,
+  ],
+  credits: [PERMISSION_KEYS.CUSTOMERS_CREDIT_MANAGE],
+} as const;
+
+export interface EntitlementsDto {
+  planCode: string | null;
+  tier: SubscriptionTier;
+  subscriptionStatus: SubscriptionStatus | 'NONE';
+  enabledModules: ModuleKey[];
+  maxBranches: number;
+  maxDepartments: number;
+  maxStaff: number;
+  isMultiBranchSupported: boolean;
+}
+
+export interface MeSelectorErrorDto {
+  selector: 'branch' | 'department';
+  code: 'SCOPE_FORBIDDEN';
+  message: string;
+}
+
+export interface MeBranchSummaryDto {
+  id: string;
+  name: string;
+  code: string;
+  status: StatusKey;
+  timezone: string;
+}
+
+export interface MeDepartmentSummaryDto {
+  id: string;
+  branchId: string;
+  name: string;
+  code: string;
+  type: DepartmentType;
+  status: StatusKey;
+}
+
+export interface MeActiveContextDto {
+  tenantId: string;
+  tenantName: string;
+  tenantLogoUrl: string | null;
+  tenantStatus: 'ACTIVE' | 'SUSPENDED' | 'INACTIVE';
+  membershipId: string;
+  /** @deprecated Use `roleDetails.code` instead. */
+  role: string;
+  roleDetails: {
+    code: string;
+    name: string;
+    baseRoleKey: BaseRoleKey;
+    isSystem: boolean;
+  };
+  permissions: PermissionKey[];
+  branches: MeBranchSummaryDto[];
+  departments: MeDepartmentSummaryDto[];
+  activeBranchId: string | null;
+  activeDepartmentId: string | null;
+  selectorErrors: MeSelectorErrorDto[];
+  entitlements: EntitlementsDto;
+}
+
+// Tenant Profile & Settings
+export interface TenantProfileDto {
+  id: string;
+  name: string;
+  defaultCurrency: string;
+  status: string;
+  subscriptionTier: string;
+  subscriptionStatus: string;
+  contactEmail: string | null;
+  contactPhone: string | null;
+  address: string | null;
+  businessType: string | null;
+  registrationNumber: string | null;
+  logoUrl: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface UpdateTenantProfileDto {
+  name?: string;
+  contactEmail?: string | null;
+  contactPhone?: string | null;
+  address?: string | null;
+  businessType?: string | null;
+  registrationNumber?: string | null;
+  logoUrl?: string | null;
+}
+
+export type AlertChannel = 'IN_APP' | 'WEB_PUSH' | 'SMS' | 'WHATSAPP';
+
+export interface TenantOperationsThresholds {
+  stockVariancePercent: string;
+  stockVarianceAbsoluteQty: string;
+  cashVarianceAmount: string;
+  transferDisputeQty: string;
+  expenseApprovalAmount: string;
+  lowStockAlertsEnabled: boolean;
+}
+
+export interface TenantOperationsCreditSettings {
+  defaultCustomerCreditCeiling: string;
+  maxCustomerCreditCeiling: string;
+  blockSalesOverCeiling: boolean;
+}
+
+export interface TenantOperationsNotifications {
+  alertChannels: AlertChannel[];
+}
+
+export interface TenantSettingsDocument {
+  branding?: {
+    logoUrl?: string | null;
+  };
+  operations?: {
+    settingsVersion: number;
+    thresholds: TenantOperationsThresholds;
+    credit: TenantOperationsCreditSettings;
+    notifications: TenantOperationsNotifications;
+  };
+}
+
+export interface TenantSettingsDto {
+  settingsVersion: number;
+  thresholds: TenantOperationsThresholds;
+  credit: TenantOperationsCreditSettings;
+  notifications: TenantOperationsNotifications;
+  meta?: {
+    customersAboveCeiling: number;
+  };
+}
+
+export interface UpdateTenantSettingsDto {
+  expectedVersion: number;
+  thresholds?: TenantOperationsThresholds;
+  credit?: TenantOperationsCreditSettings;
+  notifications?: TenantOperationsNotifications;
+}
+
+// Branches
+export interface BranchDto {
+  id: string;
+  tenantId: string;
+  name: string;
+  code: string;
+  timezone: string;
+  address: string | null;
+  contactEmail: string | null;
+  contactPhone: string | null;
+  managerMembershipId: string | null;
+  status: 'ACTIVE' | 'INACTIVE';
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface UpdateBranchDto {
+  name?: string;
+  code?: string;
+  timezone?: string;
+  address?: string | null;
+  contactEmail?: string | null;
+  contactPhone?: string | null;
+  managerMembershipId?: string | null;
+  status?: 'ACTIVE' | 'INACTIVE';
+}
+
+// Staff Invitations
+export type StaffInvitationStatus =
+  | 'PENDING'
+  | 'EXPIRED'
+  | 'ACCEPTED'
+  | 'REVOKED';
+
+export interface StaffInvitationDto {
+  id: string;
+  tenantId: string;
+  email: string;
+  displayName: string;
+  roleKey: string;
+  branchIds: string[];
+  departmentIds: string[];
+  status: StaffInvitationStatus;
+  expiresAt: string;
+  resendCount: number;
+  lastSentAt: string | null;
+  invitedByMembershipId: string;
+  acceptedMembershipId: string | null;
+  acceptedAt: string | null;
+  revokedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  delivery?: 'SENT' | 'SKIPPED' | 'FAILED';
+}
+
+export interface CreateStaffInvitationDto {
+  email: string;
+  displayName: string;
+  roleKey: string;
+  branchIds: string[];
+  departmentIds: string[];
+}
+
+export interface InvitationPreviewDto {
+  tenantName: string;
+  roleName: string;
+  inviterName: string;
+  expiresAt: string;
+  emailHint: string;
+}
+
+// Master Data Update DTOs
+export interface UpdateCatalogItemDto {
+  name?: string;
+  sku?: string;
+  category?: string | null;
+  uom?: UomKey;
+  sellingPrice?: string | null;
+  reorderLevel?: string | null;
+  status?: 'ACTIVE' | 'INACTIVE';
+  expectedUpdatedAt?: string;
+}
+
+export interface UpdateSupplierDto {
+  name?: string;
+  contactName?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  status?: 'ACTIVE' | 'INACTIVE';
+  expectedUpdatedAt?: string;
+}
+
+export interface UpdateCustomerDto {
+  displayName?: string;
+  phone?: string | null;
+  email?: string | null;
+  creditCeiling?: string;
+  status?: 'ACTIVE' | 'INACTIVE';
+  expectedUpdatedAt?: string;
 }

@@ -107,25 +107,25 @@ export class TenantTemplateSeederService {
           code: 'MANAGER',
           name: 'Shift / Branch Manager',
           description: 'Facility & procurement management',
-          isSystem: false,
+          isSystem: true,
         },
         {
           code: 'RECEPTIONIST',
           name: 'Receptionist (Cashier)',
           description: 'Order billing and customer receipts',
-          isSystem: false,
+          isSystem: true,
         },
         {
           code: 'PRODUCTION_SUPERVISOR',
           name: 'Production Supervisor',
           description: 'Batch yield and materials consumption',
-          isSystem: false,
+          isSystem: true,
         },
         {
           code: 'DISPATCH_OFFICER',
           name: 'Packaging & Dispatch Officer',
           description: 'Order packing and transfer acceptance',
-          isSystem: false,
+          isSystem: true,
         },
       ];
 

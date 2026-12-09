@@ -9,14 +9,41 @@ import {
 import { getDrizzleToken } from '@nestjs/drizzle';
 import type { Database } from '../database/database.types.js';
 import { TenantDbService } from '../database/tenant-db.service.js';
+import { EntitlementService } from '../subscriptions/entitlement.service.js';
 import * as schema from '../database/schema/index.js';
-import { eq, and, ne, or } from 'drizzle-orm';
 import {
+  eq,
+  and,
+  ne,
+  or,
+  asc,
+  desc,
+  count,
+  ilike,
+  inArray,
+  type SQL,
+} from 'drizzle-orm';
+import {
+  BASE_ROLE_KEYS,
   DEPARTMENT_TYPES,
   ERROR_CODES,
   type CreateDepartmentDto,
+  type OffsetPage,
   type UpdateDepartmentDto,
 } from '@repo/shared';
+import type { ActorContext } from '../auth/actor-context.js';
+import {
+  normalizeOffsetPagination,
+  paginate,
+  OffsetPaginationQueryDto,
+} from '../common/pagination/index.js';
+import { IsOptional, IsUUID } from 'class-validator';
+
+export class ListDepartmentsQueryDto extends OffsetPaginationQueryDto {
+  @IsOptional()
+  @IsUUID('4')
+  branchId?: string;
+}
 
 export type CreateDepartmentInput = CreateDepartmentDto;
 export type UpdateDepartmentInput = UpdateDepartmentDto;
@@ -32,6 +59,8 @@ export class DepartmentsService {
     private readonly db: Database,
     @Optional()
     private readonly tenantDb?: TenantDbService,
+    @Optional()
+    private readonly entitlementService?: EntitlementService,
   ) {}
 
   private withTenant<T>(
@@ -52,13 +81,89 @@ export class DepartmentsService {
    * @param tenantId - The UUID of the authenticated tenant.
    * @returns An array of department records for the tenant.
    */
-  async list(tenantId: string) {
-    return this.withTenant(tenantId, (client) =>
-      client
-        .select()
-        .from(schema.departments)
-        .where(eq(schema.departments.tenantId, tenantId)),
-    );
+  async list(
+    tenantId: string,
+    query: ListDepartmentsQueryDto = {},
+    actor?: ActorContext,
+  ): Promise<OffsetPage<typeof schema.departments.$inferSelect>> {
+    const norm = normalizeOffsetPagination(query, [
+      'createdAt',
+      'name',
+      'code',
+      'status',
+    ]);
+
+    if (
+      actor &&
+      actor.baseRoleKey !== BASE_ROLE_KEYS.OWNER &&
+      actor.departmentIds.length === 0
+    ) {
+      return {
+        data: [],
+        page: {
+          page: norm.page,
+          pageSize: norm.pageSize,
+          totalRecords: 0,
+          totalPages: 1,
+        },
+      };
+    }
+
+    return this.withTenant(tenantId, async (client) => {
+      const conditions: SQL[] = [eq(schema.departments.tenantId, tenantId)];
+
+      if (actor && actor.baseRoleKey !== BASE_ROLE_KEYS.OWNER) {
+        conditions.push(
+          inArray(schema.departments.id, [...actor.departmentIds]),
+        );
+      }
+      if (query.branchId) {
+        conditions.push(eq(schema.departments.branchId, query.branchId));
+      }
+      if (norm.status === 'ACTIVE' || norm.status === 'INACTIVE') {
+        conditions.push(eq(schema.departments.status, norm.status));
+      }
+      if (norm.search) {
+        const pattern = `%${norm.search}%`;
+        conditions.push(
+          or(
+            ilike(schema.departments.name, pattern),
+            ilike(schema.departments.code, pattern),
+          )!,
+        );
+      }
+
+      const whereClause = and(...conditions);
+      const sortCol =
+        norm.sort === 'name'
+          ? schema.departments.name
+          : norm.sort === 'code'
+            ? schema.departments.code
+            : norm.sort === 'status'
+              ? schema.departments.status
+              : schema.departments.createdAt;
+      const orderFn = norm.order === 'asc' ? asc : desc;
+
+      return paginate(
+        () =>
+          client
+            .select()
+            .from(schema.departments)
+            .where(whereClause)
+            .orderBy(orderFn(sortCol), orderFn(schema.departments.id))
+            .limit(norm.pageSize)
+            .offset(norm.offset),
+        async () => {
+          const [row] = await client
+            .select({ value: count() })
+            .from(schema.departments)
+            .where(whereClause);
+          return Number(row?.value ?? 0);
+        },
+        norm.page,
+        norm.pageSize,
+      );
+    });
   }
 
   /**
@@ -80,6 +185,14 @@ export class DepartmentsService {
     }
 
     return this.withTenant(tenantId, async (client) => {
+      if (this.entitlementService) {
+        await this.entitlementService.assertCapacity(
+          tenantId,
+          'departments',
+          client,
+        );
+      }
+
       // 1. Verify branch belongs to this tenant (cross-tenant protection)
       const [branch] = await client
         .select({ id: schema.branches.id })
@@ -187,6 +300,18 @@ export class DepartmentsService {
 
       if (!department) {
         throw new NotFoundException('Department not found');
+      }
+
+      if (
+        input.status === 'ACTIVE' &&
+        department.status === 'INACTIVE' &&
+        this.entitlementService
+      ) {
+        await this.entitlementService.assertCapacity(
+          tenantId,
+          'departments',
+          client,
+        );
       }
 
       // 2. If renaming or changing code, check for collision in the same branch excluding this department

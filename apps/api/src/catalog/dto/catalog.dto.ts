@@ -63,3 +63,62 @@ export class CreateCatalogItemDto {
   @IsOptional()
   currency?: string;
 }
+
+import { Transform } from 'class-transformer';
+import {
+  IsIn,
+  IsISO8601,
+  Matches,
+  MaxLength,
+  MinLength,
+  ValidateIf,
+} from 'class-validator';
+import { OffsetPaginationQueryDto } from '../../common/pagination/index.js';
+
+export class ListCatalogItemsQueryDto extends OffsetPaginationQueryDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(50)
+  itemType?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  category?: string;
+}
+
+export class UpdateCatalogItemDto {
+  @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @MinLength(2)
+  @MaxLength(255)
+  name?: string;
+
+  @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @MinLength(1)
+  @MaxLength(100)
+  sku?: string;
+
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @IsString()
+  @MaxLength(100)
+  category?: string | null;
+
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @IsString()
+  @Matches(/^\d{1,15}(\.\d{1,4})?$/)
+  sellingPrice?: string | null;
+
+  @IsOptional()
+  @IsIn(['ACTIVE', 'INACTIVE'])
+  status?: 'ACTIVE' | 'INACTIVE';
+
+  @IsOptional()
+  @IsISO8601()
+  expectedUpdatedAt?: string;
+}

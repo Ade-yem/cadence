@@ -61,14 +61,27 @@ export function createAuthClient(
 ): AuthClient {
   let selection: Selection | null = null;
   let readSavedSelection = true;
-  async function identity() {
+  async function identity(scope?: { tenantId: string; branchId?: string; departmentId?: string }) {
     const cookie = parseCookieSession(await api.request('/api/auth/get-session'));
     if (!cookie || cookie.expiresAt <= Date.now()) return null;
-    const me = parseIdentity(await api.request('/api/v1/me'));
+    const me = parseIdentity(
+      await (scope
+        ? api.request('/api/v1/me', { scope })
+        : api.request('/api/v1/me'))
+    );
     if (me.user.id !== cookie.user.id) throw invalid();
     return { me, expiresAt: cookie.expiresAt };
   }
+  function mapSubscriptionStatus(
+    status: string | undefined
+  ): AccountSession['subscriptionStatus'] {
+    if (status === 'ACTIVE' || status === 'TRIALING') return 'ACTIVE';
+    if (status === 'PAST_DUE') return 'PAST_DUE';
+    if (status === 'SUSPENDED' || status === 'CANCELED') return 'EXPIRED';
+    return 'UNKNOWN';
+  }
   function account(me: Identity, expiresAt: number): AccountSession {
+    const entitlements = me.activeContext?.entitlements;
     return {
       userId: me.user.id,
       email: me.user.email,
@@ -87,14 +100,20 @@ export function createAuthClient(
             ? 'SUSPENDED'
             : 'INACTIVE'
           : 'ACTIVE',
-      subscriptionStatus: 'UNKNOWN',
+      subscriptionStatus: mapSubscriptionStatus(entitlements?.subscriptionStatus),
       permissions: me.activeContext?.permissions ?? [],
-      enabledModules: [],
-      planModules: [],
+      enabledModules: entitlements?.enabledModules ?? [],
+      planModules: entitlements?.enabledModules ?? [],
     };
   }
   async function choices(me: Identity) {
     if (!me.activeContext) return { branches: [], departments: [] };
+    if (me.activeContext.branches && me.activeContext.departments) {
+      return {
+        branches: me.activeContext.branches.filter((b) => b.status === 'ACTIVE'),
+        departments: me.activeContext.departments.filter((d) => d.status === 'ACTIVE'),
+      };
+    }
     const tenantId = me.activeContext.tenantId,
       scope = { tenantId };
     if (
@@ -154,8 +173,6 @@ export function createAuthClient(
     };
   }
   async function getSession(): Promise<AuthenticatedSession | null> {
-    const current = await identity();
-    if (!current) return null;
     let chosen = selection;
     if (!chosen && storage && readSavedSelection) {
       try {
@@ -170,6 +187,25 @@ export function createAuthClient(
       } catch {
         /* Invalid selectors cannot establish a session. */
       }
+    }
+    const current = await identity(
+      chosen
+        ? {
+            tenantId: chosen.tenantId,
+            branchId: chosen.branchId,
+            departmentId: chosen.departmentId,
+          }
+        : undefined
+    );
+    if (!current) return null;
+    if (current.me.activeContext?.selectorErrors?.length) {
+      selection = null;
+      try {
+        storage?.removeItem(selectionKey);
+      } catch {
+        /* Scope will be selected again. */
+      }
+      return account(current.me, current.expiresAt);
     }
     if (
       chosen &&

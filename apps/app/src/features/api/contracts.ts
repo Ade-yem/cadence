@@ -1,3 +1,13 @@
+import {
+  MODULE_KEYS,
+  type EntitlementsDto,
+  type MeBranchSummaryDto,
+  type MeDepartmentSummaryDto,
+  type MeSelectorErrorDto,
+  type ModuleKey,
+  type OffsetPage,
+  type BaseRoleKey,
+} from '@repo/shared';
 import { ApiError } from './http';
 export function record(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw invalid();
@@ -42,6 +52,7 @@ export function parseUser(value: unknown): ApiUser {
 export interface Membership {
   id: string;
   tenantId: string;
+  tenantName?: string | null;
   role: string;
   status: string;
 }
@@ -52,13 +63,71 @@ export interface Identity {
     tenantId: string;
     membershipId: string;
     role: string;
+    roleDetails?: {
+      code: string;
+      name: string;
+      baseRoleKey: BaseRoleKey;
+      isSystem: boolean;
+    };
     permissions: string[];
     /** Business display name; null when the API does not provide it. */
     tenantName: string | null;
     /** Server-validated https logo URL; null when none is configured. */
     tenantLogoUrl: string | null;
+    tenantStatus?: string;
+    branches?: MeBranchSummaryDto[];
+    departments?: MeDepartmentSummaryDto[];
+    activeBranchId?: string | null;
+    activeDepartmentId?: string | null;
+    selectorErrors?: MeSelectorErrorDto[];
+    entitlements?: EntitlementsDto;
   } | null;
 }
+const VALID_MODULE_KEYS = new Set<string>(MODULE_KEYS);
+
+function nonNegInt(value: unknown, min = 0): number {
+  if (typeof value !== 'number' || !Number.isInteger(value) || value < min)
+    throw invalid();
+  return value;
+}
+
+function parseEntitlements(value: unknown): EntitlementsDto {
+  const e = record(value);
+  const rawModules = strings(e.enabledModules);
+  if (!rawModules.every((m) => VALID_MODULE_KEYS.has(m))) throw invalid();
+  if (typeof e.isMultiBranchSupported !== 'boolean') throw invalid();
+  return {
+    planCode: optionalText(e.planCode),
+    tier: text(e.tier) as EntitlementsDto['tier'],
+    subscriptionStatus: text(
+      e.subscriptionStatus
+    ) as EntitlementsDto['subscriptionStatus'],
+    enabledModules: rawModules as ModuleKey[],
+    maxBranches: nonNegInt(e.maxBranches, 0),
+    maxDepartments: nonNegInt(e.maxDepartments, 0),
+    maxStaff: nonNegInt(e.maxStaff, 0),
+    isMultiBranchSupported: e.isMultiBranchSupported,
+  };
+}
+
+export function parseOffsetPage<T>(
+  value: unknown,
+  parseRow: (row: unknown) => T
+): OffsetPage<T> {
+  const v = record(value);
+  const data = rows(v.data, parseRow);
+  const p = record(v.page);
+  return {
+    data,
+    page: {
+      page: nonNegInt(p.page, 1),
+      pageSize: nonNegInt(p.pageSize, 1),
+      totalPages: nonNegInt(p.totalPages, 1),
+      totalRecords: nonNegInt(p.totalRecords, 0),
+    },
+  };
+}
+
 export function parseIdentity(value: unknown): Identity {
   const v = record(value);
   const memberships = rows(v.memberships, (raw) => {
@@ -66,6 +135,7 @@ export function parseIdentity(value: unknown): Identity {
     return {
       id: text(m.id),
       tenantId: text(m.tenantId),
+      ...(m.tenantName !== undefined ? { tenantName: optionalText(m.tenantName) } : {}),
       role: text(m.role),
       status: text(m.status),
     };
@@ -76,9 +146,81 @@ export function parseIdentity(value: unknown): Identity {
         tenantId: text(c.tenantId),
         membershipId: text(c.membershipId),
         role: text(c.role),
+        ...(c.roleDetails !== undefined
+          ? {
+              roleDetails: (() => {
+                const rd = record(c.roleDetails);
+                if (typeof rd.isSystem !== 'boolean') throw invalid();
+                return {
+                  code: text(rd.code),
+                  name: text(rd.name),
+                  baseRoleKey: text(rd.baseRoleKey) as BaseRoleKey,
+                  isSystem: rd.isSystem,
+                };
+              })(),
+            }
+          : {}),
         permissions: strings(c.permissions),
         tenantName: optionalText(c.tenantName),
         tenantLogoUrl: optionalText(c.tenantLogoUrl),
+        ...(c.tenantStatus !== undefined ? { tenantStatus: text(c.tenantStatus) } : {}),
+        ...(c.branches !== undefined
+          ? {
+              branches: rows(c.branches, (raw) => {
+                const b = record(raw);
+                return {
+                  id: text(b.id),
+                  name: text(b.name),
+                  code: text(b.code),
+                  status: text(b.status) as MeBranchSummaryDto['status'],
+                  timezone: text(b.timezone),
+                };
+              }),
+            }
+          : {}),
+        ...(c.departments !== undefined
+          ? {
+              departments: rows(c.departments, (raw) => {
+                const d = record(raw);
+                return {
+                  id: text(d.id),
+                  branchId: text(d.branchId),
+                  name: text(d.name),
+                  code: text(d.code),
+                  type: text(d.type) as MeDepartmentSummaryDto['type'],
+                  status: text(d.status) as MeDepartmentSummaryDto['status'],
+                };
+              }),
+            }
+          : {}),
+        ...(c.activeBranchId !== undefined
+          ? { activeBranchId: optionalText(c.activeBranchId) }
+          : {}),
+        ...(c.activeDepartmentId !== undefined
+          ? { activeDepartmentId: optionalText(c.activeDepartmentId) }
+          : {}),
+        ...(c.selectorErrors !== undefined
+          ? {
+              selectorErrors: rows(c.selectorErrors, (raw) => {
+                const se = record(raw);
+                const selector = text(se.selector);
+                const code = text(se.code);
+                if (
+                  (selector !== 'branch' && selector !== 'department') ||
+                  code !== 'SCOPE_FORBIDDEN'
+                )
+                  throw invalid();
+                return {
+                  selector: selector as 'branch' | 'department',
+                  code: 'SCOPE_FORBIDDEN' as const,
+                  message: text(se.message),
+                };
+              }),
+            }
+          : {}),
+        ...(c.entitlements !== undefined
+          ? { entitlements: parseEntitlements(c.entitlements) }
+          : {}),
       }
     : null;
   if (

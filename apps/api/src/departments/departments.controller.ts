@@ -5,6 +5,7 @@ import {
   Patch,
   Body,
   Param,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import {
@@ -27,7 +28,10 @@ import { PermissionGuard } from '../auth/guards/permission.guard.js';
 import { RequirePermission } from '../auth/decorators/require-permission.decorator.js';
 import { CurrentActor } from '../auth/decorators/current-actor.decorator.js';
 import type { ActorContext } from '../auth/actor-context.js';
-import { DepartmentsService } from './departments.service.js';
+import {
+  DepartmentsService,
+  ListDepartmentsQueryDto,
+} from './departments.service.js';
 import {
   CreateDepartmentDto,
   UpdateDepartmentDto,
@@ -72,8 +76,11 @@ export class DepartmentsController {
     description:
       'Caller lacks departments:read permission or active tenant scope.',
   })
-  async list(@CurrentActor() actor: ActorContext) {
-    return this.departmentsService.list(actor.tenantId);
+  async list(
+    @CurrentActor() actor: ActorContext,
+    @Query() query: ListDepartmentsQueryDto,
+  ) {
+    return this.departmentsService.list(actor.tenantId, query, actor);
   }
 
   /**

@@ -1,8 +1,10 @@
 import {
   boolean,
+  char,
   check,
   foreignKey,
   index,
+  integer,
   jsonb,
   pgEnum,
   pgTable,
@@ -10,6 +12,7 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
   varchar,
 } from 'drizzle-orm/pg-core';
@@ -50,6 +53,11 @@ export const tenants = pgTable(
       length: 50,
     }).notNull(),
     defaultCurrency: varchar('default_currency', { length: 3 }).notNull(),
+    contactEmail: varchar('contact_email', { length: 255 }),
+    contactPhone: varchar('contact_phone', { length: 50 }),
+    address: text('address'),
+    businessType: varchar('business_type', { length: 100 }),
+    registrationNumber: varchar('registration_number', { length: 100 }),
     settings: jsonb('settings')
       .$type<Record<string, unknown>>()
       .default({})
@@ -71,6 +79,10 @@ export const branches = pgTable(
     name: varchar('name', { length: 160 }).notNull(),
     code: varchar('code', { length: 50 }).notNull(),
     timezone: varchar('timezone', { length: 100 }).notNull(),
+    address: text('address'),
+    contactEmail: varchar('contact_email', { length: 255 }),
+    contactPhone: varchar('contact_phone', { length: 50 }),
+    managerMembershipId: uuid('manager_membership_id'),
     status: recordStatusEnum('status').default('ACTIVE').notNull(),
     ...timestamps,
   },
@@ -149,6 +161,12 @@ export const tenantMemberships = pgTable(
     index('tenant_memberships_tenant_status_idx').on(
       table.tenantId,
       table.status,
+    ),
+    index('tenant_memberships_tenant_status_created_at_id_idx').on(
+      table.tenantId,
+      table.status,
+      table.createdAt,
+      table.id,
     ),
   ],
 );
@@ -254,6 +272,12 @@ export const tenantRoles = pgTable(
     unique('tenant_roles_tenant_code_unique').on(table.tenantId, table.code),
     unique('tenant_roles_tenant_id_id_unique').on(table.tenantId, table.id),
     index('tenant_roles_tenant_status_idx').on(table.tenantId, table.status),
+    index('tenant_roles_tenant_status_created_at_id_idx').on(
+      table.tenantId,
+      table.status,
+      table.createdAt,
+      table.id,
+    ),
     check(
       'tenant_roles_base_role_key_check',
       sql`${table.baseRoleKey} IN ('OWNER', 'MANAGER', 'RECEPTIONIST', 'PRODUCTION_SUPERVISOR', 'DISPATCH_OFFICER')`,
@@ -293,6 +317,68 @@ export const roleDepartments = pgTable(
   ],
 );
 
+export const staffInvitations = pgTable(
+  'staff_invitations',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    tenantId: uuid('tenant_id')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'cascade' }),
+    email: varchar('email', { length: 255 }).notNull(),
+    displayName: varchar('display_name', { length: 160 }).notNull(),
+    roleKey: varchar('role_key', { length: 100 }).notNull(),
+    branchIds: uuid('branch_ids')
+      .array()
+      .default(sql`'{}'::uuid[]`)
+      .notNull(),
+    departmentIds: uuid('department_ids')
+      .array()
+      .default(sql`'{}'::uuid[]`)
+      .notNull(),
+    tokenHash: char('token_hash', { length: 64 }).notNull(),
+    status: varchar('status', { length: 20 }).default('PENDING').notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    resendCount: integer('resend_count').default(0).notNull(),
+    lastSentAt: timestamp('last_sent_at', { withTimezone: true }),
+    invitedByMembershipId: uuid('invited_by_membership_id').notNull(),
+    acceptedMembershipId: uuid('accepted_membership_id'),
+    acceptedAt: timestamp('accepted_at', { withTimezone: true }),
+    revokedAt: timestamp('revoked_at', { withTimezone: true }),
+    ...timestamps,
+  },
+  (table) => [
+    unique('staff_invitations_token_hash_unique').on(table.tokenHash),
+    uniqueIndex('staff_invitations_one_pending')
+      .on(table.tenantId, table.email)
+      .where(sql`${table.status} = 'PENDING'`),
+    index('staff_invitations_tenant_status_created_at_id_idx').on(
+      table.tenantId,
+      table.status,
+      table.createdAt,
+      table.id,
+    ),
+    check(
+      'staff_invitations_status_check',
+      sql`${table.status} IN ('PENDING', 'ACCEPTED', 'REVOKED')`,
+    ),
+    foreignKey({
+      name: 'staff_invitations_role_fk',
+      columns: [table.tenantId, table.roleKey],
+      foreignColumns: [tenantRoles.tenantId, tenantRoles.code],
+    }),
+    foreignKey({
+      name: 'staff_invitations_invited_by_fk',
+      columns: [table.tenantId, table.invitedByMembershipId],
+      foreignColumns: [tenantMemberships.tenantId, tenantMemberships.id],
+    }),
+    foreignKey({
+      name: 'staff_invitations_accepted_by_fk',
+      columns: [table.tenantId, table.acceptedMembershipId],
+      foreignColumns: [tenantMemberships.tenantId, tenantMemberships.id],
+    }),
+  ],
+);
+
 export type Tenant = typeof tenants.$inferSelect;
 export type NewTenant = typeof tenants.$inferInsert;
 export type Branch = typeof branches.$inferSelect;
@@ -305,3 +391,5 @@ export type TenantRole = typeof tenantRoles.$inferSelect;
 export type NewTenantRole = typeof tenantRoles.$inferInsert;
 export type RoleDepartment = typeof roleDepartments.$inferSelect;
 export type NewRoleDepartment = typeof roleDepartments.$inferInsert;
+export type StaffInvitation = typeof staffInvitations.$inferSelect;
+export type NewStaffInvitation = typeof staffInvitations.$inferInsert;

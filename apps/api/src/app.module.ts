@@ -17,6 +17,7 @@ import { CustomersModule } from './customers/customers.module.js';
 import { AccessControlApiModule } from './access-control/access-control.module.js';
 import { HealthModule } from './health/health.module.js';
 import { IdempotencyModule } from './common/idempotency/idempotency.module.js';
+import { MailModule } from './common/mail/mail.module.js';
 import { SubscriptionsModule } from './subscriptions/subscriptions.module.js';
 import { WebhooksModule } from './webhooks/webhooks.module.js';
 
@@ -40,6 +41,7 @@ import { WebhooksModule } from './webhooks/webhooks.module.js';
     AccessControlApiModule,
     HealthModule,
     IdempotencyModule,
+    MailModule,
     SubscriptionsModule,
     WebhooksModule,
   ],

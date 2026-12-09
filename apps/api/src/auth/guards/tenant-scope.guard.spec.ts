@@ -1,375 +1,194 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import {
+  ExecutionContext,
+  ForbiddenException,
+  UnauthorizedException,
+} from '@nestjs/common';
+import { describe, expect, it, vi } from 'vitest';
+import type { AccessContextResolver } from '../../access-control/access-context.resolver.js';
+import { PERMISSION_KEYS } from '../../access-control/permissions.js';
+import { FALLBACK_ENTITLEMENTS } from '../../subscriptions/entitlements.js';
 import { TenantScopeGuard } from './tenant-scope.guard.js';
-import type { Database } from '../../database/database.types.js';
-import { ExecutionContext, ForbiddenException } from '@nestjs/common';
-import { DEFAULT_ROLE_PERMISSIONS, PERMISSION_KEYS } from '../../access-control/permissions.js';
-import { PermissionResolutionService } from '../../access-control/permission-resolution.service.js';
 
-describe('TenantScopeGuard - Department Scope & Inactive Department Check', () => {
-  let guard: TenantScopeGuard;
-  let mockDb: any;
-
-  const tenantId = 'tenant-111';
-  const userId = 'user-111';
-  const activeDeptId = 'dept-active-1';
-  const inactiveDeptId = 'dept-inactive-2';
-
-  const createMockContext = (
-    headers: Record<string, string>,
-  ): ExecutionContext => {
-    const request = {
-      headers,
-      user: { id: userId },
-      id: 'req-1',
-    };
-    return {
+function createContext(
+  headers: Record<string, string>,
+  options: { userId?: string; method?: string; path?: string } = {},
+) {
+  const request: Record<string, unknown> = {
+    headers,
+    user: options.userId ? { id: options.userId } : undefined,
+    id: 'req-1',
+    method: options.method ?? 'GET',
+    path: options.path ?? '/api/v1/items',
+  };
+  return {
+    request,
+    context: {
       switchToHttp: () => ({
         getRequest: () => request,
       }),
-    } as unknown as ExecutionContext;
+    } as unknown as ExecutionContext,
   };
+}
 
-  beforeEach(() => {
-    vi.clearAllMocks();
+describe('TenantScopeGuard', () => {
+  it('throws UnauthorizedException when user is missing', async () => {
+    const resolver = {
+      resolve: vi.fn(),
+    } as unknown as AccessContextResolver;
+    const guard = new TenantScopeGuard(resolver);
+    const { context } = createContext({});
+
+    await expect(guard.canActivate(context)).rejects.toThrow(
+      UnauthorizedException,
+    );
   });
 
-  it('Test Coverage: blocks active operations when x-department-id points to an INACTIVE department', async () => {
-    const mockMembership = {
-      id: 'membership-1',
-      tenantId,
-      authUserId: userId,
-      roleKey: 'MANAGER',
-      status: 'ACTIVE',
-    };
-
-    let queryCount = 0;
-    mockDb = {
-      select: vi.fn().mockReturnValue({
-        from: vi.fn().mockReturnValue({
-          where: vi.fn().mockImplementation(() => {
-            queryCount++;
-            if (queryCount === 1) {
-              // Membership query
-              return { orderBy: () => Promise.resolve([mockMembership]) };
-            }
-            if (queryCount === 2) {
-              // Tenant status query
-              return Promise.resolve([{ id: tenantId, status: 'ACTIVE' }]);
-            }
-            if (queryCount === 3) {
-              // Branch rows
-              return Promise.resolve([{ branchId: 'branch-1' }]);
-            }
-            if (queryCount === 4) {
-              // Department rows (membership has inactiveDeptId assigned previously)
-              return Promise.resolve([{ departmentId: inactiveDeptId }]);
-            }
-            if (queryCount === 5) {
-              // Department record lookup: status is INACTIVE
-              return Promise.resolve([
-                {
-                  id: inactiveDeptId,
-                  tenantId,
-                  status: 'INACTIVE',
-                  name: 'Closed Store',
-                },
-              ]);
-            }
-            // Role permissions
-            return Promise.resolve([]);
-          }),
-        }),
+  it('throws ACTIVE_TENANT_REQUIRED when no activeContext is resolved', async () => {
+    const resolver = {
+      resolve: vi.fn().mockResolvedValue({
+        memberships: [],
+        activeContext: null,
       }),
-    } as unknown as Database;
-
-    guard = new TenantScopeGuard(mockDb, new PermissionResolutionService(mockDb));
-    const context = createMockContext({
-      'x-tenant-id': tenantId,
-      'x-department-id': inactiveDeptId,
-    });
+    } as unknown as AccessContextResolver;
+    const guard = new TenantScopeGuard(resolver);
+    const { context } = createContext(
+      { 'x-tenant-id': 'tenant-1' },
+      { userId: 'user-1' },
+    );
 
     await expect(guard.canActivate(context)).rejects.toThrow(
       ForbiddenException,
     );
   });
 
-  it('AC-4: blocks x-department-id if department belongs to a different tenant', async () => {
-    const mockMembership = {
-      id: 'membership-1',
-      tenantId,
-      authUserId: userId,
-      roleKey: 'OWNER',
-      status: 'ACTIVE',
-    };
-
-    let queryCount = 0;
-    mockDb = {
-      select: vi.fn().mockReturnValue({
-        from: vi.fn().mockReturnValue({
-          where: vi.fn().mockImplementation(() => {
-            queryCount++;
-            if (queryCount === 1) {
-              return { orderBy: () => Promise.resolve([mockMembership]) };
-            }
-            if (queryCount === 2) {
-              return Promise.resolve([{ id: tenantId, status: 'ACTIVE' }]);
-            }
-            if (queryCount === 3) {
-              return Promise.resolve([{ branchId: 'branch-1' }]);
-            }
-            if (queryCount === 4) {
-              return Promise.resolve([]);
-            }
-            if (queryCount === 5) {
-              // Department lookup for tenantId returns empty (belongs to another tenant)
-              return Promise.resolve([]);
-            }
-            return Promise.resolve([]);
-          }),
-        }),
+  it('blocks mutating non-subscription requests when tenant is SUSPENDED', async () => {
+    const resolver = {
+      resolve: vi.fn().mockResolvedValue({
+        memberships: [],
+        activeContext: {
+          tenantId: 'tenant-1',
+          tenantName: 'Bakery',
+          tenantLogoUrl: null,
+          tenantStatus: 'SUSPENDED',
+          membershipId: 'mem-1',
+          roleCode: 'OWNER',
+          baseRoleKey: 'OWNER',
+          roleName: 'Owner',
+          isSystem: true,
+          permissions: new Set([PERMISSION_KEYS.ITEMS_MANAGE]),
+          branches: [],
+          departments: [],
+          branchIds: [],
+          departmentIds: [],
+          activeBranchId: null,
+          activeDepartmentId: null,
+          selectorErrors: [],
+          entitlements: FALLBACK_ENTITLEMENTS.STARTER,
+        },
       }),
-    } as unknown as Database;
+    } as unknown as AccessContextResolver;
+    const guard = new TenantScopeGuard(resolver);
 
-    guard = new TenantScopeGuard(mockDb, new PermissionResolutionService(mockDb));
-    const context = createMockContext({
-      'x-tenant-id': tenantId,
-      'x-department-id': 'foreign-dept-id',
-    });
+    const mutating = createContext({}, { userId: 'user-1', method: 'POST' });
+    await expect(guard.canActivate(mutating.context)).rejects.toThrow(
+      ForbiddenException,
+    );
+
+    const sub = createContext(
+      {},
+      { userId: 'user-1', method: 'POST', path: '/api/v1/subscriptions/cancel' },
+    );
+    await expect(guard.canActivate(sub.context)).resolves.toBe(true);
+  });
+
+  it('throws SCOPE_FORBIDDEN when resolver reports selectorErrors', async () => {
+    const resolver = {
+      resolve: vi.fn().mockResolvedValue({
+        memberships: [],
+        activeContext: {
+          tenantId: 'tenant-1',
+          tenantName: 'Bakery',
+          tenantLogoUrl: null,
+          tenantStatus: 'ACTIVE',
+          membershipId: 'mem-1',
+          roleCode: 'MANAGER',
+          baseRoleKey: 'MANAGER',
+          roleName: 'Manager',
+          isSystem: true,
+          permissions: new Set([PERMISSION_KEYS.ITEMS_READ]),
+          branches: [],
+          departments: [],
+          branchIds: [],
+          departmentIds: [],
+          activeBranchId: null,
+          activeDepartmentId: null,
+          selectorErrors: [
+            {
+              selector: 'department',
+              code: 'SCOPE_FORBIDDEN',
+              message: 'Inactive departments cannot be selected',
+            },
+          ],
+          entitlements: FALLBACK_ENTITLEMENTS.STARTER,
+        },
+      }),
+    } as unknown as AccessContextResolver;
+    const guard = new TenantScopeGuard(resolver);
+    const { context } = createContext(
+      { 'x-department-id': 'dept-inactive' },
+      { userId: 'user-1' },
+    );
 
     await expect(guard.canActivate(context)).rejects.toThrow(
       ForbiddenException,
     );
   });
 
-  it('AC-3: allows active operation when x-department-id points to an ACTIVE department in scope', async () => {
-    const mockMembership = {
-      id: 'membership-1',
-      tenantId,
-      authUserId: userId,
-      roleKey: 'OWNER',
-      status: 'ACTIVE',
-    };
-
-    let queryCount = 0;
-    mockDb = {
-      select: vi.fn().mockReturnValue({
-        from: vi.fn().mockReturnValue({
-          where: vi.fn().mockImplementation(() => {
-            queryCount++;
-            if (queryCount === 1) {
-              return { orderBy: () => Promise.resolve([mockMembership]) };
-            }
-            if (queryCount === 2) {
-              return Promise.resolve([{ id: tenantId, status: 'ACTIVE' }]);
-            }
-            if (queryCount === 3) {
-              return Promise.resolve([{ branchId: 'branch-1' }]);
-            }
-            if (queryCount === 4) {
-              return Promise.resolve([{ departmentId: activeDeptId }]);
-            }
-            if (queryCount === 5) {
-              // Department lookup: ACTIVE
-              return Promise.resolve([
-                {
-                  id: activeDeptId,
-                  tenantId,
-                  status: 'ACTIVE',
-                  name: 'Reception',
-                },
-              ]);
-            }
-            return Promise.resolve([]);
-          }),
-        }),
+  it('attaches ActorContext from resolved AccessContextResolver output', async () => {
+    const resolver = {
+      resolve: vi.fn().mockResolvedValue({
+        memberships: [],
+        activeContext: {
+          tenantId: 'tenant-1',
+          tenantName: 'Bakery',
+          tenantLogoUrl: null,
+          tenantStatus: 'ACTIVE',
+          membershipId: 'mem-1',
+          roleCode: 'NIGHT_BAKER',
+          baseRoleKey: 'PRODUCTION_SUPERVISOR',
+          roleName: 'Night Baker',
+          isSystem: false,
+          permissions: new Set([PERMISSION_KEYS.PRODUCTION_READ]),
+          branches: [],
+          departments: [],
+          branchIds: ['b-1'],
+          departmentIds: ['d-1'],
+          activeBranchId: 'b-1',
+          activeDepartmentId: 'd-1',
+          selectorErrors: [],
+          entitlements: FALLBACK_ENTITLEMENTS.GROWTH,
+        },
       }),
-    } as unknown as Database;
-
-    const mockResolution = {
-      resolveRolePermissions: vi
-        .fn()
-        .mockResolvedValue(new Set(DEFAULT_ROLE_PERMISSIONS.MANAGER)),
-    } as unknown as PermissionResolutionService;
-
-    guard = new TenantScopeGuard(mockDb, mockResolution);
-    const context = createMockContext({
-      'x-tenant-id': tenantId,
-      'x-department-id': activeDeptId,
-    });
-
-    const canActivate = await guard.canActivate(context);
-    expect(canActivate).toBe(true);
-
-    const req = context.switchToHttp().getRequest() as any;
-    expect(req.actorContext.activeDepartmentId).toBe(activeDeptId);
-  });
-
-  it('TEST-SUB-E2E-006: blocks mutating operational requests when tenant status is SUSPENDED', async () => {
-    const mockMembership = {
-      id: 'membership-1',
-      tenantId,
-      authUserId: userId,
-      roleKey: 'OWNER',
-      status: 'ACTIVE',
-    };
-
-    let queryCount = 0;
-    mockDb = {
-      select: vi.fn().mockReturnValue({
-        from: vi.fn().mockReturnValue({
-          where: vi.fn().mockImplementation(() => {
-            queryCount++;
-            if (queryCount === 1) {
-              return { orderBy: () => Promise.resolve([mockMembership]) };
-            }
-            if (queryCount === 2) {
-              // Tenant is SUSPENDED!
-              return Promise.resolve([{ id: tenantId, status: 'SUSPENDED' }]);
-            }
-            return Promise.resolve([]);
-          }),
-        }),
-      }),
-    } as unknown as Database;
-
-    const mockResolution = {
-      resolveRolePermissions: vi
-        .fn()
-        .mockResolvedValue(new Set(DEFAULT_ROLE_PERMISSIONS.OWNER)),
-    } as unknown as PermissionResolutionService;
-
-    guard = new TenantScopeGuard(mockDb, mockResolution);
-
-    // 1. Mutating operational request (e.g. POST /items) -> must throw
-    const mutatingContext = {
-      switchToHttp: () => ({
-        getRequest: () => ({
-          headers: { 'x-tenant-id': tenantId },
-          user: { id: userId },
-          method: 'POST',
-          url: '/items',
-          id: 'req-1',
-        }),
-      }),
-    } as unknown as ExecutionContext;
-
-    await expect(guard.canActivate(mutatingContext)).rejects.toThrow(
-      ForbiddenException,
+    } as unknown as AccessContextResolver;
+    const guard = new TenantScopeGuard(resolver);
+    const { context, request } = createContext(
+      { 'x-branch-id': 'b-1', 'x-department-id': 'd-1' },
+      { userId: 'user-1' },
     );
 
-    // 2. Subscription recovery request (e.g. POST /subscriptions/checkout) -> must be allowed
-    queryCount = 0;
-    const recoveryContext = {
-      switchToHttp: () => ({
-        getRequest: () => ({
-          headers: { 'x-tenant-id': tenantId },
-          user: { id: userId },
-          method: 'POST',
-          url: '/subscriptions/checkout',
-          id: 'req-2',
-        }),
-      }),
-    } as unknown as ExecutionContext;
-
-    const allowed = await guard.canActivate(recoveryContext);
-    expect(allowed).toBe(true);
-  });
-
-  it('TEST-DOF-SEC-004: rejects x-department-id pointing to an INACTIVE department with 403 SCOPE_FORBIDDEN', async () => {
-    const mockMembership = {
-      id: 'membership-1',
-      tenantId,
-      authUserId: userId,
-      roleKey: 'MANAGER',
-      status: 'ACTIVE',
-    };
-
-    let queryCount = 0;
-    mockDb = {
-      select: vi.fn().mockReturnValue({
-        from: vi.fn().mockReturnValue({
-          where: vi.fn().mockImplementation(() => {
-            queryCount++;
-            if (queryCount === 1) return { orderBy: () => Promise.resolve([mockMembership]) };
-            if (queryCount === 2) return Promise.resolve([{ id: tenantId, status: 'ACTIVE' }]);
-            if (queryCount === 3) return Promise.resolve([{ branchId: 'branch-1' }]);
-            if (queryCount === 4) return Promise.resolve([{ departmentId: inactiveDeptId }]);
-            if (queryCount === 5) {
-              return Promise.resolve([
-                { id: inactiveDeptId, tenantId, status: 'INACTIVE', name: 'Old Bakery' },
-              ]);
-            }
-            return Promise.resolve([]);
-          }),
-        }),
-      }),
-    } as unknown as Database;
-
-    guard = new TenantScopeGuard(mockDb, new PermissionResolutionService(mockDb));
-    const context = createMockContext({
-      'x-tenant-id': tenantId,
-      'x-department-id': inactiveDeptId,
+    await expect(guard.canActivate(context)).resolves.toBe(true);
+    expect(request.actorContext).toMatchObject({
+      authUserId: 'user-1',
+      membershipId: 'mem-1',
+      tenantId: 'tenant-1',
+      role: 'NIGHT_BAKER',
+      roleCode: 'NIGHT_BAKER',
+      baseRoleKey: 'PRODUCTION_SUPERVISOR',
+      roleName: 'Night Baker',
+      branchIds: ['b-1'],
+      departmentIds: ['d-1'],
+      activeBranchId: 'b-1',
+      activeDepartmentId: 'd-1',
     });
-
-    try {
-      await guard.canActivate(context);
-      expect.unreachable('Expected ForbiddenException');
-    } catch (error) {
-      expect(error).toBeInstanceOf(ForbiddenException);
-      expect((error as ForbiddenException).getResponse()).toMatchObject({
-        code: 'SCOPE_FORBIDDEN',
-      });
-    }
-  });
-
-  it('TEST-SEC-ROLE-008: resolves custom/cloned role permissions via PermissionResolutionService and attaches them to actorContext', async () => {
-    const customMembership = {
-      id: 'membership-custom',
-      tenantId,
-      authUserId: userId,
-      roleKey: 'LEAD_BAKER',
-      status: 'ACTIVE',
-    };
-
-    let queryCount = 0;
-    mockDb = {
-      select: vi.fn().mockReturnValue({
-        from: vi.fn().mockReturnValue({
-          where: vi.fn().mockImplementation(() => {
-            queryCount++;
-            if (queryCount === 1) return { orderBy: () => Promise.resolve([customMembership]) };
-            if (queryCount === 2) return Promise.resolve([{ id: tenantId, status: 'ACTIVE' }]);
-            if (queryCount === 3) return Promise.resolve([{ branchId: 'branch-1' }]);
-            return Promise.resolve([{ departmentId: activeDeptId }]);
-          }),
-        }),
-      }),
-    } as unknown as Database;
-
-    const mockResolution = {
-      resolveRolePermissions: vi
-        .fn()
-        .mockResolvedValue(
-          new Set([
-            PERMISSION_KEYS.PRODUCTION_READ,
-            PERMISSION_KEYS.PRODUCTION_CREATE,
-          ]),
-        ),
-    } as unknown as PermissionResolutionService;
-
-    guard = new TenantScopeGuard(mockDb, mockResolution);
-    const context = createMockContext({ 'x-tenant-id': tenantId });
-
-    const allowed = await guard.canActivate(context);
-    expect(allowed).toBe(true);
-    const req = context.switchToHttp().getRequest<{ actorContext?: { permissions: Set<string> } }>();
-    expect(Array.from(req.actorContext!.permissions)).toEqual([
-      PERMISSION_KEYS.PRODUCTION_READ,
-      PERMISSION_KEYS.PRODUCTION_CREATE,
-    ]);
-    expect(mockResolution.resolveRolePermissions).toHaveBeenCalledWith(
-      tenantId,
-      'LEAD_BAKER',
-    );
   });
 });

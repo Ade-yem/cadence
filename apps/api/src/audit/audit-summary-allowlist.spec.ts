@@ -74,12 +74,12 @@ describe('toAuditEventDto', () => {
     expect(dto.summary).toEqual({});
   });
 
-  it('TEST-ODX-API-AUD-008: drops non-primitive and non-finite values', () => {
+  it('TEST-ODX-API-AUD-008: drops non-serializable and non-finite values', () => {
     const dto = toAuditEventDto(
       {
         ...baseRow,
         action: 'role:permissions:update',
-        summary: { roleKey: { nested: true }, permissionCount: Number.NaN },
+        summary: { roleKey: () => 'fn', permissionCount: Number.NaN },
       },
       null,
     );

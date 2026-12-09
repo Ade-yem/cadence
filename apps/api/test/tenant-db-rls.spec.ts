@@ -25,6 +25,7 @@ const PROTECTED_TABLES = [
   'idempotency_records',
   'tenant_subscriptions',
   'subscription_invoices',
+  'staff_invitations',
 ] as const;
 
 const EXEMPT_TABLES = new Set([

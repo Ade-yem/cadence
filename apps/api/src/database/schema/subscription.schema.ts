@@ -1,5 +1,6 @@
 import {
   boolean,
+  check,
   index,
   integer,
   jsonb,
@@ -12,6 +13,7 @@ import {
   uuid,
   varchar,
 } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
 import { tenants } from './tenancy.schema.js';
 
 export const billingIntervalEnum = pgEnum('billing_interval', [
@@ -66,7 +68,12 @@ export const subscriptionPlans = pgTable(
     currency: varchar('currency', { length: 3 }).notNull(),
     interval: billingIntervalEnum('interval').notNull(),
     maxBranches: integer('max_branches').default(1).notNull(),
+    maxDepartments: integer('max_departments').default(3).notNull(),
     maxStaff: integer('max_staff').default(10).notNull(),
+    enabledModules: text('enabled_modules')
+      .array()
+      .default(sql`ARRAY['inventory','sales','orders','payments']::text[]`)
+      .notNull(),
     flwPlanId: varchar('flw_plan_id', { length: 100 }),
     active: boolean('active').default(true).notNull(),
     ...timestamps,
@@ -77,6 +84,10 @@ export const subscriptionPlans = pgTable(
       table.tier,
       table.interval,
       table.active,
+    ),
+    check(
+      'subscription_plans_enabled_modules_check',
+      sql`${table.enabledModules} <@ ARRAY['inventory','sales','orders','procurement','production','payments','credits']::text[]`,
     ),
   ],
 );
@@ -158,6 +169,11 @@ export const subscriptionInvoices = pgTable(
     index('subscription_invoices_tenant_created_idx').on(
       table.tenantId,
       table.createdAt,
+    ),
+    index('subscription_invoices_tenant_created_at_id_desc_idx').on(
+      table.tenantId,
+      table.createdAt.desc(),
+      table.id.desc(),
     ),
   ],
 );

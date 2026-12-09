@@ -25,7 +25,10 @@ export function resolveTenantLogoUrl(settings: unknown): string | null {
   }
   try {
     const url = new URL(candidate);
-    return url.protocol === 'https:' ? url.toString() : null;
+    if (url.protocol !== 'https:' || url.username || url.password) {
+      return null;
+    }
+    return url.toString();
   } catch {
     return null;
   }

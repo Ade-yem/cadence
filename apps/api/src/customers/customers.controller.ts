@@ -1,23 +1,37 @@
-import { Controller, Get, Post, Body, UseGuards } from '@nestjs/common';
 import {
-  ApiTags,
-  ApiOperation,
-  ApiOkResponse,
-  ApiCreatedResponse,
-  ApiUnauthorizedResponse,
-  ApiForbiddenResponse,
+  Body,
+  Controller,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
+import {
   ApiCookieAuth,
+  ApiCreatedResponse,
+  ApiForbiddenResponse,
   ApiHeader,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+  ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
+import type { ActorContext } from '../auth/actor-context.js';
+import { CurrentActor } from '../auth/decorators/current-actor.decorator.js';
+import { RequirePermission } from '../auth/decorators/require-permission.decorator.js';
+import { PermissionGuard } from '../auth/guards/permission.guard.js';
 import { SessionGuard } from '../auth/guards/session.guard.js';
 import { TenantScopeGuard } from '../auth/guards/tenant-scope.guard.js';
-import { PermissionGuard } from '../auth/guards/permission.guard.js';
-import { RequirePermission } from '../auth/decorators/require-permission.decorator.js';
-import { CurrentActor } from '../auth/decorators/current-actor.decorator.js';
-import type { ActorContext } from '../auth/actor-context.js';
-import { CustomersService } from './customers.service.js';
-import { CreateCustomerDto } from './dto/customer.dto.js';
 import { PERMISSION_KEYS } from '../access-control/permissions.js';
+import { OffsetPaginationQueryDto } from '../common/pagination/index.js';
+import { createUuidPipe } from '../common/pipes/parse-uuid.pipe.js';
+import { CustomersService } from './customers.service.js';
+import {
+  CreateCustomerDto,
+  UpdateCustomerDto,
+} from './dto/customer.dto.js';
 
 /**
  * Controller exposing endpoints for customer management and credit ceilings.
@@ -34,46 +48,36 @@ import { PERMISSION_KEYS } from '../access-control/permissions.js';
 export class CustomersController {
   constructor(private readonly customersService: CustomersService) {}
 
-  /**
-   * Lists all customers for the caller's active tenant.
-   *
-   * @param actor - The authenticated actor context.
-   * @returns Array of customer records.
-   */
   @Get()
   @RequirePermission(PERMISSION_KEYS.CUSTOMERS_READ)
   @ApiOperation({
     summary: 'List tenant customers',
     description:
-      'Retrieves tenant customers with contact fields restricted to authorized callers.',
+      'Retrieves paginated tenant customers with contact fields restricted to authorized callers.',
   })
-  @ApiOkResponse({
-    description: 'List of customer records.',
-  })
-  @ApiUnauthorizedResponse({
-    description: 'Authentication is required.',
-  })
+  @ApiOkResponse({ description: 'Paginated list of customer records.' })
+  @ApiUnauthorizedResponse({ description: 'Authentication is required.' })
   @ApiForbiddenResponse({
     description: 'Caller lacks customers:read permission.',
   })
-  async list(@CurrentActor() actor: ActorContext) {
-    const customers = await this.customersService.list(actor.tenantId);
-    return actor.permissions.has(PERMISSION_KEYS.CUSTOMERS_CONTACT_READ)
-      ? customers
-      : customers.map((customer) => ({
-          ...customer,
-          phone: null,
-          email: null,
-        }));
+  async list(
+    @CurrentActor() actor: ActorContext,
+    @Query() query: OffsetPaginationQueryDto,
+  ) {
+    return this.customersService.list(actor.tenantId, query, actor);
   }
 
-  /**
-   * Registers a new customer profile with credit ceiling controls.
-   *
-   * @param actor - The authenticated actor context.
-   * @param body - The customer creation payload.
-   * @returns The created customer record.
-   */
+  @Get(':id')
+  @RequirePermission(PERMISSION_KEYS.CUSTOMERS_READ)
+  @ApiOperation({ summary: 'Get customer by ID' })
+  @ApiOkResponse({ description: 'Customer record.' })
+  async findOne(
+    @CurrentActor() actor: ActorContext,
+    @Param('id', createUuidPipe()) id: string,
+  ) {
+    return this.customersService.findById(actor, id);
+  }
+
   @Post()
   @RequirePermission(PERMISSION_KEYS.CUSTOMERS_MANAGE)
   @ApiOperation({
@@ -84,9 +88,7 @@ export class CustomersController {
   @ApiCreatedResponse({
     description: 'Customer profile created successfully.',
   })
-  @ApiUnauthorizedResponse({
-    description: 'Authentication is required.',
-  })
+  @ApiUnauthorizedResponse({ description: 'Authentication is required.' })
   @ApiForbiddenResponse({
     description: 'Caller lacks customers:manage permission.',
   })
@@ -95,5 +97,17 @@ export class CustomersController {
     @Body() body: CreateCustomerDto,
   ) {
     return this.customersService.create(actor.tenantId, actor, body);
+  }
+
+  @Patch(':id')
+  @RequirePermission(PERMISSION_KEYS.CUSTOMERS_MANAGE)
+  @ApiOperation({ summary: 'Update a customer profile' })
+  @ApiOkResponse({ description: 'Updated customer record.' })
+  async update(
+    @CurrentActor() actor: ActorContext,
+    @Param('id', createUuidPipe()) id: string,
+    @Body() body: UpdateCustomerDto,
+  ) {
+    return this.customersService.update(actor, id, body);
   }
 }

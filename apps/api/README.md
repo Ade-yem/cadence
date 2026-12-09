@@ -82,6 +82,28 @@ $ pnpm run test:e2e
 $ pnpm run test:cov
 ```
 
+The API integration and end-to-end tests start a disposable PostgreSQL 15
+container using Podman or Docker. The runner binds PostgreSQL to an available
+loopback port, applies Drizzle migrations, and signs in to the API through
+Better Auth. The API uses the restricted `cadence_app` role. Fixtures and schema
+checks use the migration connection. The container is removed when the run
+finishes.
+
+Run the tenant admin readiness suites from the workspace root:
+
+```bash
+pnpm --filter @repo/api test admin-readiness branches.service permission-resolution.service
+pnpm --filter @repo/api test:e2e test/admin-readiness
+pnpm --filter @repo/app test admin-readiness
+```
+
+The suites follow the [Tenant Admin API Readiness test spec](../../.specs/tenant-admin-api-readiness/test-spec.md).
+Tests for pending endpoints, migrations, and client contracts fail until those
+parts of the spec land. An opt-in run against a pre-migrated test database
+requires `E2E_USE_EXISTING_DB=1`, `DATABASE_URL`, and
+`DATABASE_MIGRATION_URL`. The migration scenario creates and drops a separate
+scratch database, so its migration login needs database creation privileges.
+
 ## Deployment
 
 When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.

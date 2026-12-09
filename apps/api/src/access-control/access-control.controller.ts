@@ -7,6 +7,7 @@ import {
   Delete,
   Body,
   Param,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import {
@@ -29,6 +30,7 @@ import { RequirePermission } from '../auth/decorators/require-permission.decorat
 import { CurrentActor } from '../auth/decorators/current-actor.decorator.js';
 import type { ActorContext } from '../auth/actor-context.js';
 import { VALID_PERMISSIONS, PERMISSION_KEYS } from './permissions.js';
+import { OffsetPaginationQueryDto } from '../common/pagination/index.js';
 import { AccessControlService } from './access-control.service.js';
 import {
   CreateRoleSwaggerDto,
@@ -88,8 +90,11 @@ export class AccessControlController {
   @ApiOkResponse({
     description: 'Array of tenant role definitions.',
   })
-  async listRoles(@CurrentActor() actor: ActorContext) {
-    return this.accessControlService.listRoles(actor.tenantId);
+  async listRoles(
+    @CurrentActor() actor: ActorContext,
+    @Query() query: OffsetPaginationQueryDto,
+  ) {
+    return this.accessControlService.listRoles(actor.tenantId, query);
   }
 
   /**

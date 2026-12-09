@@ -108,3 +108,30 @@ describe('PermissionResolutionService (TEST-SEC-ROLE-002 & TEST-SEC-ROLE-006)', 
     expect(perms).toEqual(new Set(DEFAULT_ROLE_PERMISSIONS.PRODUCTION_SUPERVISOR));
   });
 });
+
+it('TEST-ADM-ROLE-007 rereads the role on every request and uses the supplied transaction', async () => {
+  const db = createMockDb([]);
+  const roleRow = {
+    roleStatus: 'ACTIVE',
+    baseRoleKey: 'MANAGER',
+    permissionsCustomized: true,
+    permissionKey: PERMISSION_KEYS.ITEMS_READ,
+  };
+  const currentRows = [roleRow];
+  const tx = createMockDb(currentRows);
+  const transactionSelect = vi.spyOn(tx, 'select');
+  const baseSelect = vi.spyOn(db, 'select');
+  const service = new PermissionResolutionService(db);
+  const tenantId = '22222222-2222-4222-8222-222222222222';
+  const read = () =>
+    service.resolveRolePermissions(tenantId, 'EDITABLE_ROLE', tx);
+
+  expect(await read()).toEqual(new Set([PERMISSION_KEYS.ITEMS_READ]));
+  roleRow.roleStatus = 'INACTIVE';
+  expect(await read()).toEqual(new Set());
+  roleRow.roleStatus = 'ACTIVE';
+  roleRow.permissionsCustomized = false;
+  expect(await read()).toEqual(new Set(DEFAULT_ROLE_PERMISSIONS.MANAGER));
+  expect(transactionSelect).toHaveBeenCalledTimes(3);
+  expect(baseSelect).not.toHaveBeenCalled();
+});

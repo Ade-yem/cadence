@@ -144,8 +144,14 @@ export class SubscriptionsController {
   @ApiOperation({ summary: 'List tenant subscription invoices' })
   async listInvoices(
     @CurrentActor() actor: ActorContext,
-    @Query('limit') limit?: number,
+    @Query('limit') limit?: string,
+    @Query('cursor') cursor?: string,
   ): Promise<CursorPage<SubscriptionInvoiceDto>> {
-    return this.subscriptionsService.listInvoices(actor.tenantId, limit);
+    const parsedLimit = limit ? Number.parseInt(limit, 10) : 20;
+    return this.subscriptionsService.listInvoices(
+      actor.tenantId,
+      Number.isFinite(parsedLimit) ? parsedLimit : 20,
+      cursor,
+    );
   }
 }

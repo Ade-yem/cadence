@@ -10,11 +10,28 @@ import { getDrizzleToken } from '@nestjs/drizzle';
 import type { Database } from '../database/database.types.js';
 import { TenantDbService } from '../database/tenant-db.service.js';
 import * as schema from '../database/schema/index.js';
-import { eq, and, inArray } from 'drizzle-orm';
+import { eq, and, asc, count, desc, ilike, inArray, sql, type SQL } from 'drizzle-orm';
 import { PermissionResolutionService } from '../access-control/permission-resolution.service.js';
 import { AuditService } from '../audit/audit.service.js';
 import type { ActorContext } from '../auth/actor-context.js';
-import type { RoleKey } from '@repo/shared';
+import { BASE_ROLE_KEYS, ERROR_CODES, type BaseRoleKey, type OffsetPage } from '@repo/shared';
+import { EntitlementService } from '../subscriptions/entitlement.service.js';
+import {
+  normalizeOffsetPagination,
+  paginate,
+  OffsetPaginationQueryDto,
+} from '../common/pagination/index.js';
+import { IsOptional, IsString, IsUUID } from 'class-validator';
+
+export class ListStaffQueryDto extends OffsetPaginationQueryDto {
+  @IsOptional()
+  @IsString()
+  roleKey?: string;
+
+  @IsOptional()
+  @IsUUID('4')
+  branchId?: string;
+}
 
 export interface UpdateStaffAccessInput {
   roleKey?: string;
@@ -46,6 +63,8 @@ export class StaffService {
     private readonly auditService?: AuditService,
     @Optional()
     private readonly tenantDb?: TenantDbService,
+    @Optional()
+    private readonly entitlementService?: EntitlementService,
   ) {}
 
   private withTenant<T>(
@@ -105,7 +124,19 @@ export class StaffService {
   ): Promise<void> {
     if (!actor) return;
 
-    if (targetMembership.roleKey === 'OWNER' && actor.role !== 'OWNER') {
+    const targetRole =
+      typeof this.permissionResolution.resolveRole === 'function'
+        ? await this.permissionResolution.resolveRole(
+            tenantId,
+            targetMembership.roleKey,
+            this.tenantDb ? this.client : undefined,
+          )
+        : null;
+    const targetIsOwner = targetRole
+      ? targetRole.baseRoleKey === BASE_ROLE_KEYS.OWNER
+      : targetMembership.roleKey === BASE_ROLE_KEYS.OWNER;
+
+    if (targetIsOwner && actor.baseRoleKey !== BASE_ROLE_KEYS.OWNER) {
       await this.recordDenial(
         tenantId,
         actor,
@@ -118,23 +149,27 @@ export class StaffService {
       );
     }
 
-    const targetPerms = await this.permissionResolution.resolveRolePermissions(
-      tenantId,
-      targetMembership.roleKey,
-      this.tenantDb ? this.client : undefined,
-    );
-    for (const perm of targetPerms) {
-      if (!actor.permissions.has(perm)) {
-        await this.recordDenial(
-          tenantId,
-          actor,
-          'staff:mutate_denied',
-          targetMembership.id,
-          `Target member role ${targetMembership.roleKey} exceeds actor permissions`,
-        );
-        throw new ForbiddenException(
-          'Cannot mutate a member whose role permissions exceed your own',
-        );
+    const targetPerms =
+      targetRole?.grants ??
+      (await this.permissionResolution.resolveRolePermissions(
+        tenantId,
+        targetMembership.roleKey,
+        this.tenantDb ? this.client : undefined,
+      ));
+    if (actor.baseRoleKey !== BASE_ROLE_KEYS.OWNER) {
+      for (const perm of targetPerms) {
+        if (!actor.permissions.has(perm)) {
+          await this.recordDenial(
+            tenantId,
+            actor,
+            'staff:mutate_denied',
+            targetMembership.id,
+            `Target member role ${targetMembership.roleKey} exceeds actor permissions`,
+          );
+          throw new ForbiddenException(
+            'Cannot mutate a member whose role permissions exceed your own',
+          );
+        }
       }
     }
   }
@@ -142,15 +177,29 @@ export class StaffService {
   /**
    * Ensures the calling actor is authorized to assign `targetRoleKey`.
    */
-  private async assertCanAssignRole(
+  async assertCanAssignRole(
     tenantId: string,
     targetRoleKey: string,
     subjectId: string,
     actor?: ActorContext,
+    dbClient?: Database,
   ): Promise<void> {
     if (!actor) return;
 
-    if (targetRoleKey === 'OWNER' && actor.role !== 'OWNER') {
+    const client = dbClient ?? (this.tenantDb ? this.client : undefined);
+    const targetRole =
+      typeof this.permissionResolution.resolveRole === 'function'
+        ? await this.permissionResolution.resolveRole(
+            tenantId,
+            targetRoleKey,
+            client,
+          )
+        : null;
+    const targetIsOwner = targetRole
+      ? targetRole.baseRoleKey === BASE_ROLE_KEYS.OWNER
+      : targetRoleKey === BASE_ROLE_KEYS.OWNER;
+
+    if (targetIsOwner && actor.baseRoleKey !== BASE_ROLE_KEYS.OWNER) {
       await this.recordDenial(
         tenantId,
         actor,
@@ -158,26 +207,35 @@ export class StaffService {
         subjectId,
         'Non-OWNER cannot assign OWNER role',
       );
-      throw new ForbiddenException('Only an OWNER can assign the OWNER role');
+      throw new ForbiddenException({
+        code: ERROR_CODES.ROLE_ASSIGNMENT_FORBIDDEN,
+        message: 'Only an OWNER can assign the OWNER role',
+      });
     }
 
-    const rolePerms = await this.permissionResolution.resolveRolePermissions(
-      tenantId,
-      targetRoleKey,
-      this.tenantDb ? this.client : undefined,
-    );
-    for (const perm of rolePerms) {
-      if (!actor.permissions.has(perm)) {
-        await this.recordDenial(
-          tenantId,
-          actor,
-          'staff:role_assign_denied',
-          subjectId,
-          `Assigned role ${targetRoleKey} exceeds actor permissions`,
-        );
-        throw new ForbiddenException(
-          'Cannot assign a role whose permissions exceed your own',
-        );
+    const rolePerms =
+      targetRole?.grants ??
+      (await this.permissionResolution.resolveRolePermissions(
+        tenantId,
+        targetRoleKey,
+        client,
+      ));
+    if (actor.baseRoleKey !== BASE_ROLE_KEYS.OWNER) {
+      for (const perm of rolePerms) {
+        if (!actor.permissions.has(perm)) {
+          await this.recordDenial(
+            tenantId,
+            actor,
+            'staff:role_assign_denied',
+            subjectId,
+            `Assigned role ${targetRoleKey} exceeds actor permissions`,
+          );
+          throw new ForbiddenException({
+            code: ERROR_CODES.ROLE_ASSIGNMENT_FORBIDDEN,
+            message:
+              'Cannot assign a role whose permissions exceed your own',
+          });
+        }
       }
     }
   }
@@ -188,13 +246,72 @@ export class StaffService {
    * @param tenantId - The UUID of the authenticated tenant.
    * @returns Array of tenant membership records.
    */
-  async list(tenantId: string) {
-    return this.withTenant(tenantId, (client) =>
-      client
-        .select()
-        .from(schema.tenantMemberships)
-        .where(eq(schema.tenantMemberships.tenantId, tenantId)),
-    );
+  async list(
+    tenantId: string,
+    query: ListStaffQueryDto = {},
+  ): Promise<OffsetPage<typeof schema.tenantMemberships.$inferSelect>> {
+    const norm = normalizeOffsetPagination(query, [
+      'createdAt',
+      'displayName',
+      'status',
+    ]);
+
+    return this.withTenant(tenantId, async (client) => {
+      const conditions: SQL[] = [
+        eq(schema.tenantMemberships.tenantId, tenantId),
+      ];
+
+      if (
+        norm.status === 'ACTIVE' ||
+        norm.status === 'INACTIVE' ||
+        norm.status === 'SUSPENDED' ||
+        norm.status === 'INVITED'
+      ) {
+        conditions.push(eq(schema.tenantMemberships.status, norm.status));
+      }
+      if (query.roleKey) {
+        conditions.push(eq(schema.tenantMemberships.roleKey, query.roleKey));
+      }
+      if (query.branchId) {
+        conditions.push(
+          sql`EXISTS (SELECT 1 FROM public.membership_branches mb WHERE mb.tenant_id = ${tenantId} AND mb.membership_id = ${schema.tenantMemberships.id} AND mb.branch_id = ${query.branchId})`,
+        );
+      }
+      if (norm.search) {
+        conditions.push(
+          ilike(schema.tenantMemberships.displayName, `%${norm.search}%`),
+        );
+      }
+
+      const whereClause = and(...conditions);
+      const sortCol =
+        norm.sort === 'displayName'
+          ? schema.tenantMemberships.displayName
+          : norm.sort === 'status'
+            ? schema.tenantMemberships.status
+            : schema.tenantMemberships.createdAt;
+      const orderFn = norm.order === 'asc' ? asc : desc;
+
+      return paginate(
+        () =>
+          client
+            .select()
+            .from(schema.tenantMemberships)
+            .where(whereClause)
+            .orderBy(orderFn(sortCol), orderFn(schema.tenantMemberships.id))
+            .limit(norm.pageSize)
+            .offset(norm.offset),
+        async () => {
+          const [row] = await client
+            .select({ value: count() })
+            .from(schema.tenantMemberships)
+            .where(whereClause);
+          return Number(row?.value ?? 0);
+        },
+        norm.page,
+        norm.pageSize,
+      );
+    });
   }
 
   /**
@@ -241,7 +358,7 @@ export class StaffService {
     // 2. Enforce escalation guards
     await this.assertCanMutateMember(tenantId, membership, actor);
 
-    const targetRole = (input.roleKey || membership.roleKey) as RoleKey;
+    const targetRole = (input.roleKey || membership.roleKey) as BaseRoleKey;
     if (input.roleKey && input.roleKey !== membership.roleKey) {
       if (actor && membership.id === actor.membershipId) {
         await this.recordDenial(
@@ -417,6 +534,14 @@ export class StaffService {
     actor?: ActorContext,
   ) {
     return this.withTenant(tenantId, async () => {
+    if (this.entitlementService) {
+      await this.entitlementService.assertCapacity(
+        tenantId,
+        'staff',
+        this.client,
+      );
+    }
+
     // 1. Check if user already has a membership in this tenant
     const [existing] = await this.client
       .select({ id: schema.tenantMemberships.id })
@@ -601,14 +726,46 @@ export class StaffService {
 
     await this.assertCanMutateMember(tenantId, membership, actor);
 
-    if (status !== 'ACTIVE' && membership.roleKey === 'OWNER') {
+    const targetRole =
+      typeof this.permissionResolution.resolveRole === 'function'
+        ? await this.permissionResolution.resolveRole(
+            tenantId,
+            membership.roleKey,
+            this.tenantDb ? this.client : undefined,
+          )
+        : null;
+    const isOwnerMember = targetRole
+      ? targetRole.baseRoleKey === BASE_ROLE_KEYS.OWNER
+      : membership.roleKey === BASE_ROLE_KEYS.OWNER;
+
+    if (
+      status === 'ACTIVE' &&
+      membership.status !== 'ACTIVE' &&
+      membership.status !== 'INVITED' &&
+      this.entitlementService
+    ) {
+      await this.entitlementService.assertCapacity(
+        tenantId,
+        'staff',
+        this.client,
+      );
+    }
+
+    if (status !== 'ACTIVE' && isOwnerMember) {
       const activeOwners = await this.client
         .select({ id: schema.tenantMemberships.id })
         .from(schema.tenantMemberships)
+        .innerJoin(
+          schema.tenantRoles,
+          and(
+            eq(schema.tenantRoles.tenantId, schema.tenantMemberships.tenantId),
+            eq(schema.tenantRoles.code, schema.tenantMemberships.roleKey),
+          ),
+        )
         .where(
           and(
             eq(schema.tenantMemberships.tenantId, tenantId),
-            eq(schema.tenantMemberships.roleKey, 'OWNER'),
+            eq(schema.tenantRoles.baseRoleKey, BASE_ROLE_KEYS.OWNER),
             eq(schema.tenantMemberships.status, 'ACTIVE'),
           ),
         );
@@ -668,14 +825,33 @@ export class StaffService {
 
     await this.assertCanMutateMember(tenantId, membership, actor);
 
-    if (membership.roleKey === 'OWNER') {
+    const targetRole =
+      typeof this.permissionResolution.resolveRole === 'function'
+        ? await this.permissionResolution.resolveRole(
+            tenantId,
+            membership.roleKey,
+            this.tenantDb ? this.client : undefined,
+          )
+        : null;
+    const isOwnerMember = targetRole
+      ? targetRole.baseRoleKey === BASE_ROLE_KEYS.OWNER
+      : membership.roleKey === BASE_ROLE_KEYS.OWNER;
+
+    if (isOwnerMember) {
       const activeOwners = await this.client
         .select({ id: schema.tenantMemberships.id })
         .from(schema.tenantMemberships)
+        .innerJoin(
+          schema.tenantRoles,
+          and(
+            eq(schema.tenantRoles.tenantId, schema.tenantMemberships.tenantId),
+            eq(schema.tenantRoles.code, schema.tenantMemberships.roleKey),
+          ),
+        )
         .where(
           and(
             eq(schema.tenantMemberships.tenantId, tenantId),
-            eq(schema.tenantMemberships.roleKey, 'OWNER'),
+            eq(schema.tenantRoles.baseRoleKey, BASE_ROLE_KEYS.OWNER),
             eq(schema.tenantMemberships.status, 'ACTIVE'),
           ),
         );
