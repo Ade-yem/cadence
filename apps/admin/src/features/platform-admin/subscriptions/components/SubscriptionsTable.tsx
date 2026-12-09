@@ -30,7 +30,7 @@ function getSubStatusBadge(status: PlatformSubscription['status']) {
       return 'bg-[#A9501A]/10 text-[#A9501A] border-[#A9501A]/20';
     case 'cancelled':
     default:
-      return 'bg-[#10201F]/10 text-[#10201F]/70 border-[#10201F]/20';
+      return 'bg-oven-black/10 text-oven-black/70 border-oven-black/20';
   }
 }
 
@@ -44,7 +44,7 @@ function getPayStatusBadge(status: PlatformSubscription['paymentStatus']) {
       return 'bg-[#A9501A]/10 text-[#A9501A] border-[#A9501A]/20';
     case 'refunded':
     default:
-      return 'bg-[#0B5C63]/10 text-[#0B5C63] border-[#0B5C63]/20';
+      return 'bg-verdigris/10 text-verdigris border-verdigris/20';
   }
 }
 
@@ -72,7 +72,7 @@ export function SubscriptionsTable({
       <div className="overflow-x-auto rounded-xl border border-[#D9D3C0] shadow-xs">
         <table className="w-full text-left text-sm border-collapse">
           <thead>
-            <tr className="bg-[#10201F] text-[#F6F3EA] text-xs font-bold uppercase tracking-wider">
+            <tr className="bg-oven-black text-flour text-xs font-bold tracking-wider">
               <th className="py-3.5 px-4">Business Name</th>
               <th className="py-3.5 px-4">Subscription ID</th>
               <th className="py-3.5 px-4">Plan</th>
@@ -86,37 +86,37 @@ export function SubscriptionsTable({
             {displayedSubs.map((sub) => (
               <tr
                 key={sub.id}
-                className="odd:bg-[#EFEBDB] even:bg-[#F6F3EA] hover:bg-[#FDFCF7] transition-colors"
+                className="odd:bg-[#EFEBDB] even:bg-flour hover:bg-[#FDFCF7] transition-colors"
               >
                 {/* Business Name */}
-                <td className="py-3.5 px-4 font-bold text-[#10201F]">
+                <td className="py-3.5 px-4 font-bold text-oven-black">
                   <Link
                     to={`/admin/subscriptions/${sub.id}`}
-                    className="hover:text-[#0B5C63] transition-colors"
+                    className="hover:text-verdigris transition-colors"
                   >
                     {sub.businessName}
                   </Link>
                 </td>
 
                 {/* Subscription ID */}
-                <td className="py-3.5 px-4 font-mono text-xs text-[#0B5C63] font-semibold">
+                <td className="py-3.5 px-4 font-mono text-xs text-verdigris font-semibold">
                   {sub.id}
                 </td>
 
                 {/* Plan */}
-                <td className="py-3.5 px-4 font-medium text-[#10201F]">
+                <td className="py-3.5 px-4 font-medium text-oven-black">
                   {sub.planName}
                 </td>
 
                 {/* Billing Period */}
-                <td className="py-3.5 px-4 capitalize text-[#10201F]/80">
+                <td className="py-3.5 px-4 capitalize text-oven-black/80">
                   {sub.billingPeriod}
                 </td>
 
                 {/* Payment Status (strictly independent) */}
                 <td className="py-3.5 px-4">
                   <span
-                    className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wider border ${getPayStatusBadge(
+                    className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-bold tracking-wider border ${getPayStatusBadge(
                       sub.paymentStatus
                     )}`}
                   >
@@ -127,7 +127,7 @@ export function SubscriptionsTable({
                 {/* Subscription Status */}
                 <td className="py-3.5 px-4">
                   <span
-                    className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wider border ${getSubStatusBadge(
+                    className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-bold tracking-wider border ${getSubStatusBadge(
                       sub.status
                     )}`}
                   >
@@ -141,7 +141,7 @@ export function SubscriptionsTable({
                     <Link
                       to={`/admin/subscriptions/${sub.id}`}
                       aria-label={`View Details for ${sub.id}`}
-                      className="p-1.5 rounded-md text-[#10201F]/70 hover:text-[#0B5C63] hover:bg-white transition-colors"
+                      className="p-1.5 rounded-md text-oven-black/70 hover:text-verdigris hover:bg-white transition-colors"
                       title="View Details"
                     >
                       <Eye className="w-4 h-4" />
@@ -153,7 +153,7 @@ export function SubscriptionsTable({
                         type="button"
                         onClick={() => onChangePlan?.(sub)}
                         aria-label="Change Plan"
-                        className="sub-action-change-plan p-1.5 rounded-md text-[#0B5C63] hover:bg-[#0B5C63]/10 transition-colors"
+                        className="sub-action-change-plan p-1.5 rounded-md text-verdigris hover:bg-verdigris/10 transition-colors"
                         title="Change Plan"
                       >
                         <RefreshCw className="w-4 h-4" />
@@ -197,7 +197,7 @@ export function SubscriptionsTable({
           <button
             type="button"
             onClick={() => setVisibleCount((prev) => prev + 10)}
-            className="px-5 py-2 text-xs font-bold rounded-lg border border-[#D9D3C0] bg-white text-[#10201F] hover:bg-[#F6F3EA] shadow-xs transition-colors"
+            className="px-5 py-2 text-xs font-bold rounded-lg border border-[#D9D3C0] bg-white text-oven-black hover:bg-flour shadow-xs transition-colors"
           >
             View More ({subscriptions.length - visibleCount} remaining)
           </button>

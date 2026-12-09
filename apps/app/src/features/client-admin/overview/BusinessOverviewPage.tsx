@@ -3,14 +3,14 @@
  * operational placeholders, and plain-language recent activity.
  */
 
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Store, FolderTree, Users, ShieldCheck } from 'lucide-react';
 import { useTenant } from '../context/TenantContext';
 import { MetricCard } from '../components/MetricCard';
 import { DashboardHeader } from './components/DashboardHeader';
 import { QuickActionRail } from './components/QuickActionRail';
 import { getQuickActions } from './quick-actions';
-import { applyDocumentTitle, formatRoleLabel, getBusinessDisplayName } from '../business-identity';
+import { formatRoleLabel, getBusinessDisplayName } from '../business-identity';
 import { SalesTrendCard } from './components/SalesTrendCard';
 import { StockAlertsCard } from './components/StockAlertsCard';
 import { RecentActivityFeed } from './components/RecentActivityFeed';
@@ -37,8 +37,6 @@ export function BusinessOverviewPage(): React.ReactElement {
   } = useTenant();
 
   const businessName = getBusinessDisplayName(business);
-
-  useEffect(() => applyDocumentTitle(document, `${businessName} · Cadence`), [businessName]);
 
   if (!hasClientPermission(actor, CLIENT_PERMISSIONS.OVERVIEW_VIEW)) {
     return <PermissionGate permission={CLIENT_PERMISSIONS.OVERVIEW_VIEW} />;

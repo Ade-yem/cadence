@@ -71,9 +71,9 @@ export function PlatformSettingsPage({ actor }: PlatformSettingsPageProps): Reac
         <div className="w-12 h-12 rounded-full bg-[#A9501A]/10 text-[#A9501A] flex items-center justify-center mx-auto">
           <ShieldAlert className="w-6 h-6" />
         </div>
-        <h2 className="text-lg font-bold text-[#10201F]">Access Restricted</h2>
-        <p className="text-xs text-[#10201F]/70">
-          You require the <code className="font-mono bg-[#F6F3EA] px-1.5 py-0.5 rounded text-[#0B5C63]">platform.settings.view</code> permission to inspect platform configuration.
+        <h2 className="text-lg font-bold text-oven-black">Access Restricted</h2>
+        <p className="text-xs text-oven-black/70">
+          You require the <code className="font-mono bg-flour px-1.5 py-0.5 rounded text-verdigris">platform.settings.view</code> permission to inspect platform configuration.
         </p>
       </div>
     );
@@ -84,10 +84,10 @@ export function PlatformSettingsPage({ actor }: PlatformSettingsPageProps): Reac
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-[#10201F] tracking-tight">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-oven-black tracking-tight">
             Platform Settings
           </h1>
-          <p className="text-xs sm:text-sm text-[#10201F]/70 mt-1">
+          <p className="text-xs sm:text-sm text-oven-black/70 mt-1">
             Global configuration, operational preferences, notification triggers, and security policies.
           </p>
         </div>
@@ -98,7 +98,7 @@ export function PlatformSettingsPage({ actor }: PlatformSettingsPageProps): Reac
               type="button"
               disabled={!isDirty || isSaving}
               onClick={handleCancel}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-white text-xs font-semibold text-[#10201F]/80 hover:bg-[#F6F3EA] disabled:opacity-40 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-white text-xs font-semibold text-oven-black/80 hover:bg-flour disabled:opacity-40 transition-colors"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Cancel Changes</span>
@@ -108,7 +108,7 @@ export function PlatformSettingsPage({ actor }: PlatformSettingsPageProps): Reac
               type="button"
               disabled={!isDirty || isSaving}
               onClick={() => setIsConfirmOpen(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B5C63] text-white text-xs font-bold shadow-xs hover:bg-[#0B5C63]/90 disabled:opacity-40 transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-verdigris text-white text-xs font-bold shadow-xs hover:bg-verdigris/90 disabled:opacity-40 transition-colors"
             >
               <Save className="w-3.5 h-3.5" />
               <span>Save Changes</span>
@@ -119,11 +119,11 @@ export function PlatformSettingsPage({ actor }: PlatformSettingsPageProps): Reac
 
       {/* Read-Only Notice */}
       {!canManage && (
-        <div className="p-3.5 rounded-xl border border-[#D9D3C0] bg-[#F6F3EA] text-xs flex items-center justify-between">
-          <span className="font-bold text-[#10201F]">
+        <div className="p-3.5 rounded-xl border border-[#D9D3C0] bg-flour text-xs flex items-center justify-between">
+          <span className="font-bold text-oven-black">
             Read-Only Mode: You possess view-only permissions. Contact a Super Admin to update platform settings.
           </span>
-          <span className="text-[11px] font-mono text-[#10201F]/60">settings.view</span>
+          <span className="text-[11px] font-mono text-oven-black/60">settings.view</span>
         </div>
       )}
 

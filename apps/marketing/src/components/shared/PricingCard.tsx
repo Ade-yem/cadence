@@ -35,7 +35,7 @@ export function PricingCard({
         } ${className}`}
     >
       {isPopular && (
-        <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-flour bg-verdigris rounded-full shadow-sm">
+        <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 text-xs font-bold tracking-wider text-flour bg-verdigris rounded-full shadow-sm">
           Most Popular for Busy Bakeries
         </span>
       )}
@@ -67,7 +67,7 @@ export function PricingCard({
 
         {/* Features list */}
         <div className="space-y-3 mb-8">
-          <span className="text-xs font-bold uppercase tracking-wider text-oven-black/70 block">
+          <span className="text-xs font-bold tracking-wider text-oven-black/70 block">
             Included Capabilities
           </span>
           <ul className="space-y-2.5">

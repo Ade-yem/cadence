@@ -102,13 +102,13 @@ export function ErrorState({
       icon: <ShieldAlert className={iconSize} aria-hidden="true" />,
       defaultTitle: 'Access Restricted',
       defaultDescription: 'You do not have permission to view or manage this operational section.',
-      badgeStyle: 'bg-[#10201F]/10 border-[#10201F]/20 text-[#10201F]',
+      badgeStyle: 'bg-oven-black/10 border-oven-black/20 text-oven-black',
     },
     'session-expired': {
       icon: <Clock className={iconSize} aria-hidden="true" />,
       defaultTitle: 'Session Expired',
       defaultDescription: 'Your session has timed out. Please sign in again.',
-      badgeStyle: 'bg-[#0B5C63]/10 border-[#0B5C63]/20 text-[#0B5C63]',
+      badgeStyle: 'bg-verdigris/10 border-verdigris/20 text-verdigris',
     },
     custom: {
       icon: <AlertCircle className={iconSize} aria-hidden="true" />,
@@ -132,27 +132,24 @@ export function ErrorState({
     >
       {/* Icon Badge */}
       <div
-        className={`rounded-2xl border flex items-center justify-center mb-3.5 shadow-2xs ${
-          compact ? 'w-9 h-9' : 'w-12 h-12'
-        } ${activeConfig.badgeStyle}`}
+        className={`rounded-2xl border flex items-center justify-center mb-3.5 shadow-2xs ${compact ? 'w-9 h-9' : 'w-12 h-12'
+          } ${activeConfig.badgeStyle}`}
       >
         {activeConfig.icon}
       </div>
 
       {/* Heading */}
       <h3
-        className={`font-extrabold text-[#10201F] tracking-tight mb-1.5 ${
-          compact ? 'text-xs sm:text-sm' : 'text-base sm:text-lg'
-        }`}
+        className={`font-extrabold text-oven-black tracking-tight mb-1.5 ${compact ? 'text-xs sm:text-sm' : 'text-base sm:text-lg'
+          }`}
       >
         {renderedTitle}
       </h3>
 
       {/* Safe Description (Never outputs raw stack trace or internal error strings) */}
       <p
-        className={`text-[#10201F]/70 max-w-sm sm:max-w-md leading-relaxed ${
-          compact ? 'text-xs mb-3' : 'text-xs sm:text-sm mb-5'
-        }`}
+        className={`text-oven-black/70 max-w-sm sm:max-w-md leading-relaxed ${compact ? 'text-xs mb-3' : 'text-xs sm:text-sm mb-5'
+          }`}
       >
         {renderedDescription}
       </p>

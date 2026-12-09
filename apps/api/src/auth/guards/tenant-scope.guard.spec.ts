@@ -2,6 +2,8 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { TenantScopeGuard } from './tenant-scope.guard.js';
 import type { Database } from '../../database/database.types.js';
 import { ExecutionContext, ForbiddenException } from '@nestjs/common';
+import { DEFAULT_ROLE_PERMISSIONS, PERMISSION_KEYS } from '../../access-control/permissions.js';
+import { PermissionResolutionService } from '../../access-control/permission-resolution.service.js';
 
 describe('TenantScopeGuard - Department Scope & Inactive Department Check', () => {
   let guard: TenantScopeGuard;
@@ -48,7 +50,7 @@ describe('TenantScopeGuard - Department Scope & Inactive Department Check', () =
             queryCount++;
             if (queryCount === 1) {
               // Membership query
-              return Promise.resolve([mockMembership]);
+              return { orderBy: () => Promise.resolve([mockMembership]) };
             }
             if (queryCount === 2) {
               // Tenant status query
@@ -80,7 +82,7 @@ describe('TenantScopeGuard - Department Scope & Inactive Department Check', () =
       }),
     } as unknown as Database;
 
-    guard = new TenantScopeGuard(mockDb);
+    guard = new TenantScopeGuard(mockDb, new PermissionResolutionService(mockDb));
     const context = createMockContext({
       'x-tenant-id': tenantId,
       'x-department-id': inactiveDeptId,
@@ -107,7 +109,7 @@ describe('TenantScopeGuard - Department Scope & Inactive Department Check', () =
           where: vi.fn().mockImplementation(() => {
             queryCount++;
             if (queryCount === 1) {
-              return Promise.resolve([mockMembership]);
+              return { orderBy: () => Promise.resolve([mockMembership]) };
             }
             if (queryCount === 2) {
               return Promise.resolve([{ id: tenantId, status: 'ACTIVE' }]);
@@ -128,7 +130,7 @@ describe('TenantScopeGuard - Department Scope & Inactive Department Check', () =
       }),
     } as unknown as Database;
 
-    guard = new TenantScopeGuard(mockDb);
+    guard = new TenantScopeGuard(mockDb, new PermissionResolutionService(mockDb));
     const context = createMockContext({
       'x-tenant-id': tenantId,
       'x-department-id': 'foreign-dept-id',
@@ -155,7 +157,7 @@ describe('TenantScopeGuard - Department Scope & Inactive Department Check', () =
           where: vi.fn().mockImplementation(() => {
             queryCount++;
             if (queryCount === 1) {
-              return Promise.resolve([mockMembership]);
+              return { orderBy: () => Promise.resolve([mockMembership]) };
             }
             if (queryCount === 2) {
               return Promise.resolve([{ id: tenantId, status: 'ACTIVE' }]);
@@ -183,7 +185,13 @@ describe('TenantScopeGuard - Department Scope & Inactive Department Check', () =
       }),
     } as unknown as Database;
 
-    guard = new TenantScopeGuard(mockDb);
+    const mockResolution = {
+      resolveRolePermissions: vi
+        .fn()
+        .mockResolvedValue(new Set(DEFAULT_ROLE_PERMISSIONS.MANAGER)),
+    } as unknown as PermissionResolutionService;
+
+    guard = new TenantScopeGuard(mockDb, mockResolution);
     const context = createMockContext({
       'x-tenant-id': tenantId,
       'x-department-id': activeDeptId,
@@ -212,7 +220,7 @@ describe('TenantScopeGuard - Department Scope & Inactive Department Check', () =
           where: vi.fn().mockImplementation(() => {
             queryCount++;
             if (queryCount === 1) {
-              return Promise.resolve([mockMembership]);
+              return { orderBy: () => Promise.resolve([mockMembership]) };
             }
             if (queryCount === 2) {
               // Tenant is SUSPENDED!
@@ -224,7 +232,13 @@ describe('TenantScopeGuard - Department Scope & Inactive Department Check', () =
       }),
     } as unknown as Database;
 
-    guard = new TenantScopeGuard(mockDb);
+    const mockResolution = {
+      resolveRolePermissions: vi
+        .fn()
+        .mockResolvedValue(new Set(DEFAULT_ROLE_PERMISSIONS.OWNER)),
+    } as unknown as PermissionResolutionService;
+
+    guard = new TenantScopeGuard(mockDb, mockResolution);
 
     // 1. Mutating operational request (e.g. POST /items) -> must throw
     const mutatingContext = {
@@ -276,7 +290,7 @@ describe('TenantScopeGuard - Department Scope & Inactive Department Check', () =
         from: vi.fn().mockReturnValue({
           where: vi.fn().mockImplementation(() => {
             queryCount++;
-            if (queryCount === 1) return Promise.resolve([mockMembership]);
+            if (queryCount === 1) return { orderBy: () => Promise.resolve([mockMembership]) };
             if (queryCount === 2) return Promise.resolve([{ id: tenantId, status: 'ACTIVE' }]);
             if (queryCount === 3) return Promise.resolve([{ branchId: 'branch-1' }]);
             if (queryCount === 4) return Promise.resolve([{ departmentId: inactiveDeptId }]);
@@ -291,7 +305,7 @@ describe('TenantScopeGuard - Department Scope & Inactive Department Check', () =
       }),
     } as unknown as Database;
 
-    guard = new TenantScopeGuard(mockDb);
+    guard = new TenantScopeGuard(mockDb, new PermissionResolutionService(mockDb));
     const context = createMockContext({
       'x-tenant-id': tenantId,
       'x-department-id': inactiveDeptId,
@@ -306,5 +320,56 @@ describe('TenantScopeGuard - Department Scope & Inactive Department Check', () =
         code: 'SCOPE_FORBIDDEN',
       });
     }
+  });
+
+  it('TEST-SEC-ROLE-008: resolves custom/cloned role permissions via PermissionResolutionService and attaches them to actorContext', async () => {
+    const customMembership = {
+      id: 'membership-custom',
+      tenantId,
+      authUserId: userId,
+      roleKey: 'LEAD_BAKER',
+      status: 'ACTIVE',
+    };
+
+    let queryCount = 0;
+    mockDb = {
+      select: vi.fn().mockReturnValue({
+        from: vi.fn().mockReturnValue({
+          where: vi.fn().mockImplementation(() => {
+            queryCount++;
+            if (queryCount === 1) return { orderBy: () => Promise.resolve([customMembership]) };
+            if (queryCount === 2) return Promise.resolve([{ id: tenantId, status: 'ACTIVE' }]);
+            if (queryCount === 3) return Promise.resolve([{ branchId: 'branch-1' }]);
+            return Promise.resolve([{ departmentId: activeDeptId }]);
+          }),
+        }),
+      }),
+    } as unknown as Database;
+
+    const mockResolution = {
+      resolveRolePermissions: vi
+        .fn()
+        .mockResolvedValue(
+          new Set([
+            PERMISSION_KEYS.PRODUCTION_READ,
+            PERMISSION_KEYS.PRODUCTION_CREATE,
+          ]),
+        ),
+    } as unknown as PermissionResolutionService;
+
+    guard = new TenantScopeGuard(mockDb, mockResolution);
+    const context = createMockContext({ 'x-tenant-id': tenantId });
+
+    const allowed = await guard.canActivate(context);
+    expect(allowed).toBe(true);
+    const req = context.switchToHttp().getRequest<{ actorContext?: { permissions: Set<string> } }>();
+    expect(Array.from(req.actorContext!.permissions)).toEqual([
+      PERMISSION_KEYS.PRODUCTION_READ,
+      PERMISSION_KEYS.PRODUCTION_CREATE,
+    ]);
+    expect(mockResolution.resolveRolePermissions).toHaveBeenCalledWith(
+      tenantId,
+      'LEAD_BAKER',
+    );
   });
 });

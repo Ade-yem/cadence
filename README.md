@@ -18,11 +18,43 @@ A full-stack monorepo with shared libraries, React client applications (main app
 
 ### Installation
 
+#### Quick Setup (Recommended)
+
+Run the installer script once on a fresh machine to install all workspace dependencies, build `@repo/shared`, initialize missing `.env` files, and permanently register the `cadence` shell alias:
+
+```bash
+./scripts/install.sh
+# Optional: register a custom alias name
+./scripts/install.sh --alias mycad
+```
+
+Or install dependencies manually:
+
 ```bash
 pnpm install
 ```
 
 ### Development
+
+#### One-Command Launcher (`scripts/setup.sh` / `cadence`)
+
+Launch one or more apps in separate terminal windows (starts PostgreSQL via `docker-compose.yml` automatically when `api` is included, skips already-running servers, and repairs missing `node_modules` or `@repo/shared` builds):
+
+```bash
+./scripts/setup.sh api app
+./scripts/setup.sh marketing admin
+./scripts/setup.sh all
+./scripts/setup.sh help
+
+# Or using the permanent alias after running ./scripts/install.sh:
+cadence api app
+cadence all
+cadence help
+```
+
+The launcher automatically detects your OS terminal emulator (including `ptyxis` on Fedora, `gnome-terminal`, `konsole`, `xfce4-terminal`, `kitty`, `alacritty`, etc.; override with `$TERMINAL`).
+
+#### Manual Commands
 
 Run applications from the repository root:
 

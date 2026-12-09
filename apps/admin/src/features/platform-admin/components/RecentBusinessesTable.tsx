@@ -88,22 +88,22 @@ export function RecentBusinessesTable({
             <table className="w-full text-left text-xs">
               <thead className="bg-[#F9F7F1] border-b border-[#E5E0D0] text-oven-black/70">
                 <tr>
-                  <th scope="col" className="py-3 px-4 font-bold uppercase tracking-wider text-[11px]">
+                  <th scope="col" className="py-3 px-4 font-bold tracking-wider text-[11px]">
                     Business
                   </th>
-                  <th scope="col" className="py-3 px-3 font-bold uppercase tracking-wider text-[11px]">
+                  <th scope="col" className="py-3 px-3 font-bold tracking-wider text-[11px]">
                     Primary Admin
                   </th>
-                  <th scope="col" className="py-3 px-3 font-bold uppercase tracking-wider text-[11px]">
+                  <th scope="col" className="py-3 px-3 font-bold tracking-wider text-[11px]">
                     Registered
                   </th>
-                  <th scope="col" className="py-3 px-3 font-bold uppercase tracking-wider text-[11px]">
+                  <th scope="col" className="py-3 px-3 font-bold tracking-wider text-[11px]">
                     Plan
                   </th>
-                  <th scope="col" className="py-3 px-3 font-bold uppercase tracking-wider text-[11px]">
+                  <th scope="col" className="py-3 px-3 font-bold tracking-wider text-[11px]">
                     Status
                   </th>
-                  <th scope="col" className="py-3 px-4 font-bold uppercase tracking-wider text-[11px] text-right">
+                  <th scope="col" className="py-3 px-4 font-bold tracking-wider text-[11px] text-right">
                     Action
                   </th>
                 </tr>
@@ -133,7 +133,7 @@ export function RecentBusinessesTable({
                     </td>
                     <td className="py-3.5 px-3">
                       <span
-                        className={`inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider border ${STATUS_BADGE_STYLE[biz.status]}`}
+                        className={`inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wider border ${STATUS_BADGE_STYLE[biz.status]}`}
                       >
                         {biz.status}
                       </span>

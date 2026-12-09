@@ -62,7 +62,7 @@ export function RecentActivityFeed({
             </div>
           </div>
 
-          <span className="text-[11px] font-bold uppercase tracking-wider text-status-balanced bg-status-balanced/10 px-2 py-0.5 rounded-full">
+          <span className="text-[11px] font-bold tracking-wider text-status-balanced bg-status-balanced/10 px-2 py-0.5 rounded-full">
             Live Stream
           </span>
         </div>

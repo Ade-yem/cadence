@@ -62,16 +62,16 @@ function BusinessNotFound(): React.ReactElement {
           loading="eager"
         />
       </div>
-      <h2 className="text-xl sm:text-2xl font-extrabold text-[#10201F] tracking-tight mb-2">
+      <h2 className="text-xl sm:text-2xl font-extrabold text-oven-black tracking-tight mb-2">
         Workspace Page Not Found
       </h2>
-      <p className="text-xs sm:text-sm text-[#10201F]/70 max-w-md mb-6 leading-relaxed">
+      <p className="text-xs sm:text-sm text-oven-black/70 max-w-md mb-6 leading-relaxed">
         The requested business administration section does not exist or has been relocated.
       </p>
       <div>
         <Link
           to="/business/dashboard"
-          className="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#0B5C63] text-white text-xs sm:text-sm font-semibold shadow-xs hover:bg-[#0F7480] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-verdigris"
+          className="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-verdigris text-white text-xs sm:text-sm font-semibold shadow-xs hover:bg-[#0F7480] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-verdigris"
         >
           Return to Business Overview
         </Link>
@@ -86,7 +86,7 @@ function TenantSessionGate({ children }: { children: React.ReactNode }): React.R
 
   if (authStatus === 'loading') {
     return (
-      <div className="min-h-screen bg-[#F6F3EA] p-6">
+      <div className="min-h-screen bg-flour p-6">
         <RouteSkeleton variant="dashboard" />
       </div>
     );
@@ -105,7 +105,7 @@ function TenantSessionGate({ children }: { children: React.ReactNode }): React.R
         : authError || 'Please sign in with an authorized business account to access the Client Admin dashboard.';
 
     return (
-      <div className="min-h-screen bg-[#F6F3EA] flex items-center justify-center p-6">
+      <div className="min-h-screen bg-flour flex items-center justify-center p-6">
         <div className="max-w-lg w-full space-y-4">
           <ErrorState
             variant={authStatus === 'unauthenticated' || authStatus === 'no_tenant' ? 'unauthorized' : 'server'}
@@ -116,7 +116,7 @@ function TenantSessionGate({ children }: { children: React.ReactNode }): React.R
           <div className="text-center">
             <Link
               to="/login"
-              className="inline-flex items-center justify-center px-5 py-2 rounded-full bg-[#0B5C63] text-white text-xs font-semibold hover:bg-[#0F7480] transition-colors"
+              className="inline-flex items-center justify-center px-5 py-2 rounded-full bg-verdigris text-white text-xs font-semibold hover:bg-[#0F7480] transition-colors"
             >
               Go to Sign In
             </Link>

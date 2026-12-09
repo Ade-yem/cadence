@@ -54,16 +54,15 @@ export function BusinessStatusModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="status-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#10201F]/60 backdrop-blur-xs font-sans animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-oven-black/60 backdrop-blur-xs font-sans animate-fade-in"
     >
       <div className="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto border border-[#D9D3C0] shadow-xl p-4 sm:p-6 space-y-4 sm:space-y-5">
         {/* Modal Header */}
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
             <div
-              className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                isSuspending ? 'bg-[#8C1D18]/10 text-[#8C1D18]' : 'bg-[#2C571D]/10 text-[#2C571D]'
-              }`}
+              className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${isSuspending ? 'bg-[#8C1D18]/10 text-[#8C1D18]' : 'bg-[#2C571D]/10 text-[#2C571D]'
+                }`}
             >
               {isSuspending ? (
                 <AlertTriangle className="w-5 h-5" />
@@ -72,10 +71,10 @@ export function BusinessStatusModal({
               )}
             </div>
             <div>
-              <h3 id="status-modal-title" className="text-lg font-bold text-[#10201F]">
+              <h3 id="status-modal-title" className="text-lg font-bold text-oven-black">
                 {isSuspending ? 'Suspend Business Account' : 'Activate Business Account'}
               </h3>
-              <p className="text-xs text-[#10201F]/60 mt-0.5">
+              <p className="text-xs text-oven-black/60 mt-0.5">
                 {business.name} ({business.id})
               </p>
             </div>
@@ -84,7 +83,7 @@ export function BusinessStatusModal({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="p-1 rounded-lg text-[#10201F]/50 hover:text-[#10201F] hover:bg-[#F6F3EA] transition-colors"
+            className="p-1 rounded-lg text-oven-black/50 hover:text-oven-black hover:bg-flour transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -92,11 +91,10 @@ export function BusinessStatusModal({
 
         {/* Warning / Explanation Notice */}
         <div
-          className={`p-3.5 rounded-xl text-xs leading-relaxed ${
-            isSuspending
-              ? 'bg-[#8C1D18]/10 text-[#8C1D18] border border-[#8C1D18]/20'
-              : 'bg-[#2C571D]/10 text-[#2C571D] border border-[#2C571D]/20'
-          }`}
+          className={`p-3.5 rounded-xl text-xs leading-relaxed ${isSuspending
+            ? 'bg-[#8C1D18]/10 text-[#8C1D18] border border-[#8C1D18]/20'
+            : 'bg-[#2C571D]/10 text-[#2C571D] border border-[#2C571D]/20'
+            }`}
         >
           {isSuspending ? (
             <p>
@@ -113,7 +111,7 @@ export function BusinessStatusModal({
 
         {/* Optional Reason / Note Input */}
         <div>
-          <label htmlFor="status-reason" className="block text-xs font-semibold text-[#10201F] mb-1.5">
+          <label htmlFor="status-reason" className="block text-xs font-semibold text-oven-black mb-1.5">
             Administrative Reason or Audit Note
           </label>
           <textarea
@@ -126,7 +124,7 @@ export function BusinessStatusModal({
                 ? 'e.g. Non-payment of subscription dues / KYC verification follow-up'
                 : 'e.g. Identity and enterprise registration documents verified'
             }
-            className="w-full p-3 bg-[#F6F3EA]/50 border border-[#D9D3C0] rounded-xl text-xs text-[#10201F] placeholder:text-[#10201F]/50 focus:outline-none focus:ring-2 focus:ring-[#0B5C63] focus:border-transparent transition-all"
+            className="w-full p-3 bg-flour/50 border border-[#D9D3C0] rounded-xl text-xs text-oven-black placeholder:text-oven-black/50 focus:outline-none focus:ring-2 focus:ring-verdigris focus:border-transparent transition-all"
           />
         </div>
 
@@ -135,18 +133,17 @@ export function BusinessStatusModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2.5 rounded-xl border border-[#D9D3C0] text-xs font-semibold text-[#10201F] hover:bg-[#F6F3EA] transition-colors cursor-pointer"
+            className="px-4 py-2.5 rounded-xl border border-[#D9D3C0] text-xs font-semibold text-oven-black hover:bg-flour transition-colors cursor-pointer"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={handleConfirm}
-            className={`px-4 py-2.5 rounded-xl text-xs font-semibold text-white shadow-xs transition-colors cursor-pointer ${
-              isSuspending
-                ? 'bg-[#8C1D18] hover:bg-[#8C1D18]/90'
-                : 'bg-[#2C571D] hover:bg-[#2C571D]/90'
-            }`}
+            className={`px-4 py-2.5 rounded-xl text-xs font-semibold text-white shadow-xs transition-colors cursor-pointer ${isSuspending
+              ? 'bg-[#8C1D18] hover:bg-[#8C1D18]/90'
+              : 'bg-[#2C571D] hover:bg-[#2C571D]/90'
+              }`}
           >
             {isSuspending ? 'Confirm Suspension' : 'Confirm Activation'}
           </button>

@@ -1,6 +1,7 @@
-import { Injectable, Inject } from '@nestjs/common';
+import { Injectable, Inject, Optional } from '@nestjs/common';
 import { getDrizzleToken } from '@nestjs/drizzle';
 import type { Database } from '../database/database.types.js';
+import { TenantDbService } from '../database/tenant-db.service.js';
 import * as schema from '../database/schema/index.js';
 import { DEFAULT_ROLE_PERMISSIONS } from '../access-control/permissions.js';
 
@@ -19,6 +20,8 @@ export class TenantTemplateSeederService {
   constructor(
     @Inject(getDrizzleToken())
     private readonly db: Database,
+    @Optional()
+    private readonly tenantDb?: TenantDbService,
   ) {}
 
   /**
@@ -133,9 +136,11 @@ export class TenantTemplateSeederService {
           .values({
             tenantId,
             code: r.code,
+            baseRoleKey: r.code,
             name: r.name,
             description: r.description,
             isSystem: r.isSystem,
+            permissionsCustomized: false,
             status: 'ACTIVE',
           })
           .returning();
@@ -228,6 +233,11 @@ export class TenantTemplateSeederService {
 
     if (dbClient) {
       return runner(dbClient);
+    }
+    if (this.tenantDb) {
+      return this.tenantDb.withTenantTransaction(tenantId, (tx) =>
+        runner(tx as unknown as Database),
+      );
     }
     return this.db.transaction((tx) => runner(tx as unknown as Database));
   }

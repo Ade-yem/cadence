@@ -1,4 +1,4 @@
-import { Controller, Get, Req, UseGuards } from '@nestjs/common';
+import { Controller, Get, Inject, Optional, Req, UseGuards } from '@nestjs/common';
 import {
   ApiOperation,
   ApiOkResponse,
@@ -6,18 +6,14 @@ import {
   ApiTags,
   ApiCookieAuth,
 } from '@nestjs/swagger';
-import { Inject } from '@nestjs/common';
 import { getDrizzleToken } from '@nestjs/drizzle';
-import { eq } from 'drizzle-orm';
+import { asc, eq, sql } from 'drizzle-orm';
 import type { Request } from 'express';
-import type { Database } from '../database/database.types.js';
+import { extractRows, type Database } from '../database/database.types.js';
+import { TenantDbService } from '../database/tenant-db.service.js';
 import * as schema from '../database/schema/index.js';
 import { SessionGuard } from '../auth/guards/session.guard.js';
-import {
-  DEFAULT_ROLE_PERMISSIONS,
-  ROLE_CEILINGS,
-  VALID_PERMISSIONS,
-} from '../access-control/permissions.js';
+import { PermissionResolutionService } from '../access-control/permission-resolution.service.js';
 import { resolveTenantLogoUrl } from '../tenants/tenant-branding.js';
 
 /**
@@ -31,6 +27,9 @@ export class MeController {
   constructor(
     @Inject(getDrizzleToken())
     private readonly db: Database,
+    private readonly permissionResolution: PermissionResolutionService,
+    @Optional()
+    private readonly tenantDb?: TenantDbService,
   ) {}
 
   /**
@@ -56,36 +55,83 @@ export class MeController {
   ) {
     const userId = req.user.id;
 
-    // Fetch memberships for this user
-    const memberships = await this.db
-      .select()
-      .from(schema.tenantMemberships)
-      .where(eq(schema.tenantMemberships.authUserId, userId));
+    // Fetch memberships for this user via SECURITY DEFINER function
+    let memberships: Array<{
+      id: string;
+      tenantId: string;
+      roleKey: string;
+      status: string;
+    }>;
+
+    if (this.tenantDb) {
+      const res = await this.db.execute(
+        sql`SELECT id, tenant_id, role_key, status FROM public.auth_get_user_memberships(${userId})`,
+      );
+      memberships = extractRows<{
+        id: string;
+        tenant_id: string;
+        role_key: string;
+        status: string;
+      }>(res).map((r) => ({
+        id: r.id,
+        tenantId: r.tenant_id,
+        roleKey: r.role_key,
+        status: r.status,
+      }));
+    } else {
+      memberships = await this.db
+        .select()
+        .from(schema.tenantMemberships)
+        .where(eq(schema.tenantMemberships.authUserId, userId))
+        .orderBy(
+          asc(schema.tenantMemberships.createdAt),
+          asc(schema.tenantMemberships.id),
+        );
+    }
 
     const activeMemberships = memberships.filter((m) => m.status === 'ACTIVE');
-    const primaryMembership = activeMemberships[0];
+    const requestedTenantId = req.headers?.['x-tenant-id'];
+    const primaryMembership =
+      typeof requestedTenantId === 'string' && requestedTenantId
+        ? activeMemberships.find((m) => m.tenantId === requestedTenantId)
+        : activeMemberships[0];
 
     let permissions: string[] = [];
     let tenantName = '';
     let tenantLogoUrl: string | null = null;
     if (primaryMembership) {
-      const [tenant] = await this.db
-        .select({
-          name: schema.tenants.name,
-          settings: schema.tenants.settings,
-        })
-        .from(schema.tenants)
-        .where(eq(schema.tenants.id, primaryMembership.tenantId))
-        .limit(1);
-      tenantName = tenant?.name ?? '';
-      tenantLogoUrl = resolveTenantLogoUrl(tenant?.settings);
+      const resolveInTenant = async (client: Database) => {
+        const [tenant] = await client
+          .select({
+            name: schema.tenants.name,
+            settings: schema.tenants.settings,
+          })
+          .from(schema.tenants)
+          .where(eq(schema.tenants.id, primaryMembership.tenantId))
+          .limit(1);
+        const name = tenant?.name ?? '';
+        const logoUrl = resolveTenantLogoUrl(tenant?.settings);
 
-      const ceiling = ROLE_CEILINGS[primaryMembership.roleKey] || new Set();
-      const basePerms =
-        DEFAULT_ROLE_PERMISSIONS[primaryMembership.roleKey] || [];
-      permissions = basePerms.filter(
-        (p) => VALID_PERMISSIONS.has(p) && ceiling.has(p),
-      );
+        const perms = Array.from(
+          await this.permissionResolution.resolveRolePermissions(
+            primaryMembership.tenantId,
+            primaryMembership.roleKey,
+            this.tenantDb ? client : undefined,
+          ),
+        );
+        return { name, logoUrl, perms };
+      };
+
+      const resolved = this.tenantDb
+        ? await this.tenantDb.withTenantTransaction(
+            primaryMembership.tenantId,
+            (tx) => resolveInTenant(tx as unknown as Database),
+          )
+        : await resolveInTenant(this.db);
+
+      tenantName = resolved.name;
+      tenantLogoUrl = resolved.logoUrl;
+      permissions = resolved.perms;
     }
 
     return {

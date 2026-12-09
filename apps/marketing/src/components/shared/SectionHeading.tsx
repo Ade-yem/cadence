@@ -36,7 +36,7 @@ export function SectionHeading({
       {eyebrow && (
         <div className={`mb-3 inline-flex items-center gap-2 ${isCenter ? 'justify-center' : ''}`}>
           <span
-            className={`inline-block px-3 py-1 text-xs font-semibold uppercase tracking-wider rounded-full border ${isDark
+            className={`inline-block px-3 py-1 text-xs font-semibold tracking-wider rounded-full border ${isDark
               ? 'bg-[#52C2C9]/10 text-[#52C2C9] border-[#52C2C9]/30'
               : 'bg-verdigris/10 text-verdigris border-verdigris/25'
               }`}

@@ -137,18 +137,16 @@ export function EmptyState({
     >
       {/* Visual Badge Icon */}
       <div
-        className={`rounded-2xl bg-[#EFEBDB]/70 border border-[#D9D3C0] text-[#0B5C63] flex items-center justify-center mb-4 shadow-2xs ${
-          compact ? 'w-10 h-10' : 'w-14 h-14'
-        }`}
+        className={`rounded-2xl bg-[#EFEBDB]/70 border border-[#D9D3C0] text-verdigris flex items-center justify-center mb-4 shadow-2xs ${compact ? 'w-10 h-10' : 'w-14 h-14'
+          }`}
       >
         {renderedIcon}
       </div>
 
       {/* Heading */}
       <h3
-        className={`font-extrabold text-[#10201F] tracking-tight mb-2 ${
-          compact ? 'text-sm' : 'text-base sm:text-lg'
-        }`}
+        className={`font-extrabold text-oven-black tracking-tight mb-2 ${compact ? 'text-sm' : 'text-base sm:text-lg'
+          }`}
       >
         {renderedTitle}
       </h3>
@@ -156,9 +154,8 @@ export function EmptyState({
       {/* Description */}
       {renderedDescription && (
         <p
-          className={`text-[#10201F]/70 max-w-sm sm:max-w-md leading-relaxed ${
-            compact ? 'text-xs mb-4' : 'text-xs sm:text-sm mb-6'
-          }`}
+          className={`text-oven-black/70 max-w-sm sm:max-w-md leading-relaxed ${compact ? 'text-xs mb-4' : 'text-xs sm:text-sm mb-6'
+            }`}
         >
           {renderedDescription}
         </p>

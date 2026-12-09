@@ -116,16 +116,16 @@ export function PlatformAdminLayout({
       topbarActions={
         <div className="flex items-center gap-2">
           <div
-            className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-[#EBF3E8] text-[#3F7A2A] border border-[#CBE2C4]"
+            className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-[#EBF3E8] text-status-balanced border border-[#CBE2C4]"
             title="All systems operational and database gateways connected"
           >
-            <CheckCircle2 className="w-3.5 h-3.5 text-[#3F7A2A]" />
+            <CheckCircle2 className="w-3.5 h-3.5 text-status-balanced" />
             <span>Platform Healthy</span>
           </div>
           <button
             type="button"
             aria-label="View notifications"
-            className="relative p-2 rounded-lg text-[#10201F]/70 hover:text-[#10201F] hover:bg-[#F6F3EA] transition-colors focus:outline-none focus:ring-2 focus:ring-[#0B5C63] cursor-pointer"
+            className="relative p-2 rounded-lg text-oven-black/70 hover:text-oven-black hover:bg-flour transition-colors focus:outline-none focus:ring-2 focus:ring-verdigris cursor-pointer"
           >
             <Bell className="w-5 h-5" />
             <span className="absolute top-1.5 right-1.5 flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-[#A9501A] text-[10px] font-bold text-white shadow-xs">

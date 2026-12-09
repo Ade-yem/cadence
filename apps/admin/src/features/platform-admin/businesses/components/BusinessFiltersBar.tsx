@@ -48,14 +48,14 @@ export function BusinessFiltersBar({
       <div className="hidden md:grid md:grid-cols-12 gap-3 items-center">
         {/* Search Input */}
         <div className="relative md:col-span-5">
-          <Search className="w-4 h-4 text-[#10201F]/50 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-oven-black/50 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={filters.search}
             onChange={(e) => onChange({ ...filters, search: e.target.value })}
             placeholder="Search by name, email, or ID..."
             aria-label="Search businesses"
-            className="w-full pl-10 pr-4 py-2.5 bg-[#F6F3EA]/50 border border-[#D9D3C0] rounded-xl text-sm text-[#10201F] placeholder:text-[#10201F]/50 focus:outline-none focus:ring-2 focus:ring-[#0B5C63] focus:border-transparent transition-all"
+            className="w-full pl-10 pr-4 py-2.5 bg-flour/50 border border-[#D9D3C0] rounded-xl text-sm text-oven-black placeholder:text-oven-black/50 focus:outline-none focus:ring-2 focus:ring-verdigris focus:border-transparent transition-all"
           />
         </div>
 
@@ -70,7 +70,7 @@ export function BusinessFiltersBar({
               })
             }
             aria-label="Filter by account status"
-            className="w-full px-3 py-2.5 bg-[#F6F3EA]/50 border border-[#D9D3C0] rounded-xl text-sm text-[#10201F] focus:outline-none focus:ring-2 focus:ring-[#0B5C63] focus:border-transparent transition-all"
+            className="w-full px-3 py-2.5 bg-flour/50 border border-[#D9D3C0] rounded-xl text-sm text-oven-black focus:outline-none focus:ring-2 focus:ring-verdigris focus:border-transparent transition-all"
           >
             <option value="all">All Statuses</option>
             <option value="active">Active</option>
@@ -90,7 +90,7 @@ export function BusinessFiltersBar({
               })
             }
             aria-label="Filter by subscription plan"
-            className="w-full px-3 py-2.5 bg-[#F6F3EA]/50 border border-[#D9D3C0] rounded-xl text-sm text-[#10201F] focus:outline-none focus:ring-2 focus:ring-[#0B5C63] focus:border-transparent transition-all"
+            className="w-full px-3 py-2.5 bg-flour/50 border border-[#D9D3C0] rounded-xl text-sm text-oven-black focus:outline-none focus:ring-2 focus:ring-verdigris focus:border-transparent transition-all"
           >
             <option value="all">All Plans</option>
             <option value="Starter">Starter</option>
@@ -110,7 +110,7 @@ export function BusinessFiltersBar({
               })
             }
             aria-label="Filter by registration date range"
-            className="w-full px-3 py-2.5 bg-[#F6F3EA]/50 border border-[#D9D3C0] rounded-xl text-sm text-[#10201F] focus:outline-none focus:ring-2 focus:ring-[#0B5C63] focus:border-transparent transition-all"
+            className="w-full px-3 py-2.5 bg-flour/50 border border-[#D9D3C0] rounded-xl text-sm text-oven-black focus:outline-none focus:ring-2 focus:ring-verdigris focus:border-transparent transition-all"
           >
             <option value="all">All Time</option>
             <option value="30d">Last 30 Days</option>
@@ -126,11 +126,10 @@ export function BusinessFiltersBar({
             onClick={onClear}
             disabled={!isFiltered}
             aria-label="Clear Filters"
-            className={`inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition-colors w-full justify-center ${
-              isFiltered
-                ? 'text-[#A9501A] bg-[#A9501A]/10 hover:bg-[#A9501A]/20 cursor-pointer'
-                : 'text-[#10201F]/40 bg-[#F6F3EA] cursor-not-allowed opacity-60'
-            }`}
+            className={`inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition-colors w-full justify-center ${isFiltered
+              ? 'text-[#A9501A] bg-[#A9501A]/10 hover:bg-[#A9501A]/20 cursor-pointer'
+              : 'text-oven-black/40 bg-flour cursor-not-allowed opacity-60'
+              }`}
             title="Reset all filters"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -141,17 +140,16 @@ export function BusinessFiltersBar({
       </div>
 
       {/* Results Counter Summary & Mobile Clear Action */}
-      <div className="flex items-center justify-between text-xs text-[#10201F]/60 pt-1 border-t border-[#D9D3C0]/40">
+      <div className="flex items-center justify-between text-xs text-oven-black/60 pt-1 border-t border-[#D9D3C0]/40">
         <span>Showing {totalResults} matching business{totalResults === 1 ? '' : 'es'}</span>
         <button
           type="button"
           onClick={onClear}
           disabled={!isFiltered}
-          className={`text-xs font-semibold transition-colors ${
-            isFiltered
-              ? 'text-[#A9501A] hover:underline cursor-pointer'
-              : 'text-[#10201F]/30 cursor-not-allowed'
-          }`}
+          className={`text-xs font-semibold transition-colors ${isFiltered
+            ? 'text-[#A9501A] hover:underline cursor-pointer'
+            : 'text-oven-black/30 cursor-not-allowed'
+            }`}
         >
           Clear Filters
         </button>

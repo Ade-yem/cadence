@@ -1,6 +1,8 @@
 import {
+  BadRequestException,
   Controller,
   Get,
+  Headers,
   Post,
   Body,
   Query,
@@ -8,6 +10,7 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
+import { ERROR_CODES } from '@repo/shared';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { SessionGuard } from '../auth/guards/session.guard.js';
 import { TenantScopeGuard } from '../auth/guards/tenant-scope.guard.js';
@@ -77,8 +80,19 @@ export class SubscriptionsController {
   async createCheckout(
     @CurrentActor() actor: ActorContext,
     @Body() body: CreateCheckoutDto,
+    @Headers('idempotency-key') idempotencyKey?: string,
   ): Promise<CheckoutSessionDto> {
-    return this.subscriptionsService.initiateCheckout(actor, body);
+    if (!idempotencyKey) {
+      throw new BadRequestException({
+        code: ERROR_CODES.VALIDATION_FAILED,
+        message: 'Idempotency-Key header is required',
+      });
+    }
+    return this.subscriptionsService.initiateCheckout(
+      actor,
+      body,
+      idempotencyKey,
+    );
   }
 
   /**

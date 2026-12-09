@@ -84,15 +84,23 @@ describe('SubscriptionsController (Unit)', () => {
   });
 
   it('POST /subscriptions/checkout delegates to service', async () => {
-    const res = await controller.createCheckout(mockActor, {
-      planId: 'plan-1',
-      interval: 'MONTHLY',
-    });
+    const res = await controller.createCheckout(
+      mockActor,
+      {
+        planId: 'plan-1',
+        interval: 'MONTHLY',
+      },
+      'idemp-key-1',
+    );
     expect(res.paymentLink).toBe('https://checkout.flutterwave.com/pay/mock');
-    expect(mockService.initiateCheckout).toHaveBeenCalledWith(mockActor, {
-      planId: 'plan-1',
-      interval: 'MONTHLY',
-    });
+    expect(mockService.initiateCheckout).toHaveBeenCalledWith(
+      mockActor,
+      {
+        planId: 'plan-1',
+        interval: 'MONTHLY',
+      },
+      'idemp-key-1',
+    );
   });
 
   it('GET /subscriptions/verify verifies payment', async () => {

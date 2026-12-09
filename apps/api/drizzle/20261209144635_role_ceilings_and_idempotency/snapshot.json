@@ -1,0 +1,270 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "9c8605ae-7249-4fcb-9e96-67e7256f4ded",
+  "prevIds": [
+    "703cc80d-5091-4a5b-946b-fdb9f68412c2"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "idempotency_records"
+      ],
+      "writes": [
+        "s|uq|public.idempotency_records.idempotency_tenant_key_unique",
+        "n|uq|public.idempotency_records.idempotency_tenant_key_unique",
+        "e|uq|public.idempotency_records.idempotency_tenant_key_unique",
+        "n|con|public.idempotency_records.idempotency_tenant_key_unique",
+        "n|rel|public.idempotency_tenant_key_unique"
+      ],
+      "reads": [
+        "n|tbl|public.idempotency_records",
+        "n|sch|public",
+        "e|col|public.idempotency_records.tenant_id",
+        "e|col|public.idempotency_records.idempotency_key"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|public.idempotency_records.idempotency_key.tenant_id"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "tenant_roles",
+        "base_role_key"
+      ],
+      "writes": [
+        "s|col|public.tenant_roles.base_role_key",
+        "n|col|public.tenant_roles.base_role_key",
+        "e|col|public.tenant_roles.base_role_key"
+      ],
+      "reads": [
+        "n|tbl|public.tenant_roles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "tenant_roles",
+        "permissions_customized"
+      ],
+      "writes": [
+        "s|col|public.tenant_roles.permissions_customized",
+        "n|col|public.tenant_roles.permissions_customized",
+        "e|col|public.tenant_roles.permissions_customized"
+      ],
+      "reads": [
+        "n|tbl|public.tenant_roles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "idempotency_records",
+        "actor_auth_user_id"
+      ],
+      "writes": [
+        "s|col|public.idempotency_records.actor_auth_user_id",
+        "n|col|public.idempotency_records.actor_auth_user_id",
+        "e|col|public.idempotency_records.actor_auth_user_id"
+      ],
+      "reads": [
+        "n|tbl|public.idempotency_records",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "idempotency_records",
+        "generation"
+      ],
+      "writes": [
+        "s|col|public.idempotency_records.generation",
+        "n|col|public.idempotency_records.generation",
+        "e|col|public.idempotency_records.generation"
+      ],
+      "reads": [
+        "n|tbl|public.idempotency_records",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "tenant_roles",
+        "code"
+      ],
+      "writes": [
+        "s|colprop|public.tenant_roles.code.type",
+        "s|colprop|public.tenant_roles.code.default"
+      ],
+      "reads": [
+        "n|tbl|public.tenant_roles",
+        "n|sch|public",
+        "n|col|public.tenant_roles.code"
+      ],
+      "sqlHash": "06421686086b6839"
+    },
+    {
+      "statementType": "add_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "idempotency_records"
+      ],
+      "writes": [
+        "s|uq|public.idempotency_records.idempotency_tenant_actor_key_unique",
+        "n|uq|public.idempotency_records.idempotency_tenant_actor_key_unique",
+        "e|uq|public.idempotency_records.idempotency_tenant_actor_key_unique",
+        "n|con|public.idempotency_records.idempotency_tenant_actor_key_unique",
+        "n|rel|public.idempotency_tenant_actor_key_unique"
+      ],
+      "reads": [
+        "n|tbl|public.idempotency_records",
+        "n|sch|public",
+        "n|col|public.idempotency_records.tenant_id",
+        "n|col|public.idempotency_records.actor_auth_user_id",
+        "n|col|public.idempotency_records.idempotency_key"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "tenant_roles"
+      ],
+      "writes": [
+        "s|ck|public.tenant_roles.tenant_roles_base_role_key_check",
+        "n|ck|public.tenant_roles.tenant_roles_base_role_key_check",
+        "e|ck|public.tenant_roles.tenant_roles_base_role_key_check",
+        "n|con|public.tenant_roles.tenant_roles_base_role_key_check"
+      ],
+      "reads": [
+        "n|tbl|public.tenant_roles",
+        "n|sch|public",
+        "n|col|public.tenant_roles.base_role_key"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tenant_roles",
+        "name": "base_role_key",
+        "type": "varchar(50)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tenant_roles",
+        "name": "permissions_customized",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "idempotency_records",
+        "name": "actor_auth_user_id",
+        "type": "varchar(255)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "idempotency_records",
+        "name": "generation",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "idempotency_records",
+        "name": "idempotency_tenant_actor_key_unique",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "actor_auth_user_id",
+          "idempotency_key"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tenant_roles",
+        "name": "tenant_roles_base_role_key_check",
+        "value": "\"base_role_key\" IN ('OWNER', 'MANAGER', 'RECEPTIONIST', 'PRODUCTION_SUPERVISOR', 'DISPATCH_OFFICER')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "uniques\u0000[\"public\",\"idempotency_records\",\"idempotency_tenant_key_unique\"]"
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"tenant_roles\",\"code\"]",
+      "set": {
+        "type": "varchar(100)"
+      }
+    }
+  ]
+}

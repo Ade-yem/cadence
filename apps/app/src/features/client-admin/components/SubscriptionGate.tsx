@@ -21,25 +21,25 @@ export function SubscriptionGate({
   return (
     <div className="p-6 md:p-12 max-w-3xl mx-auto my-8">
       <div className="bg-white rounded-3xl border border-[#D9D3C0] p-8 md:p-10 shadow-xs text-center space-y-6 font-sans">
-        <div className="w-16 h-16 rounded-3xl bg-[#0B5C63]/10 text-[#0B5C63] flex items-center justify-center mx-auto shadow-2xs">
+        <div className="w-16 h-16 rounded-3xl bg-verdigris/10 text-verdigris flex items-center justify-center mx-auto shadow-2xs">
           <Sparkles size={32} />
         </div>
 
         <div className="space-y-2 max-w-xl mx-auto">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-2xs font-extrabold uppercase tracking-wider bg-[#0B5C63]/10 text-[#0B5C63] border border-[#0B5C63]/20">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-2xs font-extrabold tracking-wider bg-verdigris/10 text-verdigris border border-verdigris/20">
             Subscription Upgrade Required
           </span>
-          <h2 className="text-2xl font-black text-[#10201F] tracking-tight">
+          <h2 className="text-2xl font-black text-oven-black tracking-tight">
             Unlock {featureName}
           </h2>
-          <p className="text-sm text-[#10201F]/70 leading-relaxed">
+          <p className="text-sm text-oven-black/70 leading-relaxed">
             {description}
           </p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-[#F6F3EA] border border-[#D9D3C0]/60 max-w-md mx-auto text-xs text-[#10201F]/80 flex items-center justify-between">
+        <div className="p-4 rounded-2xl bg-flour border border-[#D9D3C0]/60 max-w-md mx-auto text-xs text-oven-black/80 flex items-center justify-between">
           <span>Required Plan Tier:</span>
-          <span className="font-bold text-[#0B5C63]">{requiredTier}</span>
+          <span className="font-bold text-verdigris">{requiredTier}</span>
         </div>
 
         <div className="pt-2 flex flex-wrap items-center justify-center gap-3">

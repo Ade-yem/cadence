@@ -64,6 +64,7 @@ export interface UpdateStaffAccessInput {
 export interface CreateRoleInput {
   code: string;
   name: string;
+  baseRoleKey: string;
   description?: string;
   permissions: string[];
   departmentIds?: string[];

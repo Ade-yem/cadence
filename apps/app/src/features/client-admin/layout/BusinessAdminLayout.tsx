@@ -10,7 +10,7 @@ import { BusinessAdminTopbar } from './BusinessAdminTopbar';
 import { getClientAdminNavGroups } from './nav-config';
 import { useTenant } from '../context/TenantContext';
 import { CLIENT_PERMISSIONS, hasClientPermission } from '../permissions';
-import { getBusinessDisplayName, getGreeting } from '../business-identity';
+import { applyDocumentTitle, getBusinessDisplayName, getGreeting } from '../business-identity';
 import { useWelcomeSplash } from '../overview/useWelcomeSplash';
 import { WelcomeSplash } from '../overview/components/WelcomeSplash';
 import { DASHBOARD_HEADING_ID } from '../overview/components/DashboardHeader';
@@ -35,6 +35,9 @@ export function BusinessAdminLayout({ children }: BusinessAdminLayoutProps): Rea
   const splashActive = splash.phase === 'visible' || splash.phase === 'leaving';
   const previousPhase = useRef(splash.phase);
   const [splashOpenedAt] = useState(() => new Date());
+  const businessName = getBusinessDisplayName(business);
+
+  useEffect(() => applyDocumentTitle(document, `${businessName} Dashboard`), [businessName]);
 
   // Hand focus to the dashboard heading once the splash has been dismissed.
   useEffect(() => {
@@ -79,7 +82,7 @@ export function BusinessAdminLayout({ children }: BusinessAdminLayoutProps): Rea
   return (
     <>
       <div
-        className="flex h-screen bg-[#F6F3EA] text-[#10201F] overflow-hidden font-sans"
+        className="flex h-screen bg-flour text-oven-black overflow-hidden font-sans"
         inert={splashActive || undefined}
         aria-hidden={splashActive || undefined}
       >

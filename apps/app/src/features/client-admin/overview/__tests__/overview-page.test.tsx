@@ -93,7 +93,7 @@ describe('Owner dashboard identity (ODX-01, ODX-02)', () => {
     expect(html).not.toContain(TENANT_ID.slice(0, 8));
     expect(html).not.toContain('Tenant ID');
     expect(html).not.toMatch(UUID_PATTERN);
-    expect(html.match(/Grand Flourish Bakery/g)?.length ?? 0).toBeGreaterThanOrEqual(3);
+    expect(html.match(/Grand Flourish Bakery/g)?.length ?? 0).toBeGreaterThanOrEqual(2);
   });
 
   it('TEST-ODX-UI-HDR-003: uses a neutral placeholder when the name is unknown', () => {

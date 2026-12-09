@@ -56,7 +56,7 @@ export function AdminLayout({ actor, children }: AdminLayoutProps): React.ReactE
   };
 
   return (
-    <div className="flex h-screen bg-[#F6F3EA] text-[#10201F] overflow-hidden font-sans">
+    <div className="flex h-screen bg-flour text-oven-black overflow-hidden font-sans">
       {/* Sidebar (Desktop pinned & Mobile drawer) */}
       <AdminSidebar
         actor={actor}

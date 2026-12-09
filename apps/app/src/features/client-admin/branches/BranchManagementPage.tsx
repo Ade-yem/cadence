@@ -118,7 +118,7 @@ export function BranchManagementPage(): React.ReactElement {
       {feedback && (
         <div
           role="status"
-          className="px-4 py-3 rounded-2xl bg-[#EBF3E8] border border-[#CBE2C4] text-[#3F7A2A] text-xs font-semibold"
+          className="px-4 py-3 rounded-2xl bg-[#EBF3E8] border border-[#CBE2C4] text-status-balanced text-xs font-semibold"
         >
           {feedback}
         </div>
@@ -172,12 +172,12 @@ export function BranchManagementPage(): React.ReactElement {
             action={
               hasFilters
                 ? {
-                    label: 'Clear Filters',
-                    onClick: () => {
-                      setSearch('');
-                      setStatusFilter('all');
-                    },
-                  }
+                  label: 'Clear Filters',
+                  onClick: () => {
+                    setSearch('');
+                    setStatusFilter('all');
+                  },
+                }
                 : canManage
                   ? { label: 'Add Branch', onClick: () => setIsModalOpen(true) }
                   : undefined
@@ -188,7 +188,7 @@ export function BranchManagementPage(): React.ReactElement {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-[#E5E0D0] bg-[#F6F3EA]/50 text-xs font-bold uppercase tracking-wider text-[#10201F]/60">
+                  <tr className="border-b border-[#E5E0D0] bg-flour/50 text-xs font-bold tracking-wider text-oven-black/60">
                     <th className="py-3.5 px-5">Branch</th>
                     <th className="py-3.5 px-5">Code</th>
                     <th className="py-3.5 px-5">Status</th>
@@ -197,13 +197,13 @@ export function BranchManagementPage(): React.ReactElement {
                 </thead>
                 <tbody className="divide-y divide-[#E5E0D0] text-sm">
                   {paginatedBranches.map((branch) => (
-                    <tr key={branch.id} className="hover:bg-[#F6F3EA]/40 transition-colors">
-                      <td className="py-4 px-5 font-semibold text-[#10201F]">{branch.name}</td>
-                      <td className="py-4 px-5 font-mono text-xs text-[#0B5C63]">{branch.code}</td>
+                    <tr key={branch.id} className="hover:bg-flour/40 transition-colors">
+                      <td className="py-4 px-5 font-semibold text-oven-black">{branch.name}</td>
+                      <td className="py-4 px-5 font-mono text-xs text-verdigris">{branch.code}</td>
                       <td className="py-4 px-5">
                         <StatusBadge status={branch.status} />
                       </td>
-                      <td className="py-4 px-5 text-xs text-[#10201F]/60">
+                      <td className="py-4 px-5 text-xs text-oven-black/60">
                         {branch.createdAt ? branch.createdAt.slice(0, 10) : '—'}
                       </td>
                     </tr>

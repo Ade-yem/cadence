@@ -4,6 +4,7 @@ import {
   varchar,
   text,
   numeric,
+  integer,
   timestamp,
   unique,
   index,
@@ -113,6 +114,7 @@ export const idempotencyRecords = pgTable(
     tenantId: uuid('tenant_id')
       .notNull()
       .references(() => tenants.id, { onDelete: 'cascade' }),
+    actorAuthUserId: varchar('actor_auth_user_id', { length: 255 }).notNull(),
     idempotencyKey: varchar('idempotency_key', { length: 255 }).notNull(),
     operation: varchar('operation', { length: 100 }).notNull(),
     requestFingerprint: varchar('request_fingerprint', {
@@ -121,14 +123,16 @@ export const idempotencyRecords = pgTable(
     status: varchar('status', { length: 50 }).default('STARTED').notNull(),
     responseBody: jsonb('response_body'),
     responseStatus: varchar('response_status', { length: 10 }),
+    generation: integer('generation').default(1).notNull(),
     expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
     createdAt: timestamp('created_at', { withTimezone: true })
       .defaultNow()
       .notNull(),
   },
   (table) => [
-    unique('idempotency_tenant_key_unique').on(
+    unique('idempotency_tenant_actor_key_unique').on(
       table.tenantId,
+      table.actorAuthUserId,
       table.idempotencyKey,
     ),
     index('idempotency_tenant_idx').on(table.tenantId),

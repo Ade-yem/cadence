@@ -106,14 +106,14 @@ export function SubscriptionsDirectoryPage({
       prev.map((s) =>
         s.id === sub.id
           ? {
-              ...s,
-              planId: plan.id,
-              planName: plan.name,
-              price: plan.price,
-              billingPeriod: plan.billingPeriod,
-              includedModules: plan.includedModules,
-              usageLimits: plan.usageLimits,
-            }
+            ...s,
+            planId: plan.id,
+            planName: plan.name,
+            price: plan.price,
+            billingPeriod: plan.billingPeriod,
+            includedModules: plan.includedModules,
+            usageLimits: plan.usageLimits,
+          }
           : s
       )
     );
@@ -143,10 +143,10 @@ export function SubscriptionsDirectoryPage({
     <div className="space-y-6 font-sans">
       {/* Header */}
       <div>
-        <h1 className="text-xl sm:text-2xl font-extrabold text-[#10201F] tracking-tight">
+        <h1 className="text-xl sm:text-2xl font-extrabold text-oven-black tracking-tight">
           Subscriptions
         </h1>
-        <p className="text-xs sm:text-sm text-[#10201F]/70 mt-1">
+        <p className="text-xs sm:text-sm text-oven-black/70 mt-1">
           Monitor subscription health, independent payment settlements, and customer renewal cycles.
         </p>
       </div>

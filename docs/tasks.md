@@ -34,7 +34,7 @@ This document tracks the phased implementation of TallyBakery across all modules
 - [x] Authentication & authorization guards: `SessionGuard`, `TenantScopeGuard`, `PermissionGuard`, `@CurrentActor()` decorator.
 - [x] Automated baseline template seeder (`TenantTemplateSeederService`) provisioning starter departments and roles on onboarding.
 - [x] Identity & scope discovery endpoint (`GET /me`).
-- [ ] Automated E2E tests: Auth, session discovery & tenant boundary verification (Registration, login, `/me` recovery, cross-tenant header spoofing rejection).
+- [x] Automated E2E tests: Auth, session discovery & tenant boundary verification (Registration, login, `/me` recovery, cross-tenant header spoofing rejection) — covered in `apps/api/test/auth-e2e.spec.ts`, `apps/api/test/access-control.spec.ts`, and `apps/api/test/module1-e2e.spec.ts`.
 
 ### Module 2: Master Data & Staff Operations
 
@@ -43,14 +43,16 @@ This document tracks the phased implementation of TallyBakery across all modules
 - [x] Customer management schema and API (`customers`): contact info, currency, and credit ceiling controls.
 - [x] Staff management API: staff invitations, role assignments, branch/department access updates, and ceiling validation.
 - [x] Access control API: `GET /permissions`, `GET /roles`, `POST /roles`, `PATCH /roles/:roleId`, `DELETE /roles/:roleId`.
-- [ ] Automated E2E tests: Master data & staff administration operations (item CRUD, credit ceiling limits, staff invite & role-department scope validation).
-- [ ] Automated E2E tests: Dynamic department & role management flows (custom categories, soft deactivation, custom roles, and owner protection).
+- [ ] Automated E2E tests: Master data & staff administration operations (item CRUD, credit ceiling limits, staff invite & role-department scope validation) — *staff invite & role-department scope covered in `apps/api/test/module1-e2e.spec.ts`; catalog item CRUD & customer credit ceiling limits pending*.
+- [ ] Automated E2E tests: Dynamic department & role management flows (custom categories, soft deactivation, custom roles, and owner protection) — *custom departments, soft deactivation & last-owner protection covered in `apps/api/test/module1-e2e.spec.ts`; custom role CRUD (`POST/PATCH/DELETE /roles`) pending*.
 
 ### Module 13: Audit, Security, Reliability & Administration (Foundation Layer)
 
-- [x] Tamper-evident audit ledger (`audit_events`) capturing actor, action, subject ID, request ID, and metadata.
-- [x] Centralized `AuditService` wired into sensitive tenant, catalog, supplier, and role operations.
-- [x] Idempotency table schema (`idempotency_records`) with request fingerprinting and status caching.
+- [x] Tamper-evident audit ledger (`audit_events`) capturing actor, action, subject ID, request ID, and metadata (`ON DELETE RESTRICT`, `REVOKE UPDATE/DELETE/TRUNCATE`, row & statement immutability triggers).
+- [x] Centralized `AuditService` wired into sensitive tenant, catalog, supplier, and role operations, with `requiresNew` denial logging (`logDeniedAttempt`).
+- [x] Actor-scoped idempotency (`idempotency_records`, Mode A `runInIdempotentTx` & Mode B `POST /subscriptions/checkout` with 60s lease, generation-scoped `tx_ref`, and reclaim guard).
+- [x] Custom role `base_role_key` ceilings, escalation guards across role & staff endpoints, `/me` & `TenantScopeGuard` `PermissionResolutionService` parity, and PostgreSQL RLS under `cadence_app` (`withTenantTransaction` + `SECURITY DEFINER` functions).
+- [x] Security E2E & integration test suites (`phase1-role-backfill.spec.ts`, `idempotency-concurrency.spec.ts`, `tenant-db-rls.spec.ts`, `security-hardening.e2e-spec.ts`) passing under `cadence_app`.
 - [x] Liveness and readiness health endpoints (`GET /health`, `GET /health/live`, `GET /health/ready`).
 - [x] Global environment validation (`validateEnvironment`).
 

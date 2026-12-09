@@ -32,14 +32,14 @@ export function SearchFilterBar({
     <div className="bg-white border border-[#D9D3C0] rounded-2xl p-3 sm:p-4 shadow-xs font-sans flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
       {/* Search Input */}
       <div className="relative flex-1">
-        <Search className="w-4 h-4 text-[#10201F]/50 absolute left-3.5 top-1/2 -translate-y-1/2" />
+        <Search className="w-4 h-4 text-oven-black/50 absolute left-3.5 top-1/2 -translate-y-1/2" />
         <input
           type="text"
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder={searchPlaceholder}
           aria-label="Search records"
-          className="w-full pl-10 pr-4 py-2.5 bg-[#F6F3EA]/50 border border-[#D9D3C0] rounded-xl text-sm text-[#10201F] placeholder:text-[#10201F]/50 focus:outline-none focus:ring-2 focus:ring-[#0B5C63] focus:border-transparent transition-all"
+          className="w-full pl-10 pr-4 py-2.5 bg-flour/50 border border-[#D9D3C0] rounded-xl text-sm text-oven-black placeholder:text-oven-black/50 focus:outline-none focus:ring-2 focus:ring-verdigris focus:border-transparent transition-all"
         />
       </div>
 
@@ -49,7 +49,7 @@ export function SearchFilterBar({
             value={statusFilter}
             onChange={(e) => onStatusFilterChange(e.target.value)}
             aria-label="Filter by status"
-            className="px-3.5 py-2.5 bg-[#F6F3EA]/50 border border-[#D9D3C0] rounded-xl text-sm text-[#10201F] focus:outline-none focus:ring-2 focus:ring-[#0B5C63] focus:border-transparent transition-all cursor-pointer font-medium"
+            className="px-3.5 py-2.5 bg-flour/50 border border-[#D9D3C0] rounded-xl text-sm text-oven-black focus:outline-none focus:ring-2 focus:ring-verdigris focus:border-transparent transition-all cursor-pointer font-medium"
           >
             {statusOptions.map((opt) => (
               <option key={opt.value} value={opt.value}>

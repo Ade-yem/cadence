@@ -291,7 +291,7 @@ describe('Shared Authenticated Application Layout System', () => {
         </MemoryRouter>
       );
       expect(html).toContain('fixed inset-0');
-      expect(html).toContain('bg-[#10201F]/40');
+      expect(html).toContain('bg-oven-black/40');
     });
   });
 

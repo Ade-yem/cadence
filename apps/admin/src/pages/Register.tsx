@@ -37,7 +37,7 @@ export function Register(): React.ReactElement {
               </h1>
               <div className="w-10 h-1 bg-copper mt-1.5 rounded-full" />
             </div>
-            <span className="text-[11px] font-semibold text-copper uppercase tracking-wider bg-[#A9501A]/10 px-2.5 py-1 rounded-full">
+            <span className="text-[11px] font-semibold text-copper tracking-wider bg-[#A9501A]/10 px-2.5 py-1 rounded-full">
               {selectedPlan} Plan
             </span>
           </div>

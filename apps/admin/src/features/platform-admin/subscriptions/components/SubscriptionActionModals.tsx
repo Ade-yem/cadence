@@ -42,14 +42,14 @@ export function SubscriptionActionModals({
   if (!subscription || !modalType) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#10201F]/50 backdrop-blur-xs font-sans">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-oven-black/50 backdrop-blur-xs font-sans">
       <div className="w-full max-w-md bg-white rounded-2xl border border-[#D9D3C0] shadow-2xl p-6 space-y-4 animate-in fade-in zoom-in-95">
         <div className="flex items-center justify-between border-b border-[#D9D3C0] pb-3">
           <div className="flex items-center gap-2">
-            {modalType === 'change_plan' && <RefreshCw className="w-5 h-5 text-[#0B5C63]" />}
+            {modalType === 'change_plan' && <RefreshCw className="w-5 h-5 text-verdigris" />}
             {modalType === 'extend' && <CalendarPlus className="w-5 h-5 text-[#2C571D]" />}
             {modalType === 'cancel' && <AlertTriangle className="w-5 h-5 text-[#A9501A]" />}
-            <h3 className="text-base font-bold text-[#10201F]">
+            <h3 className="text-base font-bold text-oven-black">
               {modalType === 'change_plan' && 'Change Subscription Plan'}
               {modalType === 'extend' && 'Extend Subscription Period'}
               {modalType === 'cancel' && 'Cancel Subscription'}
@@ -59,24 +59,24 @@ export function SubscriptionActionModals({
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="p-1 rounded-md text-[#10201F]/50 hover:text-[#10201F]"
+            className="p-1 rounded-md text-oven-black/50 hover:text-oven-black"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <p className="text-xs text-[#10201F]/70">
-          Target Business: <strong className="text-[#10201F]">{subscription.businessName}</strong> ({subscription.id})
+        <p className="text-xs text-oven-black/70">
+          Target Business: <strong className="text-oven-black">{subscription.businessName}</strong> ({subscription.id})
         </p>
 
         {/* Change Plan Form */}
         {modalType === 'change_plan' && (
           <div className="space-y-3">
-            <label className="block text-xs font-bold text-[#10201F]/80">Select New Plan</label>
+            <label className="block text-xs font-bold text-oven-black/80">Select New Plan</label>
             <select
               value={selectedPlanId}
               onChange={(e) => setSelectedPlanId(e.target.value)}
-              className="w-full px-3 py-2 text-sm rounded-lg border border-[#D9D3C0] bg-[#FDFCF7] text-[#10201F]"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-[#D9D3C0] bg-[#FDFCF7] text-oven-black"
             >
               {MOCK_SUBSCRIPTION_PLANS.filter((p) => p.status === 'active').map((p) => (
                 <option key={p.id} value={p.id}>
@@ -84,7 +84,7 @@ export function SubscriptionActionModals({
                 </option>
               ))}
             </select>
-            <p className="text-[11px] text-[#10201F]/60">
+            <p className="text-[11px] text-oven-black/60">
               New plan terms, included modules, and limits take effect immediately upon confirmation.
             </p>
           </div>
@@ -93,11 +93,11 @@ export function SubscriptionActionModals({
         {/* Extend Subscription Form */}
         {modalType === 'extend' && (
           <div className="space-y-3">
-            <label className="block text-xs font-bold text-[#10201F]/80">Extension Duration</label>
+            <label className="block text-xs font-bold text-oven-black/80">Extension Duration</label>
             <select
               value={extendDays}
               onChange={(e) => setExtendDays(Number(e.target.value))}
-              className="w-full px-3 py-2 text-sm rounded-lg border border-[#D9D3C0] bg-[#FDFCF7] text-[#10201F]"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-[#D9D3C0] bg-[#FDFCF7] text-oven-black"
             >
               <option value={14}>14 Days (Grace Period)</option>
               <option value={30}>30 Days (1 Month)</option>
@@ -105,7 +105,7 @@ export function SubscriptionActionModals({
               <option value={90}>90 Days (Quarterly)</option>
               <option value={365}>365 Days (1 Year)</option>
             </select>
-            <p className="text-[11px] text-[#10201F]/60">
+            <p className="text-[11px] text-oven-black/60">
               The expiry date will be incremented by {extendDays} days without mutating past records.
             </p>
           </div>
@@ -114,13 +114,13 @@ export function SubscriptionActionModals({
         {/* Cancel Subscription Form */}
         {modalType === 'cancel' && (
           <div className="space-y-3">
-            <label className="block text-xs font-bold text-[#10201F]/80">Cancellation Reason</label>
+            <label className="block text-xs font-bold text-oven-black/80">Cancellation Reason</label>
             <textarea
               rows={3}
               value={cancelReason}
               onChange={(e) => setCancelReason(e.target.value)}
               placeholder="Provide reason for cancelling this subscription..."
-              className="w-full px-3 py-2 text-sm rounded-lg border border-[#D9D3C0] bg-[#FDFCF7] text-[#10201F]"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-[#D9D3C0] bg-[#FDFCF7] text-oven-black"
             />
             <p className="text-[11px] text-[#A9501A]">
               Warning: Cancelling revokes write privileges for the client business upon cycle expiration.
@@ -133,7 +133,7 @@ export function SubscriptionActionModals({
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 py-2 px-4 rounded-lg border border-[#D9D3C0] text-xs font-semibold text-[#10201F]/80 hover:bg-[#F6F3EA]"
+            className="flex-1 py-2 px-4 rounded-lg border border-[#D9D3C0] text-xs font-semibold text-oven-black/80 hover:bg-flour"
           >
             Close
           </button>
@@ -144,11 +144,10 @@ export function SubscriptionActionModals({
               if (modalType === 'extend') onConfirmExtend(subscription, extendDays);
               if (modalType === 'cancel') onConfirmCancel(subscription, cancelReason);
             }}
-            className={`flex-1 py-2 px-4 rounded-lg text-xs font-bold text-white shadow-xs ${
-              modalType === 'cancel'
-                ? 'bg-[#A9501A] hover:bg-[#A9501A]/90'
-                : 'bg-[#0B5C63] hover:bg-[#0B5C63]/90'
-            }`}
+            className={`flex-1 py-2 px-4 rounded-lg text-xs font-bold text-white shadow-xs ${modalType === 'cancel'
+              ? 'bg-[#A9501A] hover:bg-[#A9501A]/90'
+              : 'bg-verdigris hover:bg-verdigris/90'
+              }`}
           >
             Confirm
           </button>

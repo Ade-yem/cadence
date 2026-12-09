@@ -1,9 +1,11 @@
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { DrizzleModule } from '@nestjs/drizzle';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import type { EnvironmentVariables } from '../config/environment.js';
+import { TenantDbService } from './tenant-db.service.js';
 
+@Global()
 @Module({
   imports: [
     DrizzleModule.forRootAsync({
@@ -20,6 +22,7 @@ import type { EnvironmentVariables } from '../config/environment.js';
       }),
     }),
   ],
-  exports: [DrizzleModule],
+  providers: [TenantDbService],
+  exports: [DrizzleModule, TenantDbService],
 })
 export class DatabaseModule {}

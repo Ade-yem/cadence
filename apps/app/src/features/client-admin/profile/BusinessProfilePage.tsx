@@ -34,32 +34,32 @@ export function BusinessProfilePage(): React.ReactElement {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-white rounded-2xl border border-rule shadow-2xs p-6 space-y-4">
           <div className="flex items-center gap-3 pb-3 border-b border-[#E5E0D0]">
-            <div className="p-2.5 rounded-xl bg-[#0B5C63]/10 text-[#0B5C63]">
+            <div className="p-2.5 rounded-xl bg-verdigris/10 text-verdigris">
               <Building2 className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-[#10201F]">Tenant Session Context</h2>
-              <p className="text-xs text-[#10201F]/60">Resolved from authenticated session</p>
+              <h2 className="text-base font-bold text-oven-black">Tenant Session Context</h2>
+              <p className="text-xs text-oven-black/60">Resolved from authenticated session</p>
             </div>
           </div>
 
           <dl className="space-y-3 text-sm">
             <div className="flex items-center justify-between">
-              <dt className="text-xs font-semibold text-[#10201F]/60">Tenant ID</dt>
-              <dd className="font-mono text-xs text-[#10201F]">{business.id}</dd>
+              <dt className="text-xs font-semibold text-oven-black/60">Tenant ID</dt>
+              <dd className="font-mono text-xs text-oven-black">{business.id}</dd>
             </div>
             <div className="flex items-center justify-between">
-              <dt className="text-xs font-semibold text-[#10201F]/60">Signed-in User</dt>
-              <dd className="text-xs font-semibold text-[#10201F]">{actor?.fullName || '—'}</dd>
+              <dt className="text-xs font-semibold text-oven-black/60">Signed-in User</dt>
+              <dd className="text-xs font-semibold text-oven-black">{actor?.fullName || '—'}</dd>
             </div>
             <div className="flex items-center justify-between">
-              <dt className="text-xs font-semibold text-[#10201F]/60">Role</dt>
-              <dd className="text-xs font-semibold text-[#0B5C63]">{actor?.designation || '—'}</dd>
+              <dt className="text-xs font-semibold text-oven-black/60">Role</dt>
+              <dd className="text-xs font-semibold text-verdigris">{actor?.designation || '—'}</dd>
             </div>
           </dl>
 
-          <div className="p-3.5 rounded-xl bg-[#F6F3EA] border border-[#D9D3C0]/60 text-xs text-[#10201F]/70 flex items-start gap-2.5">
-            <Info className="w-4 h-4 text-[#0B5C63] shrink-0 mt-0.5" />
+          <div className="p-3.5 rounded-xl bg-flour border border-[#D9D3C0]/60 text-xs text-oven-black/70 flex items-start gap-2.5">
+            <Info className="w-4 h-4 text-verdigris shrink-0 mt-0.5" />
             <span>
               Business profile metadata editing (legal name, contact email, phone, address, and logo)
               is awaiting a backend `GET/PATCH /api/v1/tenants/current` endpoint.
@@ -73,8 +73,8 @@ export function BusinessProfilePage(): React.ReactElement {
               <CreditCard className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-[#10201F]">Subscription Plan</h2>
-              <p className="text-xs text-[#10201F]/60">Current tenant plan and capacity limits</p>
+              <h2 className="text-base font-bold text-oven-black">Subscription Plan</h2>
+              <p className="text-xs text-oven-black/60">Current tenant plan and capacity limits</p>
             </div>
           </div>
 
@@ -88,26 +88,26 @@ export function BusinessProfilePage(): React.ReactElement {
               onRetry={refreshSubscription}
             />
           ) : !subscription ? (
-            <p className="text-xs text-[#10201F]/70">
+            <p className="text-xs text-oven-black/70">
               No active subscription record returned for this tenant.
             </p>
           ) : (
             <dl className="space-y-3 text-sm">
               <div className="flex items-center justify-between">
-                <dt className="text-xs font-semibold text-[#10201F]/60">Plan</dt>
-                <dd className="text-xs font-bold text-[#10201F]">{subscription.planName}</dd>
+                <dt className="text-xs font-semibold text-oven-black/60">Plan</dt>
+                <dd className="text-xs font-bold text-oven-black">{subscription.planName}</dd>
               </div>
               <div className="flex items-center justify-between">
-                <dt className="text-xs font-semibold text-[#10201F]/60">Tier</dt>
-                <dd className="text-xs font-bold text-[#0B5C63]">{subscription.tier}</dd>
+                <dt className="text-xs font-semibold text-oven-black/60">Tier</dt>
+                <dd className="text-xs font-bold text-verdigris">{subscription.tier}</dd>
               </div>
               <div className="flex items-center justify-between">
-                <dt className="text-xs font-semibold text-[#10201F]/60">Max Branches</dt>
-                <dd className="text-xs font-semibold text-[#10201F]">{subscription.maxBranches}</dd>
+                <dt className="text-xs font-semibold text-oven-black/60">Max Branches</dt>
+                <dd className="text-xs font-semibold text-oven-black">{subscription.maxBranches}</dd>
               </div>
               <div className="flex items-center justify-between">
-                <dt className="text-xs font-semibold text-[#10201F]/60">Max Staff</dt>
-                <dd className="text-xs font-semibold text-[#10201F]">{subscription.maxStaff}</dd>
+                <dt className="text-xs font-semibold text-oven-black/60">Max Staff</dt>
+                <dd className="text-xs font-semibold text-oven-black">{subscription.maxStaff}</dd>
               </div>
             </dl>
           )}

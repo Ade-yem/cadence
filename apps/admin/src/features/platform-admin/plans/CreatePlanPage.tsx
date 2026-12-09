@@ -57,15 +57,15 @@ export function CreatePlanPage({ actor: _actor }: CreatePlanPageProps): React.Re
       <div>
         <Link
           to="/admin/plans"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0B5C63] hover:text-[#0B5C63]/80 mb-2"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-verdigris hover:text-verdigris/80 mb-2"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to Plans</span>
         </Link>
-        <h1 className="text-2xl font-extrabold text-[#10201F] tracking-tight">
+        <h1 className="text-2xl font-extrabold text-oven-black tracking-tight">
           Create Subscription Plan
         </h1>
-        <p className="text-sm text-[#10201F]/70 mt-1">
+        <p className="text-sm text-oven-black/70 mt-1">
           Configure a new commercial subscription package for registered bakery businesses.
         </p>
       </div>

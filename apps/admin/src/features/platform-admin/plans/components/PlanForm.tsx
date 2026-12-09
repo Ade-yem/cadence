@@ -146,14 +146,14 @@ export function PlanForm({
           type="button"
           onClick={onCancel}
           disabled={isSubmitting}
-          className="px-5 py-2.5 rounded-lg border border-[#D9D3C0] text-sm font-semibold text-[#10201F]/80 hover:bg-[#F6F3EA] disabled:opacity-50"
+          className="px-5 py-2.5 rounded-lg border border-[#D9D3C0] text-sm font-semibold text-oven-black/80 hover:bg-flour disabled:opacity-50"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={isSubmitting}
-          className="px-6 py-2.5 rounded-lg bg-[#0B5C63] text-white text-sm font-bold hover:bg-[#0B5C63]/90 shadow-xs disabled:opacity-50"
+          className="px-6 py-2.5 rounded-lg bg-verdigris text-white text-sm font-bold hover:bg-verdigris/90 shadow-xs disabled:opacity-50"
         >
           {isSubmitting ? 'Saving...' : submitLabel}
         </button>

@@ -10,8 +10,6 @@ describe('Module 1: Identity, Tenancy, Branch & Access Control (E2E)', () => {
   let app: INestApplication;
 
   beforeAll(async () => {
-    process.env.DATABASE_URL =
-      'postgresql://postgres:postgres@localhost:5432/tallybakery';
     process.env.NODE_ENV = 'test';
     process.env.BETTER_AUTH_SECRET =
       'development-default-secret-min-32-characters-needed-now';
@@ -291,18 +289,18 @@ describe('Module 1: Identity, Tenancy, Branch & Access Control (E2E)', () => {
       expect(ids).toContain(staffMembershipId);
     });
 
-    it('TEST-E2E-STAFF-002: Rejects assigning permissions exceeding RECEPTIONIST role ceiling', async () => {
+    it('TEST-E2E-STAFF-002: Rejects customPermissions with 400 VALIDATION_FAILED', async () => {
       const res = await request(app.getHttpServer())
         .put(`/api/v1/staff/${staffMembershipId}/access`)
         .set('Cookie', ownerCookie)
         .set('x-tenant-id', tenantId)
         .send({
           roleKey: 'RECEPTIONIST',
-          customPermissions: ['tenants:delete'], // Exceeds receptionist role ceiling
+          customPermissions: ['tenants:delete'],
         });
 
-      expect(res.status).toBe(403);
-      expect(res.body.message).toMatch(/exceed role ceiling/i);
+      expect(res.status).toBe(400);
+      expect(res.body.code).toBe('VALIDATION_FAILED');
     });
 
     it('TEST-E2E-STAFF-003: Rejects assigning an INACTIVE department to staff membership', async () => {

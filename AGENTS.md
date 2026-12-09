@@ -29,6 +29,26 @@ pnpm install
 
 The README specifies Node.js 18+ and pnpm 9+.
 
+### Setup and Development Scripts
+
+For first-time setup on a machine, run:
+
+```bash
+./scripts/install.sh               # installs dependencies, builds @repo/shared, initializes missing .env files, and registers the permanent 'cadence' alias
+./scripts/install.sh --alias name  # optionally use a custom alias name
+```
+
+To launch one or more services in separate OS terminal windows (auto-detects `ptyxis` on Fedora and other common terminals, or honors `$TERMINAL`):
+
+```bash
+./scripts/setup.sh api app         # or: cadence api app
+./scripts/setup.sh marketing admin # or: cadence marketing admin
+./scripts/setup.sh all             # or: cadence all
+./scripts/setup.sh help            # or: cadence help
+```
+
+`scripts/setup.sh` repairs missing `node_modules` / `@repo/shared` build / `.env` files, starts PostgreSQL via `docker-compose.yml` when `api` is requested, and skips targets that are already running.
+
 ### Development
 
 Run each app in its own terminal:

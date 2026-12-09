@@ -110,10 +110,10 @@ function SidebarBody({
     <div
       onMouseEnter={onHoverStart}
       onMouseLeave={onHoverEnd}
-      className={`flex flex-col h-full bg-white text-[#10201F] border-r border-[#D9D3C0] font-sans select-none ${isMobile
-          ? 'w-full rounded-none'
-          : 'rounded-t-2xl md:rounded-tr-2xl md:rounded-br-2xl transition-all duration-200'
-        } overflow-hidden ${isFloatingHover ? 'shadow-2xl ring-1 ring-[#10201F]/10' : 'shadow-xs'}`}
+      className={`flex flex-col h-full bg-white text-oven-black border-r border-[#D9D3C0] font-sans select-none ${isMobile
+        ? 'w-full rounded-none'
+        : 'rounded-t-2xl md:rounded-tr-2xl md:rounded-br-2xl transition-all duration-200'
+        } overflow-hidden ${isFloatingHover ? 'shadow-2xl ring-1 ring-oven-black/10' : 'shadow-xs'}`}
     >
       {/* Brand Header */}
       <div
@@ -125,7 +125,7 @@ function SidebarBody({
           onClick={isMobile ? onCloseMobile : undefined}
           className="flex items-center gap-2.5 overflow-hidden"
         >
-          <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-[#0B5C63] text-[#F6F3EA] shadow-xs shrink-0">
+          <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-verdigris text-flour shadow-xs shrink-0">
             <svg
               className="w-4 h-4"
               viewBox="0 0 24 24"
@@ -149,11 +149,11 @@ function SidebarBody({
             <div className="flex flex-col leading-none">
               <div className="flex items-center tracking-tight font-extrabold text-sm uppercase">
                 <span className="sr-only">{brandTitle}</span>
-                <span className="text-[#0B5C63]">CADENCE</span>
+                <span className="text-verdigris">CADENCE</span>
                 <span className="text-[#A9501A] ml-1">PLATFORM</span>
               </div>
               {brandSubtitle && (
-                <span className="text-[9px] font-bold tracking-wider uppercase text-[#0B5C63] bg-[#0B5C63]/10 px-1.5 py-0.5 rounded mt-0.5 inline-block w-fit">
+                <span className="text-[9px] font-bold tracking-wider text-verdigris bg-verdigris/10 px-1.5 py-0.5 rounded mt-0.5 inline-block w-fit">
                   {brandSubtitle}
                 </span>
               )}
@@ -169,7 +169,7 @@ function SidebarBody({
                 onClick={onToggleCollapse}
                 title={isCollapsed ? 'Pin expanded' : 'Collapse sidebar'}
                 aria-label={isCollapsed ? 'Pin expanded' : 'Collapse sidebar'}
-                className="p-1.5 text-[#10201F]/50 hover:text-[#10201F] hover:bg-[#F6F3EA] rounded-lg transition-colors cursor-pointer"
+                className="p-1.5 text-oven-black/50 hover:text-oven-black hover:bg-flour rounded-lg transition-colors cursor-pointer"
               >
                 <PanelLeftClose className="w-4 h-4" />
               </button>
@@ -179,7 +179,7 @@ function SidebarBody({
                 type="button"
                 aria-label="Close navigation"
                 onClick={onCloseMobile}
-                className="p-1.5 text-[#10201F]/60 hover:text-[#10201F] hover:bg-[#F6F3EA] rounded-lg transition-colors cursor-pointer"
+                className="p-1.5 text-oven-black/60 hover:text-oven-black hover:bg-flour rounded-lg transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -192,12 +192,12 @@ function SidebarBody({
       {isExpanded && (actor.tenantName || actor.branchName) && (
         <div className="px-4 py-2 bg-[#F9F7F1] border-b border-[#E5E0D0] text-xs shrink-0">
           {actor.tenantName && (
-            <div className="font-bold text-[#10201F] truncate leading-tight">
+            <div className="font-bold text-oven-black truncate leading-tight">
               {actor.tenantName}
             </div>
           )}
           {actor.branchName && (
-            <div className="text-[11px] text-[#0B5C63] font-semibold truncate mt-0.5">
+            <div className="text-[11px] text-verdigris font-semibold truncate mt-0.5">
               {actor.branchName}
             </div>
           )}
@@ -210,7 +210,7 @@ function SidebarBody({
           <div key={`${group.groupTitle}-${groupIdx}`} className="space-y-1">
             {groupIdx > 0 && <div className="border-t border-[#E5E0D0] my-2.5 mx-1.5" />}
             {isExpanded && (
-              <h2 className="px-3 pt-1 pb-1 text-xs font-bold uppercase tracking-wider text-[#10201F]/50">
+              <h2 className="px-3 pt-1 pb-1 text-xs font-bold tracking-wider text-oven-black/50">
                 {group.groupTitle}
               </h2>
             )}
@@ -230,8 +230,8 @@ function SidebarBody({
                         ? 'justify-center w-11 h-11 mx-auto'
                         : 'justify-between px-3.5 py-2.5'
                       } rounded-xl text-[15px] transition-all ${isActive
-                        ? 'bg-[#EFEBDB] text-[#10201F] font-semibold shadow-2xs'
-                        : 'text-[#10201F]/80 font-medium hover:text-[#10201F] hover:bg-[#F6F3EA]'
+                        ? 'bg-[#EFEBDB] text-oven-black font-semibold shadow-2xs'
+                        : 'text-oven-black/80 font-medium hover:text-oven-black hover:bg-flour'
                       }`
                     }
                   >
@@ -240,7 +240,7 @@ function SidebarBody({
                       {isExpanded && <span className="truncate">{item.label}</span>}
                     </div>
                     {isExpanded && item.badge && (
-                      <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-[#10201F]/10 text-[#10201F] shrink-0">
+                      <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-oven-black/10 text-oven-black shrink-0">
                         {item.badge}
                       </span>
                     )}
@@ -346,7 +346,7 @@ export function AuthenticatedSidebar({
         >
           {/* Backdrop Overlay */}
           <div
-            className="fixed inset-0 bg-[#10201F]/40 backdrop-blur-xs transition-opacity duration-300"
+            className="fixed inset-0 bg-oven-black/40 backdrop-blur-xs transition-opacity duration-300"
             onClick={onCloseMobile}
             aria-hidden="true"
           />

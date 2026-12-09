@@ -48,7 +48,7 @@ export function Footer(): React.ReactElement {
           {/* Nav Link Columns */}
           {FOOTER_SECTIONS.map((section) => (
             <div key={section.title} className="flex flex-col gap-3">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-[#52C2C9]">
+              <h3 className="text-xs font-semibold tracking-wider text-[#52C2C9]">
                 {section.title}
               </h3>
               <ul className="flex flex-col gap-2.5">

@@ -41,14 +41,14 @@ export function AuditMobileCard({
       {/* Header: Action & Status */}
       <div className="flex items-start justify-between gap-2">
         <div>
-          <span className="font-mono text-[11px] font-bold text-[#0B5C63]">
+          <span className="font-mono text-[11px] font-bold text-verdigris">
             {record.id}
           </span>
-          <h4 className="text-sm font-bold text-[#10201F] mt-0.5">{record.action}</h4>
-          <p className="text-xs text-[#10201F]/60">Module: {record.module}</p>
+          <h4 className="text-sm font-bold text-oven-black mt-0.5">{record.action}</h4>
+          <p className="text-xs text-oven-black/60">Module: {record.module}</p>
         </div>
         <span
-          className={`shrink-0 inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border ${getStatusBadge(
+          className={`shrink-0 inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold tracking-wider border ${getStatusBadge(
             record.status
           )}`}
         >
@@ -57,29 +57,29 @@ export function AuditMobileCard({
       </div>
 
       {/* Description */}
-      <p className="text-xs text-[#10201F]/80 line-clamp-2">{record.description}</p>
+      <p className="text-xs text-oven-black/80 line-clamp-2">{record.description}</p>
 
       {/* Expandable secondary details */}
       {isExpanded && (
         <div className="p-3 rounded-lg bg-[#FDFCF7] border border-[#D9D3C0]/60 space-y-1.5 text-xs">
           <div className="flex justify-between">
-            <span className="text-[#10201F]/60">Administrator:</span>
-            <span className="font-semibold text-[#10201F]">{record.adminName}</span>
+            <span className="text-oven-black/60">Administrator:</span>
+            <span className="font-semibold text-oven-black">{record.adminName}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-[#10201F]/60">Email:</span>
-            <span className="font-mono text-[11px] text-[#10201F]/80">{record.adminEmail}</span>
+            <span className="text-oven-black/60">Email:</span>
+            <span className="font-mono text-[11px] text-oven-black/80">{record.adminEmail}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-[#10201F]/60">IP Address:</span>
-            <span className="font-mono text-[11px] text-[#10201F]">
+            <span className="text-oven-black/60">IP Address:</span>
+            <span className="font-mono text-[11px] text-oven-black">
               {record.ipAddress || 'Not recorded'}
             </span>
           </div>
           {record.relatedEntity && (
             <div className="flex justify-between">
-              <span className="text-[#10201F]/60">Target Entity:</span>
-              <span className="font-semibold text-[#0B5C63]">
+              <span className="text-oven-black/60">Target Entity:</span>
+              <span className="font-semibold text-verdigris">
                 {record.relatedEntity.name}
               </span>
             </div>
@@ -89,7 +89,7 @@ export function AuditMobileCard({
 
       {/* Footer: Date & Actions */}
       <div className="flex items-center justify-between pt-2 border-t border-[#D9D3C0] text-xs">
-        <span className="text-[#10201F]/60">
+        <span className="text-oven-black/60">
           {new Date(record.timestamp).toLocaleString()}
         </span>
 
@@ -97,7 +97,7 @@ export function AuditMobileCard({
           <button
             type="button"
             onClick={() => setIsExpanded((prev) => !prev)}
-            className="p-1 text-[#10201F]/60 hover:text-[#10201F] rounded"
+            className="p-1 text-oven-black/60 hover:text-oven-black rounded"
             title={isExpanded ? 'Collapse' : 'Expand'}
           >
             {isExpanded ? (
@@ -110,7 +110,7 @@ export function AuditMobileCard({
           <button
             type="button"
             onClick={() => onViewDetails(record)}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-[#D9D3C0] text-xs font-semibold text-[#0B5C63] hover:bg-[#0B5C63]/10"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-[#D9D3C0] text-xs font-semibold text-verdigris hover:bg-verdigris/10"
           >
             <Eye className="w-3.5 h-3.5" />
             <span>Details</span>

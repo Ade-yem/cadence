@@ -172,7 +172,7 @@ export function ForgotPasswordForm({ onSuccess }: ForgotPasswordFormProps): Reac
           </div>
 
           {resendNotice && (
-            <p className="text-xs text-center text-[#3F7A2A] font-medium animate-fade-in">
+            <p className="text-xs text-center text-status-balanced font-medium animate-fade-in">
               {resendNotice}
             </p>
           )}

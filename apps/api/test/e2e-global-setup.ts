@@ -1,4 +1,5 @@
 import { execSync } from 'node:child_process';
+import { Client } from 'pg';
 
 const CONTAINER_NAME = 'tallybakery-e2e-db';
 const POSTGRES_IMAGE = 'docker.io/library/postgres:15-alpine';
@@ -6,6 +7,34 @@ const DB_PORT = '5432';
 const DB_USER = 'postgres';
 const DB_PASS = 'postgres';
 const DB_NAME = 'tallybakery';
+const APP_ROLE = 'cadence_app';
+const APP_PASS =
+  process.env.CADENCE_APP_DB_PASSWORD || 'cadence_app_test_password';
+
+/**
+ * Provisions the non-superuser `cadence_app` runtime role (`NOSUPERUSER NOBYPASSRLS`)
+ * using the owner connection before migrations run.
+ */
+async function provisionAppRole(migrationUrl: string): Promise<void> {
+  const client = new Client({ connectionString: migrationUrl });
+  await client.connect();
+  try {
+    const escapedPass = APP_PASS.replaceAll("'", "''");
+    await client.query(`
+      DO $$
+      BEGIN
+        IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '${APP_ROLE}') THEN
+          EXECUTE 'CREATE ROLE ${APP_ROLE} WITH LOGIN PASSWORD ''${escapedPass}'' NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS';
+        ELSE
+          EXECUTE 'ALTER ROLE ${APP_ROLE} WITH LOGIN PASSWORD ''${escapedPass}'' NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS';
+        END IF;
+      END $$;
+    `);
+    await client.query(`GRANT USAGE ON SCHEMA public TO ${APP_ROLE}`);
+  } finally {
+    await client.end();
+  }
+}
 
 /**
  * Resolves the available container engine (podman preferred, docker fallback).
@@ -34,6 +63,11 @@ function getContainerRuntime(): string {
  * waits for connection readiness, and executes Drizzle migrations.
  */
 export async function setup(): Promise<void> {
+  if (process.env.E2E_USE_EXISTING_DB === '1') {
+    console.log('\n[e2e-setup] E2E_USE_EXISTING_DB=1, skipping container startup.');
+    return;
+  }
+
   const runtime = getContainerRuntime();
   console.log(`\n[e2e-setup] Using container runtime: ${runtime}`);
 
@@ -76,13 +110,19 @@ export async function setup(): Promise<void> {
     );
   }
 
-  // 4. Run Drizzle migrations against the live database
+  // 4. Provision cadence_app runtime role and apply Drizzle migrations as owner
+  const migrationUrl =
+    process.env.DATABASE_MIGRATION_URL ||
+    `postgresql://${DB_USER}:${DB_PASS}@localhost:${DB_PORT}/${DB_NAME}`;
+  console.log('[e2e-setup] Provisioning cadence_app role...');
+  await provisionAppRole(migrationUrl);
+
   console.log('[e2e-setup] Applying Drizzle migrations...');
-  const databaseUrl = `postgresql://${DB_USER}:${DB_PASS}@localhost:${DB_PORT}/${DB_NAME}`;
   execSync('pnpm --filter @repo/api db:migrate', {
     env: {
       ...process.env,
-      DATABASE_URL: databaseUrl,
+      DATABASE_MIGRATION_URL: migrationUrl,
+      DATABASE_URL: migrationUrl,
     },
     stdio: 'inherit',
   });
@@ -95,6 +135,10 @@ export async function setup(): Promise<void> {
  * Vitest global teardown hook. Stops and removes the PostgreSQL container.
  */
 export async function teardown(): Promise<void> {
+  if (process.env.E2E_USE_EXISTING_DB === '1') {
+    return;
+  }
+
   const runtime = getContainerRuntime();
   console.log(`\n[e2e-teardown] Tearing down container ${CONTAINER_NAME}...`);
   try {

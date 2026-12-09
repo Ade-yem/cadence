@@ -34,28 +34,28 @@ export function AuthenticatedTopbar({
           type="button"
           onClick={onToggleMobileSidebar}
           aria-label="Open sidebar menu"
-          className="md:hidden p-1.5 rounded-md text-[#10201F]/70 hover:text-[#10201F] hover:bg-[#F6F3EA] transition-colors focus:outline-none focus:ring-2 focus:ring-[#0B5C63]"
+          className="md:hidden p-1.5 rounded-md text-oven-black/70 hover:text-oven-black hover:bg-flour transition-colors focus:outline-none focus:ring-2 focus:ring-verdigris"
         >
           <Menu className="w-5 h-5" />
         </button>
 
         <div>
           {title && (
-            <h1 className="text-base sm:text-lg font-bold text-[#10201F] tracking-tight">
+            <h1 className="text-base sm:text-lg font-bold text-oven-black tracking-tight">
               {title}
             </h1>
           )}
           {breadcrumbs && breadcrumbs.length > 0 && (
-            <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-[#10201F]/70 mt-0.5">
+            <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-oven-black/70 mt-0.5">
               {breadcrumbs.map((crumb, idx) => (
                 <span key={idx} className="flex items-center gap-1.5">
                   {idx > 0 && <span>/</span>}
                   {crumb.to ? (
-                    <a href={crumb.to} className="hover:text-[#0B5C63] transition-colors">
+                    <a href={crumb.to} className="hover:text-verdigris transition-colors">
                       {crumb.label}
                     </a>
                   ) : (
-                    <span className="font-semibold text-[#10201F]">{crumb.label}</span>
+                    <span className="font-semibold text-oven-black">{crumb.label}</span>
                   )}
                 </span>
               ))}

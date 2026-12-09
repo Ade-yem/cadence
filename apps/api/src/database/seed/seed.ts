@@ -126,7 +126,38 @@ async function seed() {
     })),
   );
 
-  // 6. Seed default role permissions for the tenant
+  // 6. Seed baseline tenant_roles and default role_permissions for the tenant
+  const baselineRoles = [
+    { code: 'OWNER', name: 'Super Admin (Owner)', isSystem: true },
+    { code: 'MANAGER', name: 'Shift / Branch Manager', isSystem: false },
+    { code: 'RECEPTIONIST', name: 'Receptionist (Cashier)', isSystem: false },
+    {
+      code: 'PRODUCTION_SUPERVISOR',
+      name: 'Production Supervisor',
+      isSystem: false,
+    },
+    {
+      code: 'DISPATCH_OFFICER',
+      name: 'Packaging & Dispatch Officer',
+      isSystem: false,
+    },
+  ];
+
+  await db
+    .insert(schema.tenantRoles)
+    .values(
+      baselineRoles.map((r) => ({
+        tenantId: tenant.id,
+        code: r.code,
+        baseRoleKey: r.code,
+        name: r.name,
+        isSystem: r.isSystem,
+        permissionsCustomized: false,
+        status: 'ACTIVE' as const,
+      })),
+    )
+    .onConflictDoNothing();
+
   const defaultRolePermissions = Object.entries(
     DEFAULT_ROLE_PERMISSIONS,
   ).flatMap(([roleKey, permissions]) =>

@@ -2,7 +2,8 @@ import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { getDrizzleToken } from '@nestjs/drizzle';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import { Pool } from 'pg';
 import { eq } from 'drizzle-orm';
 import { configureApp } from '../src/app.config.js';
 import { AppModule } from '../src/app.module.js';
@@ -12,10 +13,9 @@ import * as schema from '../src/database/schema/index.js';
 describe('Phase 3 Auth and Access Control Tests', () => {
   let app: INestApplication;
   let db: Database;
+  let ownerPool: Pool;
 
   beforeAll(async () => {
-    process.env.DATABASE_URL =
-      'postgresql://postgres:postgres@localhost:5432/tallybakery';
     process.env.NODE_ENV = 'test';
     process.env.BETTER_AUTH_SECRET = 'a'.repeat(32);
     process.env.BETTER_AUTH_URL = 'http://localhost:3000';
@@ -26,12 +26,17 @@ describe('Phase 3 Auth and Access Control Tests', () => {
 
     app = moduleFixture.createNestApplication();
     configureApp(app);
-    db = app.get<Database>(getDrizzleToken());
+    ownerPool = new Pool({
+      connectionString:
+        process.env.DATABASE_MIGRATION_URL || process.env.DATABASE_URL,
+    });
+    db = drizzle({ client: ownerPool }) as unknown as Database;
     await app.init();
   });
 
   afterAll(async () => {
     await app.close();
+    await ownerPool?.end();
   });
 
   // TEST-W1-AUTH-003 — Invalid credentials
@@ -171,6 +176,16 @@ describe('Phase 3 Auth and Access Control Tests', () => {
       })
       .returning();
 
+    await db.insert(schema.tenantRoles).values({
+      tenantId: tenant!.id,
+      code: 'MANAGER',
+      baseRoleKey: 'MANAGER',
+      name: 'Manager',
+      isSystem: false,
+      permissionsCustomized: false,
+      status: 'ACTIVE',
+    });
+
     const [membership] = await db
       .insert(schema.tenantMemberships)
       .values({
@@ -295,6 +310,16 @@ describe('Phase 3 Auth and Access Control Tests', () => {
         defaultCurrency: 'USD',
       })
       .returning();
+
+    await db.insert(schema.tenantRoles).values({
+      tenantId: tenant!.id,
+      code: 'MANAGER',
+      baseRoleKey: 'MANAGER',
+      name: 'Manager',
+      isSystem: false,
+      permissionsCustomized: false,
+      status: 'ACTIVE',
+    });
 
     const [membership] = await db
       .insert(schema.tenantMemberships)

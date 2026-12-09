@@ -1,6 +1,7 @@
 import {
   Injectable,
   Inject,
+  Optional,
   BadRequestException,
   ForbiddenException,
   NotFoundException,
@@ -8,6 +9,7 @@ import {
 } from '@nestjs/common';
 import { getDrizzleToken } from '@nestjs/drizzle';
 import type { Database } from '../database/database.types.js';
+import { TenantDbService } from '../database/tenant-db.service.js';
 import * as schema from '../database/schema/index.js';
 import { eq, and } from 'drizzle-orm';
 import { AuditService } from '../audit/audit.service.js';
@@ -18,6 +20,7 @@ import {
   type PermissionKey,
 } from './permissions.js';
 import type { CreateRoleDto, UpdateRoleDto } from '@repo/shared';
+import type { ActorContext } from '../auth/actor-context.js';
 
 export interface CloneRoleInput {
   sourceRoleKey: string;
@@ -36,7 +39,34 @@ export class AccessControlService {
     @Inject(getDrizzleToken())
     private readonly db: Database,
     private readonly auditService: AuditService,
+    @Optional()
+    private readonly tenantDb?: TenantDbService,
   ) {}
+
+  private withTenant<T>(
+    tenantId: string,
+    fn: () => Promise<T>,
+  ): Promise<T> {
+    if (this.tenantDb) {
+      return this.tenantDb.withTenantTransaction(tenantId, () => fn());
+    }
+    return fn();
+  }
+
+  private get client(): Database {
+    return (
+      (this.tenantDb?.getCurrentTx() as unknown as Database | undefined) ??
+      this.db
+    );
+  }
+
+  private async runTx<T>(fn: (tx: Database) => Promise<T>): Promise<T> {
+    const active = this.tenantDb?.getCurrentTx();
+    if (active) {
+      return fn(active as unknown as Database);
+    }
+    return this.db.transaction((tx) => fn(tx as unknown as Database));
+  }
 
   /**
    * Lists the dynamic roles and their currently assigned permissions & department scopes for a tenant.
@@ -45,14 +75,15 @@ export class AccessControlService {
    * @returns An array of role definitions with metadata, permissions, and department mappings.
    */
   async listRoles(tenantId: string) {
-    const rolesFromDb = await this.db
+    return this.withTenant(tenantId, async () => {
+    const rolesFromDb = await this.client
       .select()
       .from(schema.tenantRoles)
       .where(eq(schema.tenantRoles.tenantId, tenantId));
 
     if (!rolesFromDb || rolesFromDb.length === 0) {
       // Fallback for backwards compatibility / unmigrated tenants
-      const roleRows = await this.db
+      const roleRows = await this.client
         .select({
           roleKey: schema.rolePermissions.roleKey,
           permissionKey: schema.rolePermissions.permissionKey,
@@ -82,6 +113,8 @@ export class AccessControlService {
           name: code,
           description: null,
           isSystem: code === 'OWNER',
+          baseRoleKey: code,
+          permissionsCustomized: true,
           status: 'ACTIVE' as const,
           permissions: perms,
           departmentIds: [],
@@ -89,7 +122,7 @@ export class AccessControlService {
       };
     }
 
-    const perms = await this.db
+    const perms = await this.client
       .select({
         roleKey: schema.rolePermissions.roleKey,
         permissionKey: schema.rolePermissions.permissionKey,
@@ -97,7 +130,7 @@ export class AccessControlService {
       .from(schema.rolePermissions)
       .where(eq(schema.rolePermissions.tenantId, tenantId));
 
-    const depts = await this.db
+    const depts = await this.client
       .select({
         roleId: schema.roleDepartments.roleId,
         departmentId: schema.roleDepartments.departmentId,
@@ -121,9 +154,11 @@ export class AccessControlService {
       id: role.id,
       tenantId: role.tenantId,
       code: role.code,
+      baseRoleKey: role.baseRoleKey,
       name: role.name,
       description: role.description,
       isSystem: role.isSystem,
+      permissionsCustomized: role.permissionsCustomized,
       status: role.status,
       permissions: permsByRole[role.code] || [],
       departmentIds: deptsByRole[role.id] || [],
@@ -132,6 +167,51 @@ export class AccessControlService {
     }));
 
     return { roles: mapped };
+    });
+  }
+
+  /**
+   * Validates that all requested permissions are known, within the base role ceiling,
+   * and within the calling actor's own effective permissions.
+   */
+  private assertPermissionsAllowed(
+    permissions: string[],
+    baseRoleKey: string,
+    actor?: ActorContext,
+  ): void {
+    const invalidPerms = permissions.filter(
+      (p) => !VALID_PERMISSIONS.has(p as PermissionKey),
+    );
+    if (invalidPerms.length > 0) {
+      throw new BadRequestException(
+        `Unknown permission key: ${invalidPerms.join(', ')}`,
+      );
+    }
+
+    const ceiling = ROLE_CEILINGS[baseRoleKey];
+    if (!ceiling) {
+      throw new BadRequestException(`Invalid base role key: ${baseRoleKey}`);
+    }
+
+    const ceilingViolations = permissions.filter(
+      (p) => !ceiling.has(p as PermissionKey),
+    );
+    if (ceilingViolations.length > 0) {
+      throw new ForbiddenException(
+        `Permissions exceed ceiling for base role ${baseRoleKey}: ${ceilingViolations.join(', ')}`,
+      );
+    }
+
+    if (actor) {
+      const actorViolations = permissions.filter(
+        (p) => !actor.permissions.has(p as PermissionKey),
+      );
+      if (actorViolations.length > 0) {
+        throw new ForbiddenException(
+          `Permissions exceed actor permissions: ${actorViolations.join(', ')}`,
+        );
+      }
+    }
   }
 
   /**
@@ -141,8 +221,10 @@ export class AccessControlService {
    * @param input - The role creation parameters.
    * @param actorAuthUserId - Optional actor user ID for audit logging.
    * @param actorMembershipId - Optional membership ID for audit logging.
+   * @param actor - Optional authenticated actor context for escalation checks.
    * @returns The created role record.
-   * @throws {BadRequestException} If any assigned permission is not in VALID_PERMISSIONS.
+   * @throws {BadRequestException} If baseRoleKey is missing/invalid or any permission is unknown.
+   * @throws {ForbiddenException} If baseRoleKey is OWNER or permissions exceed ceiling/actor.permissions.
    * @throws {ConflictException} If the role code already exists in the tenant.
    */
   async createRole(
@@ -150,19 +232,26 @@ export class AccessControlService {
     input: CreateRoleDto,
     actorAuthUserId?: string,
     actorMembershipId?: string,
+    actor?: ActorContext,
   ) {
-    // 1. Validate permissions against allowlist
-    const invalidPerms = input.permissions.filter(
-      (p) => !VALID_PERMISSIONS.has(p as PermissionKey),
-    );
-    if (invalidPerms.length > 0) {
+    if (!input.baseRoleKey || !ROLE_CEILINGS[input.baseRoleKey]) {
       throw new BadRequestException(
-        `Unknown permission key: ${invalidPerms.join(', ')}`,
+        `Valid baseRoleKey is required: ${input.baseRoleKey ?? ''}`,
       );
     }
 
+    if (input.baseRoleKey === 'OWNER') {
+      throw new ForbiddenException(
+        'Custom roles cannot use OWNER as their baseRoleKey',
+      );
+    }
+
+    // 1. Validate permissions against allowlist, baseRoleKey ceiling, and actor.permissions
+    this.assertPermissionsAllowed(input.permissions, input.baseRoleKey, actor);
+
+    return this.withTenant(tenantId, async () => {
     // 2. Validate unique code within tenant
-    const existing = await this.db
+    const existing = await this.client
       .select({ id: schema.tenantRoles.id })
       .from(schema.tenantRoles)
       .where(
@@ -178,21 +267,23 @@ export class AccessControlService {
     }
 
     // 3. Atomically persist role, permissions, and department mappings
-    let createdRole: any;
-    await this.db.transaction(async (tx) => {
+    let createdRole!: typeof schema.tenantRoles.$inferSelect;
+    await this.runTx(async (tx) => {
       const [role] = await tx
         .insert(schema.tenantRoles)
         .values({
           tenantId,
           code: input.code,
+          baseRoleKey: input.baseRoleKey,
           name: input.name,
           description: input.description || null,
           isSystem: false,
+          permissionsCustomized: true,
           status: 'ACTIVE',
         })
         .returning();
 
-      createdRole = role;
+      createdRole = role!;
 
       if (input.permissions.length > 0) {
         await tx.insert(schema.rolePermissions).values(
@@ -233,6 +324,7 @@ export class AccessControlService {
       permissions: input.permissions,
       departmentIds: input.departmentIds || [],
     };
+    });
   }
 
   /**
@@ -250,11 +342,13 @@ export class AccessControlService {
   async updateRole(
     tenantId: string,
     roleId: string,
-    input: UpdateRoleDto,
+    input: UpdateRoleDto & { resetToDefaults?: boolean },
     actorAuthUserId?: string,
     actorMembershipId?: string,
+    actor?: ActorContext,
   ) {
-    const [role] = await this.db
+    return this.withTenant(tenantId, async () => {
+    const [role] = await this.client
       .select()
       .from(schema.tenantRoles)
       .where(
@@ -269,22 +363,50 @@ export class AccessControlService {
       throw new NotFoundException('Role not found');
     }
 
-    if (role.isSystem && input.status === 'INACTIVE') {
-      throw new ForbiddenException('System OWNER role cannot be deactivated');
-    }
-
-    if (input.permissions) {
-      const invalidPerms = input.permissions.filter(
-        (p) => !VALID_PERMISSIONS.has(p as PermissionKey),
+    if (
+      (role.isSystem || role.code === 'OWNER') &&
+      (input.status === 'INACTIVE' ||
+        input.permissions !== undefined ||
+        input.resetToDefaults)
+    ) {
+      throw new ForbiddenException(
+        'System OWNER role cannot be modified or deactivated',
       );
-      if (invalidPerms.length > 0) {
-        throw new BadRequestException(
-          `Unknown permission key: ${invalidPerms.join(', ')}`,
-        );
-      }
     }
 
-    await this.db.transaction(async (tx) => {
+    const baseRoleKey = role.baseRoleKey ?? role.code;
+    let nextPermissions: string[] | undefined;
+    let nextPermissionsCustomized: boolean | undefined;
+
+    if (input.resetToDefaults) {
+      nextPermissions = DEFAULT_ROLE_PERMISSIONS[baseRoleKey] ?? [];
+      this.assertPermissionsAllowed(nextPermissions, baseRoleKey, actor);
+      nextPermissionsCustomized = false;
+    } else if (input.permissions !== undefined) {
+      this.assertPermissionsAllowed(input.permissions, baseRoleKey, actor);
+      nextPermissions = input.permissions;
+      nextPermissionsCustomized = true;
+    } else if (input.status === 'ACTIVE' && role.status !== 'ACTIVE') {
+      // Reactivating an INACTIVE role: verify actor holds all permissions that will become active
+      let effectivePerms: string[];
+      if (role.permissionsCustomized) {
+        const existingPerms = await this.client
+          .select({ permissionKey: schema.rolePermissions.permissionKey })
+          .from(schema.rolePermissions)
+          .where(
+            and(
+              eq(schema.rolePermissions.tenantId, tenantId),
+              eq(schema.rolePermissions.roleKey, role.code),
+            ),
+          );
+        effectivePerms = existingPerms.map((p) => p.permissionKey);
+      } else {
+        effectivePerms = DEFAULT_ROLE_PERMISSIONS[baseRoleKey] ?? [];
+      }
+      this.assertPermissionsAllowed(effectivePerms, baseRoleKey, actor);
+    }
+
+    await this.runTx(async (tx) => {
       await tx
         .update(schema.tenantRoles)
         .set({
@@ -293,6 +415,9 @@ export class AccessControlService {
             ? { description: input.description }
             : {}),
           ...(input.status !== undefined ? { status: input.status } : {}),
+          ...(nextPermissionsCustomized !== undefined
+            ? { permissionsCustomized: nextPermissionsCustomized }
+            : {}),
           updatedAt: new Date(),
         })
         .where(
@@ -302,7 +427,7 @@ export class AccessControlService {
           ),
         );
 
-      if (input.permissions !== undefined) {
+      if (nextPermissions !== undefined) {
         await tx
           .delete(schema.rolePermissions)
           .where(
@@ -312,9 +437,9 @@ export class AccessControlService {
             ),
           );
 
-        if (input.permissions.length > 0) {
+        if (nextPermissions.length > 0) {
           await tx.insert(schema.rolePermissions).values(
-            input.permissions.map((p) => ({
+            nextPermissions.map((p) => ({
               tenantId,
               roleKey: role.code,
               permissionKey: p,
@@ -364,6 +489,7 @@ export class AccessControlService {
       description: input.description ?? role.description,
       status: input.status ?? role.status,
     };
+    });
   }
 
   /**
@@ -382,7 +508,8 @@ export class AccessControlService {
     actorAuthUserId?: string,
     actorMembershipId?: string,
   ) {
-    const [role] = await this.db
+    return this.withTenant(tenantId, async () => {
+    const [role] = await this.client
       .select()
       .from(schema.tenantRoles)
       .where(
@@ -403,7 +530,7 @@ export class AccessControlService {
       );
     }
 
-    await this.db
+    await this.client
       .update(schema.tenantRoles)
       .set({
         status: 'INACTIVE',
@@ -429,6 +556,7 @@ export class AccessControlService {
     });
 
     return { success: true };
+    });
   }
 
   /**
@@ -444,7 +572,8 @@ export class AccessControlService {
     roleId: string,
     departmentIds: string[],
   ): Promise<string[]> {
-    await this.db.transaction(async (tx) => {
+    return this.withTenant(tenantId, async () => {
+    await this.runTx(async (tx) => {
       await tx
         .delete(schema.roleDepartments)
         .where(
@@ -467,6 +596,7 @@ export class AccessControlService {
     });
 
     return departmentIds;
+    });
   }
 
   /**
@@ -478,25 +608,57 @@ export class AccessControlService {
     permissions: PermissionKey[],
     actorAuthUserId?: string,
     actorMembershipId?: string,
+    actor?: ActorContext,
   ) {
-    const invalidPerms = permissions.filter((p) => !VALID_PERMISSIONS.has(p));
-    if (invalidPerms.length > 0) {
-      throw new BadRequestException(
-        `Unknown permission key: ${invalidPerms.join(', ')}`,
+    return this.withTenant(tenantId, async () => {
+    const [roleRow] = await this.client
+      .select({
+        id: schema.tenantRoles.id,
+        code: schema.tenantRoles.code,
+        baseRoleKey: schema.tenantRoles.baseRoleKey,
+        isSystem: schema.tenantRoles.isSystem,
+      })
+      .from(schema.tenantRoles)
+      .where(
+        and(
+          eq(schema.tenantRoles.tenantId, tenantId),
+          eq(schema.tenantRoles.code, roleKey),
+        ),
+      )
+      .limit(1);
+
+    if (!roleRow) {
+      throw new NotFoundException(`Role not found: ${roleKey}`);
+    }
+
+    if (
+      roleRow.isSystem ||
+      roleRow.code === 'OWNER' ||
+      roleRow.baseRoleKey === 'OWNER'
+    ) {
+      throw new ForbiddenException(
+        'System OWNER role permissions cannot be modified or reduced',
       );
     }
 
-    const ceiling = ROLE_CEILINGS[roleKey];
-    if (ceiling) {
-      const ceilingViolations = permissions.filter((p) => !ceiling.has(p));
-      if (ceilingViolations.length > 0) {
-        throw new ForbiddenException(
-          `Permissions exceed ceiling for role: ${ceilingViolations.join(', ')}`,
-        );
-      }
+    const baseRoleKey = roleRow.baseRoleKey;
+    if (!ROLE_CEILINGS[baseRoleKey]) {
+      throw new NotFoundException(`Role not found: ${roleKey}`);
     }
 
-    await this.db.transaction(async (tx) => {
+    this.assertPermissionsAllowed(permissions, baseRoleKey, actor);
+
+    await this.runTx(async (tx) => {
+      await tx
+        .update(schema.tenantRoles)
+        .set({ permissionsCustomized: true, updatedAt: new Date() })
+        .where(
+          and(
+            eq(schema.tenantRoles.tenantId, tenantId),
+            eq(schema.tenantRoles.id, roleRow.id),
+          ),
+        );
+
       await tx
         .delete(schema.rolePermissions)
         .where(
@@ -530,6 +692,7 @@ export class AccessControlService {
     });
 
     return { roleKey, permissions };
+    });
   }
 
   /**
@@ -540,44 +703,71 @@ export class AccessControlService {
     input: CloneRoleInput,
     actorAuthUserId?: string,
     actorMembershipId?: string,
+    actor?: ActorContext,
   ) {
-    const sourceCeiling = ROLE_CEILINGS[input.sourceRoleKey];
-    if (!sourceCeiling) {
+    return this.withTenant(tenantId, async () => {
+    const [sourceRole] = await this.client
+      .select({
+        code: schema.tenantRoles.code,
+        baseRoleKey: schema.tenantRoles.baseRoleKey,
+        status: schema.tenantRoles.status,
+        permissionsCustomized: schema.tenantRoles.permissionsCustomized,
+      })
+      .from(schema.tenantRoles)
+      .where(
+        and(
+          eq(schema.tenantRoles.tenantId, tenantId),
+          eq(schema.tenantRoles.code, input.sourceRoleKey),
+        ),
+      )
+      .limit(1);
+
+    if (sourceRole && sourceRole.status !== 'ACTIVE') {
+      throw new ForbiddenException('Cannot clone an inactive role');
+    }
+
+    const baseRoleKey = sourceRole?.baseRoleKey ?? input.sourceRoleKey;
+    if (!ROLE_CEILINGS[baseRoleKey]) {
       throw new NotFoundException(
         `Source role not found: ${input.sourceRoleKey}`,
       );
     }
 
-    let targetPermissions: PermissionKey[];
-    if (input.permissions && input.permissions.length > 0) {
-      const invalidPerms = input.permissions.filter(
-        (p) => !VALID_PERMISSIONS.has(p),
+    if (input.sourceRoleKey === 'OWNER' || baseRoleKey === 'OWNER') {
+      throw new ForbiddenException(
+        'Cannot clone OWNER or an OWNER-derived role',
       );
-      if (invalidPerms.length > 0) {
-        throw new BadRequestException(
-          `Unknown permission key: ${invalidPerms.join(', ')}`,
-        );
-      }
-      const ceilingViolations = input.permissions.filter(
-        (p) => !sourceCeiling.has(p),
-      );
-      if (ceilingViolations.length > 0) {
-        throw new ForbiddenException(
-          `Permissions exceed ceiling for source role: ${ceilingViolations.join(', ')}`,
-        );
-      }
-      targetPermissions = input.permissions;
-    } else {
-      targetPermissions = DEFAULT_ROLE_PERMISSIONS[input.sourceRoleKey] || [];
     }
 
-    const existing = await this.db
-      .select({ roleKey: schema.rolePermissions.roleKey })
-      .from(schema.rolePermissions)
+    let targetPermissions: PermissionKey[];
+    if (input.permissions !== undefined) {
+      targetPermissions = input.permissions;
+    } else if (sourceRole?.permissionsCustomized) {
+      const sourcePerms = await this.client
+        .select({ permissionKey: schema.rolePermissions.permissionKey })
+        .from(schema.rolePermissions)
+        .where(
+          and(
+            eq(schema.rolePermissions.tenantId, tenantId),
+            eq(schema.rolePermissions.roleKey, sourceRole.code),
+          ),
+        );
+      targetPermissions = sourcePerms.map(
+        (p) => p.permissionKey as PermissionKey,
+      );
+    } else {
+      targetPermissions = DEFAULT_ROLE_PERMISSIONS[baseRoleKey] || [];
+    }
+
+    this.assertPermissionsAllowed(targetPermissions, baseRoleKey, actor);
+
+    const existing = await this.client
+      .select({ id: schema.tenantRoles.id })
+      .from(schema.tenantRoles)
       .where(
         and(
-          eq(schema.rolePermissions.tenantId, tenantId),
-          eq(schema.rolePermissions.roleKey, input.newRoleKey),
+          eq(schema.tenantRoles.tenantId, tenantId),
+          eq(schema.tenantRoles.code, input.newRoleKey),
         ),
       )
       .limit(1);
@@ -588,13 +778,37 @@ export class AccessControlService {
       );
     }
 
-    await this.db.insert(schema.rolePermissions).values(
-      targetPermissions.map((permissionKey) => ({
+    const resolvedName =
+      input.newRoleName?.trim() ||
+      input.newRoleKey
+        .toLowerCase()
+        .split(/[_\s-]+/)
+        .filter(Boolean)
+        .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+        .join(' ');
+
+    await this.runTx(async (tx) => {
+      await tx.insert(schema.tenantRoles).values({
         tenantId,
-        roleKey: input.newRoleKey,
-        permissionKey,
-      })),
-    );
+        code: input.newRoleKey,
+        baseRoleKey,
+        name: resolvedName,
+        description: null,
+        isSystem: false,
+        permissionsCustomized: true,
+        status: 'ACTIVE',
+      });
+
+      if (targetPermissions.length > 0) {
+        await tx.insert(schema.rolePermissions).values(
+          targetPermissions.map((permissionKey) => ({
+            tenantId,
+            roleKey: input.newRoleKey,
+            permissionKey,
+          })),
+        );
+      }
+    });
 
     await this.auditService.log({
       tenantId,
@@ -614,8 +828,9 @@ export class AccessControlService {
 
     return {
       roleKey: input.newRoleKey,
-      baseRoleKey: input.sourceRoleKey,
+      baseRoleKey,
       permissions: targetPermissions,
     };
+    });
   }
 }

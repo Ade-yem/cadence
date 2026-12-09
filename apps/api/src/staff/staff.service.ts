@@ -1,18 +1,19 @@
 import {
   Injectable,
   Inject,
+  Optional,
   NotFoundException,
   ForbiddenException,
   BadRequestException,
 } from '@nestjs/common';
 import { getDrizzleToken } from '@nestjs/drizzle';
 import type { Database } from '../database/database.types.js';
+import { TenantDbService } from '../database/tenant-db.service.js';
 import * as schema from '../database/schema/index.js';
 import { eq, and, inArray } from 'drizzle-orm';
-import {
-  ROLE_CEILINGS,
-  type PermissionKey,
-} from '../access-control/permissions.js';
+import { PermissionResolutionService } from '../access-control/permission-resolution.service.js';
+import { AuditService } from '../audit/audit.service.js';
+import type { ActorContext } from '../auth/actor-context.js';
 import type { RoleKey } from '@repo/shared';
 
 export interface UpdateStaffAccessInput {
@@ -40,7 +41,146 @@ export class StaffService {
   constructor(
     @Inject(getDrizzleToken())
     private readonly db: Database,
+    private readonly permissionResolution: PermissionResolutionService,
+    @Optional()
+    private readonly auditService?: AuditService,
+    @Optional()
+    private readonly tenantDb?: TenantDbService,
   ) {}
+
+  private withTenant<T>(
+    tenantId: string,
+    fn: (client: Database) => Promise<T>,
+  ): Promise<T> {
+    if (this.tenantDb) {
+      return this.tenantDb.withTenantTransaction(tenantId, (tx) =>
+        fn(tx as unknown as Database),
+      );
+    }
+    return fn(this.db);
+  }
+
+  private get client(): Database {
+    return (
+      (this.tenantDb?.getCurrentTx() as unknown as Database | undefined) ??
+      this.db
+    );
+  }
+
+  private async runTx<T>(fn: (tx: Database) => Promise<T>): Promise<T> {
+    const active = this.tenantDb?.getCurrentTx();
+    if (active) {
+      return fn(active as unknown as Database);
+    }
+    return this.db.transaction((tx) => fn(tx as unknown as Database));
+  }
+
+  private async recordDenial(
+    tenantId: string,
+    actor: ActorContext,
+    action: string,
+    subjectId: string,
+    reason: string,
+  ): Promise<void> {
+    if (!this.auditService) return;
+    await this.auditService.logDeniedAttempt({
+      tenantId,
+      actorAuthUserId: actor.authUserId,
+      actorMembershipId: actor.membershipId,
+      action,
+      subjectType: 'membership',
+      subjectId,
+      requestId: actor.requestId,
+      summary: { reason },
+    });
+  }
+
+  /**
+   * Ensures the calling actor is authorized to mutate the target member's membership.
+   */
+  private async assertCanMutateMember(
+    tenantId: string,
+    targetMembership: { id: string; roleKey: string },
+    actor?: ActorContext,
+  ): Promise<void> {
+    if (!actor) return;
+
+    if (targetMembership.roleKey === 'OWNER' && actor.role !== 'OWNER') {
+      await this.recordDenial(
+        tenantId,
+        actor,
+        'staff:mutate_denied',
+        targetMembership.id,
+        'Non-OWNER cannot mutate OWNER member',
+      );
+      throw new ForbiddenException(
+        'Only an OWNER can modify an OWNER membership',
+      );
+    }
+
+    const targetPerms = await this.permissionResolution.resolveRolePermissions(
+      tenantId,
+      targetMembership.roleKey,
+      this.tenantDb ? this.client : undefined,
+    );
+    for (const perm of targetPerms) {
+      if (!actor.permissions.has(perm)) {
+        await this.recordDenial(
+          tenantId,
+          actor,
+          'staff:mutate_denied',
+          targetMembership.id,
+          `Target member role ${targetMembership.roleKey} exceeds actor permissions`,
+        );
+        throw new ForbiddenException(
+          'Cannot mutate a member whose role permissions exceed your own',
+        );
+      }
+    }
+  }
+
+  /**
+   * Ensures the calling actor is authorized to assign `targetRoleKey`.
+   */
+  private async assertCanAssignRole(
+    tenantId: string,
+    targetRoleKey: string,
+    subjectId: string,
+    actor?: ActorContext,
+  ): Promise<void> {
+    if (!actor) return;
+
+    if (targetRoleKey === 'OWNER' && actor.role !== 'OWNER') {
+      await this.recordDenial(
+        tenantId,
+        actor,
+        'staff:role_assign_denied',
+        subjectId,
+        'Non-OWNER cannot assign OWNER role',
+      );
+      throw new ForbiddenException('Only an OWNER can assign the OWNER role');
+    }
+
+    const rolePerms = await this.permissionResolution.resolveRolePermissions(
+      tenantId,
+      targetRoleKey,
+      this.tenantDb ? this.client : undefined,
+    );
+    for (const perm of rolePerms) {
+      if (!actor.permissions.has(perm)) {
+        await this.recordDenial(
+          tenantId,
+          actor,
+          'staff:role_assign_denied',
+          subjectId,
+          `Assigned role ${targetRoleKey} exceeds actor permissions`,
+        );
+        throw new ForbiddenException(
+          'Cannot assign a role whose permissions exceed your own',
+        );
+      }
+    }
+  }
 
   /**
    * Retrieves all staff memberships for the given tenant.
@@ -49,10 +189,12 @@ export class StaffService {
    * @returns Array of tenant membership records.
    */
   async list(tenantId: string) {
-    return this.db
-      .select()
-      .from(schema.tenantMemberships)
-      .where(eq(schema.tenantMemberships.tenantId, tenantId));
+    return this.withTenant(tenantId, (client) =>
+      client
+        .select()
+        .from(schema.tenantMemberships)
+        .where(eq(schema.tenantMemberships.tenantId, tenantId)),
+    );
   }
 
   /**
@@ -70,9 +212,18 @@ export class StaffService {
     tenantId: string,
     membershipId: string,
     input: UpdateStaffAccessInput,
+    actor?: ActorContext,
   ) {
+    if (input.customPermissions !== undefined) {
+      throw new BadRequestException({
+        code: 'VALIDATION_FAILED',
+        message: 'customPermissions is not supported',
+      });
+    }
+
+    return this.withTenant(tenantId, async () => {
     // 1. Locate membership in tenant scope
-    const [membership] = await this.db
+    const [membership] = await this.client
       .select()
       .from(schema.tenantMemberships)
       .where(
@@ -87,25 +238,27 @@ export class StaffService {
       throw new NotFoundException('Staff membership not found');
     }
 
-    // 2. Validate role ceiling
-    const targetRole = (input.roleKey || membership.roleKey) as RoleKey;
-    const allowedCeilings =
-      ROLE_CEILINGS[targetRole] ?? new Set<PermissionKey>();
+    // 2. Enforce escalation guards
+    await this.assertCanMutateMember(tenantId, membership, actor);
 
-    if (input.customPermissions && input.customPermissions.length > 0) {
-      const invalid = input.customPermissions.filter(
-        (p) => !allowedCeilings.has(p as PermissionKey),
-      );
-      if (invalid.length > 0) {
-        throw new ForbiddenException(
-          'Custom permissions exceed role ceiling: ' + invalid.join(', '),
+    const targetRole = (input.roleKey || membership.roleKey) as RoleKey;
+    if (input.roleKey && input.roleKey !== membership.roleKey) {
+      if (actor && membership.id === actor.membershipId) {
+        await this.recordDenial(
+          tenantId,
+          actor,
+          'staff:self_role_change_denied',
+          membership.id,
+          'Actor cannot change their own roleKey',
         );
+        throw new ForbiddenException('You cannot change your own role');
       }
+      await this.assertCanAssignRole(tenantId, targetRole, membership.id, actor);
     }
 
     // 3. Validate branch scopes if provided
     if (input.branchIds && input.branchIds.length > 0) {
-      const foundBranches = await this.db
+      const foundBranches = await this.client
         .select({ id: schema.branches.id })
         .from(schema.branches)
         .where(
@@ -122,7 +275,7 @@ export class StaffService {
 
     // 4. Validate department scopes if provided
     if (input.departmentIds && input.departmentIds.length > 0) {
-      const foundDepts = await this.db
+      const foundDepts = await this.client
         .select({
           id: schema.departments.id,
           name: schema.departments.name,
@@ -152,7 +305,7 @@ export class StaffService {
       }
 
       // Check role-department scoping constraints if role has explicit department mappings
-      const [roleRow] = await this.db
+      const [roleRow] = await this.client
         .select({ id: schema.tenantRoles.id, code: schema.tenantRoles.code })
         .from(schema.tenantRoles)
         .where(
@@ -164,7 +317,7 @@ export class StaffService {
         .limit(1);
 
       if (roleRow) {
-        const allowedRoleDepts = await this.db
+        const allowedRoleDepts = await this.client
           .select({ departmentId: schema.roleDepartments.departmentId })
           .from(schema.roleDepartments)
           .where(
@@ -191,7 +344,7 @@ export class StaffService {
     }
 
     // 5. Execute atomic database update in transaction
-    return this.db.transaction(async (tx) => {
+    return this.runTx(async (tx) => {
       if (input.branchIds) {
         await tx
           .delete(schema.membershipBranches)
@@ -245,6 +398,7 @@ export class StaffService {
 
       return updated;
     });
+    });
   }
 
   /**
@@ -257,9 +411,14 @@ export class StaffService {
    * @throws {NotFoundException} If referenced branches or departments are not found in the tenant.
    * @throws {ForbiddenException} If the assigned departments are not authorized for the specified role.
    */
-  async create(tenantId: string, input: CreateStaffInput) {
+  async create(
+    tenantId: string,
+    input: CreateStaffInput,
+    actor?: ActorContext,
+  ) {
+    return this.withTenant(tenantId, async () => {
     // 1. Check if user already has a membership in this tenant
-    const [existing] = await this.db
+    const [existing] = await this.client
       .select({ id: schema.tenantMemberships.id })
       .from(schema.tenantMemberships)
       .where(
@@ -276,9 +435,16 @@ export class StaffService {
       );
     }
 
+    await this.assertCanAssignRole(
+      tenantId,
+      input.roleKey,
+      input.authUserId,
+      actor,
+    );
+
     // 2. Validate branch scopes if provided
     if (input.branchIds && input.branchIds.length > 0) {
-      const foundBranches = await this.db
+      const foundBranches = await this.client
         .select({ id: schema.branches.id })
         .from(schema.branches)
         .where(
@@ -295,7 +461,7 @@ export class StaffService {
 
     // 3. Validate department scopes if provided
     if (input.departmentIds && input.departmentIds.length > 0) {
-      const foundDepts = await this.db
+      const foundDepts = await this.client
         .select({
           id: schema.departments.id,
           name: schema.departments.name,
@@ -324,7 +490,7 @@ export class StaffService {
       }
 
       // Check role-department scoping constraints if role has explicit department mappings
-      const [roleRow] = await this.db
+      const [roleRow] = await this.client
         .select({ id: schema.tenantRoles.id, code: schema.tenantRoles.code })
         .from(schema.tenantRoles)
         .where(
@@ -336,7 +502,7 @@ export class StaffService {
         .limit(1);
 
       if (roleRow) {
-        const allowedRoleDepts = await this.db
+        const allowedRoleDepts = await this.client
           .select({ departmentId: schema.roleDepartments.departmentId })
           .from(schema.roleDepartments)
           .where(
@@ -363,7 +529,7 @@ export class StaffService {
     }
 
     // 4. Atomically insert membership and scopes
-    return this.db.transaction(async (tx) => {
+    return this.runTx(async (tx) => {
       const [membership] = await tx
         .insert(schema.tenantMemberships)
         .values({
@@ -397,6 +563,7 @@ export class StaffService {
 
       return membership!;
     });
+    });
   }
 
   /**
@@ -414,8 +581,10 @@ export class StaffService {
     tenantId: string,
     membershipId: string,
     status: 'ACTIVE' | 'SUSPENDED' | 'INACTIVE',
+    actor?: ActorContext,
   ) {
-    const [membership] = await this.db
+    return this.withTenant(tenantId, async () => {
+    const [membership] = await this.client
       .select()
       .from(schema.tenantMemberships)
       .where(
@@ -430,8 +599,10 @@ export class StaffService {
       throw new NotFoundException('Staff membership not found');
     }
 
+    await this.assertCanMutateMember(tenantId, membership, actor);
+
     if (status !== 'ACTIVE' && membership.roleKey === 'OWNER') {
-      const activeOwners = await this.db
+      const activeOwners = await this.client
         .select({ id: schema.tenantMemberships.id })
         .from(schema.tenantMemberships)
         .where(
@@ -449,7 +620,7 @@ export class StaffService {
       }
     }
 
-    const [updated] = await this.db
+    const [updated] = await this.client
       .update(schema.tenantMemberships)
       .set({
         status,
@@ -464,6 +635,7 @@ export class StaffService {
       .returning();
 
     return updated!;
+    });
   }
 
   /**
@@ -477,8 +649,9 @@ export class StaffService {
    * @throws {NotFoundException} If the membership is not found within the tenant.
    * @throws {BadRequestException} If attempting to remove the last active OWNER.
    */
-  async remove(tenantId: string, membershipId: string) {
-    const [membership] = await this.db
+  async remove(tenantId: string, membershipId: string, actor?: ActorContext) {
+    return this.withTenant(tenantId, async () => {
+    const [membership] = await this.client
       .select()
       .from(schema.tenantMemberships)
       .where(
@@ -493,8 +666,10 @@ export class StaffService {
       throw new NotFoundException('Staff membership not found');
     }
 
+    await this.assertCanMutateMember(tenantId, membership, actor);
+
     if (membership.roleKey === 'OWNER') {
-      const activeOwners = await this.db
+      const activeOwners = await this.client
         .select({ id: schema.tenantMemberships.id })
         .from(schema.tenantMemberships)
         .where(
@@ -512,7 +687,7 @@ export class StaffService {
       }
     }
 
-    return this.db.transaction(async (tx) => {
+    return this.runTx(async (tx) => {
       await tx
         .delete(schema.membershipBranches)
         .where(
@@ -542,6 +717,7 @@ export class StaffService {
         .returning();
 
       return deleted!;
+    });
     });
   }
 }

@@ -22,6 +22,7 @@
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
+    "db:backfill-role-ceilings": "tsx src/database/migrations/backfill-role-ceilings.ts",
     "db:check": "drizzle-kit check",
     "db:studio": "drizzle-kit studio"
   },

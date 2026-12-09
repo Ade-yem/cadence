@@ -247,6 +247,7 @@ describe('client-admin-api', () => {
     const created = await createRole(api, tenantId, {
       code: 'LEAD_BAKER',
       name: 'Lead Baker',
+      baseRoleKey: 'PRODUCTION_SUPERVISOR',
       description: 'Supervises ovens',
       permissions: ['departments:read'],
     });

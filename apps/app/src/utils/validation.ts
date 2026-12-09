@@ -77,7 +77,7 @@ export function getPasswordRequirements(password: string): PasswordRequirement[]
     },
     {
       key: 'uppercase',
-      label: 'At least one uppercase letter (A-Z)',
+      label: 'At least one letter (A-Z)',
       met: /[A-Z]/.test(password),
     },
     {

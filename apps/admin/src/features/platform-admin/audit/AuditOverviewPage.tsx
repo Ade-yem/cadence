@@ -91,9 +91,9 @@ export function AuditOverviewPage({
         <div className="w-12 h-12 rounded-full bg-[#A9501A]/10 text-[#A9501A] flex items-center justify-center mx-auto">
           <ShieldAlert className="w-6 h-6" />
         </div>
-        <h2 className="text-lg font-bold text-[#10201F]">Access Restricted</h2>
-        <p className="text-xs text-[#10201F]/70">
-          You require the <code className="font-mono bg-[#F6F3EA] px-1.5 py-0.5 rounded text-[#0B5C63]">platform.audit.view</code> permission to inspect immutable system activity trails.
+        <h2 className="text-lg font-bold text-oven-black">Access Restricted</h2>
+        <p className="text-xs text-oven-black/70">
+          You require the <code className="font-mono bg-flour px-1.5 py-0.5 rounded text-verdigris">platform.audit.view</code> permission to inspect immutable system activity trails.
         </p>
       </div>
     );
@@ -103,10 +103,10 @@ export function AuditOverviewPage({
     <div className="space-y-6 font-sans">
       {/* Page Header */}
       <div>
-        <h1 className="text-xl sm:text-2xl font-extrabold text-[#10201F] tracking-tight">
+        <h1 className="text-xl sm:text-2xl font-extrabold text-oven-black tracking-tight">
           Audit and Activity
         </h1>
-        <p className="text-xs sm:text-sm text-[#10201F]/70 mt-1">
+        <p className="text-xs sm:text-sm text-oven-black/70 mt-1">
           Centralized chronological record of administrative actions and platform-level operations.
         </p>
       </div>

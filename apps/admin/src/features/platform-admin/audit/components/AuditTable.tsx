@@ -57,7 +57,7 @@ export function AuditTable({
       <div className="overflow-x-auto rounded-xl border border-[#D9D3C0] shadow-xs">
         <table className="w-full text-left text-sm border-collapse">
           <thead>
-            <tr className="bg-[#10201F] text-[#F6F3EA] text-xs font-bold uppercase tracking-wider">
+            <tr className="bg-oven-black text-flour text-xs font-bold tracking-wider">
               <th className="py-3.5 px-4">Activity ID</th>
               <th className="py-3.5 px-4">Administrator</th>
               <th className="py-3.5 px-4">Action</th>
@@ -72,43 +72,43 @@ export function AuditTable({
             {displayedRecords.map((log) => (
               <tr
                 key={log.id}
-                className="odd:bg-[#EFEBDB] even:bg-[#F6F3EA] hover:bg-[#FDFCF7] transition-colors"
+                className="odd:bg-[#EFEBDB] even:bg-flour hover:bg-[#FDFCF7] transition-colors"
               >
                 {/* ID */}
-                <td className="py-3.5 px-4 font-mono text-xs font-bold text-[#0B5C63] whitespace-nowrap">
+                <td className="py-3.5 px-4 font-mono text-xs font-bold text-verdigris whitespace-nowrap">
                   {log.id}
                 </td>
 
                 {/* Administrator */}
                 <td className="py-3.5 px-4 whitespace-nowrap">
-                  <div className="font-bold text-[#10201F]">{log.adminName}</div>
-                  <div className="text-[11px] font-mono text-[#10201F]/60">{log.adminEmail}</div>
+                  <div className="font-bold text-oven-black">{log.adminName}</div>
+                  <div className="text-[11px] font-mono text-oven-black/60">{log.adminEmail}</div>
                 </td>
 
                 {/* Action */}
-                <td className="py-3.5 px-4 font-semibold text-[#10201F] whitespace-nowrap">
+                <td className="py-3.5 px-4 font-semibold text-oven-black whitespace-nowrap">
                   {log.action}
                 </td>
 
                 {/* Module */}
-                <td className="py-3.5 px-4 text-xs font-medium text-[#10201F]/80 whitespace-nowrap">
+                <td className="py-3.5 px-4 text-xs font-medium text-oven-black/80 whitespace-nowrap">
                   {log.module}
                 </td>
 
                 {/* Description */}
-                <td className="py-3.5 px-4 text-xs text-[#10201F]/80 max-w-sm truncate">
+                <td className="py-3.5 px-4 text-xs text-oven-black/80 max-w-sm truncate">
                   {log.description}
                 </td>
 
                 {/* Date & Time */}
-                <td className="py-3.5 px-4 text-xs text-[#10201F]/70 whitespace-nowrap">
+                <td className="py-3.5 px-4 text-xs text-oven-black/70 whitespace-nowrap">
                   {new Date(log.timestamp).toLocaleString()}
                 </td>
 
                 {/* Status */}
                 <td className="py-3.5 px-4 whitespace-nowrap">
                   <span
-                    className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wider border ${getStatusBadge(
+                    className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-bold tracking-wider border ${getStatusBadge(
                       log.status
                     )}`}
                   >
@@ -122,7 +122,7 @@ export function AuditTable({
                     type="button"
                     onClick={() => onViewDetails(log)}
                     aria-label={`View Details for ${log.id}`}
-                    className="p-1.5 rounded-md text-[#10201F]/70 hover:text-[#0B5C63] hover:bg-white transition-colors cursor-pointer"
+                    className="p-1.5 rounded-md text-oven-black/70 hover:text-verdigris hover:bg-white transition-colors cursor-pointer"
                     title="View Details"
                   >
                     <Eye className="w-4 h-4" />
@@ -141,7 +141,7 @@ export function AuditTable({
           <button
             type="button"
             onClick={() => setVisibleCount((prev) => prev + 10)}
-            className="px-5 py-2 text-xs font-bold rounded-lg border border-[#D9D3C0] bg-white text-[#10201F] hover:bg-[#F6F3EA] shadow-xs transition-colors"
+            className="px-5 py-2 text-xs font-bold rounded-lg border border-[#D9D3C0] bg-white text-oven-black hover:bg-flour shadow-xs transition-colors"
           >
             View More ({records.length - visibleCount} remaining)
           </button>

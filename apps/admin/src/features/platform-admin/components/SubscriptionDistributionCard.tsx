@@ -83,7 +83,7 @@ export function SubscriptionDistributionCard({
             <div
               style={{ width: `${pendingPct}%` }}
               title={`Pending: ${distribution.pending} (${pendingPct}%)`}
-              className="bg-[#0B5C63] transition-all duration-300"
+              className="bg-verdigris transition-all duration-300"
             />
             <div
               style={{ width: `${expiredPct}%` }}
@@ -112,7 +112,7 @@ export function SubscriptionDistributionCard({
 
           <div className="p-3 rounded-xl bg-flour border border-rule flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#0B5C63]" />
+              <span className="w-2.5 h-2.5 rounded-full bg-verdigris" />
               <span className="text-xs font-semibold text-oven-black/75">Pending</span>
             </div>
             <span className="text-sm font-bold text-oven-black">

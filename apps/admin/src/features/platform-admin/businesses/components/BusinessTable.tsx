@@ -61,7 +61,7 @@ export function BusinessTable({
       <div className="hidden md:block overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-[#D9D3C0] bg-[#F6F3EA]/60 text-xs font-bold text-[#10201F]/80 uppercase tracking-wider">
+            <tr className="border-b border-[#D9D3C0] bg-flour/60 text-xs font-bold text-oven-black/80 tracking-wider">
               <th scope="col" className="py-3.5 px-4 sm:px-6">Business Name</th>
               <th scope="col" className="py-3.5 px-4 hidden md:table-cell">Business Email</th>
               <th scope="col" className="py-3.5 px-4">Primary Admin</th>
@@ -84,15 +84,15 @@ export function BusinessTable({
                 >
                   {/* Business Name & ID */}
                   <td className="py-3.5 px-4 sm:px-6">
-                    <div className="font-bold text-[#10201F] flex items-center gap-2">
+                    <div className="font-bold text-oven-black flex items-center gap-2">
                       <Link
                         to={`/admin/businesses/${biz.id}`}
-                        className="hover:text-[#0B5C63] transition-colors"
+                        className="hover:text-verdigris transition-colors"
                       >
                         {biz.name}
                       </Link>
                     </div>
-                    <div className="text-xs text-[#10201F]/50 flex items-center gap-2 mt-0.5">
+                    <div className="text-xs text-oven-black/50 flex items-center gap-2 mt-0.5">
                       <span>{biz.id}</span>
                       <span>•</span>
                       <span>{biz.branchesCount} branch{biz.branchesCount === 1 ? '' : 'es'}</span>
@@ -100,30 +100,30 @@ export function BusinessTable({
                   </td>
 
                   {/* Business Email */}
-                  <td className="py-3.5 px-4 hidden md:table-cell text-xs text-[#10201F]/70 font-mono">
+                  <td className="py-3.5 px-4 hidden md:table-cell text-xs text-oven-black/70 font-mono">
                     {biz.email}
                   </td>
 
                   {/* Primary Admin */}
                   <td className="py-3.5 px-4">
-                    <div className="font-medium text-[#10201F] text-xs sm:text-sm">
+                    <div className="font-medium text-oven-black text-xs sm:text-sm">
                       {biz.primaryAdminName}
                     </div>
-                    <div className="text-[11px] text-[#10201F]/60 truncate max-w-[150px]">
+                    <div className="text-[11px] text-oven-black/60 truncate max-w-[150px]">
                       {biz.primaryAdminEmail}
                     </div>
                   </td>
 
                   {/* Subscription Plan */}
                   <td className="py-3.5 px-4">
-                    <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold ${biz.plan === 'Business' ? 'bg-[#0B5C63]/10 text-[#0B5C63]' : biz.plan === 'Growth' ? 'bg-[#A9501A]/10 text-[#A9501A]' : 'bg-[#10201F]/10 text-[#10201F]'
+                    <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold ${biz.plan === 'Business' ? 'bg-verdigris/10 text-verdigris' : biz.plan === 'Growth' ? 'bg-[#A9501A]/10 text-[#A9501A]' : 'bg-oven-black/10 text-oven-black'
                       }`}>
                       {biz.plan}
                     </span>
                   </td>
 
                   {/* Registration Date */}
-                  <td className="py-3.5 px-4 hidden lg:table-cell text-xs text-[#10201F]/70">
+                  <td className="py-3.5 px-4 hidden lg:table-cell text-xs text-oven-black/70">
                     {biz.registrationDate}
                   </td>
 
@@ -141,7 +141,7 @@ export function BusinessTable({
                     <div className="flex items-center justify-end gap-1.5">
                       <Link
                         to={`/admin/businesses/${biz.id}`}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#0B5C63] hover:bg-[#0B5C63]/10 transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-verdigris hover:bg-verdigris/10 transition-colors cursor-pointer"
                         title="View complete business profile"
                       >
                         <Eye className="w-3.5 h-3.5" />

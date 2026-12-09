@@ -2,7 +2,8 @@ import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { getDrizzleToken } from '@nestjs/drizzle';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import { Pool } from 'pg';
 import { eq } from 'drizzle-orm';
 import { configureApp } from '../src/app.config.js';
 import { AppModule } from '../src/app.module.js';
@@ -13,6 +14,7 @@ import * as schema from '../src/database/schema/index.js';
 describe('Subscription Billing & Flutterwave E2E Lifecycle Suite', () => {
   let app: INestApplication;
   let db: Database;
+  let ownerPool: Pool;
   let ownerCookie: string;
   let tenantId: string;
   let _branchId: string;
@@ -23,11 +25,10 @@ describe('Subscription Billing & Flutterwave E2E Lifecycle Suite', () => {
       link: 'https://checkout.flutterwave.com/pay/mock-e2e-session',
     }),
     verifyTransaction: vi.fn(),
+    verifyTransactionByReference: vi.fn().mockResolvedValue(null),
   };
 
   beforeAll(async () => {
-    process.env.DATABASE_URL =
-      'postgresql://postgres:postgres@localhost:5432/tallybakery';
     process.env.NODE_ENV = 'test';
     process.env.BETTER_AUTH_SECRET = 'a'.repeat(32);
     process.env.BETTER_AUTH_URL = 'http://localhost:3000';
@@ -43,7 +44,11 @@ describe('Subscription Billing & Flutterwave E2E Lifecycle Suite', () => {
 
     app = moduleFixture.createNestApplication();
     configureApp(app);
-    db = app.get<Database>(getDrizzleToken());
+    ownerPool = new Pool({
+      connectionString:
+        process.env.DATABASE_MIGRATION_URL || process.env.DATABASE_URL,
+    });
+    db = drizzle({ client: ownerPool }) as unknown as Database;
     await app.init();
 
     // 1. Register Owner user
@@ -85,7 +90,17 @@ describe('Subscription Billing & Flutterwave E2E Lifecycle Suite', () => {
       .returning();
     _branchId = createdBranch.id;
 
-    // 4. Create Owner Membership
+    // 4. Seed OWNER role & Create Owner Membership
+    await db.insert(schema.tenantRoles).values({
+      tenantId,
+      code: 'OWNER',
+      baseRoleKey: 'OWNER',
+      name: 'Owner',
+      isSystem: true,
+      permissionsCustomized: false,
+      status: 'ACTIVE',
+    });
+
     await db.insert(schema.tenantMemberships).values({
       tenantId,
       authUserId: userId,
@@ -117,6 +132,7 @@ describe('Subscription Billing & Flutterwave E2E Lifecycle Suite', () => {
     if (app) {
       await app.close();
     }
+    await ownerPool?.end();
   });
 
   // TEST-SUB-E2E-001 — Plan Catalog & Current Subscription Discovery
@@ -155,6 +171,7 @@ describe('Subscription Billing & Flutterwave E2E Lifecycle Suite', () => {
       .post('/api/v1/subscriptions/checkout')
       .set('Cookie', ownerCookie)
       .set('x-tenant-id', tenantId)
+      .set('Idempotency-Key', `sub-e2e-1-${Date.now()}`)
       .send({
         planId: starterPlanId,
         interval: 'MONTHLY',
@@ -305,6 +322,7 @@ describe('Subscription Billing & Flutterwave E2E Lifecycle Suite', () => {
       .post('/api/v1/subscriptions/checkout')
       .set('Cookie', ownerCookie)
       .set('x-tenant-id', tenantId)
+      .set('Idempotency-Key', `sub-e2e-2-${Date.now()}`)
       .send({
         planId: starterPlanId,
         interval: 'MONTHLY',

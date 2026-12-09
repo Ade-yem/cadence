@@ -1,0 +1,38 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "0a90fd4b-c3f1-4333-84f9-51c1b0d05025",
+  "prevIds": [
+    "9c8605ae-7249-4fcb-9e96-67e7256f4ded"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "tenant_roles",
+        "base_role_key"
+      ],
+      "writes": [
+        "s|colprop|public.tenant_roles.base_role_key.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.tenant_roles",
+        "n|sch|public",
+        "n|col|public.tenant_roles.base_role_key"
+      ],
+      "sqlHash": "2584594866e358e7"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"tenant_roles\",\"base_role_key\"]",
+      "set": {
+        "notNull": true
+      }
+    }
+  ]
+}

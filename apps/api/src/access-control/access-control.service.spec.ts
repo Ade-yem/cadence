@@ -6,8 +6,10 @@ import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
+  NotFoundException,
 } from '@nestjs/common';
-import { PERMISSION_KEYS } from './permissions.js';
+import { PERMISSION_KEYS, ROLE_CEILINGS } from './permissions.js';
+import type { ActorContext } from '../auth/actor-context.js';
 
 describe('AccessControlService - Dynamic Factory Role & Department Catalog', () => {
   let service: AccessControlService;
@@ -20,6 +22,7 @@ describe('AccessControlService - Dynamic Factory Role & Department Catalog', () 
     vi.clearAllMocks();
     mockAuditService = {
       log: vi.fn().mockResolvedValue(undefined),
+      logDeniedAttempt: vi.fn().mockResolvedValue(undefined),
     };
   });
 
@@ -79,6 +82,7 @@ describe('AccessControlService - Dynamic Factory Role & Department Catalog', () 
 
     const result = await service.createRole(tenantA, {
       code: 'QUALITY_INSPECTOR',
+      baseRoleKey: 'PRODUCTION_SUPERVISOR',
       name: 'Quality Assurance Lead',
       description: 'Inspects mixing batches and oven outputs',
       permissions: [
@@ -104,6 +108,7 @@ describe('AccessControlService - Dynamic Factory Role & Department Catalog', () 
     await expect(
       service.createRole(tenantA, {
         code: 'HACKER_ROLE',
+        baseRoleKey: 'RECEPTIONIST',
         name: 'Hacker',
         permissions: ['unauthorized:destroy:world' as any],
       }),
@@ -131,6 +136,7 @@ describe('AccessControlService - Dynamic Factory Role & Department Catalog', () 
     await expect(
       service.createRole(tenantA, {
         code: 'MANAGER',
+        baseRoleKey: 'MANAGER',
         name: 'Duplicate Manager',
         permissions: [PERMISSION_KEYS.BRANCHES_READ],
       }),
@@ -244,5 +250,402 @@ describe('AccessControlService - Dynamic Factory Role & Department Catalog', () 
     expect(result.roles[0].code).toBe('OPERATOR');
     expect(result.roles[0].permissions).toEqual([PERMISSION_KEYS.ITEMS_READ]);
     expect(result.roles[0].departmentIds).toEqual(['dept-baking-1']);
+  });
+
+  it('TEST-SEC-ROLE-003: createRole requires baseRoleKey, rejects OWNER (403), and rejects permissions outside actor.permissions (403)', async () => {
+    service = new AccessControlService(
+      {} as unknown as Database,
+      mockAuditService as AuditService,
+    );
+
+    const managerActor: ActorContext = {
+      requestId: 'req-1',
+      authUserId: 'user-mgr',
+      membershipId: 'mem-mgr',
+      tenantId: tenantA,
+      role: 'MANAGER',
+      branchIds: [],
+      departmentIds: [],
+      permissions: new Set([PERMISSION_KEYS.ROLES_MANAGE, PERMISSION_KEYS.ITEMS_READ]),
+    };
+
+    // Missing baseRoleKey -> 400
+    await expect(
+      service.createRole(
+        tenantA,
+        {
+          code: 'NO_BASE',
+          baseRoleKey: '',
+          name: 'No Base',
+          permissions: [],
+        },
+        managerActor.authUserId,
+        managerActor.membershipId,
+        managerActor,
+      ),
+    ).rejects.toThrow(BadRequestException);
+
+    // OWNER baseRoleKey -> 403
+    await expect(
+      service.createRole(
+        tenantA,
+        {
+          code: 'FAKE_OWNER',
+          baseRoleKey: 'OWNER',
+          name: 'Fake Owner',
+          permissions: [PERMISSION_KEYS.ITEMS_READ],
+        },
+        managerActor.authUserId,
+        managerActor.membershipId,
+        managerActor,
+      ),
+    ).rejects.toThrow(ForbiddenException);
+
+    // Permission outside actor.permissions (even if within MANAGER ceiling) -> 403
+    await expect(
+      service.createRole(
+        tenantA,
+        {
+          code: 'ESCALATED',
+          baseRoleKey: 'MANAGER',
+          name: 'Escalated',
+          permissions: [PERMISSION_KEYS.ORDERS_READ],
+        },
+        managerActor.authUserId,
+        managerActor.membershipId,
+        managerActor,
+      ),
+    ).rejects.toThrow(ForbiddenException);
+  });
+
+  it('TEST-SEC-ROLE-004: cloneRole rejects OWNER/OWNER-derived roles and enforces actor.permissions', async () => {
+    const ownerDerivedRole = {
+      id: 'role-owner-derived',
+      tenantId: tenantA,
+      code: 'SUPER_CLONE',
+      baseRoleKey: 'OWNER',
+      isSystem: false,
+      status: 'ACTIVE',
+    };
+
+    mockDb = {
+      select: vi.fn().mockReturnValue({
+        from: vi.fn().mockReturnValue({
+          where: vi.fn().mockReturnValue({
+            limit: vi.fn().mockResolvedValue([ownerDerivedRole]),
+          }),
+        }),
+      }),
+    } as unknown as Database;
+
+    service = new AccessControlService(
+      mockDb,
+      mockAuditService as AuditService,
+    );
+
+    const ownerActor: ActorContext = {
+      requestId: 'req-1',
+      authUserId: 'user-owner',
+      membershipId: 'mem-owner',
+      tenantId: tenantA,
+      role: 'OWNER',
+      branchIds: [],
+      departmentIds: [],
+      permissions: new Set(ROLE_CEILINGS.OWNER),
+    };
+
+    // Built-in OWNER -> 403
+    await expect(
+      service.cloneRole(
+        tenantA,
+        {
+          sourceRoleKey: 'OWNER',
+          newRoleKey: 'OWNER_CLONE',
+          newRoleName: 'Owner Clone',
+        },
+        ownerActor.authUserId,
+        ownerActor.membershipId,
+        ownerActor,
+      ),
+    ).rejects.toThrow(ForbiddenException);
+
+    // OWNER-derived custom role -> 403
+    await expect(
+      service.cloneRole(
+        tenantA,
+        {
+          sourceRoleKey: 'SUPER_CLONE',
+          newRoleKey: 'ANOTHER_CLONE',
+          newRoleName: 'Another Clone',
+        },
+        ownerActor.authUserId,
+        ownerActor.membershipId,
+        ownerActor,
+      ),
+    ).rejects.toThrow(ForbiddenException);
+  });
+
+  it('TEST-SEC-ROLE-005: updateRole / resetToDefaults enforce actor.permissions and preserve empty []', async () => {
+    const existingRole = {
+      id: 'role-rec',
+      tenantId: tenantA,
+      code: 'CUSTOM_REC',
+      baseRoleKey: 'RECEPTIONIST',
+      isSystem: false,
+      permissionsCustomized: true,
+      status: 'ACTIVE',
+    };
+
+    mockDb = {
+      select: vi.fn().mockReturnValue({
+        from: vi.fn().mockReturnValue({
+          where: vi.fn().mockReturnValue({
+            limit: vi.fn().mockResolvedValue([existingRole]),
+          }),
+        }),
+      }),
+    } as unknown as Database;
+
+    service = new AccessControlService(
+      mockDb,
+      mockAuditService as AuditService,
+    );
+
+    const limitedActor: ActorContext = {
+      requestId: 'req-1',
+      authUserId: 'user-ltd',
+      membershipId: 'mem-ltd',
+      tenantId: tenantA,
+      role: 'MANAGER',
+      branchIds: [],
+      departmentIds: [],
+      permissions: new Set([PERMISSION_KEYS.ROLES_MANAGE]), // Does not hold RECEPTIONIST defaults
+    };
+
+    // resetToDefaults restores defaults actor does not hold -> 403
+    await expect(
+      service.updateRole(
+        tenantA,
+        'role-rec',
+        { resetToDefaults: true } as any,
+        limitedActor.authUserId,
+        limitedActor.membershipId,
+        limitedActor,
+      ),
+    ).rejects.toThrow(ForbiddenException);
+  });
+
+  it('TEST-SEC-ROLE-006: deleteRole soft-deletes (status = INACTIVE) and logs role:deactivate', async () => {
+    const existingRole = {
+      id: 'role-custom',
+      tenantId: tenantA,
+      code: 'CUSTOM_BAKER',
+      baseRoleKey: 'PRODUCTION_SUPERVISOR',
+      isSystem: false,
+      status: 'ACTIVE',
+    };
+
+    const setMock = vi.fn().mockReturnValue({
+      where: vi.fn().mockResolvedValue(undefined),
+    });
+
+    mockDb = {
+      select: vi.fn().mockReturnValue({
+        from: vi.fn().mockReturnValue({
+          where: vi.fn().mockReturnValue({
+            limit: vi.fn().mockResolvedValue([existingRole]),
+          }),
+        }),
+      }),
+      update: vi.fn().mockReturnValue({
+        set: setMock,
+      }),
+    } as unknown as Database;
+
+    service = new AccessControlService(
+      mockDb,
+      mockAuditService as AuditService,
+    );
+
+    const res = await service.deleteRole(tenantA, 'role-custom', 'user-1', 'mem-1');
+    expect(res).toEqual({ success: true });
+    expect(setMock).toHaveBeenCalledWith(
+      expect.objectContaining({ status: 'INACTIVE' }),
+    );
+    expect(mockAuditService.log).toHaveBeenCalledWith(
+      expect.objectContaining({ action: 'role:deactivate', subjectId: 'role-custom' }),
+    );
+  });
+
+  it('prevents OWNER lockout via updateRolePermissions or updateRole, and rejects missing role row with 404', async () => {
+    // 1. Missing role row -> 404
+    mockDb = {
+      select: vi.fn().mockReturnValue({
+        from: vi.fn().mockReturnValue({
+          where: vi.fn().mockReturnValue({
+            limit: vi.fn().mockResolvedValue([]),
+          }),
+        }),
+      }),
+    } as unknown as Database;
+    service = new AccessControlService(mockDb, mockAuditService as AuditService);
+
+    await expect(
+      service.updateRolePermissions(tenantA, 'RECEPTIONIST', []),
+    ).rejects.toThrow(NotFoundException);
+
+    // 2. OWNER role -> 403 even when actor is OWNER and permissions is []
+    mockDb = {
+      select: vi.fn().mockReturnValue({
+        from: vi.fn().mockReturnValue({
+          where: vi.fn().mockReturnValue({
+            limit: vi.fn().mockResolvedValue([
+              {
+                id: 'role-owner',
+                code: 'OWNER',
+                baseRoleKey: 'OWNER',
+                isSystem: true,
+              },
+            ]),
+          }),
+        }),
+      }),
+    } as unknown as Database;
+    service = new AccessControlService(mockDb, mockAuditService as AuditService);
+
+    await expect(
+      service.updateRolePermissions(tenantA, 'OWNER', []),
+    ).rejects.toThrow(ForbiddenException);
+
+    await expect(
+      service.updateRole(tenantA, 'role-owner', { permissions: [] }),
+    ).rejects.toThrow(ForbiddenException);
+  });
+
+  it('updateRole reactivation checks actor.permissions against existing role permissions', async () => {
+    const inactiveRole = {
+      id: 'role-inactive',
+      tenantId: tenantA,
+      code: 'CUSTOM_MGR',
+      baseRoleKey: 'MANAGER',
+      isSystem: false,
+      permissionsCustomized: true,
+      status: 'INACTIVE',
+    };
+
+    let selectCount = 0;
+    mockDb = {
+      select: vi.fn().mockReturnValue({
+        from: vi.fn().mockReturnValue({
+          where: vi.fn().mockImplementation(() => {
+            selectCount++;
+            if (selectCount === 1) {
+              return { limit: () => Promise.resolve([inactiveRole]) };
+            }
+            return Promise.resolve([
+              { permissionKey: PERMISSION_KEYS.ORDERS_READ },
+            ]);
+          }),
+        }),
+      }),
+    } as unknown as Database;
+
+    service = new AccessControlService(mockDb, mockAuditService as AuditService);
+    const limitedActor: ActorContext = {
+      requestId: 'req-1',
+      authUserId: 'user-ltd',
+      membershipId: 'mem-ltd',
+      tenantId: tenantA,
+      role: 'MANAGER',
+      branchIds: [],
+      departmentIds: [],
+      permissions: new Set([PERMISSION_KEYS.ROLES_MANAGE]),
+    };
+
+    await expect(
+      service.updateRole(
+        tenantA,
+        'role-inactive',
+        { status: 'ACTIVE' },
+        limitedActor.authUserId,
+        limitedActor.membershipId,
+        limitedActor,
+      ),
+    ).rejects.toThrow(ForbiddenException);
+  });
+
+  it('cloneRole copies source custom permissions, returns resolved baseRoleKey, and rejects inactive source', async () => {
+    // 1. Inactive source role -> 403
+    mockDb = {
+      select: vi.fn().mockReturnValue({
+        from: vi.fn().mockReturnValue({
+          where: vi.fn().mockReturnValue({
+            limit: vi.fn().mockResolvedValue([
+              {
+                code: 'OLD_CUSTOM',
+                baseRoleKey: 'RECEPTIONIST',
+                status: 'INACTIVE',
+                permissionsCustomized: true,
+              },
+            ]),
+          }),
+        }),
+      }),
+    } as unknown as Database;
+    service = new AccessControlService(mockDb, mockAuditService as AuditService);
+
+    await expect(
+      service.cloneRole(tenantA, {
+        sourceRoleKey: 'OLD_CUSTOM',
+        newRoleKey: 'CLONED_OLD',
+      }),
+    ).rejects.toThrow(ForbiddenException);
+
+    // 2. Active customized source role -> copies its own permissions & returns baseRoleKey = 'RECEPTIONIST'
+    let selectCount = 0;
+    mockDb = {
+      select: vi.fn().mockReturnValue({
+        from: vi.fn().mockReturnValue({
+          where: vi.fn().mockImplementation(() => {
+            selectCount++;
+            if (selectCount === 1) {
+              return {
+                limit: () =>
+                  Promise.resolve([
+                    {
+                      code: 'HEAD_CASHIER',
+                      baseRoleKey: 'RECEPTIONIST',
+                      status: 'ACTIVE',
+                      permissionsCustomized: true,
+                    },
+                  ]),
+              };
+            }
+            if (selectCount === 2) {
+              return Promise.resolve([
+                { permissionKey: PERMISSION_KEYS.ORDERS_READ },
+              ]);
+            }
+            return { limit: () => Promise.resolve([]) };
+          }),
+        }),
+      }),
+      transaction: vi.fn(async (cb: (tx: unknown) => Promise<unknown>) =>
+        cb({
+          insert: vi.fn().mockReturnValue({
+            values: vi.fn().mockResolvedValue(undefined),
+          }),
+        }),
+      ),
+    } as unknown as Database;
+
+    service = new AccessControlService(mockDb, mockAuditService as AuditService);
+    const cloned = await service.cloneRole(tenantA, {
+      sourceRoleKey: 'HEAD_CASHIER',
+      newRoleKey: 'JUNIOR_CASHIER',
+    });
+
+    expect(cloned.baseRoleKey).toBe('RECEPTIONIST');
+    expect(cloned.permissions).toEqual([PERMISSION_KEYS.ORDERS_READ]);
   });
 });

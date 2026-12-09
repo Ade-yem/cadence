@@ -15,8 +15,8 @@ export function StatusBadge({ status, label }: StatusBadgeProps): React.ReactEle
 
   if (status === 'active') {
     return (
-      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-[#EBF3E8] text-[#3F7A2A] border border-[#CBE2C4]">
-        <CheckCircle2 className="w-3.5 h-3.5 text-[#3F7A2A]" />
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-[#EBF3E8] text-status-balanced border border-[#CBE2C4]">
+        <CheckCircle2 className="w-3.5 h-3.5 text-status-balanced" />
         <span>{display}</span>
       </span>
     );

@@ -67,7 +67,7 @@ export interface UserAccountDropdownProps {
   /** The currently authenticated actor. */
   actor: AuthenticatedActor;
   /** Sign out callback. */
-  onSignOut?: () => void;
+  onSignOut?: () => void | Promise<void>;
   /** Profile navigation or dialog callback. */
   onProfileClick?: () => void;
   /** Profile route link fallback. */

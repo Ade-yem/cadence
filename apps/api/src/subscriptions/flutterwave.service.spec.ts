@@ -159,4 +159,78 @@ describe('FlutterwaveService (Unit)', () => {
       }),
     ).rejects.toThrow('Missing FLW_SECRET_KEY for Flutterwave request');
   });
+
+  it('verifyTransactionByReference returns verified tx when found, null on 404/not-found, and throws on 5xx', async () => {
+    // 1. Found successful
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        status: 'success',
+        message: 'Transaction fetched successfully',
+        data: {
+          id: 123,
+          tx_ref: 'SUB-abc',
+          flw_ref: 'FLW-123',
+          amount: 15000,
+          currency: 'NGN',
+          status: 'successful',
+        },
+      }),
+    });
+
+    const found = await service.verifyTransactionByReference('SUB-abc');
+    expect(found?.status).toBe('successful');
+    expect(found?.tx_ref).toBe('SUB-abc');
+
+    // 2. Not found (404) -> returns null
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 404,
+      json: async () => ({
+        status: 'error',
+        message: 'No transaction was found for this id',
+        data: null,
+      }),
+    });
+
+    const missing = await service.verifyTransactionByReference('SUB-missing');
+    expect(missing).toBeNull();
+
+    // 3. Initiated-but-unpaid (200 with status: 'pending') -> returns tx with pending status
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        status: 'success',
+        message: 'Transaction fetched successfully',
+        data: {
+          id: 124,
+          tx_ref: 'SUB-pending',
+          flw_ref: 'FLW-124',
+          amount: 15000,
+          currency: 'NGN',
+          status: 'pending',
+        },
+      }),
+    });
+
+    const pending = await service.verifyTransactionByReference('SUB-pending');
+    expect(pending?.status).toBe('pending');
+
+    // 4. 5xx error -> throws FlutterwaveApiError
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 502,
+      json: async () => ({
+        status: 'error',
+        message: 'Bad Gateway',
+        data: null,
+      }),
+    });
+
+    await expect(
+      service.verifyTransactionByReference('SUB-err'),
+    ).rejects.toThrow(FlutterwaveApiError);
+  });
 });

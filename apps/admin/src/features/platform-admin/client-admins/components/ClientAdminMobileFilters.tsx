@@ -37,14 +37,14 @@ export function ClientAdminMobileFilters({
   return (
     <div className="flex flex-col md:hidden gap-2.5">
       <div className="relative w-full">
-        <Search className="w-4 h-4 text-[#10201F]/50 absolute left-3.5 top-1/2 -translate-y-1/2" />
+        <Search className="w-4 h-4 text-oven-black/50 absolute left-3.5 top-1/2 -translate-y-1/2" />
         <input
           type="text"
           value={filters.search}
           onChange={(e) => onChange({ ...filters, search: e.target.value })}
           placeholder="Search by administrator name or email..."
           aria-label="Search client administrators"
-          className="w-full pl-10 pr-4 py-2.5 bg-[#F6F3EA]/50 border border-[#D9D3C0] rounded-xl text-sm text-[#10201F] placeholder:text-[#10201F]/50 focus:outline-none focus:ring-2 focus:ring-[#0B5C63] focus:border-transparent transition-all"
+          className="w-full pl-10 pr-4 py-2.5 bg-flour/50 border border-[#D9D3C0] rounded-xl text-sm text-oven-black placeholder:text-oven-black/50 focus:outline-none focus:ring-2 focus:ring-verdigris focus:border-transparent transition-all"
         />
       </div>
 
@@ -57,11 +57,10 @@ export function ClientAdminMobileFilters({
               key={opt.value}
               type="button"
               onClick={() => onChange({ ...filters, status: opt.value })}
-              className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
-                isSelected
-                  ? 'bg-[#0B5C63] text-white shadow-2xs'
-                  : 'bg-[#F6F3EA] text-[#10201F]/70 hover:bg-[#EFEBDB]'
-              }`}
+              className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${isSelected
+                ? 'bg-verdigris text-white shadow-2xs'
+                : 'bg-flour text-oven-black/70 hover:bg-[#EFEBDB]'
+                }`}
             >
               {opt.label}
             </button>
@@ -72,18 +71,16 @@ export function ClientAdminMobileFilters({
           type="button"
           onClick={() => setMobileExpanded((prev) => !prev)}
           aria-label="Toggle enterprise filter"
-          className={`shrink-0 ml-auto flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
-            filters.businessId !== 'all'
-              ? 'bg-[#0B5C63]/10 text-[#0B5C63] border-[#0B5C63]/30'
-              : 'bg-white text-[#10201F]/70 border-[#D9D3C0]'
-          }`}
+          className={`shrink-0 ml-auto flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${filters.businessId !== 'all'
+            ? 'bg-verdigris/10 text-verdigris border-verdigris/30'
+            : 'bg-white text-oven-black/70 border-[#D9D3C0]'
+            }`}
         >
           <Building2 className="w-3 h-3" />
           <span>Business</span>
           <ChevronDown
-            className={`w-3 h-3 transition-transform duration-150 ${
-              mobileExpanded ? 'rotate-180' : ''
-            }`}
+            className={`w-3 h-3 transition-transform duration-150 ${mobileExpanded ? 'rotate-180' : ''
+              }`}
           />
         </button>
       </div>
@@ -91,14 +88,14 @@ export function ClientAdminMobileFilters({
       {/* Mobile Linked Business selector */}
       {mobileExpanded && (
         <div className="pt-2 border-t border-[#E5E0D0] animate-fade-in">
-          <label className="block text-[11px] font-semibold text-[#10201F]/60 mb-1">
+          <label className="block text-[11px] font-semibold text-oven-black/60 mb-1">
             Filter by Enterprise
           </label>
           <select
             value={filters.businessId}
             onChange={(e) => onChange({ ...filters, businessId: e.target.value })}
             aria-label="Filter by linked business mobile"
-            className="w-full px-3 py-2 bg-[#F6F3EA]/70 border border-[#D9D3C0] rounded-xl text-xs text-[#10201F]"
+            className="w-full px-3 py-2 bg-flour/70 border border-[#D9D3C0] rounded-xl text-xs text-oven-black"
           >
             <option value="all">All Businesses</option>
             {businesses.map((biz) => (

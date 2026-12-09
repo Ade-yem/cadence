@@ -52,7 +52,7 @@ export function ConfirmDialog({
             <div className="w-10 h-10 rounded-2xl bg-[#8C1D18]/10 text-[#8C1D18] flex items-center justify-center shrink-0">
               <AlertTriangle size={20} />
             </div>
-            <h3 id="confirm-dialog-title" className="text-base font-extrabold text-[#10201F]">
+            <h3 id="confirm-dialog-title" className="text-base font-extrabold text-oven-black">
               {title}
             </h3>
           </div>
@@ -60,13 +60,13 @@ export function ConfirmDialog({
             type="button"
             onClick={onCancel}
             aria-label="Close dialog"
-            className="p-1 rounded-xl text-[#10201F]/60 hover:text-[#10201F] hover:bg-[#F6F3EA]"
+            className="p-1 rounded-xl text-oven-black/60 hover:text-oven-black hover:bg-flour"
           >
             <X size={18} />
           </button>
         </div>
 
-        <p className="text-xs sm:text-sm text-[#10201F]/70 leading-relaxed">
+        <p className="text-xs sm:text-sm text-oven-black/70 leading-relaxed">
           {message}
         </p>
 

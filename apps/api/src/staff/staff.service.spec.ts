@@ -6,7 +6,10 @@ import {
   ForbiddenException,
   NotFoundException,
 } from '@nestjs/common';
-import { PERMISSION_KEYS } from '../access-control/permissions.js';
+import { PERMISSION_KEYS, ROLE_CEILINGS } from '../access-control/permissions.js';
+import type { ActorContext } from '../auth/actor-context.js';
+import { PermissionResolutionService } from '../access-control/permission-resolution.service.js';
+import type { AuditService } from '../audit/audit.service.js';
 
 describe('StaffService - Membership Scopes & Role Assignments', () => {
   let staffService: StaffService;
@@ -30,7 +33,7 @@ describe('StaffService - Membership Scopes & Role Assignments', () => {
       }),
     } as unknown as Database;
 
-    staffService = new StaffService(mockDb);
+    staffService = new StaffService(mockDb, new PermissionResolutionService(mockDb));
 
     await expect(
       staffService.updateAccess(tenantA, membershipId, {
@@ -39,7 +42,7 @@ describe('StaffService - Membership Scopes & Role Assignments', () => {
     ).rejects.toThrow(NotFoundException);
   });
 
-  it('AC-5: rejects custom permissions exceeding the target role ceiling', async () => {
+  it('TEST-SEC-ROLE-007: rejects customPermissions with 400 VALIDATION_FAILED', async () => {
     const existingMembership = {
       id: membershipId,
       tenantId: tenantA,
@@ -57,14 +60,14 @@ describe('StaffService - Membership Scopes & Role Assignments', () => {
       }),
     } as unknown as Database;
 
-    staffService = new StaffService(mockDb);
+    staffService = new StaffService(mockDb, new PermissionResolutionService(mockDb));
 
     await expect(
       staffService.updateAccess(tenantA, membershipId, {
         roleKey: 'PRODUCTION_SUPERVISOR',
-        customPermissions: [PERMISSION_KEYS.CUSTOMERS_MANAGE], // Not in ceiling
+        customPermissions: [PERMISSION_KEYS.CUSTOMERS_MANAGE],
       }),
-    ).rejects.toThrow(ForbiddenException);
+    ).rejects.toThrow(BadRequestException);
   });
 
   it('AC-4: rejects department assignment if department belongs to another tenant', async () => {
@@ -109,7 +112,7 @@ describe('StaffService - Membership Scopes & Role Assignments', () => {
       }),
     });
 
-    staffService = new StaffService(mockDb);
+    staffService = new StaffService(mockDb, new PermissionResolutionService(mockDb));
 
     await expect(
       staffService.updateAccess(tenantA, membershipId, {
@@ -151,7 +154,7 @@ describe('StaffService - Membership Scopes & Role Assignments', () => {
       }),
     } as unknown as Database;
 
-    staffService = new StaffService(mockDb);
+    staffService = new StaffService(mockDb, new PermissionResolutionService(mockDb));
 
     await expect(
       staffService.updateAccess(tenantA, membershipId, {
@@ -236,7 +239,7 @@ describe('StaffService - Membership Scopes & Role Assignments', () => {
       transaction: vi.fn(async (cb: (tx: any) => Promise<any>) => cb(mockTx)),
     } as unknown as Database;
 
-    staffService = new StaffService(mockDb);
+    staffService = new StaffService(mockDb, new PermissionResolutionService(mockDb));
 
     const updated = await staffService.updateAccess(tenantA, membershipId, {
       roleKey: 'MANAGER',
@@ -304,12 +307,139 @@ describe('StaffService - Membership Scopes & Role Assignments', () => {
       }),
     } as unknown as Database;
 
-    staffService = new StaffService(mockDb);
+    staffService = new StaffService(mockDb, new PermissionResolutionService(mockDb));
 
     await expect(
       staffService.updateAccess(tenantA, membershipId, {
         departmentIds: ['dept-reception-1'],
       }),
     ).rejects.toThrow(ForbiddenException);
+  });
+
+  it('TEST-SEC-ROLE-007: rejects actor changing their own roleKey (403) and logs denied attempt', async () => {
+    const existingMembership = {
+      id: membershipId,
+      tenantId: tenantA,
+      authUserId: 'user-actor',
+      roleKey: 'MANAGER',
+      status: 'ACTIVE',
+    };
+
+    mockDb = {
+      select: vi.fn().mockReturnValue({
+        from: vi.fn().mockReturnValue({
+          where: vi.fn().mockReturnValue({
+            limit: vi.fn().mockResolvedValue([existingMembership]),
+          }),
+        }),
+      }),
+    } as unknown as Database;
+
+    const mockAudit = {
+      logDeniedAttempt: vi.fn().mockResolvedValue(undefined),
+    } as unknown as AuditService;
+
+    const actor: ActorContext = {
+      requestId: 'req-self',
+      authUserId: 'user-actor',
+      membershipId,
+      tenantId: tenantA,
+      role: 'MANAGER',
+      branchIds: [],
+      departmentIds: [],
+      permissions: new Set(ROLE_CEILINGS.MANAGER),
+    };
+
+    const mockResolution = {
+      resolveRolePermissions: vi
+        .fn()
+        .mockResolvedValue(new Set(ROLE_CEILINGS.MANAGER)),
+    } as unknown as PermissionResolutionService;
+
+    staffService = new StaffService(mockDb, mockResolution, mockAudit);
+
+    await expect(
+      staffService.updateAccess(
+        tenantA,
+        membershipId,
+        { roleKey: 'RECEPTIONIST' },
+        actor,
+      ),
+    ).rejects.toThrow(ForbiddenException);
+    expect(mockAudit.logDeniedAttempt).toHaveBeenCalledTimes(1);
+  });
+
+  it('TEST-SEC-ROLE-009: create, updateStatus, and remove reject non-OWNER targeting OWNER or over-ceiling roles and log denial', async () => {
+    const ownerMembership = {
+      id: 'mem-owner-target',
+      tenantId: tenantA,
+      authUserId: 'user-owner',
+      roleKey: 'OWNER',
+      status: 'ACTIVE',
+    };
+
+    mockDb = {
+      select: vi.fn().mockReturnValue({
+        from: vi.fn().mockReturnValue({
+          where: vi.fn().mockReturnValue({
+            limit: vi.fn().mockResolvedValue([ownerMembership]),
+          }),
+        }),
+      }),
+    } as unknown as Database;
+
+    const mockResolution = {
+      resolveRolePermissions: vi
+        .fn()
+        .mockResolvedValue(new Set(ROLE_CEILINGS.OWNER)),
+    } as unknown as PermissionResolutionService;
+
+    const mockAudit = {
+      logDeniedAttempt: vi.fn().mockResolvedValue(undefined),
+    } as unknown as AuditService;
+
+    const managerActor: ActorContext = {
+      requestId: 'req-mgr',
+      authUserId: 'user-mgr',
+      membershipId: 'mem-mgr',
+      tenantId: tenantA,
+      role: 'MANAGER',
+      branchIds: [],
+      departmentIds: [],
+      permissions: new Set(ROLE_CEILINGS.MANAGER),
+    };
+
+    staffService = new StaffService(mockDb, mockResolution, mockAudit);
+
+    await expect(
+      staffService.updateStatus(tenantA, 'mem-owner-target', 'INACTIVE', managerActor),
+    ).rejects.toThrow(ForbiddenException);
+
+    await expect(
+      staffService.remove(tenantA, 'mem-owner-target', managerActor),
+    ).rejects.toThrow(ForbiddenException);
+
+    // create: assigning OWNER by non-OWNER -> 403
+    mockDb.select.mockReturnValue({
+      from: vi.fn().mockReturnValue({
+        where: vi.fn().mockReturnValue({
+          limit: vi.fn().mockResolvedValue([]), // no existing membership
+        }),
+      }),
+    });
+
+    await expect(
+      staffService.create(
+        tenantA,
+        {
+          authUserId: 'new-user',
+          displayName: 'New Owner',
+          roleKey: 'OWNER',
+        },
+        managerActor,
+      ),
+    ).rejects.toThrow(ForbiddenException);
+
+    expect(mockAudit.logDeniedAttempt).toHaveBeenCalledTimes(3);
   });
 });

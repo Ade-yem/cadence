@@ -81,22 +81,20 @@ export function ReportsHistoryPage(): React.ReactElement {
         <button
           type="button"
           onClick={() => setActiveTab('audit')}
-          className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer ${
-            activeTab === 'audit'
-              ? 'border-[#0B5C63] text-[#0B5C63]'
-              : 'border-transparent text-[#10201F]/60 hover:text-[#10201F]'
-          }`}
+          className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer ${activeTab === 'audit'
+            ? 'border-verdigris text-verdigris'
+            : 'border-transparent text-oven-black/60 hover:text-oven-black'
+            }`}
         >
           Audit Log
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('reconciliation')}
-          className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer ${
-            activeTab === 'reconciliation'
-              ? 'border-[#0B5C63] text-[#0B5C63]'
-              : 'border-transparent text-[#10201F]/60 hover:text-[#10201F]'
-          }`}
+          className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer ${activeTab === 'reconciliation'
+            ? 'border-verdigris text-verdigris'
+            : 'border-transparent text-oven-black/60 hover:text-oven-black'
+            }`}
         >
           Reconciliation & Exports
         </button>
@@ -165,12 +163,12 @@ export function ReportsHistoryPage(): React.ReactElement {
                 action={
                   hasFilters
                     ? {
-                        label: 'Clear Filters',
-                        onClick: () => {
-                          setSearch('');
-                          setTypeFilter('all');
-                        },
-                      }
+                      label: 'Clear Filters',
+                      onClick: () => {
+                        setSearch('');
+                        setTypeFilter('all');
+                      },
+                    }
                     : undefined
                 }
               />
@@ -179,7 +177,7 @@ export function ReportsHistoryPage(): React.ReactElement {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="border-b border-[#E5E0D0] bg-[#F6F3EA]/50 text-xs font-bold uppercase tracking-wider text-[#10201F]/60">
+                      <tr className="border-b border-[#E5E0D0] bg-flour/50 text-xs font-bold tracking-wider text-oven-black/60">
                         <th className="py-3.5 px-5">What happened</th>
                         <th className="py-3.5 px-5">By</th>
                         <th className="py-3.5 px-5">When</th>
@@ -189,19 +187,19 @@ export function ReportsHistoryPage(): React.ReactElement {
                       {paginatedLogs.map(({ log, sentence, category }) => {
                         const time = formatRelativeTime(log.timestamp, now);
                         return (
-                          <tr key={log.id} className="hover:bg-[#F6F3EA]/40 transition-colors">
-                            <td className="py-4 px-5 text-[#10201F]">
+                          <tr key={log.id} className="hover:bg-flour/40 transition-colors">
+                            <td className="py-4 px-5 text-oven-black">
                               <div className="flex items-center gap-3">
-                                <span className="p-1.5 rounded-lg bg-[#F6F3EA] border border-[#D9D3C0] shrink-0" aria-hidden="true">
+                                <span className="p-1.5 rounded-lg bg-flour border border-[#D9D3C0] shrink-0" aria-hidden="true">
                                   {getActivityIcon(category)}
                                 </span>
                                 <span className="font-medium">{sentence}</span>
                               </div>
                             </td>
-                            <td className="py-4 px-5 text-xs font-medium text-[#0B5C63]">
+                            <td className="py-4 px-5 text-xs font-medium text-verdigris">
                               {log.actorName ?? '—'}
                             </td>
-                            <td className="py-4 px-5 text-xs text-[#10201F]/60 whitespace-nowrap">
+                            <td className="py-4 px-5 text-xs text-oven-black/60 whitespace-nowrap">
                               <time dateTime={log.timestamp} title={time.full || undefined}>
                                 {time.label}
                               </time>

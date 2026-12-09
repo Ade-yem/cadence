@@ -114,7 +114,7 @@ export class StaffController {
     @CurrentActor() actor: ActorContext,
     @Body() body: CreateStaffDto,
   ) {
-    return this.staffService.create(actor.tenantId, body);
+    return this.staffService.create(actor.tenantId, body, actor);
   }
 
   /**
@@ -155,7 +155,12 @@ export class StaffController {
     @Param('membershipId') membershipId: string,
     @Body() body: UpdateStaffAccessDto,
   ) {
-    return this.staffService.updateAccess(actor.tenantId, membershipId, body);
+    return this.staffService.updateAccess(
+      actor.tenantId,
+      membershipId,
+      body,
+      actor,
+    );
   }
 
   /**
@@ -196,6 +201,7 @@ export class StaffController {
       actor.tenantId,
       membershipId,
       body.status,
+      actor,
     );
   }
 
@@ -231,6 +237,6 @@ export class StaffController {
     @CurrentActor() actor: ActorContext,
     @Param('membershipId') membershipId: string,
   ) {
-    return this.staffService.remove(actor.tenantId, membershipId);
+    return this.staffService.remove(actor.tenantId, membershipId, actor);
   }
 }

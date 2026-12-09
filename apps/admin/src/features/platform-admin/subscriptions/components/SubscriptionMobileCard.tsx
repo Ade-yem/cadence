@@ -40,7 +40,7 @@ export function SubscriptionMobileCard({
         return 'bg-[#A9501A]/10 text-[#A9501A] border-[#A9501A]/20';
       case 'cancelled':
       default:
-        return 'bg-[#10201F]/10 text-[#10201F]/70 border-[#10201F]/20';
+        return 'bg-oven-black/10 text-oven-black/70 border-oven-black/20';
     }
   };
 
@@ -54,7 +54,7 @@ export function SubscriptionMobileCard({
         return 'bg-[#A9501A]/10 text-[#A9501A] border-[#A9501A]/20';
       case 'refunded':
       default:
-        return 'bg-[#0B5C63]/10 text-[#0B5C63] border-[#0B5C63]/20';
+        return 'bg-verdigris/10 text-verdigris border-verdigris/20';
     }
   };
 
@@ -63,21 +63,21 @@ export function SubscriptionMobileCard({
       {/* Header: Business & Sub ID */}
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h4 className="text-base font-bold text-[#10201F]">
+          <h4 className="text-base font-bold text-oven-black">
             {subscription.businessName}
           </h4>
-          <p className="text-xs font-mono text-[#0B5C63] mt-0.5">{subscription.id}</p>
+          <p className="text-xs font-mono text-verdigris mt-0.5">{subscription.id}</p>
         </div>
         <div className="flex flex-col items-end gap-1">
           <span
-            className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider border ${getSubStatusBadge(
+            className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold tracking-wider border ${getSubStatusBadge(
               subscription.status
             )}`}
           >
             {subscription.status}
           </span>
           <span
-            className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border ${getPayStatusBadge(
+            className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold tracking-wider border ${getPayStatusBadge(
               subscription.paymentStatus
             )}`}
           >
@@ -89,26 +89,26 @@ export function SubscriptionMobileCard({
       {/* Plan & Pricing */}
       <div className="flex items-center justify-between text-xs py-2 border-y border-[#D9D3C0]/60 bg-[#FDFCF7] -mx-4 px-4">
         <div>
-          <span className="font-bold text-[#10201F]">{subscription.planName}</span>
-          <span className="text-[#10201F]/60 ml-1 capitalize">
+          <span className="font-bold text-oven-black">{subscription.planName}</span>
+          <span className="text-oven-black/60 ml-1 capitalize">
             ({subscription.billingPeriod})
           </span>
         </div>
-        <div className="font-extrabold text-[#10201F]">
+        <div className="font-extrabold text-oven-black">
           ₦{subscription.price.toLocaleString()}
         </div>
       </div>
 
       {/* Dates */}
-      <div className="grid grid-cols-2 gap-2 text-xs text-[#10201F]/80">
+      <div className="grid grid-cols-2 gap-2 text-xs text-oven-black/80">
         <div>
-          <span className="text-[#10201F]/50 block text-[11px]">Start Date:</span>
+          <span className="text-oven-black/50 block text-[11px]">Start Date:</span>
           <span className="font-semibold">
             {new Date(subscription.startDate).toLocaleDateString()}
           </span>
         </div>
         <div>
-          <span className="text-[#10201F]/50 block text-[11px]">Expiry Date:</span>
+          <span className="text-oven-black/50 block text-[11px]">Expiry Date:</span>
           <span className="font-semibold">
             {new Date(subscription.expiryDate).toLocaleDateString()}
           </span>
@@ -119,7 +119,7 @@ export function SubscriptionMobileCard({
       <div className="flex items-center gap-2 pt-2 border-t border-[#D9D3C0]">
         <Link
           to={`/admin/subscriptions/${subscription.id}`}
-          className="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg border border-[#D9D3C0] text-xs font-semibold text-[#10201F] hover:bg-[#F6F3EA]"
+          className="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg border border-[#D9D3C0] text-xs font-semibold text-oven-black hover:bg-flour"
         >
           <Eye className="w-3.5 h-3.5" />
           <span>View</span>
@@ -130,7 +130,7 @@ export function SubscriptionMobileCard({
             type="button"
             onClick={() => onChangePlan?.(subscription)}
             aria-label="Change subscription plan"
-            className="sub-action-change-plan inline-flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg border border-[#D9D3C0] text-xs font-semibold text-[#0B5C63] hover:bg-[#0B5C63]/10"
+            className="sub-action-change-plan inline-flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg border border-[#D9D3C0] text-xs font-semibold text-verdigris hover:bg-verdigris/10"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             <span>Plan</span>

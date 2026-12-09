@@ -32,8 +32,8 @@ export function SubscriptionsOverviewCards({
       value: total,
       subtext: 'Client business accounts',
       icon: CreditCard,
-      color: 'text-[#0B5C63]',
-      bg: 'bg-[#0B5C63]/10',
+      color: 'text-verdigris',
+      bg: 'bg-verdigris/10',
     },
     {
       id: 'active',
@@ -68,8 +68,8 @@ export function SubscriptionsOverviewCards({
       value: cancelled,
       subtext: 'Deactivated accounts',
       icon: XCircle,
-      color: 'text-[#10201F]/60',
-      bg: 'bg-[#10201F]/5',
+      color: 'text-oven-black/60',
+      bg: 'bg-oven-black/5',
     },
   ];
 
@@ -83,7 +83,7 @@ export function SubscriptionsOverviewCards({
             className="p-3.5 sm:p-4 rounded-xl border border-[#D9D3C0] bg-white shadow-xs flex flex-col justify-between"
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-[#10201F]/70 line-clamp-1">
+              <span className="text-xs font-medium text-oven-black/70 line-clamp-1">
                 {card.label}
               </span>
               <div className={`p-1.5 rounded-lg ${card.bg} ${card.color}`}>
@@ -91,10 +91,10 @@ export function SubscriptionsOverviewCards({
               </div>
             </div>
             <div className="mt-2">
-              <h3 className="text-xl sm:text-2xl font-extrabold text-[#10201F] tracking-tight">
+              <h3 className="text-xl sm:text-2xl font-extrabold text-oven-black tracking-tight">
                 {card.value}
               </h3>
-              <p className="text-[11px] text-[#10201F]/50 mt-0.5 line-clamp-1">
+              <p className="text-[11px] text-oven-black/50 mt-0.5 line-clamp-1">
                 {card.subtext}
               </p>
             </div>

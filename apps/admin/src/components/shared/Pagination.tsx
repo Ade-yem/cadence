@@ -65,17 +65,17 @@ export function Pagination({
   return (
     <div
       aria-label="Pagination Navigation"
-      className={`bg-white border border-[#D9D3C0] rounded-2xl p-3 sm:p-4 shadow-xs font-sans flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-[#10201F] ${className}`}
+      className={`bg-white border border-[#D9D3C0] rounded-2xl p-3 sm:p-4 shadow-xs font-sans flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-oven-black ${className}`}
     >
       {/* Left: Record Range Summary */}
       <div className="flex items-center gap-3">
-        <span className="text-[#10201F]/70">
+        <span className="text-oven-black/70">
           {totalRecords === 0 ? (
             <span>0 records</span>
           ) : (
             <span>
-              Showing <strong className="font-bold text-[#10201F]">{startRecord}–{endRecord}</strong> of{' '}
-              <strong className="font-bold text-[#10201F]">{totalRecords}</strong> records
+              Showing <strong className="font-bold text-oven-black">{startRecord}–{endRecord}</strong> of{' '}
+              <strong className="font-bold text-oven-black">{totalRecords}</strong> records
             </span>
           )}
         </span>
@@ -91,7 +91,7 @@ export function Pagination({
               aria-label="Select records per page"
               value={pageSize}
               onChange={(e) => onPageSizeChange(Number(e.target.value))}
-              className="px-2.5 py-1 bg-[#F6F3EA]/70 border border-[#D9D3C0] rounded-lg text-xs font-bold text-[#10201F] focus:outline-none focus:ring-2 focus:ring-[#0B5C63] cursor-pointer"
+              className="px-2.5 py-1 bg-flour/70 border border-[#D9D3C0] rounded-lg text-xs font-bold text-oven-black focus:outline-none focus:ring-2 focus:ring-verdigris cursor-pointer"
             >
               {pageSizeOptions.map((opt) => (
                 <option key={opt} value={opt}>
@@ -111,7 +111,7 @@ export function Pagination({
           onClick={() => onPageChange(currentPage - 1)}
           disabled={isFirstPage}
           aria-label="Previous page"
-          className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl border border-[#D9D3C0] text-[#10201F] hover:bg-[#F6F3EA] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent transition-colors flex items-center gap-1 font-semibold text-xs"
+          className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl border border-[#D9D3C0] text-oven-black hover:bg-flour disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent transition-colors flex items-center gap-1 font-semibold text-xs"
         >
           <ChevronLeft className="w-4 h-4" aria-hidden="true" />
           <span className="hidden sm:inline">Previous</span>
@@ -125,7 +125,7 @@ export function Pagination({
                 <span
                   key={`ellipsis-${idx}`}
                   aria-hidden="true"
-                  className="px-2 py-1 text-xs text-[#10201F]/50 select-none"
+                  className="px-2 py-1 text-xs text-oven-black/50 select-none"
                 >
                   …
                 </span>
@@ -141,11 +141,10 @@ export function Pagination({
                 onClick={() => onPageChange(page)}
                 aria-label={`Page ${page}`}
                 aria-current={isActive ? 'page' : undefined}
-                className={`w-8 h-8 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center justify-center ${
-                  isActive
-                    ? 'bg-[#0B5C63] text-white shadow-2xs'
-                    : 'text-[#10201F] hover:bg-[#F6F3EA] border border-transparent hover:border-[#D9D3C0]'
-                }`}
+                className={`w-8 h-8 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center justify-center ${isActive
+                  ? 'bg-verdigris text-white shadow-2xs'
+                  : 'text-oven-black hover:bg-flour border border-transparent hover:border-[#D9D3C0]'
+                  }`}
               >
                 {page}
               </button>
@@ -159,7 +158,7 @@ export function Pagination({
           onClick={() => onPageChange(currentPage + 1)}
           disabled={isLastPage}
           aria-label="Next page"
-          className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl border border-[#D9D3C0] text-[#10201F] hover:bg-[#F6F3EA] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent transition-colors flex items-center gap-1 font-semibold text-xs"
+          className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl border border-[#D9D3C0] text-oven-black hover:bg-flour disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent transition-colors flex items-center gap-1 font-semibold text-xs"
         >
           <span className="hidden sm:inline">Next</span>
           <ChevronRight className="w-4 h-4" aria-hidden="true" />

@@ -226,4 +226,35 @@ export class FlutterwaveService {
 
     return response.data;
   }
+
+  /**
+   * Looks up a Flutterwave transaction by merchant `tx_ref`.
+   * Returns `null` when Flutterwave reports no transaction found for the reference
+   * (including initiated-but-unpaid checkout links where no payment attempt was submitted).
+   *
+   * @param txRef - Merchant transaction reference (`tx_ref`).
+   * @returns Verified transaction details (which may have `status: 'successful' | 'pending' | 'failed'`) or `null`.
+   * @throws {FlutterwaveApiError} On unexpected 5xx, timeout, or non-not-found API errors.
+   */
+  async verifyTransactionByReference(
+    txRef: string,
+  ): Promise<FlwVerifiedTransaction | null> {
+    try {
+      const response = await this.request<FlwVerifiedTransaction>(
+        `/transactions/verify_by_reference?tx_ref=${encodeURIComponent(txRef)}`,
+        { method: 'GET' },
+      );
+      return response.data;
+    } catch (error) {
+      if (
+        error instanceof FlutterwaveApiError &&
+        (error.statusCode === 404 ||
+          (error.statusCode === 400 &&
+            /not found|no transaction/i.test(error.message)))
+      ) {
+        return null;
+      }
+      throw error;
+    }
+  }
 }

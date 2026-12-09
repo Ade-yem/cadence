@@ -67,7 +67,7 @@ export function ResetPassword(): React.ReactElement {
 
           {done ? (
             <div role="status" className="space-y-4 text-sm text-oven-black">
-              <div className="p-4 rounded-r-xl rounded-l-md border-l-4 bg-[#3F7A2A]/[0.08] border-[#3F7A2A] text-[#2C571D] flex items-start gap-3">
+              <div className="p-4 rounded-r-xl rounded-l-md border-l-4 bg-status-balanced/[0.08] border-status-balanced text-[#2C571D] flex items-start gap-3">
                 <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>Your password has been updated. You can now sign in.</span>
               </div>

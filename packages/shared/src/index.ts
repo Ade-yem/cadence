@@ -8,6 +8,8 @@ export const ERROR_CODES = {
   RESOURCE_NOT_FOUND: 'RESOURCE_NOT_FOUND',
   CONFLICT: 'CONFLICT',
   IDEMPOTENCY_KEY_REUSED: 'IDEMPOTENCY_KEY_REUSED',
+  IDEMPOTENCY_CONFLICT: 'IDEMPOTENCY_CONFLICT',
+  IDEMPOTENCY_IN_PROGRESS: 'IDEMPOTENCY_IN_PROGRESS',
   INVALID_STATUS_TRANSITION: 'INVALID_STATUS_TRANSITION',
   LAST_OWNER_REQUIRED: 'LAST_OWNER_REQUIRED',
   ROLE_ASSIGNMENT_FORBIDDEN: 'ROLE_ASSIGNMENT_FORBIDDEN',
@@ -185,6 +187,7 @@ export interface DepartmentDto {
 export interface CreateRoleDto {
   code: string;
   name: string;
+  baseRoleKey: string;
   description?: string;
   permissions: string[];
   departmentIds?: string[];
@@ -202,9 +205,11 @@ export interface RoleDto {
   id: string;
   tenantId: string;
   code: string;
+  baseRoleKey: string;
   name: string;
   description: string | null;
   isSystem: boolean;
+  permissionsCustomized: boolean;
   status: 'ACTIVE' | 'INACTIVE';
   permissions: string[];
   departmentIds: string[];

@@ -48,22 +48,20 @@ export function BusinessGrowthChart({
           <button
             type="button"
             onClick={() => setTimeframe('weekly')}
-            className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${
-              timeframe === 'weekly'
+            className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${timeframe === 'weekly'
                 ? 'bg-white text-oven-black shadow-2xs font-bold'
                 : 'text-oven-black/60 hover:text-oven-black'
-            }`}
+              }`}
           >
             Weekly
           </button>
           <button
             type="button"
             onClick={() => setTimeframe('monthly')}
-            className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${
-              timeframe === 'monthly'
+            className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${timeframe === 'monthly'
                 ? 'bg-white text-oven-black shadow-2xs font-bold'
                 : 'text-oven-black/60 hover:text-oven-black'
-            }`}
+              }`}
           >
             Monthly
           </button>
@@ -73,7 +71,7 @@ export function BusinessGrowthChart({
       {/* Metric Badge */}
       <div className="flex items-center justify-between my-4 p-3.5 rounded-xl bg-flour border border-rule">
         <div>
-          <span className="text-xs font-semibold text-oven-black/60 uppercase tracking-wider block">
+          <span className="text-xs font-semibold text-oven-black/60 tracking-wider block">
             New Registrations
           </span>
           <div className="text-2xl font-extrabold text-oven-black mt-0.5">

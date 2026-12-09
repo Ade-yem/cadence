@@ -28,7 +28,9 @@ import {
 } from 'lucide-react';
 import type { LayoutNavGroup } from '../../../components/layout/types';
 import { useTenant } from '../context/TenantContext';
-import { getBusinessDisplayName } from '../business-identity';
+import { formatRoleLabel, getBusinessDisplayName } from '../business-identity';
+import cadenceLogoUrl from '@repo/ui/assets/logo-light.svg';
+import cadenceMarkUrl from '@repo/ui/assets/favicon.svg';
 
 export interface BusinessAdminSidebarProps {
   groups: LayoutNavGroup[];
@@ -87,51 +89,34 @@ function SidebarBody({
     <div
       onMouseEnter={onHoverStart}
       onMouseLeave={onHoverEnd}
-      className={`flex flex-col h-full bg-white text-[#10201F] border-r border-[#D9D3C0] font-sans select-none ${isMobile
+      className={`flex flex-col h-full bg-white text-oven-black border-r border-rule font-sans select-none ${isMobile
         ? 'w-full rounded-none'
-        : 'rounded-t-2xl md:rounded-tr-2xl md:rounded-br-2xl transition-all duration-200'
-        } overflow-hidden ${isFloatingHover ? 'shadow-2xl ring-1 ring-[#10201F]/10' : 'shadow-xs'}`}
+        : 'rounded-t-none md:rounded-tr-none md:rounded-br-2xl transition-all duration-200'
+        } overflow-hidden ${isFloatingHover ? 'shadow-2xl ring-1 ring-oven-black/10' : 'shadow-xs'}`}
     >
       {/* Brand Header */}
       <div
-        className={`h-[52px] flex items-center ${!isExpanded ? 'justify-center' : 'justify-between px-4'
+        className={`h-20 flex items-center ${!isExpanded ? 'justify-center' : 'justify-between px-4'
           } border-b border-[#E5E0D0] shrink-0`}
       >
         <Link
           to="/business/dashboard"
           onClick={isMobile ? onCloseMobile : undefined}
-          className="flex items-center gap-2.5 overflow-hidden"
+          className="flex items-center gap-2.5 overflow-hidden rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-verdigris"
+          aria-label="Cadence Dashboard"
         >
-          <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-[#0B5C63] text-[#F6F3EA] shadow-xs shrink-0">
-            <svg
-              className="w-4 h-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              aria-hidden="true"
-            >
-              <path
-                d="M4 15C4 10.5 7.5 7 12 7C16.5 7 20 10.5 20 15C20 16 19 17 18 17H6C5 17 4 16 4 15Z"
-                fill="#F6F3EA"
-              />
-              <path
-                d="M9 13V10M12 13V9M15 13V10"
-                stroke="#A9501A"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-              />
-            </svg>
-          </div>
-          {isExpanded && (
-            <div className="flex flex-col leading-none truncate">
-              <div className="flex items-center tracking-tight font-extrabold text-sm uppercase">
-                <span className="text-[#0B5C63]">CADENCE</span>
-                <span className="text-[#A9501A] ml-1">OPS</span>
-              </div>
-              <span className="text-[9px] font-bold tracking-wider uppercase text-[#0B5C63] bg-[#0B5C63]/10 px-1.5 py-0.5 rounded mt-0.5 inline-block w-fit truncate">
-                Business admin
-              </span>
-            </div>
+          {isExpanded ? (
+            <img
+              src={cadenceLogoUrl}
+              alt="Cadence"
+              className="h-9 w-auto rounded-md"
+            />
+          ) : (
+            <img
+              src={cadenceMarkUrl}
+              alt="Cadence"
+              className="w-8 h-8 rounded-lg shadow-xs shrink-0"
+            />
           )}
         </Link>
 
@@ -143,7 +128,7 @@ function SidebarBody({
                 onClick={onToggle}
                 title={isCollapsed ? 'Pin expanded' : 'Collapse sidebar'}
                 aria-label={isCollapsed ? 'Pin expanded' : 'Collapse sidebar'}
-                className="p-1.5 text-[#10201F]/50 hover:text-[#10201F] hover:bg-[#F6F3EA] rounded-lg transition-colors cursor-pointer"
+                className="p-1.5 text-oven-black/50 hover:text-oven-black hover:bg-flour rounded-lg transition-colors cursor-pointer"
               >
                 <PanelLeftClose className="w-4 h-4" />
               </button>
@@ -153,7 +138,7 @@ function SidebarBody({
                 type="button"
                 onClick={onCloseMobile}
                 aria-label="Close navigation"
-                className="p-1.5 text-[#10201F]/60 hover:text-[#10201F] hover:bg-[#F6F3EA] rounded-lg transition-colors cursor-pointer"
+                className="p-1.5 text-oven-black/60 hover:text-oven-black hover:bg-flour rounded-lg transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -168,7 +153,7 @@ function SidebarBody({
           <div key={group.groupTitle} className="space-y-1">
             {groupIdx > 0 && <div className="border-t border-[#E5E0D0] my-2.5 mx-1.5" />}
             {isExpanded && (
-              <h2 className="px-3 pt-1 pb-1 text-xs font-bold uppercase tracking-wider text-[#10201F]/50">
+              <h2 className="px-3 pt-1 pb-1 text-xs font-bold tracking-wider text-oven-black/50">
                 {group.groupTitle}
               </h2>
             )}
@@ -188,8 +173,8 @@ function SidebarBody({
                         ? 'justify-center w-11 h-11 mx-auto'
                         : 'justify-between px-3.5 py-2.5'
                       } rounded-xl text-[15px] transition-all ${isActive
-                        ? 'bg-[#EFEBDB] text-[#10201F] font-semibold shadow-2xs'
-                        : 'text-[#10201F]/80 font-medium hover:text-[#10201F] hover:bg-[#F6F3EA]'
+                        ? 'bg-[#EFEBDB] text-oven-black font-semibold shadow-2xs'
+                        : 'text-oven-black/80 font-medium hover:text-oven-black hover:bg-flour'
                       }`
                     }
                   >
@@ -200,7 +185,7 @@ function SidebarBody({
                       {isExpanded && <span className="truncate">{item.label}</span>}
                     </div>
                     {isExpanded && item.badge && (
-                      <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-[#10201F]/10 text-[#10201F] shrink-0">
+                      <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-oven-black/10 text-oven-black shrink-0">
                         {item.badge}
                       </span>
                     )}
@@ -214,16 +199,16 @@ function SidebarBody({
 
       {/* Footer info in expanded mode */}
       {isExpanded && (
-        <div className="p-3 border-t border-[#E5E0D0] bg-[#F6F3EA]/30 text-xs text-[#10201F]/60 flex items-center justify-between">
+        <div className="p-3 border-t border-[#E5E0D0] bg-flour/30 text-xs text-oven-black/60 flex items-center justify-between">
           <div className="flex flex-col truncate pr-2">
-            <span className="truncate font-semibold text-[#10201F]">{getBusinessDisplayName(business)}</span>
+            <span className="truncate font-semibold text-oven-black">{getBusinessDisplayName(business)}</span>
             {subscription && (
-              <span className="text-[11px] text-[#10201F]/50">{subscription.planName} plan</span>
+              <span className="text-[11px] text-oven-black/50">{subscription.planName} plan</span>
             )}
           </div>
           {subscription && (
-            <span className="font-bold text-[#0B5C63] uppercase tracking-wider text-[10px] bg-[#0B5C63]/10 px-2 py-0.5 rounded-full shrink-0">
-              {subscription.tier}
+            <span className="font-semibold text-verdigris tracking-wide text-[11px] bg-verdigris/10 px-2 py-0.5 rounded-full shrink-0">
+              {formatRoleLabel(subscription.tier)}
             </span>
           )}
         </div>

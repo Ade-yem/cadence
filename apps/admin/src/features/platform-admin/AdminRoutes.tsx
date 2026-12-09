@@ -72,7 +72,7 @@ function AdminAccessRestricted({ permission }: { permission: string }): React.Re
         <div className="pt-2">
           <Link
             to="/admin/dashboard"
-            className="inline-flex items-center justify-center px-4 py-2.5 bg-[#0B5C63] hover:bg-[#0F7480] text-[#F6F3EA] font-semibold text-sm rounded-xl shadow-xs transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center px-4 py-2.5 bg-verdigris hover:bg-[#0F7480] text-flour font-semibold text-sm rounded-xl shadow-xs transition-colors cursor-pointer"
           >
             Back to Dashboard
           </Link>

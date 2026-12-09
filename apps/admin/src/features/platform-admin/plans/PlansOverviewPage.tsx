@@ -96,10 +96,10 @@ export function PlansOverviewPage({
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-[#10201F] tracking-tight">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-oven-black tracking-tight">
             Subscription Plans
           </h1>
-          <p className="text-xs sm:text-sm text-[#10201F]/70 mt-1">
+          <p className="text-xs sm:text-sm text-oven-black/70 mt-1">
             Configure pricing tiers, included modules, and usage quotas for client businesses.
           </p>
         </div>
@@ -107,7 +107,7 @@ export function PlansOverviewPage({
         {canManage && (
           <Link
             to="/admin/plans/new"
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0B5C63] text-white text-xs sm:text-sm font-bold shadow-xs hover:bg-[#0B5C63]/90 transition-colors"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-verdigris text-white text-xs sm:text-sm font-bold shadow-xs hover:bg-verdigris/90 transition-colors"
           >
             <Plus className="w-4 h-4" />
             <span>Create Plan</span>

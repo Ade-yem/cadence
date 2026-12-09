@@ -4,13 +4,14 @@ import {
   IsOptional,
   IsString,
   IsArray,
+  IsBoolean,
   IsIn,
 } from 'class-validator';
 import { type PermissionKey } from '../permissions.js';
 
 export class CreateRoleSwaggerDto {
   @ApiProperty({
-    description: 'Unique uppercase role code within the tenant',
+    description: 'Unique role code within the tenant',
     example: 'HEAD_BAKER',
   })
   @IsString()
@@ -24,6 +25,28 @@ export class CreateRoleSwaggerDto {
   @IsString()
   @IsNotEmpty()
   name!: string;
+
+  @ApiProperty({
+    description: 'Immutable base role key defining the permission ceiling',
+    enum: [
+      'MANAGER',
+      'RECEPTIONIST',
+      'PRODUCTION_SUPERVISOR',
+      'DISPATCH_OFFICER',
+      'OWNER',
+    ],
+    example: 'PRODUCTION_SUPERVISOR',
+  })
+  @IsString()
+  @IsNotEmpty()
+  @IsIn([
+    'MANAGER',
+    'RECEPTIONIST',
+    'PRODUCTION_SUPERVISOR',
+    'DISPATCH_OFFICER',
+    'OWNER',
+  ])
+  baseRoleKey!: string;
 
   @ApiProperty({
     description: 'Role functional description and scope',
@@ -108,6 +131,15 @@ export class UpdateRoleSwaggerDto {
   @IsArray()
   @IsOptional()
   permissions?: PermissionKey[];
+
+  @ApiProperty({
+    description:
+      'Reset permissions back to DEFAULT_ROLE_PERMISSIONS[baseRoleKey]',
+    required: false,
+  })
+  @IsBoolean()
+  @IsOptional()
+  resetToDefaults?: boolean;
 }
 
 export class UpdateRolePermissionsSwaggerDto {
@@ -131,7 +163,7 @@ export class CloneRoleSwaggerDto {
   sourceRoleKey!: string;
 
   @ApiProperty({
-    description: 'Unique uppercase code for the new cloned role',
+    description: 'Unique code for the new cloned role',
     example: 'PASTRY_LEAD',
   })
   @IsString()

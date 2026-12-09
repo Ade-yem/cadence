@@ -117,14 +117,14 @@ export function DepartmentModal({
       <div className="bg-white rounded-3xl border border-[#D9D3C0] max-w-md w-full p-6 sm:p-8 shadow-xl space-y-6 animate-in zoom-in-95 duration-150">
         <div className="flex items-center justify-between pb-4 border-b border-[#D9D3C0]/60">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#0B5C63]/10 text-[#0B5C63] flex items-center justify-center">
+            <div className="w-10 h-10 rounded-2xl bg-verdigris/10 text-verdigris flex items-center justify-center">
               <FolderTree size={20} />
             </div>
             <div>
-              <h3 className="text-lg font-black text-[#10201F]">
+              <h3 className="text-lg font-black text-oven-black">
                 {department ? 'Edit Department' : 'Create Department'}
               </h3>
-              <p className="text-2xs text-[#10201F]/60">
+              <p className="text-2xs text-oven-black/60">
                 Define an operational department within a branch
               </p>
             </div>
@@ -133,7 +133,7 @@ export function DepartmentModal({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="p-1 rounded-xl text-[#10201F]/50 hover:text-[#10201F] hover:bg-[#F6F3EA]"
+            className="p-1 rounded-xl text-oven-black/50 hover:text-oven-black hover:bg-flour"
           >
             <X size={20} />
           </button>
@@ -149,13 +149,13 @@ export function DepartmentModal({
         <form onSubmit={handleSubmit} className="space-y-4">
           {!department && (
             <div>
-              <label className="block text-2xs font-bold uppercase tracking-wider text-[#10201F]/70 mb-1">
+              <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
                 Branch *
               </label>
               <select
                 value={branchId}
                 onChange={(e) => setBranchId(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-[#F6F3EA]/30 text-xs sm:text-sm focus:outline-none focus:border-[#0B5C63] focus:bg-white"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white"
                 required
               >
                 <option value="">Select branch...</option>
@@ -169,7 +169,7 @@ export function DepartmentModal({
           )}
 
           <div>
-            <label className="block text-2xs font-bold uppercase tracking-wider text-[#10201F]/70 mb-1">
+            <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
               Department Name *
             </label>
             <input
@@ -177,13 +177,13 @@ export function DepartmentModal({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Specialty Pastry Lab"
-              className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-[#F6F3EA]/30 text-xs sm:text-sm focus:outline-none focus:border-[#0B5C63] focus:bg-white"
+              className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white"
               required
             />
           </div>
 
           <div>
-            <label className="block text-2xs font-bold uppercase tracking-wider text-[#10201F]/70 mb-1">
+            <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
               Department Code *
             </label>
             <input
@@ -191,7 +191,7 @@ export function DepartmentModal({
               value={code}
               onChange={(e) => setCode(e.target.value.toUpperCase())}
               placeholder="e.g. PASTRY"
-              className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-[#F6F3EA]/30 text-xs sm:text-sm focus:outline-none focus:border-[#0B5C63] focus:bg-white uppercase font-mono"
+              className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white font-mono"
               required
             />
           </div>
@@ -199,7 +199,7 @@ export function DepartmentModal({
           <div>
             <label
               htmlFor="department-type-select"
-              className="block text-2xs font-bold uppercase tracking-wider text-[#10201F]/70 mb-1"
+              className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1"
             >
               Operational Type *
             </label>
@@ -209,7 +209,7 @@ export function DepartmentModal({
               onChange={(e) => setType(e.target.value as DepartmentType | '')}
               aria-required="true"
               required
-              className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-[#F6F3EA]/30 text-xs sm:text-sm focus:outline-none focus:border-[#0B5C63] focus:bg-white"
+              className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white"
             >
               <option value="">Select operational type...</option>
               {DEPARTMENT_TYPES.map((deptType) => (
@@ -221,7 +221,7 @@ export function DepartmentModal({
           </div>
 
           <div>
-            <label className="block text-2xs font-bold uppercase tracking-wider text-[#10201F]/70 mb-1">
+            <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
               Operational Description
             </label>
             <textarea
@@ -229,7 +229,7 @@ export function DepartmentModal({
               onChange={(e) => setDescription(e.target.value)}
               rows={3}
               placeholder="Describe department operational scope..."
-              className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-[#F6F3EA]/30 text-xs sm:text-sm focus:outline-none focus:border-[#0B5C63] focus:bg-white"
+              className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white"
             />
           </div>
 

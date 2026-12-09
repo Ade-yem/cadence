@@ -1,5 +1,6 @@
 import {
   boolean,
+  check,
   foreignKey,
   index,
   jsonb,
@@ -12,6 +13,7 @@ import {
   uuid,
   varchar,
 } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
 
 export const tenantStatusEnum = pgEnum('tenant_status', [
   'ACTIVE',
@@ -237,10 +239,14 @@ export const tenantRoles = pgTable(
     tenantId: uuid('tenant_id')
       .notNull()
       .references(() => tenants.id, { onDelete: 'cascade' }),
-    code: varchar('code', { length: 50 }).notNull(),
+    code: varchar('code', { length: 100 }).notNull(),
+    baseRoleKey: varchar('base_role_key', { length: 50 }).notNull(),
     name: varchar('name', { length: 160 }).notNull(),
     description: text('description'),
     isSystem: boolean('is_system').default(false).notNull(),
+    permissionsCustomized: boolean('permissions_customized')
+      .default(false)
+      .notNull(),
     status: recordStatusEnum('status').default('ACTIVE').notNull(),
     ...timestamps,
   },
@@ -248,6 +254,10 @@ export const tenantRoles = pgTable(
     unique('tenant_roles_tenant_code_unique').on(table.tenantId, table.code),
     unique('tenant_roles_tenant_id_id_unique').on(table.tenantId, table.id),
     index('tenant_roles_tenant_status_idx').on(table.tenantId, table.status),
+    check(
+      'tenant_roles_base_role_key_check',
+      sql`${table.baseRoleKey} IN ('OWNER', 'MANAGER', 'RECEPTIONIST', 'PRODUCTION_SUPERVISOR', 'DISPATCH_OFFICER')`,
+    ),
   ],
 );
 

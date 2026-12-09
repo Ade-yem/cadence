@@ -37,17 +37,17 @@ export function AdminPlaceholderPage({
       />
 
       <div className="rounded-xl border border-[#D9D3C0] bg-white p-8 sm:p-12 text-center shadow-xs max-w-2xl mx-auto mt-4">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0B5C63]/10 text-[#0B5C63] mb-4">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-verdigris/10 text-verdigris mb-4">
           <Construction className="h-7 w-7" />
         </div>
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#F6F3EA] text-[#A9501A] border border-[#D9D3C0] mb-3">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-flour text-[#A9501A] border border-[#D9D3C0] mb-3">
           <Sparkles className="w-3.5 h-3.5" />
           <span>Module In Development</span>
         </div>
-        <h2 className="text-lg font-bold text-[#10201F] tracking-tight">
+        <h2 className="text-lg font-bold text-oven-black tracking-tight">
           {title} Interface Planned
         </h2>
-        <p className="mt-2 text-sm text-[#10201F]/70 max-w-md mx-auto leading-relaxed">
+        <p className="mt-2 text-sm text-oven-black/70 max-w-md mx-auto leading-relaxed">
           The {title.toLowerCase()} module is part of the Platform Admin roadmap. Tenant data models and operational workflows are currently staged for implementation.
         </p>
       </div>

@@ -1,6 +1,7 @@
-import { Injectable, Inject } from '@nestjs/common';
+import { Injectable, Inject, Optional } from '@nestjs/common';
 import { getDrizzleToken } from '@nestjs/drizzle';
 import type { Database } from '../database/database.types.js';
+import { TenantDbService } from '../database/tenant-db.service.js';
 import * as schema from '../database/schema/index.js';
 import { eq } from 'drizzle-orm';
 import { AuditService } from '../audit/audit.service.js';
@@ -15,7 +16,21 @@ export class CustomersService {
     @Inject(getDrizzleToken())
     private readonly db: Database,
     private readonly auditService: AuditService,
+    @Optional()
+    private readonly tenantDb?: TenantDbService,
   ) {}
+
+  private withTenant<T>(
+    tenantId: string,
+    fn: (client: Database) => Promise<T>,
+  ): Promise<T> {
+    if (this.tenantDb) {
+      return this.tenantDb.withTenantTransaction(tenantId, (tx) =>
+        fn(tx as unknown as Database),
+      );
+    }
+    return fn(this.db);
+  }
 
   /**
    * Retrieves all customers belonging to the tenant.
@@ -24,10 +39,12 @@ export class CustomersService {
    * @returns Array of customer records.
    */
   async list(tenantId: string) {
-    return this.db
-      .select()
-      .from(schema.customers)
-      .where(eq(schema.customers.tenantId, tenantId));
+    return this.withTenant(tenantId, (client) =>
+      client
+        .select()
+        .from(schema.customers)
+        .where(eq(schema.customers.tenantId, tenantId)),
+    );
   }
 
   /**
@@ -50,32 +67,34 @@ export class CustomersService {
       currency?: string;
     },
   ) {
-    const [customer] = await this.db
-      .insert(schema.customers)
-      .values({
+    return this.withTenant(tenantId, async (client) => {
+      const [customer] = await client
+        .insert(schema.customers)
+        .values({
+          tenantId,
+          displayName: input.displayName,
+          normalizedName: input.displayName.trim().toLowerCase(),
+          externalReference: input.externalReference,
+          phone: input.phone,
+          email: input.email,
+          creditCeiling: input.creditCeiling || '0.0000',
+          currency: input.currency || 'USD',
+          status: 'ACTIVE',
+        })
+        .returning();
+
+      await this.auditService.log({
         tenantId,
-        displayName: input.displayName,
-        normalizedName: input.displayName.trim().toLowerCase(),
-        externalReference: input.externalReference,
-        phone: input.phone,
-        email: input.email,
-        creditCeiling: input.creditCeiling || '0.0000',
-        currency: input.currency || 'USD',
-        status: 'ACTIVE',
-      })
-      .returning();
+        actorAuthUserId: actor.authUserId,
+        actorMembershipId: actor.membershipId,
+        action: 'customers:create',
+        subjectType: 'customer',
+        subjectId: customer.id,
+        requestId: actor.requestId,
+        summary: { displayName: customer.displayName },
+      });
 
-    await this.auditService.log({
-      tenantId,
-      actorAuthUserId: actor.authUserId,
-      actorMembershipId: actor.membershipId,
-      action: 'customers:create',
-      subjectType: 'customer',
-      subjectId: customer.id,
-      requestId: actor.requestId,
-      summary: { displayName: customer.displayName },
+      return customer;
     });
-
-    return customer;
   }
 }

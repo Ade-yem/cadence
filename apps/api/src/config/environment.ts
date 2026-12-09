@@ -2,6 +2,8 @@ export interface EnvironmentVariables {
   NODE_ENV: 'development' | 'test' | 'production';
   PORT: number;
   DATABASE_URL: string;
+  DATABASE_MIGRATION_URL?: string;
+  CADENCE_APP_DB_PASSWORD?: string;
   DATABASE_POOL_MAX: number;
   BETTER_AUTH_SECRET: string;
   BETTER_AUTH_URL: string;
@@ -101,6 +103,16 @@ export function validateEnvironment(
     NODE_ENV: nodeEnvironment as EnvironmentVariables['NODE_ENV'],
     PORT: parsePositiveInteger(values.PORT, 'PORT', 3000),
     DATABASE_URL: databaseUrl,
+    DATABASE_MIGRATION_URL:
+      typeof values.DATABASE_MIGRATION_URL === 'string' &&
+      values.DATABASE_MIGRATION_URL.trim().length > 0
+        ? values.DATABASE_MIGRATION_URL.trim()
+        : undefined,
+    CADENCE_APP_DB_PASSWORD:
+      typeof values.CADENCE_APP_DB_PASSWORD === 'string' &&
+      values.CADENCE_APP_DB_PASSWORD.trim().length > 0
+        ? values.CADENCE_APP_DB_PASSWORD.trim()
+        : undefined,
     DATABASE_POOL_MAX: parsePositiveInteger(
       values.DATABASE_POOL_MAX,
       'DATABASE_POOL_MAX',

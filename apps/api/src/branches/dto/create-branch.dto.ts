@@ -12,7 +12,7 @@ export class CreateBranchDto {
 
   @ApiProperty({
     description:
-      'Unique uppercase code identifying the branch within the tenant',
+      'Unique code identifying the branch within the tenant',
     example: 'AIR1',
   })
   @IsString()

@@ -34,12 +34,11 @@ export function PasswordRequirementsHelper({
       {requirements.map((req) => (
         <li
           key={req.key}
-          className={`flex items-center gap-1.5 ${
-            req.met ? 'text-[#2C571D]' : 'text-[#8C1D18]/90'
-          }`}
+          className={`flex items-center gap-1.5 ${req.met ? 'text-[#2C571D]' : 'text-[#8C1D18]/90'
+            }`}
         >
           {req.met ? (
-            <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-[#3F7A2A]" aria-hidden="true" />
+            <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-status-balanced" aria-hidden="true" />
           ) : (
             <Circle className="w-3.5 h-3.5 shrink-0 text-[#B3261E]/70" aria-hidden="true" />
           )}

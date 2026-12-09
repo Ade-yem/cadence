@@ -63,7 +63,7 @@ export function AuthenticatedAppLayout({
   };
 
   return (
-    <div className="flex h-screen bg-[#F6F3EA] text-[#10201F] overflow-hidden font-sans">
+    <div className="flex h-screen bg-flour text-oven-black overflow-hidden font-sans">
       {/* Shared Responsive Sidebar */}
       <AuthenticatedSidebar
         actor={actor}

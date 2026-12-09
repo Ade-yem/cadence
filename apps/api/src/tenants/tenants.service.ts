@@ -1,7 +1,8 @@
-import { Injectable, Inject, ConflictException } from '@nestjs/common';
+import { Injectable, Inject, ConflictException, Optional } from '@nestjs/common';
 import { getDrizzleToken } from '@nestjs/drizzle';
-import { sql } from 'drizzle-orm';
-import type { Database } from '../database/database.types.js';
+import { eq, sql } from 'drizzle-orm';
+import { extractRows, type Database } from '../database/database.types.js';
+import { TenantDbService } from '../database/tenant-db.service.js';
 import * as schema from '../database/schema/index.js';
 import { AuditService } from '../audit/audit.service.js';
 import { TenantTemplateSeederService } from './tenant-template-seeder.service.js';
@@ -13,6 +14,8 @@ export class TenantsService {
     private readonly db: Database,
     private readonly auditService: AuditService,
     private readonly seederService: TenantTemplateSeederService,
+    @Optional()
+    private readonly tenantDb?: TenantDbService,
   ) {}
 
   /**
@@ -25,6 +28,14 @@ export class TenantsService {
     const normalizedName = name.trim().toLowerCase();
     if (!normalizedName) {
       return false;
+    }
+
+    if (this.tenantDb) {
+      const res = await this.db.execute(
+        sql`SELECT public.is_business_name_available(${normalizedName}) AS available`,
+      );
+      const row = extractRows<{ available: boolean }>(res)[0];
+      return Boolean(row?.available);
     }
 
     const [existing] = await this.db
@@ -54,6 +65,74 @@ export class TenantsService {
     userEmail: string;
     userName: string;
   }) {
+    if (this.tenantDb) {
+      let createdRes: unknown;
+      try {
+        createdRes = await this.db.execute(
+          sql`SELECT public.onboard_create_tenant(${input.tenantName.trim()}, '{}'::jsonb) AS id`,
+        );
+      } catch (err) {
+        const pgCode =
+          (err as { code?: string; cause?: { code?: string } })?.code ??
+          (err as { cause?: { code?: string } })?.cause?.code;
+        if (pgCode === '23505') {
+          throw new ConflictException({
+            code: 'BUSINESS_NAME_TAKEN',
+            message: 'A business with this name already exists.',
+          });
+        }
+        throw err;
+      }
+      const newTenantId = String(
+        extractRows<{ id: string }>(createdRes)[0]!.id,
+      );
+
+      return this.tenantDb.withTenantTransaction(newTenantId, async (tx) => {
+        const txDb = tx as unknown as Database;
+        const [tenant] = await txDb
+          .select()
+          .from(schema.tenants)
+          .where(eq(schema.tenants.id, newTenantId))
+          .limit(1);
+
+        const [branch] = await txDb
+          .insert(schema.branches)
+          .values({
+            tenantId: newTenantId,
+            name: input.branchName || 'Main Branch',
+            code: 'MAIN',
+            timezone: 'UTC',
+            status: 'ACTIVE',
+          })
+          .returning();
+
+        const seeded = await this.seederService.seedBaseline(
+          newTenantId,
+          branch!.id,
+          input.actorAuthUserId,
+          input.userName || input.userEmail,
+        );
+
+        await this.auditService.log({
+          tenantId: newTenantId,
+          actorAuthUserId: input.actorAuthUserId,
+          actorMembershipId: seeded.membership.id,
+          action: 'tenant:onboard',
+          subjectType: 'tenant',
+          subjectId: newTenantId,
+          requestId: 'internal',
+          summary: { tenantName: tenant!.name },
+        });
+
+        return {
+          tenant: tenant!,
+          branch: branch!,
+          departments: seeded.departments,
+          membership: seeded.membership,
+        };
+      });
+    }
+
     return this.db.transaction(async (tx) => {
       const normalizedName = input.tenantName.trim().toLowerCase();
       const [existingTenant] = await tx
@@ -103,19 +182,16 @@ export class TenantsService {
         tx as unknown as Database,
       );
 
-      await this.auditService.log(
-        {
-          tenantId: tenant!.id,
-          actorAuthUserId: input.actorAuthUserId,
-          actorMembershipId: seeded.membership.id,
-          action: 'tenant:onboard',
-          subjectType: 'tenant',
-          subjectId: tenant!.id,
-          requestId: 'internal',
-          summary: { tenantName: tenant!.name },
-        },
-        tx as unknown as Database,
-      );
+      await this.auditService.log({
+        tenantId: tenant!.id,
+        actorAuthUserId: input.actorAuthUserId,
+        actorMembershipId: seeded.membership.id,
+        action: 'tenant:onboard',
+        subjectType: 'tenant',
+        subjectId: tenant!.id,
+        requestId: 'internal',
+        summary: { tenantName: tenant!.name },
+      });
 
       return {
         tenant: tenant!,

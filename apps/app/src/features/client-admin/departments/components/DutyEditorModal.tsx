@@ -53,10 +53,10 @@ export function DutyEditorModal({ isOpen, duty, onClose, onSave }: DutyEditorMod
       <div className="bg-white rounded-3xl border border-[#D9D3C0] max-w-md w-full p-6 shadow-xl space-y-5 animate-in zoom-in-95 duration-150">
         <div className="flex items-center justify-between pb-3 border-b border-[#D9D3C0]/60">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#0B5C63]/10 text-[#0B5C63] flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-verdigris/10 text-verdigris flex items-center justify-center">
               <CheckSquare size={16} />
             </div>
-            <h3 className="text-base font-black text-[#10201F]">
+            <h3 className="text-base font-black text-oven-black">
               {duty ? 'Edit Operational Duty' : 'Add Department Duty'}
             </h3>
           </div>
@@ -64,7 +64,7 @@ export function DutyEditorModal({ isOpen, duty, onClose, onSave }: DutyEditorMod
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="p-1 rounded-xl text-[#10201F]/50 hover:text-[#10201F] hover:bg-[#F6F3EA]"
+            className="p-1 rounded-xl text-oven-black/50 hover:text-oven-black hover:bg-flour"
           >
             <X size={18} />
           </button>
@@ -72,7 +72,7 @@ export function DutyEditorModal({ isOpen, duty, onClose, onSave }: DutyEditorMod
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-2xs font-bold uppercase tracking-wider text-[#10201F]/70 mb-1">
+            <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
               Duty Title *
             </label>
             <input
@@ -80,13 +80,13 @@ export function DutyEditorModal({ isOpen, duty, onClose, onSave }: DutyEditorMod
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Flour Hydration & Batch Kneading"
-              className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-[#F6F3EA]/30 text-xs focus:outline-none focus:border-[#0B5C63] focus:bg-white"
+              className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-flour/30 text-xs focus:outline-none focus:border-verdigris focus:bg-white"
               required
             />
           </div>
 
           <div>
-            <label className="block text-2xs font-bold uppercase tracking-wider text-[#10201F]/70 mb-1">
+            <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
               Duty Description & Procedure
             </label>
             <textarea
@@ -94,7 +94,7 @@ export function DutyEditorModal({ isOpen, duty, onClose, onSave }: DutyEditorMod
               onChange={(e) => setDescription(e.target.value)}
               rows={3}
               placeholder="Specify standard operating procedures, checklist steps, or criteria..."
-              className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-[#F6F3EA]/30 text-xs focus:outline-none focus:border-[#0B5C63] focus:bg-white"
+              className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-flour/30 text-xs focus:outline-none focus:border-verdigris focus:bg-white"
             />
           </div>
 

@@ -128,7 +128,6 @@ describe('TenantsService - Baseline Catalog Seeding', () => {
         tenantId: 'tenant-uuid-1',
         actorAuthUserId: 'user-auth-1',
       }),
-      expect.anything(),
     );
   });
 

@@ -7,11 +7,13 @@ import {
   HttpStatus,
   Inject,
   Logger,
+  Optional,
 } from '@nestjs/common';
 import { getDrizzleToken } from '@nestjs/drizzle';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
-import { and, eq } from 'drizzle-orm';
-import type { Database } from '../database/database.types.js';
+import { and, eq, sql } from 'drizzle-orm';
+import { extractRows, type Database } from '../database/database.types.js';
+import { TenantDbService } from '../database/tenant-db.service.js';
 import * as schema from '../database/schema/index.js';
 import { FlutterwaveSignatureGuard } from './flutterwave-signature.guard.js';
 import { SubscriptionsService } from '../subscriptions/subscriptions.service.js';
@@ -29,6 +31,8 @@ export class FlutterwaveWebhookController {
     @Inject(getDrizzleToken())
     private readonly db: Database,
     private readonly subscriptionsService: SubscriptionsService,
+    @Optional()
+    private readonly tenantDb?: TenantDbService,
   ) {}
 
   /**
@@ -116,18 +120,45 @@ export class FlutterwaveWebhookController {
       if (eventType === 'charge.completed' && data?.status === 'successful') {
         const txRef = data.tx_ref as string | undefined;
         if (txRef) {
-          const [invoice] = await this.db
-            .select()
-            .from(schema.subscriptionInvoices)
-            .where(eq(schema.subscriptionInvoices.txRef, txRef))
-            .limit(1);
+          let resolvedTenantId: string | undefined;
+          if (this.tenantDb) {
+            const tenantRes = await this.db.execute(
+              sql`SELECT public.webhook_resolve_tenant_by_tx_ref(${txRef}) AS tenant_id`,
+            );
+            resolvedTenantId =
+              extractRows<{ tenant_id: string | null }>(tenantRes)[0]
+                ?.tenant_id ?? undefined;
+          }
 
+          const lookupInvoice = async (client: Database) => {
+            const [invoice] = await client
+              .select({
+                tenantId: schema.subscriptionInvoices.tenantId,
+                status: schema.subscriptionInvoices.status,
+              })
+              .from(schema.subscriptionInvoices)
+              .where(eq(schema.subscriptionInvoices.txRef, txRef))
+              .limit(1);
+            return invoice;
+          };
+
+          const invoice =
+            this.tenantDb && resolvedTenantId
+              ? await this.tenantDb.withTenantTransaction(
+                  resolvedTenantId,
+                  (tx) => lookupInvoice(tx as unknown as Database),
+                )
+              : !this.tenantDb
+                ? await lookupInvoice(this.db)
+                : undefined;
+
+          // Call verifyPayment OUTSIDE any tenant transaction so Flutterwave HTTP stays off pooled connections
           if (invoice && invoice.status !== 'PAID') {
             await this.subscriptionsService.verifyPayment(
               {
                 requestId: 'webhook-' + eventId,
                 authUserId: 'system-webhook',
-                membershipId: 'system-membership',
+                membershipId: '00000000-0000-0000-0000-000000000000',
                 tenantId: invoice.tenantId,
                 role: 'OWNER',
                 branchIds: [],

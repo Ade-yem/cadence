@@ -92,6 +92,7 @@ export function RolesPermissionsPage(): React.ReactElement {
     const res = await addRole({
       code: data.code,
       name: data.name,
+      baseRoleKey: data.baseRoleKey,
       description: data.description,
       permissions: data.permissions,
     });
@@ -139,11 +140,10 @@ export function RolesPermissionsPage(): React.ReactElement {
       {feedback && (
         <div
           role="status"
-          className={`px-4 py-3 rounded-2xl text-xs font-semibold border ${
-            feedback.type === 'success'
-              ? 'bg-[#EBF3E8] border-[#CBE2C4] text-[#3F7A2A]'
-              : 'bg-[#8C1D18]/10 border-[#8C1D18]/20 text-[#8C1D18]'
-          }`}
+          className={`px-4 py-3 rounded-2xl text-xs font-semibold border ${feedback.type === 'success'
+            ? 'bg-[#EBF3E8] border-[#CBE2C4] text-status-balanced'
+            : 'bg-[#8C1D18]/10 border-[#8C1D18]/20 text-[#8C1D18]'
+            }`}
         >
           {feedback.message}
         </div>
@@ -197,12 +197,12 @@ export function RolesPermissionsPage(): React.ReactElement {
             action={
               hasFilters
                 ? {
-                    label: 'Clear Filters',
-                    onClick: () => {
-                      setSearch('');
-                      setTypeFilter('all');
-                    },
-                  }
+                  label: 'Clear Filters',
+                  onClick: () => {
+                    setSearch('');
+                    setTypeFilter('all');
+                  },
+                }
                 : canManage
                   ? { label: 'Create Role', onClick: () => setIsModalOpen(true) }
                   : undefined
@@ -213,7 +213,7 @@ export function RolesPermissionsPage(): React.ReactElement {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-[#E5E0D0] bg-[#F6F3EA]/50 text-xs font-bold uppercase tracking-wider text-[#10201F]/60">
+                  <tr className="border-b border-[#E5E0D0] bg-flour/50 text-xs font-bold tracking-wider text-oven-black/60">
                     <th className="py-3.5 px-5">Role</th>
                     <th className="py-3.5 px-5">Code</th>
                     <th className="py-3.5 px-5">Permissions</th>
@@ -222,22 +222,22 @@ export function RolesPermissionsPage(): React.ReactElement {
                 </thead>
                 <tbody className="divide-y divide-[#E5E0D0] text-sm">
                   {paginatedRoles.map((role) => (
-                    <tr key={role.id} className="hover:bg-[#F6F3EA]/40 transition-colors">
+                    <tr key={role.id} className="hover:bg-flour/40 transition-colors">
                       <td className="py-4 px-5">
                         <div className="flex items-center gap-2">
-                          <span className="font-semibold text-[#10201F]">{role.name}</span>
+                          <span className="font-semibold text-oven-black">{role.name}</span>
                           {role.isSystem && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-[#0B5C63]/10 text-[#0B5C63]">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-verdigris/10 text-verdigris">
                               <Lock className="w-3 h-3" /> System
                             </span>
                           )}
                         </div>
                         {role.description && (
-                          <div className="text-xs text-[#10201F]/60 mt-0.5">{role.description}</div>
+                          <div className="text-xs text-oven-black/60 mt-0.5">{role.description}</div>
                         )}
                       </td>
-                      <td className="py-4 px-5 font-mono text-xs text-[#0B5C63]">{role.code}</td>
-                      <td className="py-4 px-5 text-xs text-[#10201F]/70">
+                      <td className="py-4 px-5 font-mono text-xs text-verdigris">{role.code}</td>
+                      <td className="py-4 px-5 text-xs text-oven-black/70">
                         {role.permissions.length} permission{role.permissions.length === 1 ? '' : 's'}
                       </td>
                       {canManage && (
@@ -252,7 +252,7 @@ export function RolesPermissionsPage(): React.ReactElement {
                                 setIsModalOpen(true);
                               }}
                               aria-label={`Edit ${role.name}`}
-                              className="p-2 rounded-xl text-[#10201F]/70 hover:text-[#0B5C63] hover:bg-[#0B5C63]/10 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                              className="p-2 rounded-xl text-oven-black/70 hover:text-verdigris hover:bg-verdigris/10 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                             >
                               <Edit2 className="w-4 h-4" />
                             </button>
@@ -261,7 +261,7 @@ export function RolesPermissionsPage(): React.ReactElement {
                               disabled={role.isSystem}
                               onClick={() => setConfirmDelete(role)}
                               aria-label={`Delete ${role.name}`}
-                              className="p-2 rounded-xl text-[#10201F]/70 hover:text-[#8C1D18] hover:bg-[#8C1D18]/10 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                              className="p-2 rounded-xl text-oven-black/70 hover:text-[#8C1D18] hover:bg-[#8C1D18]/10 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>

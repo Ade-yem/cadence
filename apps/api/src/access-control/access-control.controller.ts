@@ -127,6 +127,7 @@ export class AccessControlController {
       },
       actor.authUserId,
       actor.membershipId,
+      actor,
     );
   }
 
@@ -170,6 +171,7 @@ export class AccessControlController {
       body,
       actor.authUserId,
       actor.membershipId,
+      actor,
     );
   }
 
@@ -247,6 +249,7 @@ export class AccessControlController {
       body.permissions,
       actor.authUserId,
       actor.membershipId,
+      actor,
     );
   }
 
@@ -279,6 +282,7 @@ export class AccessControlController {
       body,
       actor.authUserId,
       actor.membershipId,
+      actor,
     );
   }
 }

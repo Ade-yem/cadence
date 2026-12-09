@@ -34,8 +34,8 @@ export function ClientAdminOverviewCards({
       value: total,
       subtext: 'Primary business owners',
       icon: Users,
-      accentColor: 'text-[#0B5C63]',
-      bgColor: 'bg-[#0B5C63]/10',
+      accentColor: 'text-verdigris',
+      bgColor: 'bg-verdigris/10',
     },
     {
       label: 'Active Accounts',
@@ -73,15 +73,15 @@ export function ClientAdminOverviewCards({
             className="p-3.5 sm:p-5 bg-white border border-[#D9D3C0] rounded-2xl shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 transition-all hover:shadow-sm min-w-0"
           >
             <div className="min-w-0">
-              <p className="text-[11px] sm:text-xs font-semibold text-[#10201F]/70 tracking-wide uppercase truncate">
+              <p className="text-[11px] sm:text-xs font-semibold text-oven-black/70 tracking-wide truncate">
                 {card.label}
               </p>
               <div className="mt-0.5 sm:mt-1 flex items-baseline gap-2">
-                <span className="text-xl sm:text-2xl font-extrabold text-[#10201F] font-sans">
+                <span className="text-xl sm:text-2xl font-extrabold text-oven-black font-sans">
                   {card.value}
                 </span>
               </div>
-              <p className="text-[10px] sm:text-xs text-[#10201F]/60 mt-0.5 truncate hidden xs:block sm:block">
+              <p className="text-[10px] sm:text-xs text-oven-black/60 mt-0.5 truncate hidden xs:block sm:block">
                 {card.subtext}
               </p>
             </div>

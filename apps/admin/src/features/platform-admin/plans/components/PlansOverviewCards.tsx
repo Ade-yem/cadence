@@ -28,8 +28,8 @@ export function PlansOverviewCards({ plans }: PlansOverviewCardsProps): React.Re
       value: totalCount,
       subtext: 'Configured billing tiers',
       icon: Layers,
-      color: 'text-[#0B5C63]',
-      bg: 'bg-[#0B5C63]/10',
+      color: 'text-verdigris',
+      bg: 'bg-verdigris/10',
     },
     {
       id: 'active',
@@ -61,11 +61,11 @@ export function PlansOverviewCards({ plans }: PlansOverviewCardsProps): React.Re
             className="p-4 sm:p-5 rounded-xl border border-[#D9D3C0] bg-white shadow-xs flex items-center justify-between"
           >
             <div>
-              <p className="text-xs sm:text-sm font-medium text-[#10201F]/70">{card.label}</p>
-              <h3 className="text-2xl sm:text-3xl font-extrabold text-[#10201F] mt-1 tracking-tight">
+              <p className="text-xs sm:text-sm font-medium text-oven-black/70">{card.label}</p>
+              <h3 className="text-2xl sm:text-3xl font-extrabold text-oven-black mt-1 tracking-tight">
                 {card.value}
               </h3>
-              <p className="text-xs text-[#10201F]/60 mt-0.5">{card.subtext}</p>
+              <p className="text-xs text-oven-black/60 mt-0.5">{card.subtext}</p>
             </div>
             <div className={`p-3 rounded-lg ${card.bg} ${card.color} shrink-0`}>
               <Icon className="w-5 h-5 sm:w-6 sm:h-6" />

@@ -82,11 +82,10 @@ export function RevenueOverviewCard({ data }: RevenueOverviewCardProps): React.R
               key={filter.id}
               type="button"
               onClick={() => setActiveRange(filter.id)}
-              className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
-                activeRange === filter.id
-                  ? 'bg-white text-oven-black shadow-2xs font-bold'
-                  : 'text-oven-black/60 hover:text-oven-black'
-              }`}
+              className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${activeRange === filter.id
+                ? 'bg-white text-oven-black shadow-2xs font-bold'
+                : 'text-oven-black/60 hover:text-oven-black'
+                }`}
             >
               {filter.label}
             </button>
@@ -97,7 +96,7 @@ export function RevenueOverviewCard({ data }: RevenueOverviewCardProps): React.R
       {/* KPI Highlight Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 my-4">
         <div className="p-4 rounded-xl bg-flour border border-rule">
-          <span className="text-xs font-semibold text-oven-black/60 uppercase tracking-wider block">
+          <span className="text-xs font-semibold text-oven-black/60 tracking-wider block">
             Total Subscription Revenue
           </span>
           <div className="flex items-baseline gap-2 mt-1">
@@ -115,7 +114,7 @@ export function RevenueOverviewCard({ data }: RevenueOverviewCardProps): React.R
         </div>
 
         <div className="p-4 rounded-xl bg-flour border border-rule">
-          <span className="text-xs font-semibold text-oven-black/60 uppercase tracking-wider block">
+          <span className="text-xs font-semibold text-oven-black/60 tracking-wider block">
             Monthly Recurring Revenue (MRR)
           </span>
           <div className="text-2xl font-extrabold text-oven-black mt-1">
@@ -182,7 +181,7 @@ export function RevenueOverviewCard({ data }: RevenueOverviewCardProps): React.R
                     x={pt.x}
                     y={chartHeight - 4}
                     textAnchor="middle"
-                    className="text-[10px] font-semibold fill-[#10201F]/50"
+                    className="text-[10px] font-semibold fill-oven-black/50"
                   >
                     {pt.date}
                   </text>

@@ -43,8 +43,8 @@ export function AuditOverviewCards({
       value: total,
       subtext: 'Immutable platform events',
       icon: Activity,
-      color: 'text-[#0B5C63]',
-      bg: 'bg-[#0B5C63]/10',
+      color: 'text-verdigris',
+      bg: 'bg-verdigris/10',
     },
     {
       id: 'today',
@@ -85,7 +85,7 @@ export function AuditOverviewCards({
             className="p-4 rounded-xl border border-[#D9D3C0] bg-white shadow-xs flex flex-col justify-between"
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#10201F]/70 line-clamp-1">
+              <span className="text-xs font-semibold text-oven-black/70 line-clamp-1">
                 {card.label}
               </span>
               <div className={`p-1.5 rounded-lg ${card.bg} ${card.color}`}>
@@ -93,10 +93,10 @@ export function AuditOverviewCards({
               </div>
             </div>
             <div className="mt-2">
-              <h3 className="text-2xl font-extrabold text-[#10201F] tracking-tight">
+              <h3 className="text-2xl font-extrabold text-oven-black tracking-tight">
                 {card.value}
               </h3>
-              <p className="text-[11px] text-[#10201F]/50 mt-0.5 line-clamp-1">
+              <p className="text-[11px] text-oven-black/50 mt-0.5 line-clamp-1">
                 {card.subtext}
               </p>
             </div>

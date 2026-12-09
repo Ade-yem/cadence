@@ -65,7 +65,7 @@ export function ClientAdminTable({
       <div className="hidden md:block overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-[#D9D3C0] bg-[#F6F3EA]/60 text-xs font-bold text-[#10201F]/80 uppercase tracking-wider">
+            <tr className="border-b border-[#D9D3C0] bg-flour/60 text-xs font-bold text-oven-black/80 tracking-wider">
               <th scope="col" className="py-3.5 px-4 sm:px-6">Administrator</th>
               <th scope="col" className="py-3.5 px-4 hidden md:table-cell">Email Address</th>
               <th scope="col" className="py-3.5 px-4">Linked Business</th>
@@ -87,7 +87,7 @@ export function ClientAdminTable({
                   {/* Administrator Name & Role */}
                   <td className="py-3.5 px-4 sm:px-6">
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-[#0B5C63]/15 text-[#0B5C63] flex items-center justify-center text-xs font-bold shrink-0">
+                      <div className="w-8 h-8 rounded-full bg-verdigris/15 text-verdigris flex items-center justify-center text-xs font-bold shrink-0">
                         {admin.fullName
                           .split(' ')
                           .map((n) => n[0])
@@ -95,10 +95,10 @@ export function ClientAdminTable({
                           .slice(0, 2)}
                       </div>
                       <div>
-                        <div className="font-bold text-[#10201F] text-xs sm:text-sm">
+                        <div className="font-bold text-oven-black text-xs sm:text-sm">
                           {admin.fullName}
                         </div>
-                        <div className="text-[11px] text-[#0B5C63] font-medium">
+                        <div className="text-[11px] text-verdigris font-medium">
                           {admin.roleTitle}
                         </div>
                       </div>
@@ -106,7 +106,7 @@ export function ClientAdminTable({
                   </td>
 
                   {/* Email Address */}
-                  <td className="py-3.5 px-4 hidden md:table-cell text-xs text-[#10201F]/70 font-mono">
+                  <td className="py-3.5 px-4 hidden md:table-cell text-xs text-oven-black/70 font-mono">
                     {admin.email}
                   </td>
 
@@ -114,11 +114,11 @@ export function ClientAdminTable({
                   <td className="py-3.5 px-4">
                     <Link
                       to={`/admin/businesses/${admin.businessId}`}
-                      className="font-medium text-[#10201F] hover:text-[#0B5C63] text-xs sm:text-sm transition-colors flex items-center gap-1.5"
+                      className="font-medium text-oven-black hover:text-verdigris text-xs sm:text-sm transition-colors flex items-center gap-1.5"
                     >
                       <span>{admin.businessName}</span>
                     </Link>
-                    <div className="text-[11px] text-[#10201F]/50">
+                    <div className="text-[11px] text-oven-black/50">
                       ID: {admin.businessId}
                     </div>
                   </td>
@@ -127,18 +127,18 @@ export function ClientAdminTable({
                   <td className="py-3.5 px-4">
                     <span
                       className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${isActive
-                          ? 'bg-[#EBF3E8] text-[#2C571D] border border-[#CBE2C4]'
-                          : isSuspended
-                            ? 'bg-[#FDF2F2] text-[#8C1D18] border border-[#F5C2C0]'
-                            : 'bg-[#FEF3EB] text-[#A9501A] border border-[#FAD7C0]'
+                        ? 'bg-[#EBF3E8] text-[#2C571D] border border-[#CBE2C4]'
+                        : isSuspended
+                          ? 'bg-[#FDF2F2] text-[#8C1D18] border border-[#F5C2C0]'
+                          : 'bg-[#FEF3EB] text-[#A9501A] border border-[#FAD7C0]'
                         }`}
                     >
                       <span
                         className={`w-1.5 h-1.5 rounded-full ${isActive
-                            ? 'bg-[#2C571D]'
-                            : isSuspended
-                              ? 'bg-[#8C1D18]'
-                              : 'bg-[#A9501A]'
+                          ? 'bg-[#2C571D]'
+                          : isSuspended
+                            ? 'bg-[#8C1D18]'
+                            : 'bg-[#A9501A]'
                           }`}
                       />
                       <span className="capitalize">{admin.status}</span>
@@ -146,7 +146,7 @@ export function ClientAdminTable({
                   </td>
 
                   {/* Created Date */}
-                  <td className="py-3.5 px-4 hidden lg:table-cell text-xs text-[#10201F]/70">
+                  <td className="py-3.5 px-4 hidden lg:table-cell text-xs text-oven-black/70">
                     {admin.createdAt}
                   </td>
 
@@ -156,7 +156,7 @@ export function ClientAdminTable({
                       <button
                         type="button"
                         onClick={() => onSelectAdmin(admin)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#0B5C63] hover:bg-[#0B5C63]/10 transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-verdigris hover:bg-verdigris/10 transition-colors cursor-pointer"
                         title="View administrator profile"
                       >
                         <Eye className="w-3.5 h-3.5" />
@@ -167,7 +167,7 @@ export function ClientAdminTable({
                         <button
                           type="button"
                           onClick={() => onToggleStatus(admin)}
-                          className="admin-action-manage-trigger inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#10201F]/70 hover:text-[#10201F] hover:bg-[#F6F3EA] transition-colors cursor-pointer"
+                          className="admin-action-manage-trigger inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-oven-black/70 hover:text-oven-black hover:bg-flour transition-colors cursor-pointer"
                           title="Manage administrator account"
                         >
                           <UserCheck className="w-3.5 h-3.5" />

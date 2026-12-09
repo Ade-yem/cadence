@@ -149,11 +149,10 @@ export function DepartmentBuilderPage(): React.ReactElement {
       {feedback && (
         <div
           role="status"
-          className={`px-4 py-3 rounded-2xl text-xs font-semibold border ${
-            feedback.type === 'success'
-              ? 'bg-[#EBF3E8] border-[#CBE2C4] text-[#3F7A2A]'
-              : 'bg-[#8C1D18]/10 border-[#8C1D18]/20 text-[#8C1D18]'
-          }`}
+          className={`px-4 py-3 rounded-2xl text-xs font-semibold border ${feedback.type === 'success'
+            ? 'bg-[#EBF3E8] border-[#CBE2C4] text-status-balanced'
+            : 'bg-[#8C1D18]/10 border-[#8C1D18]/20 text-[#8C1D18]'
+            }`}
         >
           {feedback.message}
         </div>
@@ -207,20 +206,20 @@ export function DepartmentBuilderPage(): React.ReactElement {
             action={
               hasFilters
                 ? {
-                    label: 'Clear Filters',
-                    onClick: () => {
-                      setSearch('');
-                      setStatusFilter('all');
-                    },
-                  }
+                  label: 'Clear Filters',
+                  onClick: () => {
+                    setSearch('');
+                    setStatusFilter('all');
+                  },
+                }
                 : canManage
                   ? {
-                      label: 'Add Department',
-                      onClick: () => {
-                        setEditingDepartment(null);
-                        setIsModalOpen(true);
-                      },
-                    }
+                    label: 'Add Department',
+                    onClick: () => {
+                      setEditingDepartment(null);
+                      setIsModalOpen(true);
+                    },
+                  }
                   : undefined
             }
           />
@@ -229,7 +228,7 @@ export function DepartmentBuilderPage(): React.ReactElement {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-[#E5E0D0] bg-[#F6F3EA]/50 text-xs font-bold uppercase tracking-wider text-[#10201F]/60">
+                  <tr className="border-b border-[#E5E0D0] bg-flour/50 text-xs font-bold tracking-wider text-oven-black/60">
                     <th className="py-3.5 px-5">Department</th>
                     <th className="py-3.5 px-5">Code</th>
                     <th className="py-3.5 px-5">Type</th>
@@ -240,15 +239,15 @@ export function DepartmentBuilderPage(): React.ReactElement {
                 </thead>
                 <tbody className="divide-y divide-[#E5E0D0] text-sm">
                   {paginatedDepartments.map((dept) => (
-                    <tr key={dept.id} className="hover:bg-[#F6F3EA]/40 transition-colors">
-                      <td className="py-4 px-5 font-semibold text-[#10201F]">{dept.name}</td>
-                      <td className="py-4 px-5 font-mono text-xs text-[#0B5C63]">
+                    <tr key={dept.id} className="hover:bg-flour/40 transition-colors">
+                      <td className="py-4 px-5 font-semibold text-oven-black">{dept.name}</td>
+                      <td className="py-4 px-5 font-mono text-xs text-verdigris">
                         {dept.code || '—'}
                       </td>
-                      <td className="py-4 px-5 font-mono text-xs text-[#10201F]/80">
+                      <td className="py-4 px-5 font-mono text-xs text-oven-black/80">
                         {dept.type || '—'}
                       </td>
-                      <td className="py-4 px-5 text-xs text-[#10201F]/70">{dept.description || '—'}</td>
+                      <td className="py-4 px-5 text-xs text-oven-black/70">{dept.description || '—'}</td>
                       <td className="py-4 px-5">
                         <StatusBadge status={dept.status} />
                       </td>
@@ -263,7 +262,7 @@ export function DepartmentBuilderPage(): React.ReactElement {
                                 setIsModalOpen(true);
                               }}
                               aria-label={`Edit ${dept.name}`}
-                              className="p-2 rounded-xl text-[#10201F]/70 hover:text-[#0B5C63] hover:bg-[#0B5C63]/10 transition-colors cursor-pointer"
+                              className="p-2 rounded-xl text-oven-black/70 hover:text-verdigris hover:bg-verdigris/10 transition-colors cursor-pointer"
                             >
                               <Edit2 className="w-4 h-4" />
                             </button>
@@ -272,7 +271,7 @@ export function DepartmentBuilderPage(): React.ReactElement {
                               onClick={() => handleToggleStatus(dept)}
                               disabled={togglingId === dept.id}
                               aria-label={`Toggle status for ${dept.name}`}
-                              className="p-2 rounded-xl text-[#10201F]/70 hover:text-[#A9501A] hover:bg-[#A9501A]/10 transition-colors cursor-pointer disabled:opacity-50"
+                              className="p-2 rounded-xl text-oven-black/70 hover:text-[#A9501A] hover:bg-[#A9501A]/10 transition-colors cursor-pointer disabled:opacity-50"
                             >
                               <Power className="w-4 h-4" />
                             </button>

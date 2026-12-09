@@ -83,7 +83,7 @@ export function FeatureCard({
         </h3>
 
         {shortDescription && (
-          <p className="text-xs font-semibold text-[#A9501A] uppercase tracking-wider mb-2">
+          <p className="text-xs font-semibold text-[#A9501A] tracking-wider mb-2">
             {shortDescription}
           </p>
         )}
