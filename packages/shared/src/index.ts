@@ -27,6 +27,14 @@ export const ERROR_CODES = {
   ALREADY_MEMBER: 'ALREADY_MEMBER',
   RATE_LIMITED: 'RATE_LIMITED',
   ROLE_NOT_FOUND: 'ROLE_NOT_FOUND',
+  // Operating workflows
+  STOCK_INSUFFICIENT: 'STOCK_INSUFFICIENT',
+  LOCATION_INVALID: 'LOCATION_INVALID',
+  TENDER_EXCEEDS_TOTAL: 'TENDER_EXCEEDS_TOTAL',
+  CREDIT_CEILING_EXCEEDED: 'CREDIT_CEILING_EXCEEDED',
+  REPAYMENT_EXCEEDS_BALANCE: 'REPAYMENT_EXCEEDS_BALANCE',
+  IDEMPOTENCY_KEY_REQUIRED: 'IDEMPOTENCY_KEY_REQUIRED',
+  DISCREPANCY_REASON_REQUIRED: 'DISCREPANCY_REASON_REQUIRED',
 } as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[keyof typeof ERROR_CODES];
@@ -164,6 +172,21 @@ export const PERMISSION_KEYS = {
   SHIFTS_OPEN: 'shifts:open',
   SHIFTS_SEAL: 'shifts:seal',
   RECONCILIATION_READ: 'reconciliation:read',
+  // Operating workflows
+  TRANSFER_READ: 'transfer:read',
+  INVENTORY_READ: 'inventory:read',
+  INVENTORY_AVAILABILITY_READ: 'inventory:availability:read',
+  INVENTORY_MOVEMENTS_READ: 'inventory:movements:read',
+  INVENTORY_COUNT: 'inventory:count',
+  INVENTORY_ADJUST: 'inventory:adjust',
+  LEDGER_REVERSE: 'ledger:reverse',
+  EXPENSES_READ: 'expenses:read',
+  EXPENSES_APPROVE: 'expenses:approve',
+  INCIDENTS_READ: 'incidents:read',
+  ORDERS_PUSH: 'orders:push',
+  ORDERS_CANCEL: 'orders:cancel',
+  REPAYMENTS_CREATE: 'repayments:create',
+  CUSTOMERS_LEDGER_READ: 'customers:ledger:read',
 } as const;
 
 export type PermissionKey =
@@ -359,7 +382,14 @@ export const MODULE_KEYS = [
 export type ModuleKey = (typeof MODULE_KEYS)[number];
 
 export const MODULE_PERMISSIONS: Record<ModuleKey, readonly PermissionKey[]> = {
-  inventory: [PERMISSION_KEYS.INVENTORY_RAW_READ],
+  inventory: [
+    PERMISSION_KEYS.INVENTORY_RAW_READ,
+    PERMISSION_KEYS.INVENTORY_READ,
+    PERMISSION_KEYS.INVENTORY_AVAILABILITY_READ,
+    PERMISSION_KEYS.INVENTORY_MOVEMENTS_READ,
+    PERMISSION_KEYS.INVENTORY_COUNT,
+    PERMISSION_KEYS.INVENTORY_ADJUST,
+  ],
   sales: [PERMISSION_KEYS.RECONCILIATION_READ],
   orders: [
     PERMISSION_KEYS.ORDERS_READ,
@@ -367,6 +397,9 @@ export const MODULE_PERMISSIONS: Record<ModuleKey, readonly PermissionKey[]> = {
     PERMISSION_KEYS.FULFILLMENT_READ,
     PERMISSION_KEYS.FULFILLMENT_COMPLETE,
     PERMISSION_KEYS.TRANSFER_ACCEPT,
+    PERMISSION_KEYS.TRANSFER_READ,
+    PERMISSION_KEYS.ORDERS_PUSH,
+    PERMISSION_KEYS.ORDERS_CANCEL,
   ],
   procurement: [
     PERMISSION_KEYS.PROCUREMENT_READ,
@@ -380,8 +413,14 @@ export const MODULE_PERMISSIONS: Record<ModuleKey, readonly PermissionKey[]> = {
   payments: [
     PERMISSION_KEYS.PAYMENTS_CREATE,
     PERMISSION_KEYS.EXPENSES_CREATE,
+    PERMISSION_KEYS.EXPENSES_READ,
+    PERMISSION_KEYS.EXPENSES_APPROVE,
   ],
-  credits: [PERMISSION_KEYS.CUSTOMERS_CREDIT_MANAGE],
+  credits: [
+    PERMISSION_KEYS.CUSTOMERS_CREDIT_MANAGE,
+    PERMISSION_KEYS.CUSTOMERS_LEDGER_READ,
+    PERMISSION_KEYS.REPAYMENTS_CREATE,
+  ],
 } as const;
 
 export interface EntitlementsDto {
@@ -618,4 +657,301 @@ export interface UpdateCustomerDto {
   creditCeiling?: string;
   status?: 'ACTIVE' | 'INACTIVE';
   expectedUpdatedAt?: string;
+}
+
+// ---------------------------------------------------------------------------
+// Operating workflows
+// ---------------------------------------------------------------------------
+
+export const MOVEMENT_TYPES = [
+  'PROCUREMENT_RECEIPT',
+  'PROCUREMENT_REVERSAL',
+  'PRODUCTION_CONSUMPTION',
+  'PRODUCTION_WASTE',
+  'PRODUCTION_REVERSAL',
+  'TRANSFER_ACCEPTED',
+  'FULFILLMENT',
+  'ADJUSTMENT',
+] as const;
+export type MovementType = (typeof MOVEMENT_TYPES)[number];
+
+export const EXPENSE_CATEGORIES = [
+  'FUEL',
+  'REPAIRS',
+  'TRANSPORT',
+  'UTILITIES',
+  'SUPPLIES',
+  'WAGES',
+  'OTHER',
+] as const;
+export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number];
+
+export type ExpenseStatus = 'PENDING_APPROVAL' | 'APPROVED' | 'REJECTED' | 'REVERSED';
+export type ReceiptStatus = 'POSTED' | 'REVERSED';
+
+/** Money and quantities are decimal strings with four places. */
+export interface ProcurementReceiptDto {
+  id: string;
+  number: string;
+  branchId: string;
+  departmentId: string;
+  supplierId: string;
+  supplierReference: string;
+  receivedOn: string;
+  status: ReceiptStatus;
+  totalAmount: string;
+  currency: string;
+  notes: string | null;
+  reversesReceiptId: string | null;
+  reversalReason: string | null;
+  shiftId: string | null;
+  createdByMembershipId: string;
+  createdAt: string;
+  lines: { id: string; itemId: string; quantity: string; unitCost: string; lineTotal: string }[];
+}
+
+export interface CashExpenseDto {
+  id: string;
+  number: string;
+  branchId: string;
+  departmentId: string;
+  category: ExpenseCategory;
+  amount: string;
+  currency: string;
+  reason: string;
+  payee: string | null;
+  reference: string | null;
+  status: ExpenseStatus;
+  decidedByMembershipId: string | null;
+  decidedAt: string | null;
+  decisionNote: string | null;
+  reversesExpenseId: string | null;
+  shiftId: string | null;
+  version: number;
+  createdByMembershipId: string;
+  createdAt: string;
+}
+
+export const WASTE_REASONS = ['BURNT', 'DROPPED', 'SPOILED', 'QUALITY_REJECT', 'OTHER'] as const;
+export type WasteReason = (typeof WASTE_REASONS)[number];
+
+export type BatchStatus = 'POSTED' | 'REVERSED';
+export type TransferStatus = 'PENDING' | 'ACCEPTED' | 'ACCEPTED_WITH_DISCREPANCY' | 'CANCELLED';
+
+/** Carries quantities only: production roles never see money. */
+export interface ProductionBatchDto {
+  id: string;
+  number: string;
+  branchId: string;
+  departmentId: string;
+  sourceDepartmentId: string;
+  destinationDepartmentId: string;
+  status: BatchStatus;
+  notes: string | null;
+  reversalReason: string | null;
+  shiftId: string | null;
+  createdByMembershipId: string;
+  createdAt: string;
+  transfer: { id: string; number: string; status: TransferStatus };
+  materials: { itemId: string; quantity: string }[];
+  outputs: {
+    itemId: string;
+    quantity: string;
+    expectedQuantity: string | null;
+    yieldVariance: string | null;
+    yieldVariancePercent: string | null;
+  }[];
+  waste: { itemId: string; quantity: string; reason: WasteReason; note: string | null }[];
+}
+
+export interface ProductionOptionsDto {
+  materials: { id: string; name: string; uom: string }[];
+  products: { id: string; name: string; uom: string }[];
+  stores: { id: string; name: string }[];
+  dispatch: { id: string; name: string }[];
+}
+
+/** A transfer awaiting a blind count: the quantities sent are deliberately absent. */
+export interface TransferForDispatchDto {
+  id: string;
+  number: string;
+  status: TransferStatus;
+  destinationDepartmentId: string;
+  createdAt: string;
+  lines: { id: string; itemId: string; itemName: string; uom: string }[];
+}
+
+export interface AcceptedTransferDto {
+  id: string;
+  number: string;
+  status: TransferStatus;
+  destinationDepartmentId: string;
+  discrepancyReason: string | null;
+  lines: {
+    id: string;
+    itemId: string;
+    submittedQuantity: string;
+    acceptedQuantity: string;
+    discrepancyQuantity: string;
+  }[];
+}
+
+export type IncidentType = 'TRANSFER_DISCREPANCY' | 'DEBT_CEILING_BREACH';
+export type IncidentSeverity = 'LOW' | 'MEDIUM' | 'HIGH';
+export interface IncidentDto {
+  id: string;
+  type: IncidentType;
+  severity: IncidentSeverity;
+  branchId: string;
+  departmentId: string;
+  subjectType: string;
+  subjectId: string;
+  summary: Record<string, unknown>;
+  status: 'OPEN';
+  createdAt: string;
+}
+
+export const TENDER_TYPES = ['CASH', 'TRANSFER', 'DEBT'] as const;
+export type TenderType = (typeof TENDER_TYPES)[number];
+export const ORDER_STATUSES = [
+  'PENDING_SETTLEMENT',
+  'PAID_PENDING_DISPATCH',
+  'CREDIT_APPROVED_PENDING_DISPATCH',
+  'PUSHED',
+  'FULFILLED',
+  'CANCELLED',
+] as const;
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
+export type PaymentStatus = 'UNPAID' | 'PARTIALLY_PAID' | 'PAID' | 'CREDIT_OUTSTANDING';
+export type LedgerEntryType = 'DEBT_CHARGE' | 'REPAYMENT' | 'REVERSAL';
+
+/** For Reception and managers only: it carries money. Dispatch gets `FulfillmentOrderDto`. */
+export interface OrderDto {
+  id: string;
+  number: string;
+  branchId: string;
+  departmentId: string;
+  customerId: string | null;
+  customerName: string | null;
+  status: OrderStatus;
+  paymentStatus: PaymentStatus;
+  currency: string;
+  totalAmount: string;
+  paidAmount: string;
+  items: { itemId: string; name: string; quantity: string; unitPrice: string; lineTotal: string }[];
+  payments: {
+    id: string;
+    tenderType: TenderType;
+    amount: string;
+    bankReference: string | null;
+    reversesPaymentId: string | null;
+    createdAt: string;
+  }[];
+  dispatchDepartmentId: string | null;
+  pushedAt: string | null;
+  fulfilledAt: string | null;
+  cancelledAt: string | null;
+  cancelReason: string | null;
+  shiftId: string | null;
+  createdByMembershipId: string;
+  createdAt: string;
+}
+
+export interface DebtAgingDto {
+  days0to7: string;
+  days8to14: string;
+  days15to30: string;
+  over30: string;
+}
+
+export interface CustomerLedgerDto {
+  balance: string;
+  aging: DebtAgingDto;
+  data: {
+    id: string;
+    entryType: LedgerEntryType;
+    amount: string;
+    currency: string;
+    orderId: string | null;
+    paymentId: string | null;
+    runningBalance: string;
+    createdAt: string;
+  }[];
+  page: { limit: number; nextCursor: string | null };
+}
+
+export interface RepaymentDto {
+  paymentId: string;
+  customerId: string;
+  amount: string;
+  tenderType: 'CASH' | 'TRANSFER';
+  balance: string;
+}
+
+/** Dispatch's view of an order: quantities and a name, no money and no contact details. */
+export interface FulfillmentOrderDto {
+  id: string;
+  number: string;
+  status: OrderStatus;
+  customerName: string | null;
+  dispatchDepartmentId: string;
+  pushedAt: string;
+  fulfilledAt: string | null;
+  items: { itemId: string; name: string; uom: string; quantity: string }[];
+}
+
+export interface InventoryBalanceDto {
+  departmentId: string;
+  departmentName: string;
+  itemId: string;
+  itemName: string;
+  itemType: string;
+  uom: string;
+  quantity: string;
+}
+
+export interface InventoryMovementDto {
+  id: string;
+  departmentId: string;
+  itemId: string;
+  uom: string;
+  quantityDelta: string;
+  movementType: MovementType;
+  sourceType: string;
+  sourceId: string;
+  createdByMembershipId: string;
+  createdAt: string;
+}
+
+export interface AvailabilityDto {
+  departments: { id: string; name: string }[];
+  items: { departmentId: string; itemId: string; name: string; uom: string; quantity: string }[];
+}
+
+export interface StockCountDto {
+  id: string;
+  number: string;
+  departmentId: string;
+  note: string | null;
+  shiftId: string | null;
+  createdByMembershipId: string;
+  createdAt: string;
+  lines: { itemId: string; countedQuantity: string; expectedQuantity: string; varianceQuantity: string }[];
+}
+
+export interface InventoryAdjustmentDto {
+  id: string;
+  number: string;
+  departmentId: string;
+  itemId: string;
+  quantity: string;
+  reason: string;
+  countId: string | null;
+  createdAt: string;
+}
+
+/** A page of an append-only history, continued with an opaque cursor. */
+export interface KeysetPage<T> {
+  data: T[];
+  page: { limit: number; nextCursor: string | null };
 }

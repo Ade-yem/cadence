@@ -91,7 +91,7 @@ function nonNegInt(value: unknown, min = 0): number {
   return value;
 }
 
-function parseEntitlements(value: unknown): EntitlementsDto {
+export function parseEntitlements(value: unknown): EntitlementsDto {
   const e = record(value);
   const rawModules = strings(e.enabledModules);
   if (!rawModules.every((m) => VALID_MODULE_KEYS.has(m))) throw invalid();
@@ -126,6 +126,22 @@ export function parseOffsetPage<T>(
       totalRecords: nonNegInt(p.totalRecords, 0),
     },
   };
+}
+
+export interface KeysetPage<T> {
+  data: T[];
+  page: { limit: number; nextCursor: string | null };
+}
+
+export function parseKeysetPage<T>(
+  value: unknown,
+  parseRow: (row: unknown) => T
+): KeysetPage<T> {
+  const v = record(value);
+  const data = rows(v.data, parseRow);
+  const p = record(v.page);
+  if (p.nextCursor !== null && typeof p.nextCursor !== 'string') throw invalid();
+  return { data, page: { limit: nonNegInt(p.limit, 1), nextCursor: p.nextCursor } };
 }
 
 export function parseIdentity(value: unknown): Identity {

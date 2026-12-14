@@ -1,0 +1,1504 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "5c2500d1-3794-4c11-9ca9-7e316d01cf43",
+  "prevIds": [
+    "bfb2285c-221b-493b-87b0-80dbf37db813"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "cash_expenses"
+      ],
+      "writes": [
+        "s|tbl|public.cash_expenses",
+        "n|tbl|public.cash_expenses",
+        "e|tbl|public.cash_expenses",
+        "n|rel|public.cash_expenses",
+        "n|type|public.cash_expenses",
+        "n|rel|public.cash_expenses_pkey",
+        "n|rel|public.cash_expenses_number_unique",
+        "n|rel|public.cash_expenses_reverses_unique"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "procurement_receipt_lines"
+      ],
+      "writes": [
+        "s|tbl|public.procurement_receipt_lines",
+        "n|tbl|public.procurement_receipt_lines",
+        "e|tbl|public.procurement_receipt_lines",
+        "n|rel|public.procurement_receipt_lines",
+        "n|type|public.procurement_receipt_lines",
+        "n|rel|public.procurement_receipt_lines_pkey",
+        "n|rel|public.procurement_receipt_lines_item_unique"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "procurement_receipts"
+      ],
+      "writes": [
+        "s|tbl|public.procurement_receipts",
+        "n|tbl|public.procurement_receipts",
+        "e|tbl|public.procurement_receipts",
+        "n|rel|public.procurement_receipts",
+        "n|type|public.procurement_receipts",
+        "n|rel|public.procurement_receipts_pkey",
+        "n|rel|public.procurement_receipts_number_unique",
+        "n|rel|public.procurement_receipts_tenant_id_id_unique",
+        "n|rel|public.procurement_receipts_reverses_unique"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "cash_expenses",
+        "cash_expenses_list_idx"
+      ],
+      "writes": [
+        "s|idx|public.cash_expenses_list_idx",
+        "n|idx|public.cash_expenses_list_idx",
+        "e|idx|public.cash_expenses_list_idx",
+        "n|rel|public.cash_expenses_list_idx"
+      ],
+      "reads": [
+        "n|tbl|public.cash_expenses",
+        "n|sch|public",
+        "n|col|public.cash_expenses.tenant_id",
+        "n|col|public.cash_expenses.created_at",
+        "n|col|public.cash_expenses.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "procurement_receipt_lines",
+        "procurement_receipt_lines_receipt_idx"
+      ],
+      "writes": [
+        "s|idx|public.procurement_receipt_lines_receipt_idx",
+        "n|idx|public.procurement_receipt_lines_receipt_idx",
+        "e|idx|public.procurement_receipt_lines_receipt_idx",
+        "n|rel|public.procurement_receipt_lines_receipt_idx"
+      ],
+      "reads": [
+        "n|tbl|public.procurement_receipt_lines",
+        "n|sch|public",
+        "n|col|public.procurement_receipt_lines.tenant_id",
+        "n|col|public.procurement_receipt_lines.receipt_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "procurement_receipts",
+        "procurement_receipts_list_idx"
+      ],
+      "writes": [
+        "s|idx|public.procurement_receipts_list_idx",
+        "n|idx|public.procurement_receipts_list_idx",
+        "e|idx|public.procurement_receipts_list_idx",
+        "n|rel|public.procurement_receipts_list_idx"
+      ],
+      "reads": [
+        "n|tbl|public.procurement_receipts",
+        "n|sch|public",
+        "n|col|public.procurement_receipts.tenant_id",
+        "n|col|public.procurement_receipts.created_at",
+        "n|col|public.procurement_receipts.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "cash_expenses"
+      ],
+      "writes": [
+        "s|fk|public.cash_expenses.cash_expenses_tenant_id_tenants_id_fkey",
+        "n|fk|public.cash_expenses.cash_expenses_tenant_id_tenants_id_fkey",
+        "e|fk|public.cash_expenses.cash_expenses_tenant_id_tenants_id_fkey",
+        "n|con|public.cash_expenses.cash_expenses_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.cash_expenses",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.cash_expenses.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "cash_expenses"
+      ],
+      "writes": [
+        "s|fk|public.cash_expenses.cash_expenses_department_fk",
+        "n|fk|public.cash_expenses.cash_expenses_department_fk",
+        "e|fk|public.cash_expenses.cash_expenses_department_fk",
+        "n|con|public.cash_expenses.cash_expenses_department_fk"
+      ],
+      "reads": [
+        "n|tbl|public.cash_expenses",
+        "n|sch|public",
+        "n|tbl|public.departments",
+        "n|sch|public",
+        "n|col|public.cash_expenses.tenant_id",
+        "n|col|public.cash_expenses.department_id",
+        "n|col|public.departments.tenant_id",
+        "n|col|public.departments.id",
+        "e|uniqueness|public.departments.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "procurement_receipt_lines"
+      ],
+      "writes": [
+        "s|fk|public.procurement_receipt_lines.procurement_receipt_lines_tenant_id_tenants_id_fkey",
+        "n|fk|public.procurement_receipt_lines.procurement_receipt_lines_tenant_id_tenants_id_fkey",
+        "e|fk|public.procurement_receipt_lines.procurement_receipt_lines_tenant_id_tenants_id_fkey",
+        "n|con|public.procurement_receipt_lines.procurement_receipt_lines_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.procurement_receipt_lines",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.procurement_receipt_lines.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "procurement_receipt_lines"
+      ],
+      "writes": [
+        "s|fk|public.procurement_receipt_lines.procurement_receipt_lines_receipt_fk",
+        "n|fk|public.procurement_receipt_lines.procurement_receipt_lines_receipt_fk",
+        "e|fk|public.procurement_receipt_lines.procurement_receipt_lines_receipt_fk",
+        "n|con|public.procurement_receipt_lines.procurement_receipt_lines_receipt_fk"
+      ],
+      "reads": [
+        "n|tbl|public.procurement_receipt_lines",
+        "n|sch|public",
+        "n|tbl|public.procurement_receipts",
+        "n|sch|public",
+        "n|col|public.procurement_receipt_lines.tenant_id",
+        "n|col|public.procurement_receipt_lines.receipt_id",
+        "n|col|public.procurement_receipts.tenant_id",
+        "n|col|public.procurement_receipts.id",
+        "e|uniqueness|public.procurement_receipts.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "procurement_receipt_lines"
+      ],
+      "writes": [
+        "s|fk|public.procurement_receipt_lines.procurement_receipt_lines_item_fk",
+        "n|fk|public.procurement_receipt_lines.procurement_receipt_lines_item_fk",
+        "e|fk|public.procurement_receipt_lines.procurement_receipt_lines_item_fk",
+        "n|con|public.procurement_receipt_lines.procurement_receipt_lines_item_fk"
+      ],
+      "reads": [
+        "n|tbl|public.procurement_receipt_lines",
+        "n|sch|public",
+        "n|tbl|public.catalog_items",
+        "n|sch|public",
+        "n|col|public.procurement_receipt_lines.tenant_id",
+        "n|col|public.procurement_receipt_lines.item_id",
+        "n|col|public.catalog_items.tenant_id",
+        "n|col|public.catalog_items.id",
+        "e|uniqueness|public.catalog_items.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "procurement_receipts"
+      ],
+      "writes": [
+        "s|fk|public.procurement_receipts.procurement_receipts_tenant_id_tenants_id_fkey",
+        "n|fk|public.procurement_receipts.procurement_receipts_tenant_id_tenants_id_fkey",
+        "e|fk|public.procurement_receipts.procurement_receipts_tenant_id_tenants_id_fkey",
+        "n|con|public.procurement_receipts.procurement_receipts_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.procurement_receipts",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.procurement_receipts.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "procurement_receipts"
+      ],
+      "writes": [
+        "s|fk|public.procurement_receipts.procurement_receipts_department_fk",
+        "n|fk|public.procurement_receipts.procurement_receipts_department_fk",
+        "e|fk|public.procurement_receipts.procurement_receipts_department_fk",
+        "n|con|public.procurement_receipts.procurement_receipts_department_fk"
+      ],
+      "reads": [
+        "n|tbl|public.procurement_receipts",
+        "n|sch|public",
+        "n|tbl|public.departments",
+        "n|sch|public",
+        "n|col|public.procurement_receipts.tenant_id",
+        "n|col|public.procurement_receipts.department_id",
+        "n|col|public.departments.tenant_id",
+        "n|col|public.departments.id",
+        "e|uniqueness|public.departments.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "procurement_receipts"
+      ],
+      "writes": [
+        "s|fk|public.procurement_receipts.procurement_receipts_supplier_fk",
+        "n|fk|public.procurement_receipts.procurement_receipts_supplier_fk",
+        "e|fk|public.procurement_receipts.procurement_receipts_supplier_fk",
+        "n|con|public.procurement_receipts.procurement_receipts_supplier_fk"
+      ],
+      "reads": [
+        "n|tbl|public.procurement_receipts",
+        "n|sch|public",
+        "n|tbl|public.suppliers",
+        "n|sch|public",
+        "n|col|public.procurement_receipts.tenant_id",
+        "n|col|public.procurement_receipts.supplier_id",
+        "n|col|public.suppliers.tenant_id",
+        "n|col|public.suppliers.id",
+        "e|uniqueness|public.suppliers.id.tenant_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "cash_expenses",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "procurement_receipt_lines",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "procurement_receipts",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_expenses",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_expenses",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_expenses",
+        "name": "branch_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_expenses",
+        "name": "department_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_expenses",
+        "name": "number",
+        "type": "varchar(20)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_expenses",
+        "name": "category",
+        "type": "varchar(30)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_expenses",
+        "name": "amount",
+        "type": "numeric(19,4)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_expenses",
+        "name": "currency",
+        "type": "varchar(3)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_expenses",
+        "name": "reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_expenses",
+        "name": "payee",
+        "type": "varchar(160)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_expenses",
+        "name": "reference",
+        "type": "varchar(100)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_expenses",
+        "name": "status",
+        "type": "varchar(30)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_expenses",
+        "name": "decided_by_membership_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_expenses",
+        "name": "decided_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_expenses",
+        "name": "decision_note",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_expenses",
+        "name": "reverses_expense_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_expenses",
+        "name": "shift_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_expenses",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_expenses",
+        "name": "created_by_membership_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_expenses",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "procurement_receipt_lines",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "procurement_receipt_lines",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "procurement_receipt_lines",
+        "name": "receipt_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "procurement_receipt_lines",
+        "name": "item_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "procurement_receipt_lines",
+        "name": "quantity",
+        "type": "numeric(19,4)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "procurement_receipt_lines",
+        "name": "unit_cost",
+        "type": "numeric(19,4)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "procurement_receipt_lines",
+        "name": "line_total",
+        "type": "numeric(19,4)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "procurement_receipts",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "procurement_receipts",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "procurement_receipts",
+        "name": "branch_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "procurement_receipts",
+        "name": "department_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "procurement_receipts",
+        "name": "supplier_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "procurement_receipts",
+        "name": "number",
+        "type": "varchar(20)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "procurement_receipts",
+        "name": "supplier_reference",
+        "type": "varchar(100)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "procurement_receipts",
+        "name": "received_on",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "procurement_receipts",
+        "name": "total_amount",
+        "type": "numeric(19,4)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "procurement_receipts",
+        "name": "currency",
+        "type": "varchar(3)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "procurement_receipts",
+        "name": "status",
+        "type": "varchar(20)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'POSTED'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "procurement_receipts",
+        "name": "reverses_receipt_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "procurement_receipts",
+        "name": "reversal_reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "procurement_receipts",
+        "name": "notes",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "procurement_receipts",
+        "name": "shift_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "procurement_receipts",
+        "name": "created_by_membership_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "procurement_receipts",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_expenses",
+        "name": "cash_expenses_list_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "procurement_receipt_lines",
+        "name": "procurement_receipt_lines_receipt_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "receipt_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "procurement_receipts",
+        "name": "procurement_receipts_list_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_expenses",
+        "name": "cash_expenses_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_expenses",
+        "name": "cash_expenses_department_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "department_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "departments",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "procurement_receipt_lines",
+        "name": "procurement_receipt_lines_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "procurement_receipt_lines",
+        "name": "procurement_receipt_lines_receipt_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "receipt_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "procurement_receipts",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "procurement_receipt_lines",
+        "name": "procurement_receipt_lines_item_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "item_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "catalog_items",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "procurement_receipts",
+        "name": "procurement_receipts_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "procurement_receipts",
+        "name": "procurement_receipts_department_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "department_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "departments",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "procurement_receipts",
+        "name": "procurement_receipts_supplier_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "supplier_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "suppliers",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_expenses",
+        "name": "cash_expenses_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "procurement_receipt_lines",
+        "name": "procurement_receipt_lines_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "procurement_receipts",
+        "name": "procurement_receipts_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_expenses",
+        "name": "cash_expenses_number_unique",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "branch_id",
+          "number"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_expenses",
+        "name": "cash_expenses_reverses_unique",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "reverses_expense_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "procurement_receipt_lines",
+        "name": "procurement_receipt_lines_item_unique",
+        "nameExplicit": true,
+        "columns": [
+          "receipt_id",
+          "item_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "procurement_receipts",
+        "name": "procurement_receipts_number_unique",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "branch_id",
+          "number"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "procurement_receipts",
+        "name": "procurement_receipts_tenant_id_id_unique",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "procurement_receipts",
+        "name": "procurement_receipts_reverses_unique",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "reverses_receipt_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_expenses",
+        "name": "cash_expenses_status_check",
+        "value": "\"status\" IN ('PENDING_APPROVAL', 'APPROVED', 'REJECTED', 'REVERSED')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_expenses",
+        "name": "cash_expenses_amount_check",
+        "value": "(\"amount\" > 0 AND \"reverses_expense_id\" IS NULL) OR (\"amount\" < 0 AND \"reverses_expense_id\" IS NOT NULL)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "procurement_receipts",
+        "name": "procurement_receipts_status_check",
+        "value": "\"status\" IN ('POSTED', 'REVERSED')",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

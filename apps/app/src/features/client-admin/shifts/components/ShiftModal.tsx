@@ -148,8 +148,8 @@ export function ShiftModal({ isOpen, shift, onClose, onSave }: ShiftModalProps):
       aria-modal="true"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs font-sans animate-in fade-in duration-150"
     >
-      <div className="bg-white rounded-3xl border border-[#D9D3C0] max-w-xl w-full p-6 sm:p-8 shadow-xl space-y-6 max-h-[90vh] overflow-y-auto animate-in zoom-in-95 duration-150">
-        <div className="flex items-center justify-between pb-4 border-b border-[#D9D3C0]/60">
+      <div className="bg-white rounded-3xl border border-rule max-w-xl w-full p-6 sm:p-8 shadow-xl space-y-6 max-h-[90vh] overflow-y-auto animate-in zoom-in-95 duration-150">
+        <div className="flex items-center justify-between pb-4 border-b border-rule/60">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-verdigris/10 text-verdigris flex items-center justify-center">
               <CalendarClock size={20} />
@@ -206,7 +206,7 @@ export function ShiftModal({ isOpen, shift, onClose, onSave }: ShiftModalProps):
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 placeholder="e.g. Morning Oven Bake Shift"
-                className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white"
+                className="w-full px-3.5 py-2 rounded-xl border border-rule bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white"
                 required
               />
             </div>
@@ -218,7 +218,7 @@ export function ShiftModal({ isOpen, shift, onClose, onSave }: ShiftModalProps):
               <select
                 value={formData.shiftType}
                 onChange={(e) => setFormData({ ...formData, shiftType: e.target.value as any })}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-white text-xs sm:text-sm focus:outline-none focus:border-verdigris"
+                className="w-full px-3.5 py-2 rounded-xl border border-rule bg-white text-xs sm:text-sm focus:outline-none focus:border-verdigris"
               >
                 <option value="day">Day Shift</option>
                 <option value="evening">Evening Shift</option>
@@ -234,7 +234,7 @@ export function ShiftModal({ isOpen, shift, onClose, onSave }: ShiftModalProps):
               <select
                 value={formData.rotationPattern}
                 onChange={(e) => setFormData({ ...formData, rotationPattern: e.target.value as any })}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-white text-xs sm:text-sm focus:outline-none focus:border-verdigris"
+                className="w-full px-3.5 py-2 rounded-xl border border-rule bg-white text-xs sm:text-sm focus:outline-none focus:border-verdigris"
               >
                 <option value="fixed">Fixed Roster</option>
                 <option value="weekly_rotation">Weekly Rotation</option>
@@ -250,7 +250,7 @@ export function ShiftModal({ isOpen, shift, onClose, onSave }: ShiftModalProps):
                 type="time"
                 value={formData.startTime}
                 onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white font-mono"
+                className="w-full px-3.5 py-2 rounded-xl border border-rule bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white font-mono"
                 required
               />
             </div>
@@ -263,7 +263,7 @@ export function ShiftModal({ isOpen, shift, onClose, onSave }: ShiftModalProps):
                 type="time"
                 value={formData.endTime}
                 onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white font-mono"
+                className="w-full px-3.5 py-2 rounded-xl border border-rule bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white font-mono"
                 required
               />
             </div>
@@ -275,7 +275,7 @@ export function ShiftModal({ isOpen, shift, onClose, onSave }: ShiftModalProps):
               <select
                 value={formData.assignedDepartmentId}
                 onChange={(e) => setFormData({ ...formData, assignedDepartmentId: e.target.value })}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-white text-xs sm:text-sm focus:outline-none focus:border-verdigris"
+                className="w-full px-3.5 py-2 rounded-xl border border-rule bg-white text-xs sm:text-sm focus:outline-none focus:border-verdigris"
                 required
               >
                 {departments.map((d) => (
@@ -294,7 +294,7 @@ export function ShiftModal({ isOpen, shift, onClose, onSave }: ShiftModalProps):
                 <select
                   value={formData.assignedBranchId}
                   onChange={(e) => setFormData({ ...formData, assignedBranchId: e.target.value })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-white text-xs sm:text-sm focus:outline-none focus:border-verdigris"
+                  className="w-full px-3.5 py-2 rounded-xl border border-rule bg-white text-xs sm:text-sm focus:outline-none focus:border-verdigris"
                 >
                   <option value="">All Branches</option>
                   {branches.map((b) => (
@@ -337,7 +337,7 @@ export function ShiftModal({ isOpen, shift, onClose, onSave }: ShiftModalProps):
             <label className="block text-2xs font-bold tracking-wider text-oven-black/70">
               Assign Staff Members ({formData.assignedStaffIds.length} assigned)
             </label>
-            <div className="max-h-36 overflow-y-auto p-2 rounded-2xl border border-[#D9D3C0] bg-flour/30 space-y-1 text-xs">
+            <div className="max-h-36 overflow-y-auto p-2 rounded-2xl border border-rule bg-flour/30 space-y-1 text-xs">
               {staff.map((s) => (
                 <label
                   key={s.id}
@@ -358,7 +358,7 @@ export function ShiftModal({ isOpen, shift, onClose, onSave }: ShiftModalProps):
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[#D9D3C0]/60">
+          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-rule/60">
             <Button variant="ghost" size="sm" onClick={onClose}>
               Cancel
             </Button>

@@ -101,6 +101,6 @@ describe('Authentication forms & role-aware routing', () => {
       </AuthContext.Provider>
     );
 
-    expect(html).toContain('e-Mail Address');
+    expect(html).toContain('Business Email Address');
   });
 });

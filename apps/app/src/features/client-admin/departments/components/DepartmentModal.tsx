@@ -114,8 +114,8 @@ export function DepartmentModal({
       aria-modal="true"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs font-sans animate-in fade-in duration-150"
     >
-      <div className="bg-white rounded-3xl border border-[#D9D3C0] max-w-md w-full p-6 sm:p-8 shadow-xl space-y-6 animate-in zoom-in-95 duration-150">
-        <div className="flex items-center justify-between pb-4 border-b border-[#D9D3C0]/60">
+      <div className="bg-white rounded-3xl border border-rule max-w-md w-full p-6 sm:p-8 shadow-xl space-y-6 animate-in zoom-in-95 duration-150">
+        <div className="flex items-center justify-between pb-4 border-b border-rule/60">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-verdigris/10 text-verdigris flex items-center justify-center">
               <FolderTree size={20} />
@@ -155,7 +155,7 @@ export function DepartmentModal({
               <select
                 value={branchId}
                 onChange={(e) => setBranchId(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white"
+                className="w-full px-3.5 py-2 rounded-xl border border-rule bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white"
                 required
               >
                 <option value="">Select branch...</option>
@@ -177,7 +177,7 @@ export function DepartmentModal({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Specialty Pastry Lab"
-              className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white"
+              className="w-full px-3.5 py-2 rounded-xl border border-rule bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white"
               required
             />
           </div>
@@ -191,7 +191,7 @@ export function DepartmentModal({
               value={code}
               onChange={(e) => setCode(e.target.value.toUpperCase())}
               placeholder="e.g. PASTRY"
-              className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white font-mono"
+              className="w-full px-3.5 py-2 rounded-xl border border-rule bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white font-mono"
               required
             />
           </div>
@@ -209,7 +209,7 @@ export function DepartmentModal({
               onChange={(e) => setType(e.target.value as DepartmentType | '')}
               aria-required="true"
               required
-              className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white"
+              className="w-full px-3.5 py-2 rounded-xl border border-rule bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white"
             >
               <option value="">Select operational type...</option>
               {DEPARTMENT_TYPES.map((deptType) => (
@@ -229,11 +229,11 @@ export function DepartmentModal({
               onChange={(e) => setDescription(e.target.value)}
               rows={3}
               placeholder="Describe department operational scope..."
-              className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white"
+              className="w-full px-3.5 py-2 rounded-xl border border-rule bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[#D9D3C0]/60">
+          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-rule/60">
             <Button variant="ghost" size="sm" onClick={onClose} disabled={isSubmitting}>
               Cancel
             </Button>

@@ -24,6 +24,7 @@
     "db:migrate": "drizzle-kit migrate",
     "db:backfill-role-ceilings": "tsx src/database/migrations/backfill-role-ceilings.ts",
     "db:check": "drizzle-kit check",
+    "db:seed": "tsx src/database/seed/seed.ts",
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {

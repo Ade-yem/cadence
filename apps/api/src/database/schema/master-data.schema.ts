@@ -37,11 +37,12 @@ export const catalogItems = pgTable(
     category: varchar('category', { length: 100 }),
     uom: varchar('uom', { length: 50 }).notNull(),
     sellingPrice: numeric('selling_price', { precision: 19, scale: 4 }),
-    currency: varchar('currency', { length: 3 }).default('USD'),
+    currency: varchar('currency', { length: 3 }).default('NGN'),
     status: varchar('status', { length: 50 }).default('ACTIVE').notNull(),
     ...timestamps,
   },
   (table) => [
+    unique('catalog_items_tenant_id_id_unique').on(table.tenantId, table.id),
     unique('catalog_items_tenant_sku_unique').on(table.tenantId, table.sku),
     index('catalog_items_tenant_idx').on(table.tenantId),
     index('catalog_items_tenant_status_created_at_id_idx').on(
@@ -74,6 +75,7 @@ export const suppliers = pgTable(
     ...timestamps,
   },
   (table) => [
+    unique('suppliers_tenant_id_id_unique').on(table.tenantId, table.id),
     index('suppliers_tenant_idx').on(table.tenantId),
     index('suppliers_tenant_status_created_at_id_idx').on(
       table.tenantId,
@@ -103,11 +105,12 @@ export const customers = pgTable(
     creditCeiling: numeric('credit_ceiling', { precision: 19, scale: 4 })
       .default('0.0000')
       .notNull(),
-    currency: varchar('currency', { length: 3 }).default('USD').notNull(),
+    currency: varchar('currency', { length: 3 }).default('NGN').notNull(),
     status: varchar('status', { length: 50 }).default('ACTIVE').notNull(),
     ...timestamps,
   },
   (table) => [
+    unique('customers_tenant_id_id_unique').on(table.tenantId, table.id),
     index('customers_tenant_idx').on(table.tenantId),
     index('customers_tenant_status_created_at_id_idx').on(
       table.tenantId,

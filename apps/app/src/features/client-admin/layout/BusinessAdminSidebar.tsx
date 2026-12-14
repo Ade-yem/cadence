@@ -173,7 +173,7 @@ function SidebarBody({
                         ? 'justify-center w-11 h-11 mx-auto'
                         : 'justify-between px-3.5 py-2.5'
                       } rounded-xl text-[15px] transition-all ${isActive
-                        ? 'bg-[#EFEBDB] text-oven-black font-semibold shadow-2xs'
+                        ? 'bg-ledger text-oven-black font-semibold shadow-2xs'
                         : 'text-oven-black/80 font-medium hover:text-oven-black hover:bg-flour'
                       }`
                     }

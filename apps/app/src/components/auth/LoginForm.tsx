@@ -3,7 +3,7 @@
  */
 
 import React, { useState } from 'react';
-import { resolvePostLoginPath, useAuth } from '../../features/integration/auth';
+import { resolvePostLoginPath, safeReturnTo, useAuth } from '../../features/integration/auth';
 import { Link, useNavigate } from 'react-router';
 import { Mail, Lock, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import { validateLoginForm } from '../../utils/validation';
@@ -60,7 +60,7 @@ export function LoginForm({ onSuccess }: LoginFormProps): React.ReactElement {
     try {
       const session = await auth.signIn(values.identifier, values.password);
       onSuccess?.();
-      navigate(resolvePostLoginPath(session), {
+      navigate(safeReturnTo(window.location.search) ?? resolvePostLoginPath(session), {
         replace: true,
       });
     } catch (error) {
@@ -92,7 +92,7 @@ export function LoginForm({ onSuccess }: LoginFormProps): React.ReactElement {
           {/* Email Address Field */}
           <div>
             <div
-              className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${errors.identifier ? 'border-[#B3261E]' : 'border-rule'
+              className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${errors.identifier ? 'border-status-unbalanced' : 'border-rule'
                 }`}
             >
               <div className="flex items-center justify-center px-3.5 py-2.5 text-verdigris border-r border-[#E5E0D0] bg-[#F9F7F1]/60">
@@ -113,7 +113,7 @@ export function LoginForm({ onSuccess }: LoginFormProps): React.ReactElement {
               />
             </div>
             {errors.identifier && (
-              <p id="login-id-err" className="text-xs text-[#B3261E] mt-1 pl-1">
+              <p id="login-id-err" className="text-xs text-status-unbalanced mt-1 pl-1">
                 {errors.identifier}
               </p>
             )}
@@ -122,7 +122,7 @@ export function LoginForm({ onSuccess }: LoginFormProps): React.ReactElement {
           {/* Password Field */}
           <div>
             <div
-              className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${errors.password ? 'border-[#B3261E]' : 'border-rule'
+              className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${errors.password ? 'border-status-unbalanced' : 'border-rule'
                 }`}
             >
               <div className="flex items-center justify-center px-3.5 py-2.5 text-verdigris border-r border-[#E5E0D0] bg-[#F9F7F1]/60">
@@ -151,7 +151,7 @@ export function LoginForm({ onSuccess }: LoginFormProps): React.ReactElement {
               </button>
             </div>
             {errors.password && (
-              <p id="login-pw-err" className="text-xs text-[#B3261E] mt-1 pl-1">
+              <p id="login-pw-err" className="text-xs text-status-unbalanced mt-1 pl-1">
                 {errors.password}
               </p>
             )}

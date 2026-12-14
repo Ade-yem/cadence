@@ -40,13 +40,15 @@ export interface BusinessSubscriptionSnapshot {
   planId: string;
   planName: string;
   tier: SubscriptionTier;
-  status: 'active' | 'trialing' | 'past_due' | 'suspended' | 'canceled';
+  status: 'active' | 'trialing' | 'past_due' | 'suspended' | 'canceled' | 'unknown';
   currentPeriodEnd: string;
-  maxBranches: number;
-  maxStaff: number;
-  maxDepartments: number;
-  enabledModules: OperationalModuleKey[];
-  isMultiBranchSupported: boolean;
+  /** Limits are `null` when the server sends no entitlements; never guessed. */
+  maxBranches: number | null;
+  maxStaff: number | null;
+  maxDepartments: number | null;
+  enabledModules: OperationalModuleKey[] | null;
+  isMultiBranchSupported: boolean | null;
+  usage?: { branches: number; departments: number; staff: number };
 }
 
 /**
@@ -63,6 +65,8 @@ export interface ClientBranch {
   managerName?: string;
   managerId?: string;
   status: 'active' | 'inactive';
+  timezone: string;
+  managerMembershipId: string | null;
   isPrimary?: boolean;
   createdAt: string;
   updatedAt: string;
@@ -119,6 +123,10 @@ export interface ClientDepartmentConfig {
  * Staff member in a business workspace.
  */
 export interface ClientStaffMember {
+  /** Every branch the membership is scoped to. */
+  branchIds: string[];
+  /** Every department the membership is scoped to. */
+  departmentIds: string[];
   id: string;
   businessId: string;
   staffId: string;

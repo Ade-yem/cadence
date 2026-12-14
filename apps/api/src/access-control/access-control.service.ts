@@ -1,3 +1,4 @@
+import type { ListRolesQueryDto } from './dto/list-roles-query.dto.js';
 import {
   Injectable,
   Inject,
@@ -39,7 +40,6 @@ import {
 import {
   normalizeOffsetPagination,
   paginate,
-  type OffsetPaginationQueryDto,
 } from '../common/pagination/index.js';
 import type { ActorContext } from '../auth/actor-context.js';
 
@@ -97,7 +97,7 @@ export class AccessControlService {
    */
   async listRoles(
     tenantId: string,
-    query: OffsetPaginationQueryDto = {},
+    query: ListRolesQueryDto = {},
   ): Promise<OffsetPage<RoleDto>> {
     const norm = normalizeOffsetPagination(query, [
       'createdAt',
@@ -111,6 +111,11 @@ export class AccessControlService {
 
       if (norm.status === 'ACTIVE' || norm.status === 'INACTIVE') {
         conditions.push(eq(schema.tenantRoles.status, norm.status));
+      }
+      if (query.type) {
+        conditions.push(
+          eq(schema.tenantRoles.isSystem, query.type === 'system'),
+        );
       }
       if (norm.search) {
         const pattern = `%${norm.search}%`;

@@ -1,3 +1,4 @@
+import { DEFAULT_CURRENCY } from '../common/currency.js';
 import { Injectable, Inject, ConflictException, Optional } from '@nestjs/common';
 import { getDrizzleToken } from '@nestjs/drizzle';
 import { eq, sql } from 'drizzle-orm';
@@ -156,7 +157,7 @@ export class TenantsService {
           status: 'ACTIVE',
           subscriptionTier: 'STANDARD',
           subscriptionStatus: 'ACTIVE',
-          defaultCurrency: 'USD',
+          defaultCurrency: DEFAULT_CURRENCY,
           settings: {},
         })
         .returning();

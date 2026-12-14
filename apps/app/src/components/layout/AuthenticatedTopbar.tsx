@@ -27,7 +27,7 @@ export function AuthenticatedTopbar({
   profilePath,
 }: AuthenticatedTopbarProps): React.ReactElement {
   return (
-    <header className="sticky top-0 z-20 h-14 bg-white/95 backdrop-blur-xs border-b border-[#D9D3C0] px-4 sm:px-6 flex items-center justify-between font-sans">
+    <header className="sticky top-0 z-20 h-14 bg-white/95 backdrop-blur-xs border-b border-rule px-4 sm:px-6 flex items-center justify-between font-sans">
       {/* Left: Mobile trigger & Page Title / Breadcrumbs */}
       <div className="flex items-center gap-3">
         <button

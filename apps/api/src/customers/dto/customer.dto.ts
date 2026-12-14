@@ -50,9 +50,8 @@ export class CreateCustomerDto {
 
   @ApiProperty({
     description: 'ISO currency code for credit and receivable ledger balances',
-    example: 'USD',
+    example: 'NGN',
     required: false,
-    default: 'USD',
   })
   @IsString()
   @IsOptional()

@@ -7,6 +7,10 @@ import * as schema from '../src/database/schema/index.js';
 import { TenantDbService } from '../src/database/tenant-db.service.js';
 import type { Database } from '../src/database/database.types.js';
 import { AuditService } from '../src/audit/audit.service.js';
+import {
+  migrationFiles,
+  withScratchDatabase,
+} from './admin-readiness/fixtures.js';
 
 const PROTECTED_TABLES = [
   'tenants',
@@ -26,6 +30,26 @@ const PROTECTED_TABLES = [
   'tenant_subscriptions',
   'subscription_invoices',
   'staff_invitations',
+  'inventory_movements',
+  'inventory_balances',
+  'document_sequences',
+  'procurement_receipts',
+  'procurement_receipt_lines',
+  'cash_expenses',
+  'production_batches',
+  'production_batch_materials',
+  'production_batch_outputs',
+  'production_batch_waste',
+  'stock_transfers',
+  'stock_transfer_lines',
+  'incidents',
+  'orders',
+  'order_items',
+  'payments',
+  'customer_ledger_entries',
+  'stock_counts',
+  'stock_count_lines',
+  'inventory_adjustments',
 ] as const;
 
 const EXEMPT_TABLES = new Set([
@@ -241,9 +265,17 @@ describe('Phase 4 Database RLS, SECURITY DEFINER & Audit Immutability (TEST-SEC-
       ownerPool.query(`TRUNCATE TABLE public.audit_events`),
     ).rejects.toThrow();
 
-    await expect(
-      ownerPool.query(`TRUNCATE TABLE public.tenants CASCADE`),
-    ).rejects.toThrow();
+    // TRUNCATE ... CASCADE takes exclusive locks on every referencing table before the trigger
+    // refuses it, which deadlocks suites sharing this database. Prove it on a private copy.
+    await withScratchDatabase(ownerPool, async (scratch) => {
+      for (const migration of await migrationFiles())
+        await scratch.query(migration);
+      await expect(
+        scratch.query(`TRUNCATE TABLE public.tenants CASCADE`),
+      ).rejects.toThrow(
+        /append-only|immutable|not allowed|prohibited|tamper|audit/i,
+      );
+    });
 
     await expect(
       ownerPool.query(`DELETE FROM public.tenants WHERE id = $1`, [tenantA]),
@@ -366,10 +398,9 @@ describe('Phase 4 Database RLS, SECURITY DEFINER & Audit Immutability (TEST-SEC-
     );
     expect(availAfter.rows[0]?.available).toBe(false);
     await expect(
-      appPool.query(
-        `SELECT public.onboard_create_tenant($1, '{}'::jsonb)`,
-        [uniqueName.toUpperCase()],
-      ),
+      appPool.query(`SELECT public.onboard_create_tenant($1, '{}'::jsonb)`, [
+        uniqueName.toUpperCase(),
+      ]),
     ).rejects.toThrow(/BUSINESS_NAME_TAKEN/);
 
     // cadence_app cannot directly INSERT or DELETE tenants

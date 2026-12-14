@@ -2,7 +2,7 @@
  * @file Reports & Audit History page backed by `/api/v1/audit-events`.
  */
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { FileBarChart, Activity } from 'lucide-react';
 import { useTenant } from '../context/TenantContext';
 import { getBusinessDisplayName } from '../business-identity';
@@ -21,7 +21,18 @@ import { usePagination, paginateArray } from '../../../hooks/usePagination';
  * @returns {React.ReactElement} Reports & History page.
  */
 export function ReportsHistoryPage(): React.ReactElement {
-  const { activity, actor, business, resourceStates, refreshActivity } = useTenant();
+  const { activity, actor, business, resourceStates, refreshActivity, activityNextCursor, loadMoreActivity } =
+    useTenant();
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [loadMoreError, setLoadMoreError] = useState<string | null>(null);
+
+  const handleLoadMore = async () => {
+    setLoadingMore(true);
+    setLoadMoreError(null);
+    const res = await loadMoreActivity();
+    setLoadingMore(false);
+    if (!res.success) setLoadMoreError(res.error ?? 'Failed to load more activity.');
+  };
   const businessName = getBusinessDisplayName(business);
   const [now] = useState(() => new Date());
 
@@ -55,9 +66,6 @@ export function ReportsHistoryPage(): React.ReactElement {
     totalRecords: filteredLogs.length,
   });
 
-  useEffect(() => {
-    pagination.resetPage();
-  }, [search, typeFilter, activeTab]);
 
   const paginatedLogs = useMemo(() => {
     return paginateArray(filteredLogs, pagination.currentPage, pagination.pageSize).data;
@@ -80,7 +88,7 @@ export function ReportsHistoryPage(): React.ReactElement {
       <div className="flex items-center gap-2 border-b border-[#E5E0D0]">
         <button
           type="button"
-          onClick={() => setActiveTab('audit')}
+          onClick={() => { setActiveTab('audit'); pagination.resetPage(); }}
           className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer ${activeTab === 'audit'
             ? 'border-verdigris text-verdigris'
             : 'border-transparent text-oven-black/60 hover:text-oven-black'
@@ -90,7 +98,7 @@ export function ReportsHistoryPage(): React.ReactElement {
         </button>
         <button
           type="button"
-          onClick={() => setActiveTab('reconciliation')}
+          onClick={() => { setActiveTab('reconciliation'); pagination.resetPage(); }}
           className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer ${activeTab === 'reconciliation'
             ? 'border-verdigris text-verdigris'
             : 'border-transparent text-oven-black/60 hover:text-oven-black'
@@ -113,10 +121,10 @@ export function ReportsHistoryPage(): React.ReactElement {
         <>
           <SearchFilterBar
             search={search}
-            onSearchChange={setSearch}
+            onSearchChange={(value) => { setSearch(value); pagination.resetPage(); }}
             searchPlaceholder="Search activity or people..."
             statusFilter={typeFilter}
-            onStatusFilterChange={setTypeFilter}
+            onStatusFilterChange={(value) => { setTypeFilter(value); pagination.resetPage(); }}
             statusOptions={[
               { label: 'All activity', value: 'all' },
               { label: 'Business', value: 'business' },
@@ -190,7 +198,7 @@ export function ReportsHistoryPage(): React.ReactElement {
                           <tr key={log.id} className="hover:bg-flour/40 transition-colors">
                             <td className="py-4 px-5 text-oven-black">
                               <div className="flex items-center gap-3">
-                                <span className="p-1.5 rounded-lg bg-flour border border-[#D9D3C0] shrink-0" aria-hidden="true">
+                                <span className="p-1.5 rounded-lg bg-flour border border-rule shrink-0" aria-hidden="true">
                                   {getActivityIcon(category)}
                                 </span>
                                 <span className="font-medium">{sentence}</span>
@@ -219,6 +227,24 @@ export function ReportsHistoryPage(): React.ReactElement {
                   onPageChange={pagination.setPage}
                   onPageSizeChange={pagination.setPageSize}
                 />
+
+                {loadMoreError && (
+                  <p role="alert" className="px-5 py-2 text-xs text-[#8C1D18]">
+                    {loadMoreError}
+                  </p>
+                )}
+                {activityNextCursor && (
+                  <div className="p-4 text-center">
+                    <button
+                      type="button"
+                      onClick={handleLoadMore}
+                      disabled={loadingMore}
+                      className="px-5 py-2 rounded-full border border-rule text-xs font-semibold hover:bg-flour disabled:opacity-60"
+                    >
+                      {loadingMore ? 'Loading…' : 'Load more'}
+                    </button>
+                  </div>
+                )}
               </>
             )}
           </div>

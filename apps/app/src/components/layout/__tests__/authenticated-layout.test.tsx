@@ -86,6 +86,7 @@ describe('Shared Authenticated Application Layout System', () => {
     branchName: 'Ikeja Branch',
     permissions: [
       'staff:dashboard:view',
+      'production:read',
       'production:view',
       'records:view',
       'history:view',
@@ -388,6 +389,17 @@ describe('Shared Authenticated Application Layout System', () => {
       expect(html).toContain('Danladi Bello');
       expect(html).toContain('Production Supervisor');
       expect(html).toContain('Department Tasks');
+    });
+
+    it('StaffLayout hides Department Tasks from an actor with no operational read permission', () => {
+      const html = renderToStaticMarkup(
+        <MemoryRouter initialEntries={['/workspace']}>
+          <StaffLayout actor={{ ...mockStaff, permissions: ['items:read'] }}>
+            <div>Content</div>
+          </StaffLayout>
+        </MemoryRouter>
+      );
+      expect(html).not.toContain('Department Tasks');
     });
   });
 });

@@ -141,7 +141,7 @@ export function RegisterForm(): React.ReactElement {
           {/* Bakery Business Name */}
           <div>
             <div
-              className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${errors.businessName ? 'border-[#B3261E]' : 'border-rule'
+              className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${errors.businessName ? 'border-status-unbalanced' : 'border-rule'
                 }`}
             >
               <div className="flex items-center justify-center px-3.5 py-2.5 text-verdigris border-r border-[#E5E0D0] bg-[#F9F7F1]/60">
@@ -162,7 +162,7 @@ export function RegisterForm(): React.ReactElement {
               />
             </div>
             {errors.businessName && (
-              <p id="reg-biz-err" className="text-xs text-[#B3261E] mt-1 pl-1">
+              <p id="reg-biz-err" className="text-xs text-status-unbalanced mt-1 pl-1">
                 {errors.businessName}
               </p>
             )}
@@ -172,7 +172,7 @@ export function RegisterForm(): React.ReactElement {
           <div className="grid grid-cols-1 gap-3">
             <div>
               <div
-                className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${errors.fullName ? 'border-[#B3261E]' : 'border-rule'
+                className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${errors.fullName ? 'border-status-unbalanced' : 'border-rule'
                   }`}
               >
                 <div className="flex items-center justify-center px-3 py-2.5 text-verdigris border-r border-[#E5E0D0] bg-[#F9F7F1]/60">
@@ -192,7 +192,7 @@ export function RegisterForm(): React.ReactElement {
                 />
               </div>
               {errors.fullName && (
-                <p id="reg-fname-err" className="text-xs text-[#B3261E] mt-1 pl-1">
+                <p id="reg-fname-err" className="text-xs text-status-unbalanced mt-1 pl-1">
                   {errors.fullName}
                 </p>
               )}
@@ -202,7 +202,7 @@ export function RegisterForm(): React.ReactElement {
           {/* Email Address */}
           <div>
             <div
-              className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${errors.email ? 'border-[#B3261E]' : 'border-rule'
+              className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${errors.email ? 'border-status-unbalanced' : 'border-rule'
                 }`}
             >
               <div className="flex items-center justify-center px-3.5 py-2.5 text-verdigris border-r border-[#E5E0D0] bg-[#F9F7F1]/60">
@@ -222,7 +222,7 @@ export function RegisterForm(): React.ReactElement {
               />
             </div>
             {errors.email && (
-              <p id="reg-email-err" className="text-xs text-[#B3261E] mt-1 pl-1">
+              <p id="reg-email-err" className="text-xs text-status-unbalanced mt-1 pl-1">
                 {errors.email}
               </p>
             )}
@@ -231,7 +231,7 @@ export function RegisterForm(): React.ReactElement {
           {/* Password */}
           <div>
             <div
-              className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${errors.password ? 'border-[#B3261E]' : 'border-rule'
+              className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${errors.password ? 'border-status-unbalanced' : 'border-rule'
                 }`}
             >
               <div className="flex items-center justify-center px-3.5 py-2.5 text-verdigris border-r border-[#E5E0D0] bg-[#F9F7F1]/60">
@@ -261,7 +261,7 @@ export function RegisterForm(): React.ReactElement {
               </button>
             </div>
             {errors.password && (
-              <p id="reg-pw-err" className="text-xs text-[#B3261E] mt-1 pl-1">
+              <p id="reg-pw-err" className="text-xs text-status-unbalanced mt-1 pl-1">
                 {errors.password}
               </p>
             )}
@@ -274,7 +274,7 @@ export function RegisterForm(): React.ReactElement {
           {/* Confirm Password */}
           <div>
             <div
-              className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${errors.confirmPassword ? 'border-[#B3261E]' : 'border-rule'
+              className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${errors.confirmPassword ? 'border-status-unbalanced' : 'border-rule'
                 }`}
             >
               <div className="flex items-center justify-center px-3.5 py-2.5 text-verdigris border-r border-[#E5E0D0] bg-[#F9F7F1]/60">
@@ -294,7 +294,7 @@ export function RegisterForm(): React.ReactElement {
               />
             </div>
             {errors.confirmPassword && (
-              <p id="reg-cpw-err" className="text-xs text-[#B3261E] mt-1 pl-1">
+              <p id="reg-cpw-err" className="text-xs text-status-unbalanced mt-1 pl-1">
                 {errors.confirmPassword}
               </p>
             )}
@@ -314,7 +314,7 @@ export function RegisterForm(): React.ReactElement {
                 onChange={handleChange}
                 aria-invalid={!!errors.agreeToTerms}
                 aria-describedby={errors.agreeToTerms ? 'reg-terms-err' : undefined}
-                className={`w-4 h-4 mt-0.5 rounded border text-verdigris focus:ring-verdigris focus:ring-offset-0 cursor-pointer accent-verdigris shrink-0 transition-colors ${errors.agreeToTerms ? 'border-[#B3261E] ring-1 ring-[#B3261E]' : 'border-rule'
+                className={`w-4 h-4 mt-0.5 rounded border text-verdigris focus:ring-verdigris focus:ring-offset-0 cursor-pointer accent-verdigris shrink-0 transition-colors ${errors.agreeToTerms ? 'border-status-unbalanced ring-1 ring-status-unbalanced' : 'border-rule'
                   }`}
               />
               <span className="text-xs text-oven-black/80 leading-snug">
@@ -341,7 +341,7 @@ export function RegisterForm(): React.ReactElement {
               </span>
             </label>
             {errors.agreeToTerms && (
-              <p id="reg-terms-err" className="text-xs text-[#B3261E] mt-1 pl-6 font-medium">
+              <p id="reg-terms-err" className="text-xs text-status-unbalanced mt-1 pl-6 font-medium">
                 {errors.agreeToTerms}
               </p>
             )}

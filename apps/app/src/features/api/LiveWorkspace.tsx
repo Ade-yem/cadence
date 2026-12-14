@@ -9,6 +9,7 @@ import { DirectoryDialog } from './DirectoryDialog';
 import { loadReferenceData, type ReferenceData } from './reference-data';
 import { type ApiClient } from './http';
 import { CustomerDirectory, CatalogueDirectory } from './ReferenceDirectories';
+import { findOperationalPage, OPERATIONAL_PAGES, OperationalContent } from '../staff-workspace/live/operational-pages';
 import './api.css';
 
 function resolveDepartmentType(
@@ -79,7 +80,11 @@ export function LiveWorkspace({ api, session }: { api: ApiClient; session: Staff
     STORE: 'Store',
   };
   const departmentLabel = session.departmentName ?? labels[departmentType];
-  const links = (
+  const operational = findOperationalPage(departmentType, page);
+  const operationalLinks = OPERATIONAL_PAGES[departmentType]
+    .filter((p) => p.label && p.permissions.some(can))
+    .map((p) => ({ path: `${base}${p.path}`, label: p.label! }));
+  const staticLinks = (
     [
       { path: base, label: 'Overview' },
       {
@@ -107,9 +112,14 @@ export function LiveWorkspace({ api, session }: { api: ApiClient; session: Staff
       { path: `${base}/schedule`, label: 'My schedule' },
       { path: `${base}/profile`, label: 'My profile' },
     ] as { path: string; label: string; permission?: string }[]
-  ).filter((link) => !link.permission || can(link.permission));
+  )
+    .filter((link) => !link.permission || can(link.permission))
+    .filter((link) => !OPERATIONAL_PAGES[departmentType].some((p) => `${base}${p.path}` === link.path));
+  const links = [staticLinks[0]!, ...operationalLinks, ...staticLinks.slice(1)];
   let content;
-  if (page === '/profile')
+  if (operational && loaded.data)
+    content = <OperationalContent page={operational} api={api} session={session} data={loaded.data} />;
+  else if (page === '/profile')
     content = (
       <>
         <StaffHeading
@@ -144,6 +154,7 @@ export function LiveWorkspace({ api, session }: { api: ApiClient; session: Staff
       </>
     );
   else if (
+    !operational &&
     [
       '/tasks',
       '/history',
@@ -189,7 +200,7 @@ export function LiveWorkspace({ api, session }: { api: ApiClient; session: Staff
         description="Your assigned permissions do not allow this page."
       />
     );
-  else if (!['', '/catalogue', '/suppliers', '/customers'].includes(page))
+  else if (!operational && !['', '/catalogue', '/suppliers', '/customers'].includes(page))
     content = (
       <StaffHeading
         title="Page not found"
@@ -242,13 +253,15 @@ export function LiveWorkspace({ api, session }: { api: ApiClient; session: Staff
         <section className="sw-panel sw-detail">
           <h2>Your workspace</h2>
           <p>
-            Your account and directory records are connected. Operational posting is currently
-            unavailable.
+            {operationalLinks.length
+              ? 'Record your department’s work from the pages below.'
+              : 'Your account and directory records are connected. Operational posting is currently unavailable.'}
           </p>
           <div className="api-links">
             {links
               .filter(
                 (link) =>
+                  operationalLinks.some((o) => o.path === link.path) ||
                   link.path.endsWith('/catalogue') ||
                   link.path.endsWith('/suppliers') ||
                   link.path.endsWith('/customers')

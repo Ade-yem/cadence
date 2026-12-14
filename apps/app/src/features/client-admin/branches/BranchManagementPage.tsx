@@ -2,7 +2,7 @@
  * @file Branch Management page backed by `/api/v1/branches`.
  */
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useCallback } from 'react';
 import { Plus, Store } from 'lucide-react';
 import { useTenant } from '../context/TenantContext';
 import { SubscriptionGate } from '../components/SubscriptionGate';
@@ -14,8 +14,12 @@ import { CLIENT_PERMISSIONS, hasClientPermission } from '../permissions';
 import { AdminPageHeader } from '../components/AdminPageHeader';
 import { EmptyState, ErrorState, Pagination } from '../../../components/shared';
 import { SkeletonTable } from '../../../components/loading/Skeleton';
-import { usePagination, paginateArray } from '../../../hooks/usePagination';
-import type { CreateBranchInput } from '../services/client-admin-api';
+import { Link } from 'react-router';
+import { ConfirmDialog } from '../components/ConfirmDialog';
+import type { ClientBranch } from '../types';
+import { useServerList } from '../../../hooks/useServerList';
+import { fetchBranchesPage } from '../services/client-admin-api';
+import type { CreateBranchInput, UpdateBranchDto } from '../services/client-admin-api';
 
 /**
  * @description Renders the tenant Branch Management page with loading, error, empty, and pagination states.
@@ -26,9 +30,12 @@ export function BranchManagementPage(): React.ReactElement {
     branches,
     subscription,
     actor,
-    resourceStates,
-    refreshBranches,
     addBranch,
+    updateBranch,
+    staff,
+    api,
+    businessId,
+    revisions,
   } = useTenant();
 
   const canView = hasClientPermission(actor, CLIENT_PERMISSIONS.BRANCHES_VIEW);
@@ -37,40 +44,33 @@ export function BranchManagementPage(): React.ReactElement {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{ text: string; upgrade?: boolean } | null>(null);
+  const [editing, setEditing] = useState<ClientBranch | null>(null);
+  const [deactivating, setDeactivating] = useState<ClientBranch | null>(null);
+  const canSeePlan = Boolean(actor?.permissions.includes('subscription:read'));
 
-  const filteredBranches = useMemo(() => {
-    return branches.filter((b) => {
-      if (search.trim()) {
-        const q = search.toLowerCase();
-        const matchesName = b.name.toLowerCase().includes(q);
-        const matchesCode = b.code.toLowerCase().includes(q);
-        if (!matchesName && !matchesCode) return false;
-      }
-      if (statusFilter !== 'all' && b.status !== statusFilter) return false;
-      return true;
-    });
-  }, [branches, search, statusFilter]);
-
-  const pagination = usePagination({
-    initialPage: 1,
-    initialPageSize: 10,
-    totalRecords: filteredBranches.length,
+  const fetchPage = useCallback(
+    (query: Parameters<typeof fetchBranchesPage>[2]) => fetchBranchesPage(api, businessId, query),
+    [api, businessId]
+  );
+  const list = useServerList({
+    fetchPage,
+    search,
+    status: statusFilter === 'all' ? undefined : statusFilter.toUpperCase(),
+    revision: revisions.branches,
+    enabled: canView,
+    errorMessage: 'Failed to load branches.',
   });
-
-  useEffect(() => {
-    pagination.resetPage();
-  }, [search, statusFilter]);
-
-  const paginatedBranches = useMemo(() => {
-    return paginateArray(filteredBranches, pagination.currentPage, pagination.pageSize).data;
-  }, [filteredBranches, pagination.currentPage, pagination.pageSize]);
 
   if (!canView) {
     return <PermissionGate permission={CLIENT_PERMISSIONS.BRANCHES_VIEW} />;
   }
 
-  if (subscription && (!subscription.isMultiBranchSupported || subscription.maxBranches <= 1)) {
+  if (
+    subscription &&
+    (subscription.isMultiBranchSupported === false ||
+      (subscription.maxBranches !== null && subscription.maxBranches <= 1))
+  ) {
     return (
       <SubscriptionGate
         featureName="Multi-Branch Management"
@@ -80,16 +80,41 @@ export function BranchManagementPage(): React.ReactElement {
     );
   }
 
-  const state = resourceStates.branches;
-  const maxBranchesReached = subscription ? branches.length >= subscription.maxBranches : false;
+  const state = { status: list.status, error: list.error };
+  const maxBranchesReached =
+    subscription?.maxBranches != null &&
+    (subscription.usage?.branches ?? branches.length) >= subscription.maxBranches;
   const hasFilters = Boolean(search.trim()) || statusFilter !== 'all';
 
   const handleSaveBranch = async (data: CreateBranchInput) => {
     const res = await addBranch(data);
     if (res.success) {
-      setFeedback(`Branch "${data.name}" created.`);
+      setFeedback({ text: `Branch "${data.name}" created.` });
     }
     return res;
+  };
+
+  const handleUpdate = async (patch: UpdateBranchDto) => {
+    if (!editing) return { success: false };
+    const res = await updateBranch(editing.id, patch);
+    if (res.success) setFeedback({ text: `Branch "${patch.name ?? editing.name}" updated.` });
+    return res;
+  };
+
+  const setStatus = async (branch: ClientBranch, status: 'ACTIVE' | 'INACTIVE') => {
+    setFeedback(null);
+    const res = await updateBranch(branch.id, { status });
+    if (res.success) {
+      setFeedback({ text: `Branch "${branch.name}" ${status === 'ACTIVE' ? 'reactivated' : 'deactivated'}.` });
+    } else {
+      setFeedback({
+        text:
+          res.code === 'INVALID_STATUS_TRANSITION' && status === 'INACTIVE'
+            ? 'You cannot deactivate your only active branch.'
+            : (res.error ?? 'Failed to update the branch.'),
+        upgrade: res.code === 'PLAN_LIMIT_REACHED',
+      });
+    }
   };
 
   return (
@@ -103,6 +128,7 @@ export function BranchManagementPage(): React.ReactElement {
               type="button"
               onClick={() => {
                 setFeedback(null);
+                setEditing(null);
                 setIsModalOpen(true);
               }}
               disabled={maxBranchesReached || state.status === 'loading'}
@@ -120,7 +146,12 @@ export function BranchManagementPage(): React.ReactElement {
           role="status"
           className="px-4 py-3 rounded-2xl bg-[#EBF3E8] border border-[#CBE2C4] text-status-balanced text-xs font-semibold"
         >
-          {feedback}
+          {feedback.text}{' '}
+          {feedback.upgrade && canSeePlan && (
+            <Link to="/business/profile" className="underline">
+              View plan
+            </Link>
+          )}
         </div>
       )}
 
@@ -156,10 +187,10 @@ export function BranchManagementPage(): React.ReactElement {
               variant={state.status === 'unauthorized' ? 'unauthorized' : 'server'}
               title="Failed to Load Branches"
               description={state.error || 'Could not retrieve branches from the API.'}
-              onRetry={refreshBranches}
+              onRetry={list.reload}
             />
           </div>
-        ) : filteredBranches.length === 0 ? (
+        ) : list.rows.length === 0 ? (
           <EmptyState
             variant={hasFilters ? 'no-search-results' : 'no-data'}
             icon={<Store className="w-6 h-6" />}
@@ -193,10 +224,11 @@ export function BranchManagementPage(): React.ReactElement {
                     <th className="py-3.5 px-5">Code</th>
                     <th className="py-3.5 px-5">Status</th>
                     <th className="py-3.5 px-5">Created</th>
+                    {canManage && <th className="py-3.5 px-5 text-right">Actions</th>}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E5E0D0] text-sm">
-                  {paginatedBranches.map((branch) => (
+                  {list.rows.map((branch) => (
                     <tr key={branch.id} className="hover:bg-flour/40 transition-colors">
                       <td className="py-4 px-5 font-semibold text-oven-black">{branch.name}</td>
                       <td className="py-4 px-5 font-mono text-xs text-verdigris">{branch.code}</td>
@@ -206,6 +238,41 @@ export function BranchManagementPage(): React.ReactElement {
                       <td className="py-4 px-5 text-xs text-oven-black/60">
                         {branch.createdAt ? branch.createdAt.slice(0, 10) : '—'}
                       </td>
+                      {canManage && (
+                        <td className="py-4 px-5 text-right text-xs font-semibold space-x-3">
+                          <button
+                            type="button"
+                            aria-label={`Edit ${branch.name}`}
+                            onClick={() => {
+                              setFeedback(null);
+                              setEditing(branch);
+                              setIsModalOpen(true);
+                            }}
+                            className="text-verdigris hover:underline cursor-pointer"
+                          >
+                            Edit
+                          </button>
+                          {branch.status === 'active' ? (
+                            <button
+                              type="button"
+                              aria-label={`Deactivate ${branch.name}`}
+                              onClick={() => setDeactivating(branch)}
+                              className="text-copper hover:underline cursor-pointer"
+                            >
+                              Deactivate
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              aria-label={`Reactivate ${branch.name}`}
+                              onClick={() => void setStatus(branch, 'ACTIVE')}
+                              className="text-verdigris hover:underline cursor-pointer"
+                            >
+                              Reactivate
+                            </button>
+                          )}
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>
@@ -213,12 +280,12 @@ export function BranchManagementPage(): React.ReactElement {
             </div>
 
             <Pagination
-              currentPage={pagination.currentPage}
-              totalPages={pagination.totalPages}
-              pageSize={pagination.pageSize}
-              totalRecords={pagination.totalRecords}
-              onPageChange={pagination.setPage}
-              onPageSizeChange={pagination.setPageSize}
+              currentPage={list.page}
+              totalPages={list.totalPages}
+              pageSize={list.pageSize}
+              totalRecords={list.totalRecords}
+              onPageChange={list.setPage}
+              onPageSizeChange={list.setPageSize}
             />
           </>
         )}
@@ -226,9 +293,25 @@ export function BranchManagementPage(): React.ReactElement {
 
       <BranchModal
         isOpen={isModalOpen}
-        branch={null}
+        branch={editing}
+        staff={staff}
         onClose={() => setIsModalOpen(false)}
-        onSave={handleSaveBranch}
+        onCreate={handleSaveBranch}
+        onUpdate={handleUpdate}
+      />
+
+      <ConfirmDialog
+        isOpen={Boolean(deactivating)}
+        title="Deactivate Branch"
+        message={`${deactivating?.name ?? 'This branch'} will no longer be selectable for work. You can reactivate it later.`}
+        confirmLabel="Deactivate"
+        variant="warning"
+        onConfirm={() => {
+          const branch = deactivating;
+          setDeactivating(null);
+          if (branch) void setStatus(branch, 'INACTIVE');
+        }}
+        onCancel={() => setDeactivating(null)}
       />
     </div>
   );

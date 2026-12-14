@@ -13,7 +13,7 @@ export interface PermissionGateProps {
 export function PermissionGate({ permission }: PermissionGateProps): React.ReactElement {
   return (
     <div className="p-6 md:p-12 max-w-2xl mx-auto my-8">
-      <div className="bg-white rounded-3xl border border-[#D9D3C0] p-8 shadow-xs text-center space-y-5 font-sans">
+      <div className="bg-white rounded-3xl border border-rule p-8 shadow-xs text-center space-y-5 font-sans">
         <div className="w-14 h-14 rounded-2xl bg-[#8C1D18]/10 text-[#8C1D18] flex items-center justify-center mx-auto">
           <ShieldX size={28} />
         </div>

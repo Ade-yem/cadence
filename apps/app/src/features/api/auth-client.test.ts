@@ -3,6 +3,9 @@ import { createAuthClient, resolveFrontendUrl } from './auth-client';
 import { ApiError, createApiClient, type ApiClient } from './http';
 import { resolvePostLoginPath, type AuthenticatedSession } from '../integration/auth';
 const user = { id: 'user', email: 'staff@example.test', name: 'Assigned staff' };
+function pageOf(data: unknown[], page = 1, totalPages = 1) {
+  return { data, page: { page, pageSize: 100, totalPages, totalRecords: data.length } };
+}
 function setup() {
   let signedIn = true,
     hasTenant = true;
@@ -46,8 +49,8 @@ function setup() {
           : [],
         activeContext: hasTenant ? context : null,
       };
-    if (path === '/api/v1/branches')
-      return [
+    if (path.startsWith('/api/v1/branches?'))
+      return pageOf([
         {
           id: 'branch',
           tenantId: 'tenant',
@@ -55,9 +58,9 @@ function setup() {
           status: 'ACTIVE',
           timezone: 'Africa/Lagos',
         },
-      ];
-    if (path === '/api/v1/departments')
-      return [
+      ]);
+    if (path.startsWith('/api/v1/departments'))
+      return pageOf([
         {
           id: 'department',
           tenantId: 'tenant',
@@ -66,7 +69,7 @@ function setup() {
           type: 'STORE',
           status: 'ACTIVE',
         },
-      ];
+      ]);
     if (path === '/api/auth/sign-in/email') {
       signedIn = true;
       return { user, token: 'not-a-browser-token' };
@@ -368,5 +371,70 @@ describe('frontend redirect URL & duplicate sign-up error mapping', () => {
 
     expect(request).toHaveBeenCalledWith('/api/v1/tenants/check-name?name=Adeh%20Labs');
     expect(available).toBe(false);
+  });
+});
+
+describe('TEST-OPW-CA-006 workspace choices fallback', () => {
+  it('reads every page of branches and departments before resolving a selection', async () => {
+    const { client, request } = setup();
+    const base = request.getMockImplementation()!;
+    request.mockImplementation(async (path, options) => {
+      if (path.startsWith('/api/v1/departments?page=1'))
+        return pageOf(
+          [
+            {
+              id: 'other',
+              tenantId: 'tenant',
+              branchId: 'branch',
+              name: 'A',
+              type: 'STORE',
+              status: 'ACTIVE',
+            },
+          ],
+          1,
+          2
+        );
+      if (path.startsWith('/api/v1/departments?page=2'))
+        return pageOf(
+          [
+            {
+              id: 'department',
+              tenantId: 'tenant',
+              branchId: 'branch',
+              name: 'B',
+              type: 'STORE',
+              status: 'ACTIVE',
+            },
+          ],
+          2,
+          2
+        );
+      return base(path, options);
+    });
+    await expect(client.selectWorkspace!('branch', 'department')).resolves.toMatchObject({
+      departmentId: 'department',
+    });
+  });
+
+  it('rejects a department that belongs to another tenant', async () => {
+    const { client, request } = setup();
+    const base = request.getMockImplementation()!;
+    request.mockImplementation(async (path, options) =>
+      path.startsWith('/api/v1/departments?')
+        ? pageOf([
+            {
+              id: 'department',
+              tenantId: 'x',
+              branchId: 'branch',
+              name: 'B',
+              type: 'STORE',
+              status: 'ACTIVE',
+            },
+          ])
+        : base(path, options)
+    );
+    await expect(client.selectWorkspace!('branch', 'department')).rejects.toMatchObject({
+      code: 'INVALID_RESPONSE',
+    });
   });
 });

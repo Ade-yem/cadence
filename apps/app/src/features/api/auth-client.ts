@@ -1,3 +1,4 @@
+import { fetchAllPages } from './paging';
 import type { DepartmentType } from '@repo/shared';
 import type {
   AuthClient,
@@ -13,7 +14,6 @@ import {
   parseIdentity,
   parseBranch,
   parseDepartment,
-  rows,
   text,
   record,
   invalid,
@@ -122,8 +122,8 @@ export function createAuthClient(
     )
       return { branches: [], departments: [] };
     const [branches, departments] = await Promise.all([
-      api.request('/api/v1/branches', { scope }).then((v) => rows(v, parseBranch)),
-      api.request('/api/v1/departments', { scope }).then((v) => rows(v, parseDepartment)),
+      fetchAllPages(api, '/api/v1/branches', scope, parseBranch),
+      fetchAllPages(api, '/api/v1/departments', scope, parseDepartment),
     ]);
     if (
       branches.some((b) => b.tenantId !== tenantId) ||

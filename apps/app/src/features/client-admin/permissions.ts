@@ -143,14 +143,8 @@ export const BACKEND_PERMISSION_ALIASES: Record<string, readonly string[]> = {
     PERMISSION_KEYS.RECONCILIATION_READ,
   ],
   [CLIENT_PERMISSIONS.REPORTS_EXPORT]: [PERMISSION_KEYS.AUDIT_READ],
-  [CLIENT_PERMISSIONS.SETTINGS_VIEW]: [
-    PERMISSION_KEYS.TENANT_READ,
-    PERMISSION_KEYS.SUBSCRIPTION_READ,
-  ],
-  [CLIENT_PERMISSIONS.SETTINGS_MANAGE]: [
-    PERMISSION_KEYS.TENANT_UPDATE,
-    PERMISSION_KEYS.SUBSCRIPTION_MANAGE,
-  ],
+  [CLIENT_PERMISSIONS.SETTINGS_VIEW]: [PERMISSION_KEYS.SETTINGS_READ],
+  [CLIENT_PERMISSIONS.SETTINGS_MANAGE]: [PERMISSION_KEYS.SETTINGS_MANAGE],
 };
 
 /**
@@ -234,5 +228,5 @@ export function isMultiBranchSupported(
   if (!subscription) {
     return false;
   }
-  return subscription.isMultiBranchSupported && subscription.maxBranches > 1;
+  return Boolean(subscription.isMultiBranchSupported) && (subscription.maxBranches ?? 0) > 1;
 }

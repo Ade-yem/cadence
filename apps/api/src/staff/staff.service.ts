@@ -1,3 +1,4 @@
+import { applyModuleFilter } from '../subscriptions/entitlements.js';
 import {
   Injectable,
   Inject,
@@ -221,7 +222,12 @@ export class StaffService {
         client,
       ));
     if (actor.baseRoleKey !== BASE_ROLE_KEYS.OWNER) {
-      for (const perm of rolePerms) {
+      // The actor's permissions are already limited to the plan's modules, so compare like with
+      // like: a permission the plan does not include is inert for both of them.
+      const enabled = this.entitlementService
+        ? (await this.entitlementService.resolve(tenantId, client)).enabledModules
+        : null;
+      for (const perm of enabled ? applyModuleFilter(rolePerms, enabled) : rolePerms) {
         if (!actor.permissions.has(perm)) {
           await this.recordDenial(
             tenantId,
@@ -249,7 +255,14 @@ export class StaffService {
   async list(
     tenantId: string,
     query: ListStaffQueryDto = {},
-  ): Promise<OffsetPage<typeof schema.tenantMemberships.$inferSelect>> {
+  ): Promise<
+    OffsetPage<
+      typeof schema.tenantMemberships.$inferSelect & {
+        branchIds: string[];
+        departmentIds: string[];
+      }
+    >
+  > {
     const norm = normalizeOffsetPagination(query, [
       'createdAt',
       'displayName',
@@ -293,14 +306,16 @@ export class StaffService {
       const orderFn = norm.order === 'asc' ? asc : desc;
 
       return paginate(
-        () =>
-          client
+        async () => {
+          const rows = await client
             .select()
             .from(schema.tenantMemberships)
             .where(whereClause)
             .orderBy(orderFn(sortCol), orderFn(schema.tenantMemberships.id))
             .limit(norm.pageSize)
-            .offset(norm.offset),
+            .offset(norm.offset);
+          return this.withScopes(client, tenantId, rows);
+        },
         async () => {
           const [row] = await client
             .select({ value: count() })
@@ -312,6 +327,45 @@ export class StaffService {
         norm.pageSize,
       );
     });
+  }
+
+  /**
+   * Attaches branch and department scope IDs, so clients can edit access without clearing it.
+   */
+  private async withScopes<T extends { id: string }>(
+    client: Database,
+    tenantId: string,
+    rows: T[],
+  ) {
+    if (rows.length === 0) return [];
+    const ids = rows.map((row) => row.id);
+    const branches = await client
+      .select()
+      .from(schema.membershipBranches)
+      .where(
+        and(
+          eq(schema.membershipBranches.tenantId, tenantId),
+          inArray(schema.membershipBranches.membershipId, ids),
+        ),
+      );
+    const departments = await client
+      .select()
+      .from(schema.membershipDepartments)
+      .where(
+        and(
+          eq(schema.membershipDepartments.tenantId, tenantId),
+          inArray(schema.membershipDepartments.membershipId, ids),
+        ),
+      );
+    return rows.map((row) => ({
+      ...row,
+      branchIds: branches
+        .filter((b) => b.membershipId === row.id)
+        .map((b) => b.branchId),
+      departmentIds: departments
+        .filter((d) => d.membershipId === row.id)
+        .map((d) => d.departmentId),
+    }));
   }
 
   /**

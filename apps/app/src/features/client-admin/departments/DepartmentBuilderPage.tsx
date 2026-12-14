@@ -2,7 +2,7 @@
  * @file Department Builder page backed by `/api/v1/departments`.
  */
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useCallback } from 'react';
 import { Plus, Edit2, Power, FolderTree } from 'lucide-react';
 import { useTenant } from '../context/TenantContext';
 import type { ClientDepartment } from '../types';
@@ -14,7 +14,8 @@ import { CLIENT_PERMISSIONS, hasClientPermission } from '../permissions';
 import { AdminPageHeader } from '../components/AdminPageHeader';
 import { EmptyState, ErrorState, Pagination } from '../../../components/shared';
 import { SkeletonTable } from '../../../components/loading/Skeleton';
-import { usePagination, paginateArray } from '../../../hooks/usePagination';
+import { useServerList } from '../../../hooks/useServerList';
+import { fetchDepartmentsPage } from '../services/client-admin-api';
 
 /**
  * @description Renders tenant departments list with create, edit, status toggle, search, filter, and pagination.
@@ -22,13 +23,13 @@ import { usePagination, paginateArray } from '../../../hooks/usePagination';
  */
 export function DepartmentBuilderPage(): React.ReactElement {
   const {
-    departments,
     branches,
     actor,
-    resourceStates,
-    refreshDepartments,
     addDepartment,
     updateDepartment,
+    api,
+    businessId,
+    revisions,
   } = useTenant();
 
   const canView = hasClientPermission(actor, CLIENT_PERMISSIONS.DEPARTMENTS_VIEW);
@@ -41,39 +42,24 @@ export function DepartmentBuilderPage(): React.ReactElement {
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [togglingId, setTogglingId] = useState<string | null>(null);
 
-  const filteredDepartments = useMemo(() => {
-    return departments.filter((d) => {
-      if (search.trim()) {
-        const q = search.toLowerCase();
-        const matchesName = d.name.toLowerCase().includes(q);
-        const matchesCode = (d.code ?? '').toLowerCase().includes(q);
-        const matchesDesc = d.description.toLowerCase().includes(q);
-        if (!matchesName && !matchesCode && !matchesDesc) return false;
-      }
-      if (statusFilter !== 'all' && d.status !== statusFilter) return false;
-      return true;
-    });
-  }, [departments, search, statusFilter]);
-
-  const pagination = usePagination({
-    initialPage: 1,
-    initialPageSize: 10,
-    totalRecords: filteredDepartments.length,
+  const fetchPage = useCallback(
+    (query: Parameters<typeof fetchDepartmentsPage>[2]) => fetchDepartmentsPage(api, businessId, query),
+    [api, businessId]
+  );
+  const list = useServerList({
+    fetchPage,
+    search,
+    status: statusFilter === 'all' ? undefined : statusFilter.toUpperCase(),
+    revision: revisions.departments,
+    enabled: canView,
+    errorMessage: 'Failed to load departments.',
   });
-
-  useEffect(() => {
-    pagination.resetPage();
-  }, [search, statusFilter]);
-
-  const paginatedDepartments = useMemo(() => {
-    return paginateArray(filteredDepartments, pagination.currentPage, pagination.pageSize).data;
-  }, [filteredDepartments, pagination.currentPage, pagination.pageSize]);
 
   if (!canView) {
     return <PermissionGate permission={CLIENT_PERMISSIONS.DEPARTMENTS_VIEW} />;
   }
 
-  const state = resourceStates.departments;
+  const state = { status: list.status, error: list.error };
   const hasFilters = Boolean(search.trim()) || statusFilter !== 'all';
 
   const handleSave = async (data: DepartmentModalSubmitPayload) => {
@@ -190,10 +176,10 @@ export function DepartmentBuilderPage(): React.ReactElement {
               variant={state.status === 'unauthorized' ? 'unauthorized' : 'server'}
               title="Failed to Load Departments"
               description={state.error || 'Unable to retrieve departments from the API.'}
-              onRetry={refreshDepartments}
+              onRetry={list.reload}
             />
           </div>
-        ) : filteredDepartments.length === 0 ? (
+        ) : list.rows.length === 0 ? (
           <EmptyState
             variant={hasFilters ? 'no-search-results' : 'no-data'}
             icon={<FolderTree className="w-6 h-6" />}
@@ -238,7 +224,7 @@ export function DepartmentBuilderPage(): React.ReactElement {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E5E0D0] text-sm">
-                  {paginatedDepartments.map((dept) => (
+                  {list.rows.map((dept) => (
                     <tr key={dept.id} className="hover:bg-flour/40 transition-colors">
                       <td className="py-4 px-5 font-semibold text-oven-black">{dept.name}</td>
                       <td className="py-4 px-5 font-mono text-xs text-verdigris">
@@ -271,7 +257,7 @@ export function DepartmentBuilderPage(): React.ReactElement {
                               onClick={() => handleToggleStatus(dept)}
                               disabled={togglingId === dept.id}
                               aria-label={`Toggle status for ${dept.name}`}
-                              className="p-2 rounded-xl text-oven-black/70 hover:text-[#A9501A] hover:bg-[#A9501A]/10 transition-colors cursor-pointer disabled:opacity-50"
+                              className="p-2 rounded-xl text-oven-black/70 hover:text-copper hover:bg-copper/10 transition-colors cursor-pointer disabled:opacity-50"
                             >
                               <Power className="w-4 h-4" />
                             </button>
@@ -285,12 +271,12 @@ export function DepartmentBuilderPage(): React.ReactElement {
             </div>
 
             <Pagination
-              currentPage={pagination.currentPage}
-              totalPages={pagination.totalPages}
-              pageSize={pagination.pageSize}
-              totalRecords={pagination.totalRecords}
-              onPageChange={pagination.setPage}
-              onPageSizeChange={pagination.setPageSize}
+              currentPage={list.page}
+              totalPages={list.totalPages}
+              pageSize={list.pageSize}
+              totalRecords={list.totalRecords}
+              onPageChange={list.setPage}
+              onPageSizeChange={list.setPageSize}
             />
           </>
         )}

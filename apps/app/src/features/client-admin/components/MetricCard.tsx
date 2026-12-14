@@ -29,7 +29,7 @@ export function MetricCard({
         <span className="text-sm font-semibold text-oven-black/70 group-hover:text-oven-black transition-colors">
           {label}
         </span>
-        <div className="p-2.5 rounded-xl bg-flour border border-[#E5E0D0] text-verdigris shadow-2xs group-hover:bg-[#EFEBDB] transition-colors">
+        <div className="p-2.5 rounded-xl bg-flour border border-[#E5E0D0] text-verdigris shadow-2xs group-hover:bg-ledger transition-colors">
           {icon || <Activity className="w-5 h-5 text-verdigris" />}
         </div>
       </div>

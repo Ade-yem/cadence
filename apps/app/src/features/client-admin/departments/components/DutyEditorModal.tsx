@@ -50,8 +50,8 @@ export function DutyEditorModal({ isOpen, duty, onClose, onSave }: DutyEditorMod
       aria-modal="true"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs font-sans animate-in fade-in duration-150"
     >
-      <div className="bg-white rounded-3xl border border-[#D9D3C0] max-w-md w-full p-6 shadow-xl space-y-5 animate-in zoom-in-95 duration-150">
-        <div className="flex items-center justify-between pb-3 border-b border-[#D9D3C0]/60">
+      <div className="bg-white rounded-3xl border border-rule max-w-md w-full p-6 shadow-xl space-y-5 animate-in zoom-in-95 duration-150">
+        <div className="flex items-center justify-between pb-3 border-b border-rule/60">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-verdigris/10 text-verdigris flex items-center justify-center">
               <CheckSquare size={16} />
@@ -80,7 +80,7 @@ export function DutyEditorModal({ isOpen, duty, onClose, onSave }: DutyEditorMod
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Flour Hydration & Batch Kneading"
-              className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-flour/30 text-xs focus:outline-none focus:border-verdigris focus:bg-white"
+              className="w-full px-3.5 py-2 rounded-xl border border-rule bg-flour/30 text-xs focus:outline-none focus:border-verdigris focus:bg-white"
               required
             />
           </div>
@@ -94,11 +94,11 @@ export function DutyEditorModal({ isOpen, duty, onClose, onSave }: DutyEditorMod
               onChange={(e) => setDescription(e.target.value)}
               rows={3}
               placeholder="Specify standard operating procedures, checklist steps, or criteria..."
-              className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-flour/30 text-xs focus:outline-none focus:border-verdigris focus:bg-white"
+              className="w-full px-3.5 py-2 rounded-xl border border-rule bg-flour/30 text-xs focus:outline-none focus:border-verdigris focus:bg-white"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#D9D3C0]/60">
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-rule/60">
             <Button variant="ghost" size="sm" onClick={onClose}>
               Cancel
             </Button>

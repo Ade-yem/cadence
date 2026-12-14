@@ -22,8 +22,8 @@ export default defineConfig(({ mode }) => {
     server: { proxy },
     preview: { proxy },
     test: {
-      // Process react-router through Vite so it shares the deduped React instance in tests.
-      server: { deps: { inline: ['react-router'] } },
+      // Process these through Vite so they share the deduped React instance in tests.
+      server: { deps: { inline: ['react-router', '@testing-library/react'] } },
     },
   };
 });

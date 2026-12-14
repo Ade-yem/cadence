@@ -3,7 +3,7 @@
  */
 
 import React, { Suspense, lazy } from 'react';
-import { Routes, Route, Navigate } from 'react-router';
+import { Routes, Route, Navigate, useLocation } from 'react-router';
 import { ErrorBoundary } from './components/error/ErrorBoundary';
 import { RouteSkeleton } from './components/loading/RouteSkeleton';
 import { NotFound } from './pages/NotFound';
@@ -11,7 +11,7 @@ import { WorkspaceRoute } from './features/staff-workspace/WorkspaceRoute';
 import { ProcurementPreviewWorkspace } from './features/staff-workspace/procurement/ProcurementPreviewWorkspace';
 import type { ApiClient } from './features/api/http';
 import type { WorkspaceAdapter } from './features/integration/workspace';
-import { resolvePostLoginPath, useAuth } from './features/integration/auth';
+import { resolvePostLoginPath, safeReturnTo, useAuth } from './features/integration/auth';
 
 // Lazy-loaded pages
 const Login = lazy(() => import('./pages/Login').then((m) => ({ default: m.Login })));
@@ -20,6 +20,9 @@ const ForgotPassword = lazy(() => import('./pages/ForgotPassword').then((m) => (
 const ResetPassword = lazy(() => import('./pages/ResetPassword').then((m) => ({ default: m.ResetPassword })));
 const TermsOfServicePage = lazy(() => import('./pages/LegalPages').then((m) => ({ default: m.TermsOfServicePage })));
 const PrivacyPolicyPage = lazy(() => import('./pages/LegalPages').then((m) => ({ default: m.PrivacyPolicyPage })));
+const InvitationAccept = lazy(() =>
+  import('./pages/InvitationAccept').then((m) => ({ default: m.InvitationAccept }))
+);
 const BusinessAdminRoutes = lazy(() =>
   import('./features/client-admin/BusinessAdminRoutes').then((m) => ({
     default: m.BusinessAdminRoutes,
@@ -38,9 +41,10 @@ function AuthenticatedEntryGate({
   fallback: React.ReactElement;
 }): React.ReactElement {
   const auth = useAuth();
+  const { search } = useLocation();
   if (auth.status === 'loading') return <RouteSkeleton variant="general" />;
   if (auth.status === 'ready' && auth.session) {
-    return <Navigate to={resolvePostLoginPath(auth.session)} replace />;
+    return <Navigate to={safeReturnTo(search) ?? resolvePostLoginPath(auth.session)} replace />;
   }
   return fallback;
 }
@@ -66,6 +70,7 @@ export function AppRoutes({
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/invitations/accept" element={<InvitationAccept api={api} />} />
           <Route path="/terms" element={<TermsOfServicePage />} />
           <Route path="/privacy" element={<PrivacyPolicyPage />} />
 

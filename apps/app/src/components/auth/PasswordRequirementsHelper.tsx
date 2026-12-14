@@ -40,7 +40,7 @@ export function PasswordRequirementsHelper({
           {req.met ? (
             <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-status-balanced" aria-hidden="true" />
           ) : (
-            <Circle className="w-3.5 h-3.5 shrink-0 text-[#B3261E]/70" aria-hidden="true" />
+            <Circle className="w-3.5 h-3.5 shrink-0 text-status-unbalanced/70" aria-hidden="true" />
           )}
           <span>{req.label}</span>
         </li>

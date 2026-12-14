@@ -30,7 +30,7 @@ import { RequirePermission } from '../auth/decorators/require-permission.decorat
 import { CurrentActor } from '../auth/decorators/current-actor.decorator.js';
 import type { ActorContext } from '../auth/actor-context.js';
 import { VALID_PERMISSIONS, PERMISSION_KEYS } from './permissions.js';
-import { OffsetPaginationQueryDto } from '../common/pagination/index.js';
+import { ListRolesQueryDto } from './dto/list-roles-query.dto.js';
 import { AccessControlService } from './access-control.service.js';
 import {
   CreateRoleSwaggerDto,
@@ -92,7 +92,7 @@ export class AccessControlController {
   })
   async listRoles(
     @CurrentActor() actor: ActorContext,
-    @Query() query: OffsetPaginationQueryDto,
+    @Query() query: ListRolesQueryDto,
   ) {
     return this.accessControlService.listRoles(actor.tenantId, query);
   }

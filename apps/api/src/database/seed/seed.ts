@@ -2,6 +2,7 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import { eq } from 'drizzle-orm';
 import * as schema from '../schema/index.js';
 import { DEFAULT_ROLE_PERMISSIONS } from '../../access-control/permissions.js';
+import { seedOperatingDemo } from './operating-demo.js';
 
 const connectionString =  process.env.DATABASE_URL!;
 
@@ -45,7 +46,7 @@ async function seed() {
       status: 'ACTIVE',
       subscriptionTier: 'STANDARD',
       subscriptionStatus: 'ACTIVE',
-      defaultCurrency: 'USD',
+      defaultCurrency: 'NGN',
       settings: {},
     })
     .returning();
@@ -182,7 +183,7 @@ async function seed() {
     category: 'Viennoiserie',
     uom: 'EACH',
     sellingPrice: '4.5000',
-    currency: 'USD',
+    currency: 'NGN',
     status: 'ACTIVE',
   });
 
@@ -202,9 +203,14 @@ async function seed() {
     normalizedName: 'grand cafe',
     email: 'accounts@grandcafe.com',
     creditCeiling: '1000.0000',
-    currency: 'USD',
+    currency: 'NGN',
     status: 'ACTIVE',
   });
+
+  if (process.env.SEED_OPERATING_DEMO === '1') {
+    await seedOperatingDemo(db, { tenantId: tenant.id, branchId: branch.id, membershipId: membership.id });
+    console.log('Operating demo data added.');
+  }
 
   // 10. Create subscription plans
   await db

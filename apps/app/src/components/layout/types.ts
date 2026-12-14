@@ -44,6 +44,8 @@ export interface LayoutNavItem {
   badge?: string | number;
   /** Specific permissions required to view this item. */
   requiredPermissions?: readonly string[];
+  /** At least one of these is required to view this item. */
+  anyPermissions?: readonly string[];
   /** Exact route matching flag. */
   end?: boolean;
 }
