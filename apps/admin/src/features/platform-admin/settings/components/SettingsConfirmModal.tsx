@@ -27,9 +27,9 @@ export function SettingsConfirmModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-oven-black/50 backdrop-blur-xs font-sans">
-      <div className="w-full max-w-md bg-white rounded-2xl border border-[#D9D3C0] shadow-2xl p-6 space-y-4 animate-in fade-in zoom-in-95">
+      <div className="w-full max-w-md bg-white rounded-2xl border border-rule shadow-2xl p-6 space-y-4 animate-in fade-in zoom-in-95">
         <div className="flex items-start justify-between">
-          <div className="p-3 rounded-xl bg-[#A9501A]/10 text-[#A9501A]">
+          <div className="p-3 rounded-xl bg-copper/10 text-copper">
             <AlertTriangle className="w-6 h-6" />
           </div>
           <button
@@ -51,12 +51,12 @@ export function SettingsConfirmModal({
           </p>
         </div>
 
-        <div className="flex items-center gap-3 pt-3 border-t border-[#D9D3C0]">
+        <div className="flex items-center gap-3 pt-3 border-t border-rule">
           <button
             type="button"
             disabled={isSaving}
             onClick={onClose}
-            className="flex-1 py-2 px-4 rounded-lg border border-[#D9D3C0] text-sm font-semibold text-oven-black/80 hover:bg-flour"
+            className="flex-1 py-2 px-4 rounded-lg border border-rule text-sm font-semibold text-oven-black/80 hover:bg-flour"
           >
             Cancel
           </button>

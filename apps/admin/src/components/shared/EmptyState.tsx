@@ -137,7 +137,7 @@ export function EmptyState({
     >
       {/* Visual Badge Icon */}
       <div
-        className={`rounded-2xl bg-[#EFEBDB]/70 border border-[#D9D3C0] text-verdigris flex items-center justify-center mb-4 shadow-2xs ${compact ? 'w-10 h-10' : 'w-14 h-14'
+        className={`rounded-2xl bg-ledger/70 border border-rule text-verdigris flex items-center justify-center mb-4 shadow-2xs ${compact ? 'w-10 h-10' : 'w-14 h-14'
           }`}
       >
         {renderedIcon}

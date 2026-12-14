@@ -40,7 +40,7 @@ export function HomeWhyChoose(): React.ReactElement {
               <img
                 src="/images/magnific_flatdesignbusinesscommunicationconcept5268376243_lJoFq9sgv9.png"
                 alt="Business team consultation and operational communication"
-                className="w-full h-auto max-h-[420px] object-contain mix-blend-multiply transition-transform duration-500 hover:scale-105 select-none"
+                className="w-full h-auto max-h-105 object-contain mix-blend-multiply transition-transform duration-500 hover:scale-105 select-none"
                 loading="lazy"
               />
             </div>
@@ -51,7 +51,7 @@ export function HomeWhyChoose(): React.ReactElement {
             {/* Finview 4-dot star badge */}
             <div className="inline-flex items-center gap-2">
               <svg
-                className="w-4 h-4 text-[#A9501A]"
+                className="w-4 h-4 text-copper"
                 viewBox="0 0 16 16"
                 fill="none"
                 aria-hidden="true"

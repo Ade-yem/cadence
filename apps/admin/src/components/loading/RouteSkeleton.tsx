@@ -53,8 +53,8 @@ function DashboardSkeleton(): React.ReactElement {
     <div className="space-y-6 animate-pulse motion-reduce:animate-none">
       {/* Page Title & Subtitle skeleton */}
       <div className="space-y-2">
-        <div className="h-7 w-48 sm:w-64 bg-[#EFEBDB] rounded-lg" />
-        <div className="h-4 w-72 sm:w-96 bg-[#EFEBDB]/70 rounded-md" />
+        <div className="h-7 w-48 sm:w-64 bg-ledger rounded-lg" />
+        <div className="h-4 w-72 sm:w-96 bg-ledger/70 rounded-md" />
       </div>
 
       {/* 4 Stats KPI Cards Grid */}
@@ -65,14 +65,14 @@ function DashboardSkeleton(): React.ReactElement {
         {[1, 2, 3, 4].map((i) => (
           <div
             key={i}
-            className="p-5 bg-white rounded-2xl border border-[#D9D3C0] space-y-3 shadow-2xs"
+            className="p-5 bg-white rounded-2xl border border-rule space-y-3 shadow-2xs"
           >
             <div className="flex justify-between items-center">
-              <div className="h-4 w-24 bg-[#EFEBDB] rounded" />
-              <div className="w-8 h-8 rounded-xl bg-[#EFEBDB]/80" />
+              <div className="h-4 w-24 bg-ledger rounded" />
+              <div className="w-8 h-8 rounded-xl bg-ledger/80" />
             </div>
-            <div className="h-8 w-32 bg-[#EFEBDB] rounded-lg" />
-            <div className="h-3 w-20 bg-[#EFEBDB]/60 rounded" />
+            <div className="h-8 w-32 bg-ledger rounded-lg" />
+            <div className="h-3 w-20 bg-ledger/60 rounded" />
           </div>
         ))}
       </div>
@@ -80,28 +80,28 @@ function DashboardSkeleton(): React.ReactElement {
       {/* Primary Analytics Chart Card */}
       <div
         data-testid="skeleton-chart"
-        className="p-6 bg-white rounded-2xl border border-[#D9D3C0] space-y-4 shadow-2xs"
+        className="p-6 bg-white rounded-2xl border border-rule space-y-4 shadow-2xs"
       >
         <div className="flex justify-between items-center">
-          <div className="h-5 w-40 bg-[#EFEBDB] rounded" />
-          <div className="h-8 w-28 bg-[#EFEBDB]/70 rounded-full" />
+          <div className="h-5 w-40 bg-ledger rounded" />
+          <div className="h-8 w-28 bg-ledger/70 rounded-full" />
         </div>
-        <div className="h-56 sm:h-64 w-full bg-[#EFEBDB]/40 rounded-xl border border-dashed border-[#D9D3C0]" />
+        <div className="h-56 sm:h-64 w-full bg-ledger/40 rounded-xl border border-dashed border-rule" />
       </div>
 
       {/* Recent Activity / Table Card */}
       <div
         data-testid="skeleton-table"
-        className="p-6 bg-white rounded-2xl border border-[#D9D3C0] space-y-4 shadow-2xs"
+        className="p-6 bg-white rounded-2xl border border-rule space-y-4 shadow-2xs"
       >
-        <div className="h-5 w-48 bg-[#EFEBDB] rounded" />
+        <div className="h-5 w-48 bg-ledger rounded" />
         <div className="space-y-3">
           {[1, 2, 3, 4].map((row) => (
-            <div key={row} className="h-10 w-full bg-[#EFEBDB]/50 rounded-lg flex items-center px-4 gap-4">
-              <div className="h-4 w-1/4 bg-[#EFEBDB] rounded" />
-              <div className="h-4 w-1/4 bg-[#EFEBDB] rounded" />
-              <div className="h-4 w-1/4 bg-[#EFEBDB] rounded" />
-              <div className="h-4 w-1/4 bg-[#EFEBDB] rounded" />
+            <div key={row} className="h-10 w-full bg-ledger/50 rounded-lg flex items-center px-4 gap-4">
+              <div className="h-4 w-1/4 bg-ledger rounded" />
+              <div className="h-4 w-1/4 bg-ledger rounded" />
+              <div className="h-4 w-1/4 bg-ledger rounded" />
+              <div className="h-4 w-1/4 bg-ledger rounded" />
             </div>
           ))}
         </div>
@@ -119,34 +119,34 @@ function ManagementSkeleton(): React.ReactElement {
       {/* Header with action button placeholder */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="space-y-2">
-          <div className="h-7 w-48 bg-[#EFEBDB] rounded-lg" />
-          <div className="h-4 w-72 bg-[#EFEBDB]/70 rounded-md" />
+          <div className="h-7 w-48 bg-ledger rounded-lg" />
+          <div className="h-4 w-72 bg-ledger/70 rounded-md" />
         </div>
-        <div className="h-10 w-36 bg-[#EFEBDB] rounded-full self-start sm:self-auto" />
+        <div className="h-10 w-36 bg-ledger rounded-full self-start sm:self-auto" />
       </div>
 
       {/* Filter and Search Bar */}
       <div
         data-testid="skeleton-filter-bar"
-        className="p-4 bg-white rounded-2xl border border-[#D9D3C0] flex flex-col sm:flex-row gap-3 shadow-2xs"
+        className="p-4 bg-white rounded-2xl border border-rule flex flex-col sm:flex-row gap-3 shadow-2xs"
       >
-        <div className="h-10 flex-1 bg-[#EFEBDB]/60 rounded-xl" />
-        <div className="h-10 w-32 bg-[#EFEBDB]/60 rounded-xl" />
-        <div className="h-10 w-28 bg-[#EFEBDB]/60 rounded-xl" />
+        <div className="h-10 flex-1 bg-ledger/60 rounded-xl" />
+        <div className="h-10 w-32 bg-ledger/60 rounded-xl" />
+        <div className="h-10 w-28 bg-ledger/60 rounded-xl" />
       </div>
 
       {/* Data Table */}
       <div
         data-testid="skeleton-table"
-        className="p-6 bg-white rounded-2xl border border-[#D9D3C0] space-y-3 shadow-2xs"
+        className="p-6 bg-white rounded-2xl border border-rule space-y-3 shadow-2xs"
       >
-        <div className="h-10 w-full bg-[#EFEBDB]/70 rounded-lg" />
+        <div className="h-10 w-full bg-ledger/70 rounded-lg" />
         {[1, 2, 3, 4, 5].map((row) => (
-          <div key={row} className="h-12 w-full bg-[#EFEBDB]/40 rounded-lg flex items-center px-4 gap-4">
-            <div className="w-8 h-8 rounded-full bg-[#EFEBDB]" />
-            <div className="h-4 flex-1 bg-[#EFEBDB] rounded" />
-            <div className="h-4 w-28 bg-[#EFEBDB] rounded" />
-            <div className="h-6 w-20 bg-[#EFEBDB] rounded-full" />
+          <div key={row} className="h-12 w-full bg-ledger/40 rounded-lg flex items-center px-4 gap-4">
+            <div className="w-8 h-8 rounded-full bg-ledger" />
+            <div className="h-4 flex-1 bg-ledger rounded" />
+            <div className="h-4 w-28 bg-ledger rounded" />
+            <div className="h-6 w-20 bg-ledger rounded-full" />
           </div>
         ))}
       </div>
@@ -162,8 +162,8 @@ function DetailSkeleton(): React.ReactElement {
     <div className="space-y-6 animate-pulse motion-reduce:animate-none">
       {/* Header with back button breadcrumb */}
       <div className="space-y-2">
-        <div className="h-4 w-32 bg-[#EFEBDB]/80 rounded" />
-        <div className="h-8 w-64 bg-[#EFEBDB] rounded-lg" />
+        <div className="h-4 w-32 bg-ledger/80 rounded" />
+        <div className="h-8 w-64 bg-ledger rounded-lg" />
       </div>
 
       {/* Two Column Panels */}
@@ -172,29 +172,29 @@ function DetailSkeleton(): React.ReactElement {
         className="grid grid-cols-1 lg:grid-cols-3 gap-6"
       >
         {/* Main information card */}
-        <div className="lg:col-span-2 p-6 bg-white rounded-2xl border border-[#D9D3C0] space-y-5 shadow-2xs">
-          <div className="h-5 w-40 bg-[#EFEBDB] rounded" />
+        <div className="lg:col-span-2 p-6 bg-white rounded-2xl border border-rule space-y-5 shadow-2xs">
+          <div className="h-5 w-40 bg-ledger rounded" />
           <div className="space-y-3">
-            <div className="h-4 w-full bg-[#EFEBDB]/60 rounded" />
-            <div className="h-4 w-5/6 bg-[#EFEBDB]/60 rounded" />
-            <div className="h-4 w-4/6 bg-[#EFEBDB]/60 rounded" />
+            <div className="h-4 w-full bg-ledger/60 rounded" />
+            <div className="h-4 w-5/6 bg-ledger/60 rounded" />
+            <div className="h-4 w-4/6 bg-ledger/60 rounded" />
           </div>
           <div
             data-testid="skeleton-content-section"
-            className="pt-4 border-t border-[#D9D3C0]/60 space-y-3"
+            className="pt-4 border-t border-rule/60 space-y-3"
           >
-            <div className="h-4 w-32 bg-[#EFEBDB] rounded" />
-            <div className="h-28 w-full bg-[#EFEBDB]/30 rounded-xl" />
+            <div className="h-4 w-32 bg-ledger rounded" />
+            <div className="h-28 w-full bg-ledger/30 rounded-xl" />
           </div>
         </div>
 
         {/* Sidebar metadata panel */}
-        <div className="p-6 bg-white rounded-2xl border border-[#D9D3C0] space-y-4 shadow-2xs h-fit">
-          <div className="h-5 w-32 bg-[#EFEBDB] rounded" />
+        <div className="p-6 bg-white rounded-2xl border border-rule space-y-4 shadow-2xs h-fit">
+          <div className="h-5 w-32 bg-ledger rounded" />
           <div className="space-y-3">
-            <div className="h-8 w-full bg-[#EFEBDB]/50 rounded-lg" />
-            <div className="h-8 w-full bg-[#EFEBDB]/50 rounded-lg" />
-            <div className="h-8 w-full bg-[#EFEBDB]/50 rounded-lg" />
+            <div className="h-8 w-full bg-ledger/50 rounded-lg" />
+            <div className="h-8 w-full bg-ledger/50 rounded-lg" />
+            <div className="h-8 w-full bg-ledger/50 rounded-lg" />
           </div>
         </div>
       </div>
@@ -210,22 +210,22 @@ function GeneralSkeleton(): React.ReactElement {
     <div className="space-y-6 animate-pulse motion-reduce:animate-none">
       {/* Header */}
       <div data-testid="skeleton-general-header" className="space-y-2">
-        <div className="h-8 w-56 bg-[#EFEBDB] rounded-lg" />
-        <div className="h-4 w-80 bg-[#EFEBDB]/70 rounded-md" />
+        <div className="h-8 w-56 bg-ledger rounded-lg" />
+        <div className="h-4 w-80 bg-ledger/70 rounded-md" />
       </div>
 
       {/* Content box */}
       <div
         data-testid="skeleton-general-body"
-        className="p-8 bg-white rounded-2xl border border-[#D9D3C0] space-y-4 shadow-2xs"
+        className="p-8 bg-white rounded-2xl border border-rule space-y-4 shadow-2xs"
       >
-        <div className="h-5 w-44 bg-[#EFEBDB] rounded" />
+        <div className="h-5 w-44 bg-ledger rounded" />
         <div className="space-y-3">
-          <div className="h-4 w-full bg-[#EFEBDB]/60 rounded" />
-          <div className="h-4 w-11/12 bg-[#EFEBDB]/60 rounded" />
-          <div className="h-4 w-4/5 bg-[#EFEBDB]/60 rounded" />
+          <div className="h-4 w-full bg-ledger/60 rounded" />
+          <div className="h-4 w-11/12 bg-ledger/60 rounded" />
+          <div className="h-4 w-4/5 bg-ledger/60 rounded" />
         </div>
-        <div className="h-40 w-full bg-[#EFEBDB]/30 rounded-xl" />
+        <div className="h-40 w-full bg-ledger/30 rounded-xl" />
       </div>
     </div>
   );

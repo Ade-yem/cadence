@@ -39,7 +39,7 @@ export function PlansFiltersBar({
   };
 
   return (
-    <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 p-3 sm:p-4 rounded-xl border border-[#D9D3C0] bg-white shadow-xs">
+    <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 p-3 sm:p-4 rounded-xl border border-rule bg-white shadow-xs">
       {/* Search Input */}
       <div className="relative flex-1">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-oven-black/40" />
@@ -48,7 +48,7 @@ export function PlansFiltersBar({
           value={filters.search}
           onChange={(e) => onChange({ ...filters, search: e.target.value })}
           placeholder="Search plans by name..."
-          className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-[#D9D3C0] bg-[#FDFCF7] text-oven-black placeholder:text-oven-black/40 focus:outline-none focus:ring-2 focus:ring-verdigris focus:border-transparent"
+          className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-rule bg-[#FDFCF7] text-oven-black placeholder:text-oven-black/40 focus:outline-none focus:ring-2 focus:ring-verdigris focus:border-transparent"
         />
       </div>
 
@@ -63,7 +63,7 @@ export function PlansFiltersBar({
             })
           }
           aria-label="Filter by plan status"
-          className="px-3 py-2 text-sm rounded-lg border border-[#D9D3C0] bg-[#FDFCF7] text-oven-black focus:outline-none focus:ring-2 focus:ring-verdigris"
+          className="px-3 py-2 text-sm rounded-lg border border-rule bg-[#FDFCF7] text-oven-black focus:outline-none focus:ring-2 focus:ring-verdigris"
         >
           <option value="all">All Statuses</option>
           <option value="active">Active</option>
@@ -79,7 +79,7 @@ export function PlansFiltersBar({
             })
           }
           aria-label="Filter by billing period"
-          className="px-3 py-2 text-sm rounded-lg border border-[#D9D3C0] bg-[#FDFCF7] text-oven-black focus:outline-none focus:ring-2 focus:ring-verdigris"
+          className="px-3 py-2 text-sm rounded-lg border border-rule bg-[#FDFCF7] text-oven-black focus:outline-none focus:ring-2 focus:ring-verdigris"
         >
           <option value="all">All Billing Periods</option>
           <option value="monthly">Monthly</option>
@@ -91,7 +91,7 @@ export function PlansFiltersBar({
           type="button"
           onClick={handleClear}
           disabled={!isFiltered}
-          className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border border-[#D9D3C0] text-oven-black/70 hover:text-oven-black hover:bg-flour disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border border-rule text-oven-black/70 hover:text-oven-black hover:bg-flour disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
         >
           <X className="w-3.5 h-3.5" />
           <span>Clear Filters</span>
@@ -103,7 +103,7 @@ export function PlansFiltersBar({
         <button
           type="button"
           onClick={onOpenMobileFilters}
-          className="flex-1 inline-flex items-center justify-center gap-2 px-3 py-2 text-sm font-semibold rounded-lg border border-[#D9D3C0] bg-[#FDFCF7] text-oven-black hover:bg-flour"
+          className="flex-1 inline-flex items-center justify-center gap-2 px-3 py-2 text-sm font-semibold rounded-lg border border-rule bg-[#FDFCF7] text-oven-black hover:bg-flour"
         >
           <SlidersHorizontal className="w-4 h-4 text-verdigris" />
           <span>Filters</span>
@@ -116,7 +116,7 @@ export function PlansFiltersBar({
           type="button"
           onClick={handleClear}
           disabled={!isFiltered}
-          className="px-3 py-2 text-xs font-semibold rounded-lg border border-[#D9D3C0] text-oven-black/70 disabled:opacity-40 disabled:cursor-not-allowed"
+          className="px-3 py-2 text-xs font-semibold rounded-lg border border-rule text-oven-black/70 disabled:opacity-40 disabled:cursor-not-allowed"
         >
           Clear
         </button>

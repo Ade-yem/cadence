@@ -57,11 +57,11 @@ export function BusinessMobileCard({
             ? 'bg-[#EBF3E8] text-[#2C571D] border border-[#CBE2C4]'
             : isSuspended
               ? 'bg-[#FDF2F2] text-[#8C1D18] border border-[#F5C2C0]'
-              : 'bg-[#FEF3EB] text-[#A9501A] border border-[#FAD7C0]'
+              : 'bg-[#FEF3EB] text-copper border border-[#FAD7C0]'
             }`}
         >
           <span
-            className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-[#2C571D]' : isSuspended ? 'bg-[#8C1D18]' : 'bg-[#A9501A]'
+            className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-[#2C571D]' : isSuspended ? 'bg-[#8C1D18]' : 'bg-copper'
               }`}
           />
           <span className="capitalize">{business.accountStatus}</span>
@@ -76,7 +76,7 @@ export function BusinessMobileCard({
             className={`inline-block mt-0.5 px-2 py-0.5 rounded text-xs font-semibold ${business.plan === 'Business'
               ? 'bg-verdigris/10 text-verdigris'
               : business.plan === 'Growth'
-                ? 'bg-[#A9501A]/10 text-[#A9501A]'
+                ? 'bg-copper/10 text-copper'
                 : 'bg-oven-black/10 text-oven-black'
               }`}
           >

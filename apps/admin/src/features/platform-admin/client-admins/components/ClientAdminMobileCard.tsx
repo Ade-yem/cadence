@@ -60,11 +60,11 @@ export function ClientAdminMobileCard({
             ? 'bg-[#EBF3E8] text-[#2C571D] border border-[#CBE2C4]'
             : isSuspended
               ? 'bg-[#FDF2F2] text-[#8C1D18] border border-[#F5C2C0]'
-              : 'bg-[#FEF3EB] text-[#A9501A] border border-[#FAD7C0]'
+              : 'bg-[#FEF3EB] text-copper border border-[#FAD7C0]'
             }`}
         >
           <span
-            className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-[#2C571D]' : isSuspended ? 'bg-[#8C1D18]' : 'bg-[#A9501A]'
+            className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-[#2C571D]' : isSuspended ? 'bg-[#8C1D18]' : 'bg-copper'
               }`}
           />
           <span className="capitalize">{admin.status}</span>
@@ -113,7 +113,7 @@ export function ClientAdminMobileCard({
           <button
             type="button"
             onClick={() => onToggleStatus(admin)}
-            className="admin-action-manage-trigger inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold text-oven-black/70 hover:text-oven-black bg-flour hover:bg-[#EFEBDB] transition-colors cursor-pointer"
+            className="admin-action-manage-trigger inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold text-oven-black/70 hover:text-oven-black bg-flour hover:bg-ledger transition-colors cursor-pointer"
             title="Toggle account status"
           >
             <UserCheck className="w-3.5 h-3.5" />

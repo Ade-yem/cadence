@@ -58,7 +58,7 @@ function resolveActorFromSession(session: NonNullable<ReturnType<typeof useAuth>
 function AdminAccessRestricted({ permission }: { permission: string }): React.ReactElement {
   return (
     <div className="p-6 md:p-10 max-w-2xl mx-auto my-8">
-      <div className="p-6 bg-white border border-[#D9D3C0] rounded-2xl shadow-xs space-y-4 font-sans">
+      <div className="p-6 bg-white border border-rule rounded-2xl shadow-xs space-y-4 font-sans">
         <div className="p-4 bg-status-unbalanced/8 border-l-4 border-status-unbalanced text-[#8C1D18] rounded-r text-sm">
           <div className="font-bold text-base mb-1">Access Restricted</div>
           <p className="leading-relaxed">

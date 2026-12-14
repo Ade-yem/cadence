@@ -44,7 +44,7 @@ export function ClientAdminMobileFilters({
           onChange={(e) => onChange({ ...filters, search: e.target.value })}
           placeholder="Search by administrator name or email..."
           aria-label="Search client administrators"
-          className="w-full pl-10 pr-4 py-2.5 bg-flour/50 border border-[#D9D3C0] rounded-xl text-sm text-oven-black placeholder:text-oven-black/50 focus:outline-none focus:ring-2 focus:ring-verdigris focus:border-transparent transition-all"
+          className="w-full pl-10 pr-4 py-2.5 bg-flour/50 border border-rule rounded-xl text-sm text-oven-black placeholder:text-oven-black/50 focus:outline-none focus:ring-2 focus:ring-verdigris focus:border-transparent transition-all"
         />
       </div>
 
@@ -59,7 +59,7 @@ export function ClientAdminMobileFilters({
               onClick={() => onChange({ ...filters, status: opt.value })}
               className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${isSelected
                 ? 'bg-verdigris text-white shadow-2xs'
-                : 'bg-flour text-oven-black/70 hover:bg-[#EFEBDB]'
+                : 'bg-flour text-oven-black/70 hover:bg-ledger'
                 }`}
             >
               {opt.label}
@@ -73,7 +73,7 @@ export function ClientAdminMobileFilters({
           aria-label="Toggle enterprise filter"
           className={`shrink-0 ml-auto flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${filters.businessId !== 'all'
             ? 'bg-verdigris/10 text-verdigris border-verdigris/30'
-            : 'bg-white text-oven-black/70 border-[#D9D3C0]'
+            : 'bg-white text-oven-black/70 border-rule'
             }`}
         >
           <Building2 className="w-3 h-3" />
@@ -95,7 +95,7 @@ export function ClientAdminMobileFilters({
             value={filters.businessId}
             onChange={(e) => onChange({ ...filters, businessId: e.target.value })}
             aria-label="Filter by linked business mobile"
-            className="w-full px-3 py-2 bg-flour/70 border border-[#D9D3C0] rounded-xl text-xs text-oven-black"
+            className="w-full px-3 py-2 bg-flour/70 border border-rule rounded-xl text-xs text-oven-black"
           >
             <option value="all">All Businesses</option>
             {businesses.map((biz) => (

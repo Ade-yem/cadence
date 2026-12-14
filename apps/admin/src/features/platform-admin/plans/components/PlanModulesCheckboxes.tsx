@@ -22,7 +22,7 @@ export function PlanModulesCheckboxes({
   onToggle,
 }: PlanModulesCheckboxesProps): React.ReactElement {
   return (
-    <div className="p-5 rounded-xl border border-[#D9D3C0] bg-white space-y-3 font-sans">
+    <div className="p-5 rounded-xl border border-rule bg-white space-y-3 font-sans">
       <h3 className="text-sm font-bold tracking-wider text-verdigris">
         Included Modules *
       </h3>
@@ -30,13 +30,13 @@ export function PlanModulesCheckboxes({
         {CADENCE_MODULES.map((mod) => (
           <label
             key={mod}
-            className="flex items-center gap-2 p-2.5 rounded-lg border border-[#D9D3C0] bg-[#FDFCF7] cursor-pointer hover:bg-flour"
+            className="flex items-center gap-2 p-2.5 rounded-lg border border-rule bg-[#FDFCF7] cursor-pointer hover:bg-flour"
           >
             <input
               type="checkbox"
               checked={includedModules.includes(mod)}
               onChange={() => onToggle(mod)}
-              className="rounded border-[#D9D3C0] text-verdigris focus:ring-verdigris"
+              className="rounded border-rule text-verdigris focus:ring-verdigris"
             />
             <span className="text-xs font-semibold text-oven-black">{mod}</span>
           </label>

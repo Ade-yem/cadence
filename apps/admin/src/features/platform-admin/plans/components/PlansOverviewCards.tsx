@@ -46,8 +46,8 @@ export function PlansOverviewCards({ plans }: PlansOverviewCardsProps): React.Re
       value: archivedCount,
       subtext: 'Legacy plans preserved',
       icon: Archive,
-      color: 'text-[#A9501A]',
-      bg: 'bg-[#A9501A]/10',
+      color: 'text-copper',
+      bg: 'bg-copper/10',
     },
   ];
 
@@ -58,7 +58,7 @@ export function PlansOverviewCards({ plans }: PlansOverviewCardsProps): React.Re
         return (
           <div
             key={card.id}
-            className="p-4 sm:p-5 rounded-xl border border-[#D9D3C0] bg-white shadow-xs flex items-center justify-between"
+            className="p-4 sm:p-5 rounded-xl border border-rule bg-white shadow-xs flex items-center justify-between"
           >
             <div>
               <p className="text-xs sm:text-sm font-medium text-oven-black/70">{card.label}</p>

@@ -80,7 +80,7 @@ export function ContactForm({ className = '' }: ContactFormProps): React.ReactEl
         {/* Name */}
         <div>
           <label htmlFor="contact-name" className="block text-xs font-semibold text-oven-black mb-1">
-            Full Name <span className="text-[#B3261E]">*</span>
+            Full Name <span className="text-status-unbalanced">*</span>
           </label>
           <input
             id="contact-name"
@@ -91,11 +91,11 @@ export function ContactForm({ className = '' }: ContactFormProps): React.ReactEl
             placeholder="Sarah Jenkins"
             aria-invalid={!!errors.name}
             aria-describedby={errors.name ? 'contact-name-err' : undefined}
-            className={`w-full px-3.5 py-2.5 rounded-lg bg-flour border text-sm text-oven-black placeholder-oven-black/40 focus:outline-none focus:ring-2 focus:ring-verdigris ${errors.name ? 'border-[#B3261E]' : 'border-rule'
+            className={`w-full px-3.5 py-2.5 rounded-lg bg-flour border text-sm text-oven-black placeholder-oven-black/40 focus:outline-none focus:ring-2 focus:ring-verdigris ${errors.name ? 'border-status-unbalanced' : 'border-rule'
               }`}
           />
           {errors.name && (
-            <p id="contact-name-err" className="text-xs text-[#B3261E] mt-1">
+            <p id="contact-name-err" className="text-xs text-status-unbalanced mt-1">
               {errors.name}
             </p>
           )}
@@ -104,7 +104,7 @@ export function ContactForm({ className = '' }: ContactFormProps): React.ReactEl
         {/* Email */}
         <div>
           <label htmlFor="contact-email" className="block text-xs font-semibold text-oven-black mb-1">
-            Email Address <span className="text-[#B3261E]">*</span>
+            Email Address <span className="text-status-unbalanced">*</span>
           </label>
           <input
             id="contact-email"
@@ -115,11 +115,11 @@ export function ContactForm({ className = '' }: ContactFormProps): React.ReactEl
             placeholder="sarah@company.com"
             aria-invalid={!!errors.email}
             aria-describedby={errors.email ? 'contact-email-err' : undefined}
-            className={`w-full px-3.5 py-2.5 rounded-lg bg-flour border text-sm text-oven-black placeholder-oven-black/40 focus:outline-none focus:ring-2 focus:ring-verdigris ${errors.email ? 'border-[#B3261E]' : 'border-rule'
+            className={`w-full px-3.5 py-2.5 rounded-lg bg-flour border text-sm text-oven-black placeholder-oven-black/40 focus:outline-none focus:ring-2 focus:ring-verdigris ${errors.email ? 'border-status-unbalanced' : 'border-rule'
               }`}
           />
           {errors.email && (
-            <p id="contact-email-err" className="text-xs text-[#B3261E] mt-1">
+            <p id="contact-email-err" className="text-xs text-status-unbalanced mt-1">
               {errors.email}
             </p>
           )}
@@ -128,7 +128,7 @@ export function ContactForm({ className = '' }: ContactFormProps): React.ReactEl
         {/* Subject */}
         <div>
           <label htmlFor="contact-subject" className="block text-xs font-semibold text-oven-black mb-1">
-            Subject <span className="text-[#B3261E]">*</span>
+            Subject <span className="text-status-unbalanced">*</span>
           </label>
           <input
             id="contact-subject"
@@ -139,11 +139,11 @@ export function ContactForm({ className = '' }: ContactFormProps): React.ReactEl
             placeholder="Inquiry regarding multi-department business setup"
             aria-invalid={!!errors.subject}
             aria-describedby={errors.subject ? 'contact-subject-err' : undefined}
-            className={`w-full px-3.5 py-2.5 rounded-lg bg-flour border text-sm text-oven-black placeholder-oven-black/40 focus:outline-none focus:ring-2 focus:ring-verdigris ${errors.subject ? 'border-[#B3261E]' : 'border-rule'
+            className={`w-full px-3.5 py-2.5 rounded-lg bg-flour border text-sm text-oven-black placeholder-oven-black/40 focus:outline-none focus:ring-2 focus:ring-verdigris ${errors.subject ? 'border-status-unbalanced' : 'border-rule'
               }`}
           />
           {errors.subject && (
-            <p id="contact-subject-err" className="text-xs text-[#B3261E] mt-1">
+            <p id="contact-subject-err" className="text-xs text-status-unbalanced mt-1">
               {errors.subject}
             </p>
           )}
@@ -152,7 +152,7 @@ export function ContactForm({ className = '' }: ContactFormProps): React.ReactEl
         {/* Message */}
         <div>
           <label htmlFor="contact-message" className="block text-xs font-semibold text-oven-black mb-1">
-            Message <span className="text-[#B3261E]">*</span>
+            Message <span className="text-status-unbalanced">*</span>
           </label>
           <textarea
             id="contact-message"
@@ -163,11 +163,11 @@ export function ContactForm({ className = '' }: ContactFormProps): React.ReactEl
             placeholder="Tell us about your bakery, current shift volume, and operational challenges..."
             aria-invalid={!!errors.message}
             aria-describedby={errors.message ? 'contact-message-err' : undefined}
-            className={`w-full px-3.5 py-2.5 rounded-lg bg-flour border text-sm text-oven-black placeholder-oven-black/40 focus:outline-none focus:ring-2 focus:ring-verdigris resize-none ${errors.message ? 'border-[#B3261E]' : 'border-rule'
+            className={`w-full px-3.5 py-2.5 rounded-lg bg-flour border text-sm text-oven-black placeholder-oven-black/40 focus:outline-none focus:ring-2 focus:ring-verdigris resize-none ${errors.message ? 'border-status-unbalanced' : 'border-rule'
               }`}
           />
           {errors.message && (
-            <p id="contact-message-err" className="text-xs text-[#B3261E] mt-1">
+            <p id="contact-message-err" className="text-xs text-status-unbalanced mt-1">
               {errors.message}
             </p>
           )}

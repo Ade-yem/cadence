@@ -36,11 +36,11 @@ export function AdminPlaceholderPage({
         description={description}
       />
 
-      <div className="rounded-xl border border-[#D9D3C0] bg-white p-8 sm:p-12 text-center shadow-xs max-w-2xl mx-auto mt-4">
+      <div className="rounded-xl border border-rule bg-white p-8 sm:p-12 text-center shadow-xs max-w-2xl mx-auto mt-4">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-verdigris/10 text-verdigris mb-4">
           <Construction className="h-7 w-7" />
         </div>
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-flour text-[#A9501A] border border-[#D9D3C0] mb-3">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-flour text-copper border border-rule mb-3">
           <Sparkles className="w-3.5 h-3.5" />
           <span>Module In Development</span>
         </div>

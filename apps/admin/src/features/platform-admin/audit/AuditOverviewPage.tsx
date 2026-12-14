@@ -87,8 +87,8 @@ export function AuditOverviewPage({
 
   if (!hasAccess) {
     return (
-      <div className="p-8 text-center rounded-xl border border-[#D9D3C0] bg-white font-sans max-w-xl mx-auto space-y-3">
-        <div className="w-12 h-12 rounded-full bg-[#A9501A]/10 text-[#A9501A] flex items-center justify-center mx-auto">
+      <div className="p-8 text-center rounded-xl border border-rule bg-white font-sans max-w-xl mx-auto space-y-3">
+        <div className="w-12 h-12 rounded-full bg-copper/10 text-copper flex items-center justify-center mx-auto">
           <ShieldAlert className="w-6 h-6" />
         </div>
         <h2 className="text-lg font-bold text-oven-black">Access Restricted</h2>

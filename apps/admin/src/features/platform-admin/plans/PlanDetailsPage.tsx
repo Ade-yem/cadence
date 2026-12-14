@@ -33,7 +33,7 @@ export function PlanDetailsPage({
 
   if (!plan) {
     return (
-      <div className="p-8 text-center rounded-xl border border-[#D9D3C0] bg-white font-sans max-w-xl mx-auto space-y-4">
+      <div className="p-8 text-center rounded-xl border border-rule bg-white font-sans max-w-xl mx-auto space-y-4">
         <h2 className="text-xl font-bold text-oven-black">Plan Not Found</h2>
         <p className="text-sm text-oven-black/70">
           The requested subscription plan could not be located on the platform.
@@ -68,7 +68,7 @@ export function PlanDetailsPage({
               <h1 className="text-2xl font-extrabold text-oven-black">{plan.name}</h1>
               <span
                 className={`inline-flex items-center px-2.5 py-0.5 rounded text-xs font-bold tracking-wider ${isArchived
-                  ? 'bg-[#A9501A]/10 text-[#A9501A] border border-[#A9501A]/20'
+                  ? 'bg-copper/10 text-copper border border-copper/20'
                   : 'bg-[#2C571D]/10 text-[#2C571D] border border-[#2C571D]/20'
                   }`}
               >
@@ -81,7 +81,7 @@ export function PlanDetailsPage({
           {canManage && (
             <Link
               to={`/admin/plans/${plan.id}/edit`}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[#D9D3C0] bg-white text-xs font-bold text-verdigris hover:bg-verdigris/10"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-rule bg-white text-xs font-bold text-verdigris hover:bg-verdigris/10"
             >
               <Edit2 className="w-4 h-4" />
               <span>Edit Plan</span>
@@ -92,7 +92,7 @@ export function PlanDetailsPage({
 
       {/* Pricing & Subscribers Overview */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-4 rounded-xl border border-[#D9D3C0] bg-white">
+        <div className="p-4 rounded-xl border border-rule bg-white">
           <p className="text-xs font-bold text-oven-black/60 tracking-wider">
             Price & Billing
           </p>
@@ -102,7 +102,7 @@ export function PlanDetailsPage({
           <p className="text-xs text-oven-black/60 capitalize">Billed {plan.billingPeriod}</p>
         </div>
 
-        <div className="p-4 rounded-xl border border-[#D9D3C0] bg-white">
+        <div className="p-4 rounded-xl border border-rule bg-white">
           <p className="text-xs font-bold text-oven-black/60 tracking-wider">
             Subscribed Businesses
           </p>
@@ -115,7 +115,7 @@ export function PlanDetailsPage({
           <p className="text-xs text-oven-black/60">Active tenant deployments</p>
         </div>
 
-        <div className="p-4 rounded-xl border border-[#D9D3C0] bg-white">
+        <div className="p-4 rounded-xl border border-rule bg-white">
           <p className="text-xs font-bold text-oven-black/60 tracking-wider">
             Date Configured
           </p>
@@ -127,7 +127,7 @@ export function PlanDetailsPage({
       </div>
 
       {/* Included Modules Section */}
-      <div className="p-5 rounded-xl border border-[#D9D3C0] bg-white space-y-3">
+      <div className="p-5 rounded-xl border border-rule bg-white space-y-3">
         <div className="flex items-center gap-2 text-verdigris">
           <Layers className="w-4 h-4" />
           <h2 className="text-sm font-bold tracking-wider text-oven-black">
@@ -138,7 +138,7 @@ export function PlanDetailsPage({
           {plan.includedModules.map((mod) => (
             <div
               key={mod}
-              className="p-3 rounded-lg border border-[#D9D3C0] bg-[#FDFCF7] flex items-center gap-2 text-xs font-bold text-oven-black"
+              className="p-3 rounded-lg border border-rule bg-[#FDFCF7] flex items-center gap-2 text-xs font-bold text-oven-black"
             >
               <ShieldCheck className="w-4 h-4 text-[#2C571D]" />
               <span>{mod}</span>
@@ -148,7 +148,7 @@ export function PlanDetailsPage({
       </div>
 
       {/* Usage Limits Section */}
-      <div className="p-5 rounded-xl border border-[#D9D3C0] bg-white space-y-3">
+      <div className="p-5 rounded-xl border border-rule bg-white space-y-3">
         <div className="flex items-center gap-2 text-verdigris">
           <HardDrive className="w-4 h-4" />
           <h2 className="text-sm font-bold tracking-wider text-oven-black">
@@ -156,7 +156,7 @@ export function PlanDetailsPage({
           </h2>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-          <div className="p-3 rounded-lg border border-[#D9D3C0] bg-[#FDFCF7] flex justify-between items-center">
+          <div className="p-3 rounded-lg border border-rule bg-[#FDFCF7] flex justify-between items-center">
             <span className="text-oven-black/70">Staff Accounts:</span>
             <span className="font-bold text-oven-black">
               {plan.usageLimits.staffAccounts === 'unlimited'
@@ -164,7 +164,7 @@ export function PlanDetailsPage({
                 : `${plan.usageLimits.staffAccounts} accounts`}
             </span>
           </div>
-          <div className="p-3 rounded-lg border border-[#D9D3C0] bg-[#FDFCF7] flex justify-between items-center">
+          <div className="p-3 rounded-lg border border-rule bg-[#FDFCF7] flex justify-between items-center">
             <span className="text-oven-black/70">Departments:</span>
             <span className="font-bold text-oven-black">
               {plan.usageLimits.departments === 'unlimited'
@@ -172,7 +172,7 @@ export function PlanDetailsPage({
                 : `${plan.usageLimits.departments} departments`}
             </span>
           </div>
-          <div className="p-3 rounded-lg border border-[#D9D3C0] bg-[#FDFCF7] flex justify-between items-center">
+          <div className="p-3 rounded-lg border border-rule bg-[#FDFCF7] flex justify-between items-center">
             <span className="text-oven-black/70">Branches:</span>
             <span className="font-bold text-oven-black">
               {plan.usageLimits.branches === 'unlimited'
@@ -180,7 +180,7 @@ export function PlanDetailsPage({
                 : `${plan.usageLimits.branches} branches`}
             </span>
           </div>
-          <div className="p-3 rounded-lg border border-[#D9D3C0] bg-[#FDFCF7] flex justify-between items-center">
+          <div className="p-3 rounded-lg border border-rule bg-[#FDFCF7] flex justify-between items-center">
             <span className="text-oven-black/70">Storage Allowance:</span>
             <span className="font-bold text-oven-black">
               {plan.usageLimits.storageAllowance}

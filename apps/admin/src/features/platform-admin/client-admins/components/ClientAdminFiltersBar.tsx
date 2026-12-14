@@ -42,7 +42,7 @@ export function ClientAdminFiltersBar({
     filters.status !== 'all';
 
   return (
-    <div className="bg-white border border-[#D9D3C0] rounded-2xl p-3 sm:p-4 shadow-xs space-y-3 font-sans">
+    <div className="bg-white border border-rule rounded-2xl p-3 sm:p-4 shadow-xs space-y-3 font-sans">
       {/* Mobile Controls */}
       <ClientAdminMobileFilters
         filters={filters}
@@ -61,7 +61,7 @@ export function ClientAdminFiltersBar({
             onChange={(e) => onChange({ ...filters, search: e.target.value })}
             placeholder="Search by administrator name or email..."
             aria-label="Search client administrators"
-            className="w-full pl-10 pr-4 py-2.5 bg-flour/50 border border-[#D9D3C0] rounded-xl text-sm text-oven-black placeholder:text-oven-black/50 focus:outline-none focus:ring-2 focus:ring-verdigris focus:border-transparent transition-all"
+            className="w-full pl-10 pr-4 py-2.5 bg-flour/50 border border-rule rounded-xl text-sm text-oven-black placeholder:text-oven-black/50 focus:outline-none focus:ring-2 focus:ring-verdigris focus:border-transparent transition-all"
           />
         </div>
 
@@ -71,7 +71,7 @@ export function ClientAdminFiltersBar({
             value={filters.businessId}
             onChange={(e) => onChange({ ...filters, businessId: e.target.value })}
             aria-label="Filter by linked business"
-            className="w-full px-3 py-2.5 bg-flour/50 border border-[#D9D3C0] rounded-xl text-sm text-oven-black focus:outline-none focus:ring-2 focus:ring-verdigris focus:border-transparent transition-all"
+            className="w-full px-3 py-2.5 bg-flour/50 border border-rule rounded-xl text-sm text-oven-black focus:outline-none focus:ring-2 focus:ring-verdigris focus:border-transparent transition-all"
           >
             <option value="all">All Businesses</option>
             {businesses.map((biz) => (
@@ -93,7 +93,7 @@ export function ClientAdminFiltersBar({
               })
             }
             aria-label="Filter by account status"
-            className="w-full px-3 py-2.5 bg-flour/50 border border-[#D9D3C0] rounded-xl text-sm text-oven-black focus:outline-none focus:ring-2 focus:ring-verdigris focus:border-transparent transition-all"
+            className="w-full px-3 py-2.5 bg-flour/50 border border-rule rounded-xl text-sm text-oven-black focus:outline-none focus:ring-2 focus:ring-verdigris focus:border-transparent transition-all"
           >
             <option value="all">All Statuses</option>
             <option value="active">Active</option>
@@ -110,7 +110,7 @@ export function ClientAdminFiltersBar({
             disabled={!isFiltered}
             aria-label="Clear Filters"
             className={`inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition-colors w-full justify-center ${isFiltered
-              ? 'text-[#A9501A] bg-[#A9501A]/10 hover:bg-[#A9501A]/20 cursor-pointer'
+              ? 'text-copper bg-copper/10 hover:bg-copper/20 cursor-pointer'
               : 'text-oven-black/40 bg-flour cursor-not-allowed opacity-60'
               }`}
             title="Reset all filters"
@@ -123,14 +123,14 @@ export function ClientAdminFiltersBar({
       </div>
 
       {/* Summary Counter & Mobile Clear Action */}
-      <div className="flex items-center justify-between text-xs text-oven-black/60 pt-1 border-t border-[#D9D3C0]/40">
+      <div className="flex items-center justify-between text-xs text-oven-black/60 pt-1 border-t border-rule/40">
         <span>Showing {totalResults} administrator account{totalResults === 1 ? '' : 's'}</span>
         <button
           type="button"
           onClick={onClear}
           disabled={!isFiltered}
           className={`text-xs font-semibold transition-colors ${isFiltered
-            ? 'text-[#A9501A] hover:underline cursor-pointer'
+            ? 'text-copper hover:underline cursor-pointer'
             : 'text-oven-black/30 cursor-not-allowed'
             }`}
         >

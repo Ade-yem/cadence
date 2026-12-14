@@ -66,7 +66,7 @@ export function AppDownloadBanner(): React.ReactElement {
           {/* Right: Content block (7 cols) */}
           <div className="lg:col-span-7 space-y-6">
             <div className="inline-flex items-center gap-2">
-              <svg className="w-4 h-4 text-[#A9501A]" viewBox="0 0 16 16" fill="none">
+              <svg className="w-4 h-4 text-copper" viewBox="0 0 16 16" fill="none">
                 <circle cx="8" cy="2" r="1.5" fill="#A9501A" />
                 <circle cx="14" cy="8" r="1.5" fill="#0B5C63" />
                 <circle cx="8" cy="14" r="1.5" fill="#A9501A" />

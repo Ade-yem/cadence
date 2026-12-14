@@ -65,7 +65,7 @@ export function Pagination({
   return (
     <div
       aria-label="Pagination Navigation"
-      className={`bg-white border border-[#D9D3C0] rounded-2xl p-3 sm:p-4 shadow-xs font-sans flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-oven-black ${className}`}
+      className={`bg-white border border-rule rounded-2xl p-3 sm:p-4 shadow-xs font-sans flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-oven-black ${className}`}
     >
       {/* Left: Record Range Summary */}
       <div className="flex items-center gap-3">
@@ -82,7 +82,7 @@ export function Pagination({
 
         {/* Page size dropdown */}
         {onPageSizeChange && (
-          <div className="flex items-center gap-1.5 pl-3 border-l border-[#D9D3C0]">
+          <div className="flex items-center gap-1.5 pl-3 border-l border-rule">
             <label htmlFor="pagination-page-size" className="sr-only">
               Select records per page
             </label>
@@ -91,7 +91,7 @@ export function Pagination({
               aria-label="Select records per page"
               value={pageSize}
               onChange={(e) => onPageSizeChange(Number(e.target.value))}
-              className="px-2.5 py-1 bg-flour/70 border border-[#D9D3C0] rounded-lg text-xs font-bold text-oven-black focus:outline-none focus:ring-2 focus:ring-verdigris cursor-pointer"
+              className="px-2.5 py-1 bg-flour/70 border border-rule rounded-lg text-xs font-bold text-oven-black focus:outline-none focus:ring-2 focus:ring-verdigris cursor-pointer"
             >
               {pageSizeOptions.map((opt) => (
                 <option key={opt} value={opt}>
@@ -111,7 +111,7 @@ export function Pagination({
           onClick={() => onPageChange(currentPage - 1)}
           disabled={isFirstPage}
           aria-label="Previous page"
-          className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl border border-[#D9D3C0] text-oven-black hover:bg-flour disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent transition-colors flex items-center gap-1 font-semibold text-xs"
+          className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl border border-rule text-oven-black hover:bg-flour disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent transition-colors flex items-center gap-1 font-semibold text-xs"
         >
           <ChevronLeft className="w-4 h-4" aria-hidden="true" />
           <span className="hidden sm:inline">Previous</span>
@@ -143,7 +143,7 @@ export function Pagination({
                 aria-current={isActive ? 'page' : undefined}
                 className={`w-8 h-8 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center justify-center ${isActive
                   ? 'bg-verdigris text-white shadow-2xs'
-                  : 'text-oven-black hover:bg-flour border border-transparent hover:border-[#D9D3C0]'
+                  : 'text-oven-black hover:bg-flour border border-transparent hover:border-rule'
                   }`}
               >
                 {page}
@@ -158,7 +158,7 @@ export function Pagination({
           onClick={() => onPageChange(currentPage + 1)}
           disabled={isLastPage}
           aria-label="Next page"
-          className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl border border-[#D9D3C0] text-oven-black hover:bg-flour disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent transition-colors flex items-center gap-1 font-semibold text-xs"
+          className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl border border-rule text-oven-black hover:bg-flour disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent transition-colors flex items-center gap-1 font-semibold text-xs"
         >
           <span className="hidden sm:inline">Next</span>
           <ChevronRight className="w-4 h-4" aria-hidden="true" />

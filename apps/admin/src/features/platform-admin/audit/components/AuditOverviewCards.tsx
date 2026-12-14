@@ -61,8 +61,8 @@ export function AuditOverviewCards({
       value: adminActionsCount,
       subtext: 'Manual changes by super admins',
       icon: ShieldCheck,
-      color: 'text-[#A9501A]',
-      bg: 'bg-[#A9501A]/10',
+      color: 'text-copper',
+      bg: 'bg-copper/10',
     },
     {
       id: 'security',
@@ -82,7 +82,7 @@ export function AuditOverviewCards({
         return (
           <div
             key={card.id}
-            className="p-4 rounded-xl border border-[#D9D3C0] bg-white shadow-xs flex flex-col justify-between"
+            className="p-4 rounded-xl border border-rule bg-white shadow-xs flex flex-col justify-between"
           >
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-oven-black/70 line-clamp-1">

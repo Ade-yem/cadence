@@ -125,7 +125,7 @@ export function UserAccountDropdown({
         <div
           role="menu"
           aria-labelledby="user-menu-button"
-          className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-1.5rem)] rounded-xl bg-white border border-[#D9D3C0] shadow-lg py-2 z-50 animate-fade-in focus:outline-none"
+          className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-1.5rem)] rounded-xl bg-white border border-rule shadow-lg py-2 z-50 animate-fade-in focus:outline-none"
         >
           {/* Header Profile Section */}
           <div className="px-4 py-3.5 border-b border-[#E5E0D0] bg-[#F9F7F1]/50">
@@ -152,7 +152,7 @@ export function UserAccountDropdown({
               <div className="mt-2.5 pt-2 border-t border-[#E5E0D0]/60 space-y-1 text-xs text-oven-black/80">
                 {actor.tenantName && (
                   <div className="flex items-center gap-1.5 truncate">
-                    <Building className="w-3.5 h-3.5 text-[#A9501A] shrink-0" />
+                    <Building className="w-3.5 h-3.5 text-copper shrink-0" />
                     <span className="truncate">{actor.tenantName}</span>
                   </div>
                 )}
@@ -185,9 +185,9 @@ export function UserAccountDropdown({
               type="button"
               role="menuitem"
               onClick={handleSignOutClick}
-              className="w-full text-left px-4 py-2.5 text-sm text-[#B3261E] hover:bg-[#FDF2F2] flex items-center gap-2.5 transition-colors cursor-pointer font-semibold"
+              className="w-full text-left px-4 py-2.5 text-sm text-status-unbalanced hover:bg-[#FDF2F2] flex items-center gap-2.5 transition-colors cursor-pointer font-semibold"
             >
-              <LogOut className="w-4 h-4 text-[#B3261E]" />
+              <LogOut className="w-4 h-4 text-status-unbalanced" />
               <span>Sign Out</span>
             </button>
           </div>

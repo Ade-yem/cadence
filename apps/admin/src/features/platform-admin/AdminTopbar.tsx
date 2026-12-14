@@ -94,7 +94,7 @@ export function AdminTopbar({
         >
           <Bell className="w-5 h-5 text-oven-black/80" />
           {unreadCount > 0 && (
-            <span className="absolute top-0.5 right-0.5 flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-[#A9501A] text-[10px] font-bold text-white shadow-xs">
+            <span className="absolute top-0.5 right-0.5 flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-copper text-[10px] font-bold text-white shadow-xs">
               {unreadCount}
             </span>
           )}

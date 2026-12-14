@@ -37,7 +37,7 @@ export function AuditMobileCard({
   };
 
   return (
-    <div className="audit-mobile-card p-4 rounded-xl border border-[#D9D3C0] bg-white shadow-xs space-y-3 font-sans">
+    <div className="audit-mobile-card p-4 rounded-xl border border-rule bg-white shadow-xs space-y-3 font-sans">
       {/* Header: Action & Status */}
       <div className="flex items-start justify-between gap-2">
         <div>
@@ -61,7 +61,7 @@ export function AuditMobileCard({
 
       {/* Expandable secondary details */}
       {isExpanded && (
-        <div className="p-3 rounded-lg bg-[#FDFCF7] border border-[#D9D3C0]/60 space-y-1.5 text-xs">
+        <div className="p-3 rounded-lg bg-[#FDFCF7] border border-rule/60 space-y-1.5 text-xs">
           <div className="flex justify-between">
             <span className="text-oven-black/60">Administrator:</span>
             <span className="font-semibold text-oven-black">{record.adminName}</span>
@@ -88,7 +88,7 @@ export function AuditMobileCard({
       )}
 
       {/* Footer: Date & Actions */}
-      <div className="flex items-center justify-between pt-2 border-t border-[#D9D3C0] text-xs">
+      <div className="flex items-center justify-between pt-2 border-t border-rule text-xs">
         <span className="text-oven-black/60">
           {new Date(record.timestamp).toLocaleString()}
         </span>
@@ -110,7 +110,7 @@ export function AuditMobileCard({
           <button
             type="button"
             onClick={() => onViewDetails(record)}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-[#D9D3C0] text-xs font-semibold text-verdigris hover:bg-verdigris/10"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-rule text-xs font-semibold text-verdigris hover:bg-verdigris/10"
           >
             <Eye className="w-3.5 h-3.5" />
             <span>Details</span>

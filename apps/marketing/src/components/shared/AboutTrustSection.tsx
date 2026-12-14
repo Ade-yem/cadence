@@ -52,7 +52,7 @@ export function AboutTrustSection(): React.ReactElement {
             {/* Finview 4-dot star badge */}
             <div className="inline-flex items-center gap-2">
               <svg
-                className="w-4 h-4 text-[#A9501A]"
+                className="w-4 h-4 text-copper"
                 viewBox="0 0 16 16"
                 fill="none"
                 aria-hidden="true"
@@ -114,7 +114,7 @@ export function AboutTrustSection(): React.ReactElement {
               <img
                 src="/images/about_illustration_transparent.svg"
                 alt="Bakery trust and operations specialist illustration"
-                className="w-full h-auto max-h-[440px] object-contain drop-shadow-sm transition-transform duration-500 hover:scale-105"
+                className="w-full h-auto max-h-110 object-contain drop-shadow-sm transition-transform duration-500 hover:scale-105"
                 loading="lazy"
               />
             </div>

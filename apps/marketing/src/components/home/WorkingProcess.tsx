@@ -138,7 +138,7 @@ export function HomeWorkingProcess(): React.ReactElement {
         <div className="max-w-3xl mx-auto text-center mb-14 sm:mb-20">
           <div className="inline-flex items-center gap-2 mb-4">
             <svg
-              className="w-4 h-4 text-[#A9501A]"
+              className="w-4 h-4 text-copper"
               viewBox="0 0 16 16"
               fill="none"
               aria-hidden="true"
@@ -175,9 +175,9 @@ export function HomeWorkingProcess(): React.ReactElement {
             aria-hidden="true"
           >
             <div className="absolute top-14.75 left-full w-8 h-[calc(50%-59px)] border-t-2 border-r-2 border-b-2 border-verdigris/55 rounded-r-3xl" />
-            <div className="absolute top-1/2 -translate-y-px inset-x-0 h-[2px] bg-gradient-to-l from-verdigris/55 via-[#A9501A]/60 to-verdigris/55" />
-            <div className="absolute top-1/2 -left-8 w-8 h-[84px] border-t-2 border-l-2 border-b-2 border-verdigris/55 rounded-l-3xl">
-              <span className="absolute -bottom-[5px] right-0 translate-x-1 w-2 h-2 rounded-full bg-[#A9501A] shadow-xs" />
+            <div className="absolute top-1/2 -translate-y-px inset-x-0 h-0.5 bg-linear-to-l from-verdigris/55 via-copper/60 to-verdigris/55" />
+            <div className="absolute top-1/2 -left-8 w-8 h-21 border-t-2 border-l-2 border-b-2 border-verdigris/55 rounded-l-3xl">
+              <span className="absolute -bottom-1.25 right-0 translate-x-1 w-2 h-2 rounded-full bg-copper shadow-xs" />
             </div>
           </div>
 
@@ -193,11 +193,11 @@ export function HomeWorkingProcess(): React.ReactElement {
                 {isNotLast && (
                   <div
                     className={`hidden ${isNotLastInSmRow ? 'sm:flex' : ''} ${isNotLastInLgRow ? 'lg:flex' : 'lg:hidden'
-                      } items-center absolute top-[52px] -right-5 w-5 h-4 z-20 pointer-events-none`}
+                      } items-center absolute top-13 -right-5 w-5 h-4 z-20 pointer-events-none`}
                     aria-hidden="true"
                   >
-                    <div className="w-full h-[2px] bg-gradient-to-r from-verdigris/60 via-[#A9501A]/60 to-verdigris/60 relative flex items-center justify-end">
-                      <span className="w-2 h-2 rounded-full bg-[#A9501A] shadow-xs translate-x-1" />
+                    <div className="w-full h-0.5 bg-linear-to-r from-verdigris/60 via-copper/60 to-verdigris/60 relative flex items-center justify-end">
+                      <span className="w-2 h-2 rounded-full bg-copper shadow-xs translate-x-1" />
                     </div>
                   </div>
                 )}
@@ -208,10 +208,10 @@ export function HomeWorkingProcess(): React.ReactElement {
                     className="sm:hidden pointer-events-none absolute inset-0 z-20"
                     aria-hidden="true"
                   >
-                    <div className="absolute top-[59px] -bottom-[20px] left-full w-5 border-t-2 border-r-2 border-b-2 border-verdigris/55 rounded-r-2xl" />
-                    <div className="absolute -bottom-[20px] inset-x-0 h-[2px] bg-gradient-to-l from-verdigris/55 via-[#A9501A]/60 to-verdigris/55" />
-                    <div className="absolute top-[calc(100%+18px)] -left-5 w-5 h-[82px] border-t-2 border-l-2 border-b-2 border-verdigris/55 rounded-l-2xl">
-                      <span className="absolute -bottom-[5px] right-0 translate-x-1 w-2 h-2 rounded-full bg-[#A9501A] shadow-xs" />
+                    <div className="absolute top-14.75 -bottom-5 left-full w-5 border-t-2 border-r-2 border-b-2 border-verdigris/55 rounded-r-2xl" />
+                    <div className="absolute -bottom-5 inset-x-0 h-0.5 bg-linear-to-l from-verdigris/55 via-copper/60 to-verdigris/55" />
+                    <div className="absolute top-[calc(100%+18px)] -left-5 w-5 h-20.5 border-t-2 border-l-2 border-b-2 border-verdigris/55 rounded-l-2xl">
+                      <span className="absolute -bottom-1.25 right-0 translate-x-1 w-2 h-2 rounded-full bg-copper shadow-xs" />
                     </div>
                   </div>
                 )}
@@ -222,10 +222,10 @@ export function HomeWorkingProcess(): React.ReactElement {
                     className="hidden sm:block lg:hidden pointer-events-none absolute top-0 bottom-0 right-0 w-[calc(200%+1.25rem)] z-20"
                     aria-hidden="true"
                   >
-                    <div className="absolute top-[59px] -bottom-[20px] left-full w-6 border-t-2 border-r-2 border-b-2 border-verdigris/55 rounded-r-3xl" />
-                    <div className="absolute -bottom-[20px] inset-x-0 h-[2px] bg-gradient-to-l from-verdigris/55 via-[#A9501A]/60 to-verdigris/55" />
+                    <div className="absolute top-14.75 -bottom-5 left-full w-6 border-t-2 border-r-2 border-b-2 border-verdigris/55 rounded-r-3xl" />
+                    <div className="absolute -bottom-5 inset-x-0 h-[2px] bg-linear-to-l from-verdigris/55 via-copper/60 to-verdigris/55" />
                     <div className="absolute top-[calc(100%+18px)] -left-6 w-6 h-[82px] border-t-2 border-l-2 border-b-2 border-verdigris/55 rounded-l-3xl">
-                      <span className="absolute -bottom-[5px] right-0 translate-x-1 w-2 h-2 rounded-full bg-[#A9501A] shadow-xs" />
+                      <span className="absolute -bottom-[5px] right-0 translate-x-1 w-2 h-2 rounded-full bg-copper shadow-xs" />
                     </div>
                   </div>
                 )}

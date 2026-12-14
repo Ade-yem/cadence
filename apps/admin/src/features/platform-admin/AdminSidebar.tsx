@@ -94,14 +94,14 @@ function AdminSidebarBody({
     <div
       onMouseEnter={onHoverStart}
       onMouseLeave={onHoverEnd}
-      className={`flex flex-col h-full bg-white text-oven-black border-r border-[#D9D3C0] font-sans select-none ${isMobile
+      className={`flex flex-col h-full bg-white text-oven-black border-r border-rule font-sans select-none ${isMobile
         ? 'w-full rounded-none'
         : 'rounded-t-2xl md:rounded-tr-2xl md:rounded-br-2xl transition-all duration-200'
         } overflow-hidden ${isFloatingHover ? 'shadow-2xl ring-1 ring-oven-black/10' : 'shadow-xs'}`}
     >
       {/* Brand Header */}
       <div
-        className={`h-[52px] flex items-center ${!isExpanded ? 'justify-center' : 'justify-between px-4'
+        className={`h-13 flex items-center ${!isExpanded ? 'justify-center' : 'justify-between px-4'
           } border-b border-[#E5E0D0] shrink-0`}
       >
         <Link
@@ -133,7 +133,7 @@ function AdminSidebarBody({
             <div className="flex flex-col leading-none">
               <div className="flex items-center tracking-tight font-extrabold text-sm uppercase">
                 <span className="text-verdigris">CADENCE</span>
-                <span className="text-[#A9501A] ml-1">PLATFORM</span>
+                <span className="text-copper ml-1">PLATFORM</span>
               </div>
               <span className="text-[9px] font-bold tracking-wider text-verdigris bg-verdigris/10 px-1.5 py-0.5 rounded mt-0.5 inline-block w-fit">
                 Platform Admin
@@ -194,7 +194,7 @@ function AdminSidebarBody({
                         ? 'justify-center w-11 h-11 mx-auto'
                         : 'justify-between px-3.5 py-2.5'
                       } rounded-xl text-[15px] transition-all ${isActive
-                        ? 'bg-[#EFEBDB] text-oven-black font-semibold shadow-2xs'
+                        ? 'bg-ledger text-oven-black font-semibold shadow-2xs'
                         : 'text-oven-black/80 font-medium hover:text-oven-black hover:bg-flour'
                       }`
                     }

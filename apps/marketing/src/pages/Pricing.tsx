@@ -62,7 +62,7 @@ export function Pricing(): React.ReactElement {
                 }`}
             >
               <span>Annual Billing</span>
-              <span className="px-2.5 py-0.5 rounded-full bg-[#A9501A]/10 text-[#A9501A] text-xs font-bold border border-[#A9501A]/30">
+              <span className="px-2.5 py-0.5 rounded-full bg-copper/10 text-copper text-xs font-bold border border-copper/30">
                 Save 20%
               </span>
             </span>
