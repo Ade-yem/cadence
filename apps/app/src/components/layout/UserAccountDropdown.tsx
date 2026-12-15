@@ -55,7 +55,12 @@ export function UserAccountDropdown({
 
   const initials =
     actor.initials ||
-    actor.fullName.split(' ').map((n) => n[0]).slice(0, 2).join('').toUpperCase();
+    actor.fullName
+      .split(' ')
+      .map((n) => n[0])
+      .slice(0, 2)
+      .join('')
+      .toUpperCase();
 
   const handleSignOutClick = async () => {
     setInternalIsOpen(false);
@@ -110,7 +115,7 @@ export function UserAccountDropdown({
         </div>
 
         {/* Actor Info (Hidden on small mobile) */}
-        <div className="hidden sm:flex flex-col text-left max-w-[180px] md:max-w-[220px]">
+        <div className="hidden sm:flex flex-col text-left max-w-45 md:max-w-55">
           <span className="text-xs sm:text-sm font-semibold text-oven-black leading-tight truncate">
             {actor.fullName}
           </span>
@@ -124,8 +129,9 @@ export function UserAccountDropdown({
 
         {showChevron && (
           <ChevronDown
-            className={`w-4 h-4 text-oven-black/50 transition-transform duration-150 hidden sm:block ${isDropdownOpen ? 'rotate-180 text-verdigris' : ''
-              }`}
+            className={`w-4 h-4 text-oven-black/50 transition-transform duration-150 hidden sm:block ${
+              isDropdownOpen ? 'rotate-180 text-verdigris' : ''
+            }`}
           />
         )}
       </button>
@@ -135,7 +141,7 @@ export function UserAccountDropdown({
         <div
           role="menu"
           aria-labelledby="user-menu-button"
-          className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-1.5rem)] rounded-xl bg-white border border-[#D9D3C0] shadow-lg py-2 z-50 animate-fade-in focus:outline-none"
+          className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-1.5rem)] rounded-xl bg-white border border-rule shadow-lg py-2 z-50 animate-fade-in focus:outline-none"
         >
           {/* Header Profile Section */}
           <div className="px-4 py-3.5 border-b border-[#E5E0D0] bg-[#F9F7F1]/50">
@@ -162,7 +168,7 @@ export function UserAccountDropdown({
               <div className="mt-2.5 pt-2 border-t border-[#E5E0D0]/60 space-y-1 text-xs text-oven-black/80">
                 {actor.tenantName && (
                   <div className="flex items-center gap-1.5 truncate">
-                    <Building className="w-3.5 h-3.5 text-[#A9501A] shrink-0" />
+                    <Building className="w-3.5 h-3.5 text-copper shrink-0" />
                     <span className="truncate">{actor.tenantName}</span>
                   </div>
                 )}
@@ -195,9 +201,9 @@ export function UserAccountDropdown({
               type="button"
               role="menuitem"
               onClick={handleSignOutClick}
-              className="w-full text-left px-4 py-2.5 text-sm text-[#B3261E] hover:bg-[#FDF2F2] flex items-center gap-2.5 transition-colors cursor-pointer font-semibold"
+              className="w-full text-left px-4 py-2.5 text-sm text-status-unbalanced hover:bg-[#FDF2F2] flex items-center gap-2.5 transition-colors cursor-pointer font-semibold"
             >
-              <LogOut className="w-4 h-4 text-[#B3261E]" />
+              <LogOut className="w-4 h-4 text-status-unbalanced" />
               <span>Sign Out</span>
             </button>
           </div>

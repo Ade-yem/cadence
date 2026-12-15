@@ -57,16 +57,14 @@ export function AuditOverviewPage({
       if (filters.search) {
         const q = filters.search.toLowerCase();
         const matchesAdmin =
-          log.adminName.toLowerCase().includes(q) ||
-          log.adminEmail.toLowerCase().includes(q);
+          log.adminName.toLowerCase().includes(q) || log.adminEmail.toLowerCase().includes(q);
         const matchesDesc = log.description.toLowerCase().includes(q);
         const matchesId = log.id.toLowerCase().includes(q);
         const matchesAction = log.action.toLowerCase().includes(q);
         if (!matchesAdmin && !matchesDesc && !matchesId && !matchesAction) return false;
       }
       if (filters.module !== 'all' && log.module !== filters.module) return false;
-      if (filters.actionType !== 'all' && log.actionType !== filters.actionType)
-        return false;
+      if (filters.actionType !== 'all' && log.actionType !== filters.actionType) return false;
       if (filters.status !== 'all' && log.status !== filters.status) return false;
       return true;
     });
@@ -87,13 +85,17 @@ export function AuditOverviewPage({
 
   if (!hasAccess) {
     return (
-      <div className="p-8 text-center rounded-xl border border-[#D9D3C0] bg-white font-sans max-w-xl mx-auto space-y-3">
-        <div className="w-12 h-12 rounded-full bg-[#A9501A]/10 text-[#A9501A] flex items-center justify-center mx-auto">
+      <div className="p-8 text-center rounded-xl border border-rule bg-white font-sans max-w-xl mx-auto space-y-3">
+        <div className="w-12 h-12 rounded-full bg-copper/10 text-copper flex items-center justify-center mx-auto">
           <ShieldAlert className="w-6 h-6" />
         </div>
         <h2 className="text-lg font-bold text-oven-black">Access Restricted</h2>
         <p className="text-xs text-oven-black/70">
-          You require the <code className="font-mono bg-flour px-1.5 py-0.5 rounded text-verdigris">platform.audit.view</code> permission to inspect immutable system activity trails.
+          You require the{' '}
+          <code className="font-mono bg-flour px-1.5 py-0.5 rounded text-verdigris">
+            platform.audit.view
+          </code>{' '}
+          permission to inspect immutable system activity trails.
         </p>
       </div>
     );
@@ -150,19 +152,12 @@ export function AuditOverviewPage({
       ) : (
         <>
           <div className="hidden lg:block">
-            <AuditTable
-              records={paginatedRecords}
-              onViewDetails={setSelectedRecord}
-            />
+            <AuditTable records={paginatedRecords} onViewDetails={setSelectedRecord} />
           </div>
 
           <div className="lg:hidden space-y-3">
             {paginatedRecords.map((log) => (
-              <AuditMobileCard
-                key={log.id}
-                record={log}
-                onViewDetails={setSelectedRecord}
-              />
+              <AuditMobileCard key={log.id} record={log} onViewDetails={setSelectedRecord} />
             ))}
           </div>
 
@@ -178,10 +173,7 @@ export function AuditOverviewPage({
       )}
 
       {/* Activity Details Modal */}
-      <AuditDetailsModal
-        record={selectedRecord}
-        onClose={() => setSelectedRecord(null)}
-      />
+      <AuditDetailsModal record={selectedRecord} onClose={() => setSelectedRecord(null)} />
     </div>
   );
 }

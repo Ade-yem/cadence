@@ -119,6 +119,10 @@ These are product/design requirements, not proof that the corresponding controls
 - Add or update tests alongside behavior changes. For shared contracts, check the affected client apps and API builds as well as the package build.
 - Do not add a database, authentication provider, external service, or new framework based solely on the proposed SDD; confirm the integration choices in the relevant task context and document changes where appropriate.
 
+## Design system
+
+All frontend work in `apps/app`, `apps/admin` and `packages/ui` must follow [`DESIGN.md`](DESIGN.md) (Cadence design system): use its semantic colour tokens, typography (Space Grotesk, Geist, Geist Mono), spacing, radii and motion rules instead of hard-coded values or legacy palette names; reuse the shared components in `packages/ui`; and render the brand only through the `Logo` component (`@repo/ui/component/Logo`). Tokens live in `packages/ui/src/styles/variables.css`. If a task needs a visual decision the design system does not cover, extend `DESIGN.md` in the same change.
+
 ## Skills
 
 For every task in this repository, first read and follow the project-local

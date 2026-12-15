@@ -9,6 +9,11 @@ import { DirectoryDialog } from './DirectoryDialog';
 import { loadReferenceData, type ReferenceData } from './reference-data';
 import { type ApiClient } from './http';
 import { CustomerDirectory, CatalogueDirectory } from './ReferenceDirectories';
+import { OperationalContent } from '../staff-workspace/live/operational-pages';
+import {
+  findOperationalPage,
+  OPERATIONAL_PAGES,
+} from '../staff-workspace/live/operational-registry';
 import './api.css';
 
 function resolveDepartmentType(
@@ -79,7 +84,11 @@ export function LiveWorkspace({ api, session }: { api: ApiClient; session: Staff
     STORE: 'Store',
   };
   const departmentLabel = session.departmentName ?? labels[departmentType];
-  const links = (
+  const operational = findOperationalPage(departmentType, page);
+  const operationalLinks = OPERATIONAL_PAGES[departmentType]
+    .filter((p) => p.label && p.permissions.some(can))
+    .map((p) => ({ path: `${base}${p.path}`, label: p.label! }));
+  const staticLinks = (
     [
       { path: base, label: 'Overview' },
       {
@@ -92,24 +101,41 @@ export function LiveWorkspace({ api, session }: { api: ApiClient; session: Staff
       },
       ...(departmentType === 'STORE'
         ? [
-          { path: `${base}/suppliers`, label: 'Suppliers', permission: PERMISSION_KEYS.SUPPLIERS_READ },
-          { path: `${base}/purchase-orders`, label: 'Purchase orders' },
-          { path: `${base}/records`, label: 'Receiving ledger' },
-        ]
+            {
+              path: `${base}/suppliers`,
+              label: 'Suppliers',
+              permission: PERMISSION_KEYS.SUPPLIERS_READ,
+            },
+            { path: `${base}/purchase-orders`, label: 'Purchase orders' },
+            { path: `${base}/records`, label: 'Receiving ledger' },
+          ]
         : departmentType === 'RECEPTION'
           ? [
-            { path: `${base}/customers`, label: 'Customers', permission: PERMISSION_KEYS.CUSTOMERS_READ },
-            { path: `${base}/records`, label: 'Orders & payments' },
-          ]
+              {
+                path: `${base}/customers`,
+                label: 'Customers',
+                permission: PERMISSION_KEYS.CUSTOMERS_READ,
+              },
+              { path: `${base}/records`, label: 'Orders & payments' },
+            ]
           : [{ path: `${base}/records`, label: 'Department records' }]),
       { path: `${base}/tasks`, label: 'Department tasks' },
       { path: `${base}/history`, label: 'Activity history' },
       { path: `${base}/schedule`, label: 'My schedule' },
       { path: `${base}/profile`, label: 'My profile' },
     ] as { path: string; label: string; permission?: string }[]
-  ).filter((link) => !link.permission || can(link.permission));
+  )
+    .filter((link) => !link.permission || can(link.permission))
+    .filter(
+      (link) => !OPERATIONAL_PAGES[departmentType].some((p) => `${base}${p.path}` === link.path)
+    );
+  const links = [staticLinks[0]!, ...operationalLinks, ...staticLinks.slice(1)];
   let content;
-  if (page === '/profile')
+  if (operational && loaded.data)
+    content = (
+      <OperationalContent page={operational} api={api} session={session} data={loaded.data} />
+    );
+  else if (page === '/profile')
     content = (
       <>
         <StaffHeading
@@ -144,21 +170,22 @@ export function LiveWorkspace({ api, session }: { api: ApiClient; session: Staff
       </>
     );
   else if (
-    [
-      '/tasks',
-      '/history',
-      '/schedule',
-      '/records',
-      '/purchase-orders',
-      '/stock',
-      '/handover',
-      '/repayments',
-      '/credits',
-      '/orders/new',
-      '/receipts',
-      '/receipts/new',
-      '/sync',
-    ].includes(page) ||
+    (!operational &&
+      [
+        '/tasks',
+        '/history',
+        '/schedule',
+        '/records',
+        '/purchase-orders',
+        '/stock',
+        '/handover',
+        '/repayments',
+        '/credits',
+        '/orders/new',
+        '/receipts',
+        '/receipts/new',
+        '/sync',
+      ].includes(page)) ||
     page.startsWith('/records/')
   )
     content = (
@@ -179,8 +206,10 @@ export function LiveWorkspace({ api, session }: { api: ApiClient; session: Staff
       />
     );
   else if (
-    (page === '/suppliers' && (departmentType !== 'STORE' || !can(PERMISSION_KEYS.SUPPLIERS_READ))) ||
-    (page === '/customers' && (departmentType !== 'RECEPTION' || !can(PERMISSION_KEYS.CUSTOMERS_READ))) ||
+    (page === '/suppliers' &&
+      (departmentType !== 'STORE' || !can(PERMISSION_KEYS.SUPPLIERS_READ))) ||
+    (page === '/customers' &&
+      (departmentType !== 'RECEPTION' || !can(PERMISSION_KEYS.CUSTOMERS_READ))) ||
     (page === '/catalogue' && !can(PERMISSION_KEYS.ITEMS_READ))
   )
     content = (
@@ -189,7 +218,7 @@ export function LiveWorkspace({ api, session }: { api: ApiClient; session: Staff
         description="Your assigned permissions do not allow this page."
       />
     );
-  else if (!['', '/catalogue', '/suppliers', '/customers'].includes(page))
+  else if (!operational && !['', '/catalogue', '/suppliers', '/customers'].includes(page))
     content = (
       <StaffHeading
         title="Page not found"
@@ -242,13 +271,15 @@ export function LiveWorkspace({ api, session }: { api: ApiClient; session: Staff
         <section className="sw-panel sw-detail">
           <h2>Your workspace</h2>
           <p>
-            Your account and directory records are connected. Operational posting is currently
-            unavailable.
+            {operationalLinks.length
+              ? 'Record your department’s work from the pages below.'
+              : 'Your account and directory records are connected. Operational posting is currently unavailable.'}
           </p>
           <div className="api-links">
             {links
               .filter(
                 (link) =>
+                  operationalLinks.some((o) => o.path === link.path) ||
                   link.path.endsWith('/catalogue') ||
                   link.path.endsWith('/suppliers') ||
                   link.path.endsWith('/customers')
@@ -274,7 +305,9 @@ export function LiveWorkspace({ api, session }: { api: ApiClient; session: Staff
           phone: s.contactPhone ?? '',
           email: s.contactEmail ?? '',
         }))}
-        onOpenAddSupplier={can(PERMISSION_KEYS.SUPPLIERS_MANAGE) ? () => setDialog('supplier') : undefined}
+        onOpenAddSupplier={
+          can(PERMISSION_KEYS.SUPPLIERS_MANAGE) ? () => setDialog('supplier') : undefined
+        }
       />
     );
   else if (page === '/customers')

@@ -3,17 +3,11 @@
   "version": "9",
   "dialect": "postgres",
   "id": "89e1ef3c-c514-47db-bcff-f4f603915a84",
-  "prevIds": [
-    "52f9b090-ec02-4589-96b2-c0dd946a443b"
-  ],
+  "prevIds": ["52f9b090-ec02-4589-96b2-c0dd946a443b"],
   "footprints": [
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "role_departments"
-      ],
+      "statementTarget": ["table", "public", "role_departments"],
       "writes": [
         "s|tbl|public.role_departments",
         "n|tbl|public.role_departments",
@@ -22,17 +16,11 @@
         "n|type|public.role_departments",
         "n|rel|public.role_departments_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "tenant_roles"
-      ],
+      "statementTarget": ["table", "public", "tenant_roles"],
       "writes": [
         "s|tbl|public.tenant_roles",
         "n|tbl|public.tenant_roles",
@@ -43,55 +31,31 @@
         "n|rel|public.tenant_roles_tenant_code_unique",
         "n|rel|public.tenant_roles_tenant_id_id_unique"
       ],
-      "reads": [
-        "n|sch|public",
-        "n|enum|public.record_status"
-      ]
+      "reads": ["n|sch|public", "n|enum|public.record_status"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "departments",
-        "code"
-      ],
+      "statementTarget": ["column", "public", "departments", "code"],
       "writes": [
         "s|col|public.departments.code",
         "n|col|public.departments.code",
         "e|col|public.departments.code"
       ],
-      "reads": [
-        "n|tbl|public.departments",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.departments", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "departments",
-        "description"
-      ],
+      "statementTarget": ["column", "public", "departments", "description"],
       "writes": [
         "s|col|public.departments.description",
         "n|col|public.departments.description",
         "e|col|public.departments.description"
       ],
-      "reads": [
-        "n|tbl|public.departments",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.departments", "n|sch|public"]
     },
     {
       "statementType": "alter_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "departments",
-        "type"
-      ],
+      "statementTarget": ["column", "public", "departments", "type"],
       "writes": [
         "s|colprop|public.departments.type.default",
         "s|colprop|public.departments.type.type"
@@ -105,11 +69,7 @@
     },
     {
       "statementType": "add_unique",
-      "statementTarget": [
-        "table",
-        "public",
-        "departments"
-      ],
+      "statementTarget": ["table", "public", "departments"],
       "writes": [
         "s|uq|public.departments.departments_branch_code_unique",
         "n|uq|public.departments.departments_branch_code_unique",
@@ -169,11 +129,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "role_departments"
-      ],
+      "statementTarget": ["table", "public", "role_departments"],
       "writes": [
         "s|fk|public.role_departments.role_departments_role_fk",
         "n|fk|public.role_departments.role_departments_role_fk",
@@ -194,11 +150,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "role_departments"
-      ],
+      "statementTarget": ["table", "public", "role_departments"],
       "writes": [
         "s|fk|public.role_departments.role_departments_department_fk",
         "n|fk|public.role_departments.role_departments_department_fk",
@@ -219,11 +171,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "tenant_roles"
-      ],
+      "statementTarget": ["table", "public", "tenant_roles"],
       "writes": [
         "s|fk|public.tenant_roles.tenant_roles_tenant_id_tenants_id_fkey",
         "n|fk|public.tenant_roles.tenant_roles_tenant_id_tenants_id_fkey",
@@ -242,20 +190,14 @@
     },
     {
       "statementType": "drop_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "department_type"
-      ],
+      "statementTarget": ["enum", "public", "department_type"],
       "writes": [
         "s|enum|public.department_type",
         "n|enum|public.department_type",
         "e|enum|public.department_type",
         "n|type|public.department_type"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     }
   ],
   "deltas": [
@@ -602,16 +544,10 @@
         "table": "role_departments",
         "name": "role_departments_role_fk",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "role_id"
-        ],
+        "columns": ["tenant_id", "role_id"],
         "schemaTo": "public",
         "tableTo": "tenant_roles",
-        "columnsTo": [
-          "tenant_id",
-          "id"
-        ],
+        "columnsTo": ["tenant_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -624,16 +560,10 @@
         "table": "role_departments",
         "name": "role_departments_department_fk",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "department_id"
-        ],
+        "columns": ["tenant_id", "department_id"],
         "schemaTo": "public",
         "tableTo": "departments",
-        "columnsTo": [
-          "tenant_id",
-          "id"
-        ],
+        "columnsTo": ["tenant_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -646,14 +576,10 @@
         "table": "tenant_roles",
         "name": "tenant_roles_tenant_id_tenants_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "tenant_id"
-        ],
+        "columns": ["tenant_id"],
         "schemaTo": "public",
         "tableTo": "tenants",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "RESTRICT",
         "entityType": "fks"
@@ -665,11 +591,7 @@
         "schema": "public",
         "table": "role_departments",
         "name": "role_departments_pkey",
-        "columns": [
-          "tenant_id",
-          "role_id",
-          "department_id"
-        ],
+        "columns": ["tenant_id", "role_id", "department_id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -680,9 +602,7 @@
         "schema": "public",
         "table": "tenant_roles",
         "name": "tenant_roles_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -694,11 +614,7 @@
         "table": "departments",
         "name": "departments_branch_code_unique",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "branch_id",
-          "code"
-        ],
+        "columns": ["tenant_id", "branch_id", "code"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -710,10 +626,7 @@
         "table": "tenant_roles",
         "name": "tenant_roles_tenant_code_unique",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "code"
-        ],
+        "columns": ["tenant_id", "code"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -725,10 +638,7 @@
         "table": "tenant_roles",
         "name": "tenant_roles_tenant_id_id_unique",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "id"
-        ],
+        "columns": ["tenant_id", "id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }

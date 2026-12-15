@@ -56,13 +56,14 @@ export function BusinessStatusModal({
       aria-labelledby="status-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-oven-black/60 backdrop-blur-xs font-sans animate-fade-in"
     >
-      <div className="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto border border-[#D9D3C0] shadow-xl p-4 sm:p-6 space-y-4 sm:space-y-5">
+      <div className="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto border border-rule shadow-xl p-4 sm:p-6 space-y-4 sm:space-y-5">
         {/* Modal Header */}
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
             <div
-              className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${isSuspending ? 'bg-[#8C1D18]/10 text-[#8C1D18]' : 'bg-[#2C571D]/10 text-[#2C571D]'
-                }`}
+              className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                isSuspending ? 'bg-[#8C1D18]/10 text-[#8C1D18]' : 'bg-[#2C571D]/10 text-[#2C571D]'
+              }`}
             >
               {isSuspending ? (
                 <AlertTriangle className="w-5 h-5" />
@@ -91,27 +92,32 @@ export function BusinessStatusModal({
 
         {/* Warning / Explanation Notice */}
         <div
-          className={`p-3.5 rounded-xl text-xs leading-relaxed ${isSuspending
-            ? 'bg-[#8C1D18]/10 text-[#8C1D18] border border-[#8C1D18]/20'
-            : 'bg-[#2C571D]/10 text-[#2C571D] border border-[#2C571D]/20'
-            }`}
+          className={`p-3.5 rounded-xl text-xs leading-relaxed ${
+            isSuspending
+              ? 'bg-[#8C1D18]/10 text-[#8C1D18] border border-[#8C1D18]/20'
+              : 'bg-[#2C571D]/10 text-[#2C571D] border border-[#2C571D]/20'
+          }`}
         >
           {isSuspending ? (
             <p>
-              Suspending this business will immediately revoke login access for all primary administrators
-              and staff. Recorded offline mutations will pause sync until reactivation.
+              Suspending this business will immediately revoke login access for all primary
+              administrators and staff. Recorded offline mutations will pause sync until
+              reactivation.
             </p>
           ) : (
             <p>
-              Activating this business will restore tenant login capabilities and resume synchronization
-              gateways for all registered retail and bakery branches.
+              Activating this business will restore tenant login capabilities and resume
+              synchronization gateways for all registered retail and bakery branches.
             </p>
           )}
         </div>
 
         {/* Optional Reason / Note Input */}
         <div>
-          <label htmlFor="status-reason" className="block text-xs font-semibold text-oven-black mb-1.5">
+          <label
+            htmlFor="status-reason"
+            className="block text-xs font-semibold text-oven-black mb-1.5"
+          >
             Administrative Reason or Audit Note
           </label>
           <textarea
@@ -124,7 +130,7 @@ export function BusinessStatusModal({
                 ? 'e.g. Non-payment of subscription dues / KYC verification follow-up'
                 : 'e.g. Identity and enterprise registration documents verified'
             }
-            className="w-full p-3 bg-flour/50 border border-[#D9D3C0] rounded-xl text-xs text-oven-black placeholder:text-oven-black/50 focus:outline-none focus:ring-2 focus:ring-verdigris focus:border-transparent transition-all"
+            className="w-full p-3 bg-flour/50 border border-rule rounded-xl text-xs text-oven-black placeholder:text-oven-black/50 focus:outline-none focus:ring-2 focus:ring-verdigris focus:border-transparent transition-all"
           />
         </div>
 
@@ -133,17 +139,18 @@ export function BusinessStatusModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2.5 rounded-xl border border-[#D9D3C0] text-xs font-semibold text-oven-black hover:bg-flour transition-colors cursor-pointer"
+            className="px-4 py-2.5 rounded-xl border border-rule text-xs font-semibold text-oven-black hover:bg-flour transition-colors cursor-pointer"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={handleConfirm}
-            className={`px-4 py-2.5 rounded-xl text-xs font-semibold text-white shadow-xs transition-colors cursor-pointer ${isSuspending
-              ? 'bg-[#8C1D18] hover:bg-[#8C1D18]/90'
-              : 'bg-[#2C571D] hover:bg-[#2C571D]/90'
-              }`}
+            className={`px-4 py-2.5 rounded-xl text-xs font-semibold text-white shadow-xs transition-colors cursor-pointer ${
+              isSuspending
+                ? 'bg-[#8C1D18] hover:bg-[#8C1D18]/90'
+                : 'bg-[#2C571D] hover:bg-[#2C571D]/90'
+            }`}
           >
             {isSuspending ? 'Confirm Suspension' : 'Confirm Activation'}
           </button>

@@ -158,12 +158,21 @@ export class StaffController {
         {
           email: body.email,
           displayName: body.displayName,
+          ...(body.username ? { username: body.username } : {}),
           roleKey: body.roleKey,
           branchIds: body.branchIds ?? [],
           departmentIds: body.departmentIds ?? [],
         },
         idempotencyKey,
       );
+    }
+
+    if (body.username) {
+      throw new BadRequestException({
+        code: ERROR_CODES.VALIDATION_FAILED,
+        message: 'A username can only be assigned with an email invitation.',
+        requestId: actor.requestId ?? randomUUID(),
+      });
     }
 
     if (!body.authUserId) {

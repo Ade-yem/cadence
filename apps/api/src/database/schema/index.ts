@@ -2,3 +2,8 @@ export * from './tenancy.schema.js';
 export * from './auth.schema.js';
 export * from './master-data.schema.js';
 export * from './subscription.schema.js';
+export * from './operations.schema.js';
+export * from './procurement.schema.js';
+export * from './production.schema.js';
+export * from './orders.schema.js';
+export * from './inventory-control.schema.js';

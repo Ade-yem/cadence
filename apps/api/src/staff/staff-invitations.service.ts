@@ -94,6 +94,7 @@ function toInvitationDto(
     tenantId: row.tenantId,
     email: row.email,
     displayName: row.displayName,
+    username: row.username ?? null,
     roleKey: row.roleKey,
     branchIds: row.branchIds,
     departmentIds: row.departmentIds,
@@ -155,12 +156,13 @@ export class StaffInvitationsService {
     displayName: string,
     tenantName: string,
     token: string,
+    username?: string | null,
   ): Promise<MailDeliveryStatus> {
     const acceptUrl = `${this.getFrontendBaseUrl().replace(/\/$/, '')}/invitations/accept?token=${encodeURIComponent(token)}`;
     return this.mailService.send({
       to: email,
       subject: `You're invited to join ${tenantName} on Cadence`,
-      html: `<p>Hello ${displayName},</p><p>You have been invited to join <strong>${tenantName}</strong> on Cadence.</p><p><a href="${acceptUrl}">Accept your invitation</a></p>`,
+      html: `<p>Hello ${displayName},</p><p>You have been invited to join <strong>${tenantName}</strong> on Cadence.</p>${username ? `<p>Once you accept, you can sign in with your email or the username <strong>${username}</strong>.</p>` : ''}<p><a href="${acceptUrl}">Accept your invitation</a></p>`,
     });
   }
 
@@ -270,6 +272,7 @@ export class StaffInvitationsService {
       body: {
         email,
         displayName: dto.displayName.trim(),
+        ...(dto.username ? { username: dto.username } : {}),
         roleKey: dto.roleKey,
         branchIds: [...dto.branchIds].sort(),
         departmentIds: [...dto.departmentIds].sort(),
@@ -333,6 +336,23 @@ export class StaffInvitationsService {
           });
         }
 
+        // 2b. A username must be free: not held by another account and not
+        // reserved by another pending invitation (enforced again by the index).
+        if (dto.username) {
+          const [holder] = await client
+            .select({ email: schema.user.email })
+            .from(schema.user)
+            .where(sql`lower(${schema.user.username}) = ${dto.username}`)
+            .limit(1);
+          if (holder && holder.email.trim().toLowerCase() !== email) {
+            throw new ConflictException({
+              code: ERROR_CODES.CONFLICT,
+              message: 'This username is already taken.',
+              requestId: actor.requestId,
+            });
+          }
+        }
+
         // 3. Validate role assignment and scopes
         await this.staffService.assertCanAssignRole(
           actor.tenantId,
@@ -394,6 +414,7 @@ export class StaffInvitationsService {
               tenantId: actor.tenantId,
               email,
               displayName: dto.displayName.trim(),
+              username: dto.username ?? null,
               roleKey: dto.roleKey,
               branchIds: scopes.branchIds,
               departmentIds: scopes.departmentIds,
@@ -407,7 +428,21 @@ export class StaffInvitationsService {
             .returning();
           inserted = row!;
         } catch (err: unknown) {
-          const pgCode = (err as { code?: string })?.code;
+          const pgError = ((err as { cause?: unknown })?.cause ?? err) as {
+            code?: string;
+            constraint?: string;
+          };
+          const pgCode = pgError?.code;
+          if (
+            pgCode === '23505' &&
+            pgError.constraint === 'staff_invitations_pending_username_unique'
+          ) {
+            throw new ConflictException({
+              code: ERROR_CODES.CONFLICT,
+              message: 'This username is already taken.',
+              requestId: actor.requestId,
+            });
+          }
           if (pgCode === '23505') {
             const [winner] = await client
               .select({ id: schema.staffInvitations.id })
@@ -450,6 +485,7 @@ export class StaffInvitationsService {
           inserted.displayName,
           tenantRow?.name ?? 'Cadence',
           token,
+          inserted.username,
         );
 
         return { status: 202, body: toInvitationDto(inserted, delivery) };
@@ -643,6 +679,7 @@ export class StaffInvitationsService {
           updated!.displayName,
           tenantRow?.name ?? 'Cadence',
           token,
+          updated!.username,
         );
 
         return { status: 200, body: toInvitationDto(updated!, delivery) };
@@ -880,6 +917,7 @@ export class StaffInvitationsService {
           .select({
             email: schema.user.email,
             emailVerified: schema.user.emailVerified,
+            username: schema.user.username,
           })
           .from(schema.user)
           .where(eq(schema.user.id, userId))
@@ -892,7 +930,8 @@ export class StaffInvitationsService {
         ) {
           throw new ForbiddenException({
             code: ERROR_CODES.SCOPE_FORBIDDEN,
-            message: 'This invitation cannot be accepted by the current account.',
+            message:
+              'This invitation cannot be accepted by the current account.',
           });
         }
 
@@ -960,6 +999,14 @@ export class StaffInvitationsService {
               departmentId,
             })),
           );
+        }
+
+        // Apply the owner-assigned username. An account that already has one keeps it.
+        if (inv.username && !userRow.username) {
+          await client
+            .update(schema.user)
+            .set({ username: inv.username })
+            .where(eq(schema.user.id, userId));
         }
 
         const now = new Date();

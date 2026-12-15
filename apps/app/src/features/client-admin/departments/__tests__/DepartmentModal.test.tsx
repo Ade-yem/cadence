@@ -12,6 +12,8 @@ const branches: ClientBranch[] = [
     address: '123 Baker St',
     contactEmail: 'main@bakery.test',
     contactPhone: '08000000000',
+    timezone: 'Africa/Lagos',
+    managerMembershipId: null,
     status: 'active',
     createdAt: '2026-01-01T00:00:00Z',
     updatedAt: '2026-01-01T00:00:00Z',

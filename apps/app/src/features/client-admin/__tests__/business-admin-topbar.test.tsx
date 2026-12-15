@@ -19,7 +19,7 @@ vi.mock('react-router', async () => {
   };
 });
 
-vi.mock('../context/TenantContext', () => ({
+vi.mock('../context/tenant-context', () => ({
   useTenant: () => ({
     business: {
       id: 'tenant-1',

@@ -86,11 +86,13 @@ describe('Security Hardening HTTP E2E Suite (cadence_app)', () => {
 
     const server = app.getHttpServer();
 
-    const signupA = await request(server).post('/api/auth/sign-up/email').send({
-      email: `sec-owner-a-${ts}@cadence.test`,
-      password: 'Password123!',
-      name: 'Owner A',
-    });
+    const signupA = await request(server)
+      .post('/api/auth/sign-up/email')
+      .send({
+        email: `sec-owner-a-${ts}@cadence.test`,
+        password: 'Password123!',
+        name: 'Owner A',
+      });
     cookieA = signupA.headers['set-cookie']?.[0] || '';
 
     const onboardA = await request(server)
@@ -103,11 +105,13 @@ describe('Security Hardening HTTP E2E Suite (cadence_app)', () => {
     expect(onboardA.status).toBe(201);
     tenantAId = onboardA.body.tenant.id as string;
 
-    const signupB = await request(server).post('/api/auth/sign-up/email').send({
-      email: `sec-owner-b-${ts}@cadence.test`,
-      password: 'Password123!',
-      name: 'Owner B',
-    });
+    const signupB = await request(server)
+      .post('/api/auth/sign-up/email')
+      .send({
+        email: `sec-owner-b-${ts}@cadence.test`,
+        password: 'Password123!',
+        name: 'Owner B',
+      });
     cookieB = signupB.headers['set-cookie']?.[0] || '';
 
     const onboardB = await request(server)

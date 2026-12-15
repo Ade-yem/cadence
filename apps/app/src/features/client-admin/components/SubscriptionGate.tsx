@@ -20,7 +20,7 @@ export function SubscriptionGate({
 }: SubscriptionGateProps): React.ReactElement {
   return (
     <div className="p-6 md:p-12 max-w-3xl mx-auto my-8">
-      <div className="bg-white rounded-3xl border border-[#D9D3C0] p-8 md:p-10 shadow-xs text-center space-y-6 font-sans">
+      <div className="bg-white rounded-3xl border border-rule p-8 md:p-10 shadow-xs text-center space-y-6 font-sans">
         <div className="w-16 h-16 rounded-3xl bg-verdigris/10 text-verdigris flex items-center justify-center mx-auto shadow-2xs">
           <Sparkles size={32} />
         </div>
@@ -32,12 +32,10 @@ export function SubscriptionGate({
           <h2 className="text-2xl font-black text-oven-black tracking-tight">
             Unlock {featureName}
           </h2>
-          <p className="text-sm text-oven-black/70 leading-relaxed">
-            {description}
-          </p>
+          <p className="text-sm text-oven-black/70 leading-relaxed">{description}</p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-flour border border-[#D9D3C0]/60 max-w-md mx-auto text-xs text-oven-black/80 flex items-center justify-between">
+        <div className="p-4 rounded-2xl bg-flour border border-rule/60 max-w-md mx-auto text-xs text-oven-black/80 flex items-center justify-between">
           <span>Required Plan Tier:</span>
           <span className="font-bold text-verdigris">{requiredTier}</span>
         </div>
@@ -52,11 +50,7 @@ export function SubscriptionGate({
           >
             View Subscription & Profile
           </Button>
-          <Button
-            variant="ghost"
-            size="md"
-            to="/business/dashboard"
-          >
+          <Button variant="ghost" size="md" to="/business/dashboard">
             Back to Dashboard
           </Button>
         </div>

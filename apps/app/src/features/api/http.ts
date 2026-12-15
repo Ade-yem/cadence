@@ -36,6 +36,21 @@ const messages: Record<string, string> = {
   RESOURCE_NOT_FOUND: 'This record is unavailable in your workspace.',
   CONFLICT: 'This record already exists or has changed. Refresh before continuing.',
   VALIDATION_FAILED: 'Some details were not accepted. Review the form and try again.',
+  PLAN_LIMIT_REACHED: 'Your plan limit has been reached.',
+  STALE_SETTINGS:
+    'These settings were changed by someone else. Review the latest values and apply your change again.',
+  STALE_RECORD: 'This record was changed by someone else. Refresh and try again.',
+  INVITATION_UNAVAILABLE:
+    'This invitation is no longer available. Ask your administrator for a new one.',
+  ALREADY_MEMBER: 'This person is already a member of this business.',
+  RATE_LIMITED: 'Too many attempts. Wait a little and try again.',
+  STOCK_INSUFFICIENT: 'There is not enough stock to complete this.',
+  LOCATION_INVALID: 'That department cannot be used for this. Choose another department.',
+  TENDER_EXCEEDS_TOTAL: 'The payments add up to more than the order total.',
+  CREDIT_CEILING_EXCEEDED: 'This would take the customer over their credit limit.',
+  REPAYMENT_EXCEEDS_BALANCE: 'This is more than the customer owes.',
+  DISCREPANCY_REASON_REQUIRED:
+    'Your count differs from what was sent. It has been recorded; add a reason to finish.',
   INVALID_ORIGIN:
     'This application address is not authorized for sign-in. Contact your administrator.',
 };
@@ -44,6 +59,8 @@ export interface RequestOptions {
   body?: unknown;
   scope?: ApiScope;
   signal?: AbortSignal;
+  /** Sent as `Idempotency-Key`; reuse it when retrying the same mutation. */
+  idempotencyKey?: string;
 }
 export interface ApiClient {
   request(path: string, options?: RequestOptions): Promise<unknown>;
@@ -64,11 +81,16 @@ export function createApiClient({
       throw new Error('Invalid API address.');
   }
   return {
-    async request(path, { method = 'GET', body, scope, signal } = {}) {
+    async request(path, { method = 'GET', body, scope, signal, idempotencyKey } = {}) {
       if (!/^\/api\/(?:auth|v1)(?:\/|$)/.test(path) || path.includes('..') || path.includes('#'))
         throw new Error('Invalid API request path.');
       const headers: Record<string, string> = { Accept: 'application/json' };
       if (body !== undefined) headers['Content-Type'] = 'application/json';
+      if (idempotencyKey !== undefined) {
+        if (!/^[A-Za-z0-9_.:-]{1,255}$/.test(idempotencyKey))
+          throw new Error('Invalid idempotency key.');
+        headers['Idempotency-Key'] = idempotencyKey;
+      }
       if (scope) {
         headers['x-tenant-id'] = scope.tenantId;
         if (scope.branchId) headers['x-branch-id'] = scope.branchId;

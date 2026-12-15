@@ -28,10 +28,7 @@ describe('Platform Admin - Platform Settings Module', () => {
     designation: 'Platform Super Admin',
     roleBadge: 'Super Admin',
     initials: 'AO',
-    permissions: [
-      PLATFORM_PERMISSIONS.SETTINGS_VIEW,
-      PLATFORM_PERMISSIONS.SETTINGS_MANAGE,
-    ],
+    permissions: [PLATFORM_PERMISSIONS.SETTINGS_VIEW, PLATFORM_PERMISSIONS.SETTINGS_MANAGE],
   };
 
   const readOnlyActor: AuthenticatedActor = {
@@ -157,11 +154,7 @@ describe('Platform Admin - Platform Settings Module', () => {
   describe('3. Audit Integration', () => {
     it('records an audit entry when updatePlatformSettings is invoked', () => {
       const initialCount = MOCK_AUDIT_RECORDS.length;
-      updatePlatformSettings(
-        { sessionTimeoutMinutes: 90 },
-        'Amara Okafor',
-        'amara@cadenceops.com'
-      );
+      updatePlatformSettings({ sessionTimeoutMinutes: 90 }, 'Amara Okafor', 'amara@cadenceops.com');
 
       expect(MOCK_AUDIT_RECORDS.length).toBe(initialCount + 1);
       const latestAudit = MOCK_AUDIT_RECORDS[0];

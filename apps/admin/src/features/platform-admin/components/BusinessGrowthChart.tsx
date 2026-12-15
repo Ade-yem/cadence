@@ -37,9 +37,7 @@ export function BusinessGrowthChart({
           </div>
           <div>
             <h2 className="text-base font-bold text-oven-black">Business Growth</h2>
-            <p className="text-xs text-oven-black/60">
-              New commercial bakery tenant registrations
-            </p>
+            <p className="text-xs text-oven-black/60">New commercial bakery tenant registrations</p>
           </div>
         </div>
 
@@ -48,20 +46,22 @@ export function BusinessGrowthChart({
           <button
             type="button"
             onClick={() => setTimeframe('weekly')}
-            className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${timeframe === 'weekly'
+            className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${
+              timeframe === 'weekly'
                 ? 'bg-white text-oven-black shadow-2xs font-bold'
                 : 'text-oven-black/60 hover:text-oven-black'
-              }`}
+            }`}
           >
             Weekly
           </button>
           <button
             type="button"
             onClick={() => setTimeframe('monthly')}
-            className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${timeframe === 'monthly'
+            className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${
+              timeframe === 'monthly'
                 ? 'bg-white text-oven-black shadow-2xs font-bold'
                 : 'text-oven-black/60 hover:text-oven-black'
-              }`}
+            }`}
           >
             Monthly
           </button>

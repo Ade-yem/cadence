@@ -52,7 +52,7 @@ export function QuickActionRail({
             to={action.path}
             aria-label={action.label}
             aria-describedby={tooltipId}
-            className="group relative h-10 w-10 grid place-items-center rounded-xl bg-flour border border-rule shadow-2xs hover:bg-[#EFEBDB] hover:border-[#C8C2AD] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-verdigris"
+            className="group relative h-10 w-10 grid place-items-center rounded-xl bg-flour border border-rule shadow-2xs hover:bg-ledger hover:border-[#C8C2AD] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-verdigris"
           >
             {ICONS[action.id]}
             <span

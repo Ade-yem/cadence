@@ -454,6 +454,67 @@ describe('ADM-06 staff invitations', () => {
     ).toBe(1);
   });
 
+  it('TEST-ADM-INV-016 assigns an owner-chosen username that signs in once the invite is accepted', async () => {
+    const inviteWith = (email: string, username: string, from = owner) =>
+      api('post', '/staff', from)
+        .set('Idempotency-Key', randomUUID())
+        .send({ ...payload(email, from), username });
+    const handle = `Jane.${randomUUID().slice(0, 8)}`;
+    const email = freshEmail();
+
+    const created = assertStatus(await inviteWith(email, ` ${handle} `), 202);
+    expect(created.username).toBe(handle.toLowerCase());
+    expect((await stored(created.id)).username).toBe(handle.toLowerCase());
+    const mail = send.mock.calls
+      .map(([m]) => m)
+      .reverse()
+      .find((m) => m.to === email)!;
+    expect(mail.html).toContain(handle.toLowerCase());
+
+    // A pending invitation reserves the username across every business.
+    assertStatus(
+      await inviteWith(freshEmail(), handle.toUpperCase(), foreign),
+      409,
+      'CONFLICT',
+    );
+    for (const bad of ['ab', 'has space', 'not@allowed', 'x'.repeat(31)]) {
+      assertStatus(await inviteWith(freshEmail(), bad), 400);
+    }
+
+    // Revoking releases the reservation.
+    assertStatus(await revoke(created.id), 204);
+    const reissued = assertStatus(await inviteWith(email, handle), 202);
+
+    // Accepting applies the username to the invitee's account. Read the token
+    // before sign-up, which sends its own verification email to the same address.
+    const token = lastToken(email);
+    const invitee = await identity(email, false);
+    await db.query('UPDATE "user" SET email_verified = true WHERE id = $1', [
+      invitee.userId,
+    ]);
+    assertStatus(await accept(token, invitee), 200);
+    expect(
+      (
+        await db.query('SELECT username FROM "user" WHERE id = $1', [
+          invitee.userId,
+        ])
+      ).rows[0].username,
+    ).toBe(handle.toLowerCase());
+    expect((await stored(reissued.id)).status).toBe('ACCEPTED');
+
+    const login = await request(server())
+      .post('/api/auth/sign-in/username')
+      .send({
+        username: handle.toUpperCase(),
+        password: 'AdmTestPassword123!',
+      });
+    expect(login.status).toBe(200);
+    expect(login.headers['set-cookie']).toBeDefined();
+
+    // The username now belongs to an account, so nobody else can be invited with it.
+    assertStatus(await inviteWith(freshEmail(), handle), 409, 'CONFLICT');
+  });
+
   it('TEST-ADM-INV-015 documents the legacy authUserId path as deprecated', async () => {
     const body = assertStatus(
       await request(server()).get('/docs/openapi.json'),

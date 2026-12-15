@@ -25,13 +25,13 @@ export function ForgotPassword(): React.ReactElement {
       </video>
 
       {/* Translucent Soft Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-b from-flour/85 via-flour/75 to-oven-black/80 backdrop-blur-[2px] z-0 pointer-events-none" />
+      <div className="absolute inset-0 bg-linear-to-b from-flour/85 via-flour/75 to-oven-black/80 backdrop-blur-[2px] z-0 pointer-events-none" />
 
       {/* Spacer to push card towards optical center */}
       <div className="w-full h-2 z-10" />
 
       {/* Floating Center Card (Matching Reference Layout) */}
-      <div className="relative z-10 w-full max-w-[420px] bg-white rounded-xl shadow-2xl border border-white/60 overflow-hidden my-auto animate-fade-in">
+      <div className="relative z-10 w-full max-w-105 bg-white rounded-xl shadow-2xl border border-white/60 overflow-hidden my-auto animate-fade-in">
         {/* Top Logo Badge Matching Brand Header */}
         <div className="pt-8 pb-3 px-8 text-center flex flex-col items-center">
           <Logo showTagline={true} />
@@ -44,7 +44,7 @@ export function ForgotPassword(): React.ReactElement {
             <h1 className="text-xl font-bold text-oven-black tracking-tight">
               Reset your password
             </h1>
-            <div className="w-10 h-1 bg-[#A9501A] mt-1.5 rounded-full" />
+            <div className="w-10 h-1 bg-copper mt-1.5 rounded-full" />
           </div>
 
           {/* Form */}
@@ -53,7 +53,7 @@ export function ForgotPassword(): React.ReactElement {
       </div>
 
       {/* Bottom Ribbon Banner (Matching Reference) */}
-      <div className="relative z-10 mt-6 w-full max-w-md bg-verdigris text-white/95 text-xs py-2.5 px-4 rounded-md shadow-md flex items-center justify-center gap-2 border-l-4 border-[#A9501A] font-medium tracking-wide">
+      <div className="relative z-10 mt-6 w-full max-w-md bg-verdigris text-white/95 text-xs py-2.5 px-4 rounded-md shadow-md flex items-center justify-center gap-2 border-l-4 border-copper font-medium tracking-wide">
         <span>2026 © Cadence Operations & Reconciliation Platform</span>
       </div>
     </div>

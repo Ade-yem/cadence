@@ -44,7 +44,7 @@ export function BusinessTable({
   }
 
   return (
-    <div className="bg-white border border-[#D9D3C0] rounded-2xl shadow-xs overflow-hidden font-sans">
+    <div className="bg-white border border-rule rounded-2xl shadow-xs overflow-hidden font-sans">
       {/* Mobile Card Layout (Visible on Small Screens) */}
       <div className="md:hidden divide-y divide-[#E5E0D0]">
         {businesses.map((biz) => (
@@ -61,14 +61,28 @@ export function BusinessTable({
       <div className="hidden md:block overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-[#D9D3C0] bg-flour/60 text-xs font-bold text-oven-black/80 tracking-wider">
-              <th scope="col" className="py-3.5 px-4 sm:px-6">Business Name</th>
-              <th scope="col" className="py-3.5 px-4 hidden md:table-cell">Business Email</th>
-              <th scope="col" className="py-3.5 px-4">Primary Admin</th>
-              <th scope="col" className="py-3.5 px-4">Plan</th>
-              <th scope="col" className="py-3.5 px-4 hidden lg:table-cell">Registration Date</th>
-              <th scope="col" className="py-3.5 px-4">Account Status</th>
-              <th scope="col" className="py-3.5 px-4 sm:px-6 text-right">Actions</th>
+            <tr className="border-b border-rule bg-flour/60 text-xs font-bold text-oven-black/80 tracking-wider">
+              <th scope="col" className="py-3.5 px-4 sm:px-6">
+                Business Name
+              </th>
+              <th scope="col" className="py-3.5 px-4 hidden md:table-cell">
+                Business Email
+              </th>
+              <th scope="col" className="py-3.5 px-4">
+                Primary Admin
+              </th>
+              <th scope="col" className="py-3.5 px-4">
+                Plan
+              </th>
+              <th scope="col" className="py-3.5 px-4 hidden lg:table-cell">
+                Registration Date
+              </th>
+              <th scope="col" className="py-3.5 px-4">
+                Account Status
+              </th>
+              <th scope="col" className="py-3.5 px-4 sm:px-6 text-right">
+                Actions
+              </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#E5E0D0] text-sm">
@@ -78,10 +92,7 @@ export function BusinessTable({
               const isPending = biz.accountStatus === 'pending';
 
               return (
-                <tr
-                  key={biz.id}
-                  className="hover:bg-[#F9F7F1]/60 transition-colors group"
-                >
+                <tr key={biz.id} className="hover:bg-[#F9F7F1]/60 transition-colors group">
                   {/* Business Name & ID */}
                   <td className="py-3.5 px-4 sm:px-6">
                     <div className="font-bold text-oven-black flex items-center gap-2">
@@ -95,7 +106,9 @@ export function BusinessTable({
                     <div className="text-xs text-oven-black/50 flex items-center gap-2 mt-0.5">
                       <span>{biz.id}</span>
                       <span>•</span>
-                      <span>{biz.branchesCount} branch{biz.branchesCount === 1 ? '' : 'es'}</span>
+                      <span>
+                        {biz.branchesCount} branch{biz.branchesCount === 1 ? '' : 'es'}
+                      </span>
                     </div>
                   </td>
 
@@ -116,8 +129,15 @@ export function BusinessTable({
 
                   {/* Subscription Plan */}
                   <td className="py-3.5 px-4">
-                    <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold ${biz.plan === 'Business' ? 'bg-verdigris/10 text-verdigris' : biz.plan === 'Growth' ? 'bg-[#A9501A]/10 text-[#A9501A]' : 'bg-oven-black/10 text-oven-black'
-                      }`}>
+                    <span
+                      className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold ${
+                        biz.plan === 'Business'
+                          ? 'bg-verdigris/10 text-verdigris'
+                          : biz.plan === 'Growth'
+                            ? 'bg-copper/10 text-copper'
+                            : 'bg-oven-black/10 text-oven-black'
+                      }`}
+                    >
                       {biz.plan}
                     </span>
                   </td>
@@ -129,9 +149,18 @@ export function BusinessTable({
 
                   {/* Account Status */}
                   <td className="py-3.5 px-4">
-                    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${isActive ? 'bg-[#EBF3E8] text-[#2C571D] border-[#CBE2C4]' : isSuspended ? 'bg-[#FDF2F2] text-[#8C1D18] border-[#F5C2C0]' : 'bg-[#FEF3EB] text-[#A9501A] border-[#FAD7C0]'
-                      } border`}>
-                      <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-[#2C571D]' : isSuspended ? 'bg-[#8C1D18]' : 'bg-[#A9501A]'}`} />
+                    <span
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${
+                        isActive
+                          ? 'bg-[#EBF3E8] text-[#2C571D] border-[#CBE2C4]'
+                          : isSuspended
+                            ? 'bg-[#FDF2F2] text-[#8C1D18] border-[#F5C2C0]'
+                            : 'bg-[#FEF3EB] text-copper border-[#FAD7C0]'
+                      } border`}
+                    >
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-[#2C571D]' : isSuspended ? 'bg-[#8C1D18]' : 'bg-copper'}`}
+                      />
                       <span className="capitalize">{biz.accountStatus}</span>
                     </span>
                   </td>

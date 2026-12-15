@@ -128,7 +128,7 @@ export function PlatformAdminLayout({
             className="relative p-2 rounded-lg text-oven-black/70 hover:text-oven-black hover:bg-flour transition-colors focus:outline-none focus:ring-2 focus:ring-verdigris cursor-pointer"
           >
             <Bell className="w-5 h-5" />
-            <span className="absolute top-1.5 right-1.5 flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-[#A9501A] text-[10px] font-bold text-white shadow-xs">
+            <span className="absolute top-1.5 right-1.5 flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-copper text-[10px] font-bold text-white shadow-xs">
               3
             </span>
           </button>

@@ -13,6 +13,9 @@ const tokens = readFileSync(
 );
 const globalStyles = readFileSync(new URL('../../../styles/global.css', import.meta.url), 'utf8');
 
+/** Collapses whitespace and case so assertions survive Prettier reformatting. */
+const normalise = (css: string): string => css.replace(/\s+/g, ' ').toLowerCase();
+
 describe('Shared visual identity', () => {
   it('uses the shared Cadence logo mark in the staff workspace rather than a second brand mark', () => {
     const html = renderToStaticMarkup(
@@ -41,25 +44,36 @@ describe('Shared visual identity', () => {
     );
     expect(html).toContain('href="/workspace/production"');
   });
-  it('matches the frontend branch Figtree typography', () => {
-    expect(tokens).toContain("--font-family-base: 'Figtree'");
-    expect(globalStyles).toMatch(/--font-sans:\s*['"]Figtree['"]/);
-    expect(tokens + globalStyles).not.toContain('Switzer');
+  it('uses the Cadence Ops typography (Space Grotesk, Geist, Geist Mono)', () => {
+    const css = normalise(tokens + globalStyles);
+    expect(css).toContain("--font-family-base: 'geist'");
+    expect(css).toContain("--font-family-display: 'space grotesk'");
+    expect(css).toContain("--font-family-mono: 'geist mono'");
+    expect(css).toContain("--font-sans: 'geist'");
+    expect(css).toContain("--font-display: 'space grotesk'");
+    expect(css).not.toMatch(/figtree|switzer/);
   });
-  it('keeps the frontend core palette in the global and component tokens', () => {
+  it('keeps the Cadence Ops core palette in the global and component tokens', () => {
     const palette = {
-      'oven-black': '#10201F',
-      verdigris: '#0B5C63',
-      'verdigris-lift': '#0F7480',
-      copper: '#A9501A',
-      flour: '#F6F3EA',
-      ledger: '#EFEBDB',
-      rule: '#D9D3C0',
+      'oven-black': '#1A1D1B',
+      verdigris: '#0A4A43',
+      'verdigris-lift': '#00322D',
+      copper: '#8C4A1E',
+      flour: '#F4F1EA',
+      ledger: '#EDE9DF',
+      rule: '#D8D3C6',
     };
     for (const [name, value] of Object.entries(palette)) {
       for (const css of [tokens, globalStyles]) {
-        expect(css.toLowerCase()).toContain(`--color-${name}: ${value.toLowerCase()}`);
+        expect(normalise(css)).toContain(`--color-${name}: ${value.toLowerCase()}`);
       }
     }
+  });
+  it('defines semantic light and dark tokens from the design system', () => {
+    const css = normalise(tokens);
+    expect(css).toContain('--cd-primary: #0a4a43');
+    expect(css).toContain('--cd-surface: #f4f1ea');
+    expect(css).toContain('--cd-copper-accent: #b86b35');
+    expect(css).toMatch(/\[data-theme='dark'\][\s\S]*--cd-primary: #99d1c8/);
   });
 });

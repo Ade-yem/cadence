@@ -32,11 +32,12 @@ export function PlanStatusModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-oven-black/50 backdrop-blur-xs font-sans">
-      <div className="w-full max-w-md bg-white rounded-2xl border border-[#D9D3C0] shadow-2xl p-6 space-y-4 animate-in fade-in zoom-in-95">
+      <div className="w-full max-w-md bg-white rounded-2xl border border-rule shadow-2xl p-6 space-y-4 animate-in fade-in zoom-in-95">
         <div className="flex items-start justify-between">
           <div
-            className={`p-3 rounded-xl ${isArchiving ? 'bg-[#A9501A]/10 text-[#A9501A]' : 'bg-[#2C571D]/10 text-[#2C571D]'
-              }`}
+            className={`p-3 rounded-xl ${
+              isArchiving ? 'bg-copper/10 text-copper' : 'bg-[#2C571D]/10 text-[#2C571D]'
+            }`}
           >
             {isArchiving ? (
               <AlertTriangle className="w-6 h-6" />
@@ -65,7 +66,7 @@ export function PlanStatusModal({
           </p>
         </div>
 
-        <div className="p-3.5 rounded-xl bg-flour border border-[#D9D3C0] text-xs space-y-1">
+        <div className="p-3.5 rounded-xl bg-flour border border-rule text-xs space-y-1">
           <div className="flex justify-between">
             <span className="text-oven-black/60">Plan Name:</span>
             <span className="font-bold text-oven-black">{plan.name}</span>
@@ -86,17 +87,16 @@ export function PlanStatusModal({
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 py-2 px-4 rounded-lg border border-[#D9D3C0] text-sm font-semibold text-oven-black/80 hover:bg-flour transition-colors"
+            className="flex-1 py-2 px-4 rounded-lg border border-rule text-sm font-semibold text-oven-black/80 hover:bg-flour transition-colors"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={() => onConfirm(plan, nextStatus)}
-            className={`flex-1 py-2 px-4 rounded-lg text-sm font-bold text-white shadow-xs transition-colors ${isArchiving
-              ? 'bg-[#A9501A] hover:bg-[#A9501A]/90'
-              : 'bg-[#2C571D] hover:bg-[#2C571D]/90'
-              }`}
+            className={`flex-1 py-2 px-4 rounded-lg text-sm font-bold text-white shadow-xs transition-colors ${
+              isArchiving ? 'bg-copper hover:bg-copper/90' : 'bg-[#2C571D] hover:bg-[#2C571D]/90'
+            }`}
           >
             {isArchiving ? 'Archive Plan' : 'Activate Plan'}
           </button>

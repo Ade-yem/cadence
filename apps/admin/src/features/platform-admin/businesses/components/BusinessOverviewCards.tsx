@@ -50,8 +50,8 @@ export function BusinessOverviewCards({
       value: pending,
       subtext: 'Awaiting activation',
       icon: Clock3,
-      accentColor: 'text-[#A9501A]',
-      bgColor: 'bg-[#A9501A]/10',
+      accentColor: 'text-copper',
+      bgColor: 'bg-copper/10',
     },
     {
       label: 'Suspended Accounts',
@@ -70,7 +70,7 @@ export function BusinessOverviewCards({
         return (
           <div
             key={card.label}
-            className="p-3.5 sm:p-5 bg-white border border-[#D9D3C0] rounded-2xl shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 transition-all hover:shadow-sm min-w-0"
+            className="p-3.5 sm:p-5 bg-white border border-rule rounded-2xl shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 transition-all hover:shadow-sm min-w-0"
           >
             <div className="min-w-0">
               <p className="text-[11px] sm:text-xs font-semibold text-oven-black/70 tracking-wide truncate">

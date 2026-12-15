@@ -1,9 +1,9 @@
 # Staff application
 
-Canonical routes cover Production, Reception, Disbursement and Procurement under `/workspace/:department`. Existing Figtree typography, Logo, Button, layouts, route boundaries and workflow forms are retained.
+Canonical routes cover Production, Reception, Disbursement and Procurement under `/workspace/:department`. Existing Cadence Ops typography, Logo, Button, layouts, route boundaries and workflow forms are retained.
 
 Runtime demo authentication and seeded data have been removed. Cookie sign-in, verified workspace selection, catalogues and supported supplier/customer entry connect to the supplied Cadence API. See `../api/README.md` for coverage and verification. No server success is simulated.
 
-The frontend retains batch validation and drafts, split tenders, explicit order push, credit gates, repayments, quantity-only receiving/fulfillment, stock counts, decimal-safe multi-line receipts, independent handovers, schedules and sync/error states for future transactional adapters. Those workflows require authoritative department snapshots, including opening balances and shifts. Their canonical pages currently show unavailable states because operational endpoints are not deployed.
+The API-backed operational pages live in `live/` and are served through `../api/LiveWorkspace.tsx`: Store (deliveries, receiving ledger, petty cash), Production (batches), Disbursement (incoming stock, fulfilment, counts, petty cash) and Reception (orders, push to Dispatch, customer credit, petty cash). `live/operational-pages.tsx` lists each page and the permission it needs. Every submission carries an `Idempotency-Key`, keeps a draft on the device until the server confirms it, and is disabled while offline. There is no queued outbox yet.
 
-See `../integration/README.md` for contracts, future live/offline integration and preservation of old device evidence. UI completion is separate from server authorization, canonical ledger posting and synchronization. Track those gates in `apps/app/CHECKLIST.md`.
+The older adapter-based workspaces in this folder are not used when an API client is supplied. Handovers, schedules and history still show unavailable states. See `../integration/README.md` for contracts and preservation of old device evidence.

@@ -19,9 +19,7 @@ export function SalesTrendCard(): React.ReactElement {
         </div>
         <div>
           <h2 className="text-base font-bold text-oven-black">Weekly Sales Trend</h2>
-          <p className="text-xs text-oven-black/60">
-            Daily revenue & order volume analytics
-          </p>
+          <p className="text-xs text-oven-black/60">Daily revenue & order volume analytics</p>
         </div>
       </div>
 

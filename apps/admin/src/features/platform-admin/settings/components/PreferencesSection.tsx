@@ -23,12 +23,10 @@ export function PreferencesSection({
   disabled = false,
 }: PreferencesSectionProps): React.ReactElement {
   return (
-    <div className="p-5 rounded-xl border border-[#D9D3C0] bg-white space-y-4 font-sans">
+    <div className="p-5 rounded-xl border border-rule bg-white space-y-4 font-sans">
       <div className="flex items-center gap-2 text-verdigris">
         <Sliders className="w-4 h-4" />
-        <h2 className="text-sm font-bold tracking-wider text-oven-black">
-          Platform Preferences
-        </h2>
+        <h2 className="text-sm font-bold tracking-wider text-oven-black">Platform Preferences</h2>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -41,7 +39,7 @@ export function PreferencesSection({
             disabled={disabled}
             value={settings.defaultCurrency}
             onChange={(e) => onChange('defaultCurrency', e.target.value)}
-            className="w-full px-3 py-2 text-sm rounded-lg border border-[#D9D3C0] bg-[#FDFCF7] text-oven-black disabled:bg-flour disabled:text-oven-black/60 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-verdigris"
+            className="w-full px-3 py-2 text-sm rounded-lg border border-rule bg-[#FDFCF7] text-oven-black disabled:bg-flour disabled:text-oven-black/60 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-verdigris"
           >
             <option value="NGN">NGN (₦) - Nigerian Naira</option>
             <option value="USD">USD ($) - US Dollar</option>
@@ -61,7 +59,7 @@ export function PreferencesSection({
             disabled={disabled}
             value={settings.defaultTimeZone}
             onChange={(e) => onChange('defaultTimeZone', e.target.value)}
-            className="w-full px-3 py-2 text-sm rounded-lg border border-[#D9D3C0] bg-[#FDFCF7] text-oven-black disabled:bg-flour disabled:text-oven-black/60 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-verdigris"
+            className="w-full px-3 py-2 text-sm rounded-lg border border-rule bg-[#FDFCF7] text-oven-black disabled:bg-flour disabled:text-oven-black/60 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-verdigris"
           >
             <option value="Africa/Lagos">Africa/Lagos (WAT, UTC+1)</option>
             <option value="Africa/Accra">Africa/Accra (GMT, UTC+0)</option>
@@ -73,14 +71,12 @@ export function PreferencesSection({
 
         {/* Date Format */}
         <div>
-          <label className="block text-xs font-bold text-oven-black/80 mb-1">
-            Date Format *
-          </label>
+          <label className="block text-xs font-bold text-oven-black/80 mb-1">Date Format *</label>
           <select
             disabled={disabled}
             value={settings.dateFormat}
             onChange={(e) => onChange('dateFormat', e.target.value)}
-            className="w-full px-3 py-2 text-sm rounded-lg border border-[#D9D3C0] bg-[#FDFCF7] text-oven-black disabled:bg-flour disabled:text-oven-black/60 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-verdigris"
+            className="w-full px-3 py-2 text-sm rounded-lg border border-rule bg-[#FDFCF7] text-oven-black disabled:bg-flour disabled:text-oven-black/60 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-verdigris"
           >
             <option value="DD/MM/YYYY">DD/MM/YYYY (e.g. 18/02/2026)</option>
             <option value="MM/DD/YYYY">MM/DD/YYYY (e.g. 02/18/2026)</option>
@@ -90,14 +86,12 @@ export function PreferencesSection({
 
         {/* Time Format */}
         <div>
-          <label className="block text-xs font-bold text-oven-black/80 mb-1">
-            Time Format *
-          </label>
+          <label className="block text-xs font-bold text-oven-black/80 mb-1">Time Format *</label>
           <select
             disabled={disabled}
             value={settings.timeFormat}
             onChange={(e) => onChange('timeFormat', e.target.value)}
-            className="w-full px-3 py-2 text-sm rounded-lg border border-[#D9D3C0] bg-[#FDFCF7] text-oven-black disabled:bg-flour disabled:text-oven-black/60 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-verdigris"
+            className="w-full px-3 py-2 text-sm rounded-lg border border-rule bg-[#FDFCF7] text-oven-black disabled:bg-flour disabled:text-oven-black/60 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-verdigris"
           >
             <option value="24-hour">24-hour (e.g. 14:30)</option>
             <option value="12-hour">12-hour (e.g. 02:30 PM)</option>
@@ -113,7 +107,7 @@ export function PreferencesSection({
             disabled={disabled}
             value={settings.defaultLanguage}
             onChange={(e) => onChange('defaultLanguage', e.target.value)}
-            className="w-full px-3 py-2 text-sm rounded-lg border border-[#D9D3C0] bg-[#FDFCF7] text-oven-black disabled:bg-flour disabled:text-oven-black/60 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-verdigris"
+            className="w-full px-3 py-2 text-sm rounded-lg border border-rule bg-[#FDFCF7] text-oven-black disabled:bg-flour disabled:text-oven-black/60 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-verdigris"
           >
             <option value="English (en-NG)">English (en-NG)</option>
             <option value="English (en-GB)">English (en-GB)</option>

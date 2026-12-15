@@ -1,3 +1,4 @@
+import { fetchAllPages } from './paging';
 import type { DepartmentType } from '@repo/shared';
 import type {
   AuthClient,
@@ -13,7 +14,6 @@ import {
   parseIdentity,
   parseBranch,
   parseDepartment,
-  rows,
   text,
   record,
   invalid,
@@ -65,16 +65,12 @@ export function createAuthClient(
     const cookie = parseCookieSession(await api.request('/api/auth/get-session'));
     if (!cookie || cookie.expiresAt <= Date.now()) return null;
     const me = parseIdentity(
-      await (scope
-        ? api.request('/api/v1/me', { scope })
-        : api.request('/api/v1/me'))
+      await (scope ? api.request('/api/v1/me', { scope }) : api.request('/api/v1/me'))
     );
     if (me.user.id !== cookie.user.id) throw invalid();
     return { me, expiresAt: cookie.expiresAt };
   }
-  function mapSubscriptionStatus(
-    status: string | undefined
-  ): AccountSession['subscriptionStatus'] {
+  function mapSubscriptionStatus(status: string | undefined): AccountSession['subscriptionStatus'] {
     if (status === 'ACTIVE' || status === 'TRIALING') return 'ACTIVE';
     if (status === 'PAST_DUE') return 'PAST_DUE';
     if (status === 'SUSPENDED' || status === 'CANCELED') return 'EXPIRED';
@@ -122,8 +118,8 @@ export function createAuthClient(
     )
       return { branches: [], departments: [] };
     const [branches, departments] = await Promise.all([
-      api.request('/api/v1/branches', { scope }).then((v) => rows(v, parseBranch)),
-      api.request('/api/v1/departments', { scope }).then((v) => rows(v, parseDepartment)),
+      fetchAllPages(api, '/api/v1/branches', scope, parseBranch),
+      fetchAllPages(api, '/api/v1/departments', scope, parseDepartment),
     ]);
     if (
       branches.some((b) => b.tenantId !== tenantId) ||
@@ -238,11 +234,20 @@ export function createAuthClient(
         /* Current selection is no longer active in memory. */
       }
     },
-    async signIn(email, password) {
-      await api.request('/api/auth/sign-in/email', {
-        method: 'POST',
-        body: { email: email.trim(), password, rememberMe: false },
-      });
+    async signIn(identifier, password) {
+      const id = identifier.trim();
+      // Usernames can never contain '@' (server-enforced), so this split is unambiguous.
+      if (id.includes('@')) {
+        await api.request('/api/auth/sign-in/email', {
+          method: 'POST',
+          body: { email: id, password, rememberMe: false },
+        });
+      } else {
+        await api.request('/api/auth/sign-in/username', {
+          method: 'POST',
+          body: { username: id, password, rememberMe: false },
+        });
+      }
       const session = await getSession();
       if (!session)
         throw new ApiError(

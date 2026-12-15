@@ -31,15 +31,12 @@ function getStatusBadge(status: PlatformAuditRecord['status']) {
  * @param {AuditTableProps} props - Component properties.
  * @returns {React.ReactElement} Audit table element.
  */
-export function AuditTable({
-  records,
-  onViewDetails,
-}: AuditTableProps): React.ReactElement {
+export function AuditTable({ records, onViewDetails }: AuditTableProps): React.ReactElement {
   const [visibleCount, setVisibleCount] = useState<number>(10);
 
   if (records.length === 0) {
     return (
-      <div className="bg-white rounded-xl border border-[#D9D3C0] shadow-xs">
+      <div className="bg-white rounded-xl border border-rule shadow-xs">
         <EmptyState
           variant="no-activity"
           title="No audit records found"
@@ -54,7 +51,7 @@ export function AuditTable({
 
   return (
     <div className="space-y-4 font-sans">
-      <div className="overflow-x-auto rounded-xl border border-[#D9D3C0] shadow-xs">
+      <div className="overflow-x-auto rounded-xl border border-rule shadow-xs">
         <table className="w-full text-left text-sm border-collapse">
           <thead>
             <tr className="bg-oven-black text-flour text-xs font-bold tracking-wider">
@@ -68,11 +65,11 @@ export function AuditTable({
               <th className="py-3.5 px-4 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#D9D3C0]/60">
+          <tbody className="divide-y divide-rule/60">
             {displayedRecords.map((log) => (
               <tr
                 key={log.id}
-                className="odd:bg-[#EFEBDB] even:bg-flour hover:bg-[#FDFCF7] transition-colors"
+                className="odd:bg-ledger even:bg-flour hover:bg-[#FDFCF7] transition-colors"
               >
                 {/* ID */}
                 <td className="py-3.5 px-4 font-mono text-xs font-bold text-verdigris whitespace-nowrap">
@@ -141,7 +138,7 @@ export function AuditTable({
           <button
             type="button"
             onClick={() => setVisibleCount((prev) => prev + 10)}
-            className="px-5 py-2 text-xs font-bold rounded-lg border border-[#D9D3C0] bg-white text-oven-black hover:bg-flour shadow-xs transition-colors"
+            className="px-5 py-2 text-xs font-bold rounded-lg border border-rule bg-white text-oven-black hover:bg-flour shadow-xs transition-colors"
           >
             View More ({records.length - visibleCount} remaining)
           </button>

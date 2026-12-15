@@ -11,6 +11,8 @@ export interface DynamicNavOptions {
   subscription: BusinessSubscriptionSnapshot | undefined;
   permissions: readonly string[];
   unreadNotificationsCount?: number;
+  /** Modules from `/me`; when given they take precedence over the subscription summary. */
+  enabledModules?: readonly string[];
 }
 
 /**
@@ -84,7 +86,9 @@ const ALL_OPERATIONAL_MODULES: OperationalNavSpec[] = [
 export function getClientAdminNavGroups({
   subscription,
   permissions,
+  enabledModules,
 }: DynamicNavOptions): LayoutNavGroup[] {
+  const modules = enabledModules ?? subscription?.enabledModules;
   const actorLike = {
     id: '',
     fullName: '',
@@ -111,7 +115,11 @@ export function getClientAdminNavGroups({
   ];
 
   // Only show Branches when multi-branch is supported under the subscription (or when subscription is not yet loaded)
-  if (!subscription || (subscription.isMultiBranchSupported && subscription.maxBranches > 1)) {
+  if (
+    !subscription ||
+    subscription.isMultiBranchSupported === null ||
+    (subscription.isMultiBranchSupported && (subscription.maxBranches ?? 2) > 1)
+  ) {
     workspaceItems.push({
       label: 'Branches',
       path: '/business/branches',
@@ -156,7 +164,7 @@ export function getClientAdminNavGroups({
 
   // 3. Operations Group (strictly filtered by subscription features when loaded)
   const operationItems: LayoutNavItem[] = ALL_OPERATIONAL_MODULES.filter((mod) =>
-    subscription ? subscription.enabledModules.includes(mod.key) : true
+    modules ? modules.includes(mod.key) : true
   ).map((mod) => ({
     label: mod.label,
     path: mod.path,

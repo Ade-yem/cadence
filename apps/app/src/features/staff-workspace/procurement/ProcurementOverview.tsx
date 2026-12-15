@@ -39,7 +39,9 @@ export function ProcurementOverview({ snapshot, onReorder, branchName, onReset }
         <div>
           <p className="sw-eyebrow">{branchName ? `${branchName} · ` : ''}Procurement control</p>
           <h1>Procurement overview</h1>
-          <p>Monitor vendor commitments, medical spend, and critical ward supply risk in one place.</p>
+          <p>
+            Monitor vendor commitments, medical spend, and critical ward supply risk in one place.
+          </p>
         </div>
         {onReset && (
           <Button variant="secondary" icon={<RotateCcw size={16} />} onClick={onReset}>

@@ -60,6 +60,14 @@ export function resolvePostLoginPath(session: AuthenticatedSession): string {
   if (session.departmentId) return `/workspace/${session.departmentId}`;
   return '/workspace';
 }
+/**
+ * Returns the in-app path to go back to after sign-in. Only the invitation accept page is allowed,
+ * so a crafted link cannot redirect a signed-in user elsewhere.
+ */
+export function safeReturnTo(search: string): string | null {
+  const value = new URLSearchParams(search).get('returnTo');
+  return value && /^\/invitations\/accept\?token=[^/\\#]+$/.test(value) ? value : null;
+}
 export function requireAuthClient(client: AuthClient | null): AuthClient {
   if (!client) throw new Error('Sign-in is currently unavailable. Please try again later.');
   return client;

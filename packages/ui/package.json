@@ -10,7 +10,14 @@
     "./component/Logo": "./src/component/Logo.tsx",
     "./assets/favicon.svg": "./src/assets/cadence-favicon.svg",
     "./assets/logo-light.svg": "./src/assets/cadence-light-mode-logo.svg",
-    "./assets/logo-dark.svg": "./src/assets/cadence_dark_mode_logo_svg.svg"
+    "./assets/logo-dark.svg": "./src/assets/cadence_dark_mode_logo_svg.svg",
+    "./component/AuthSplitLayout": "./src/component/AuthSplitLayout.tsx",
+    "./component/AuthField": "./src/component/AuthField.tsx",
+    "./component/AuthSubmitButton": "./src/component/AuthSubmitButton.tsx",
+    "./component/AuthNotice": "./src/component/AuthNotice.tsx",
+    "./styles/motion.css": "./src/styles/motion.css",
+    "./component/LegalDocument": "./src/component/LegalDocument.tsx",
+    "./content/legal": "./src/content/legal.ts"
   },
   "scripts": {
     "build": "tsc",

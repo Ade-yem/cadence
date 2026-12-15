@@ -8,7 +8,7 @@ import { useNavigate } from 'react-router';
 import { Menu, Bell } from 'lucide-react';
 import { UserAccountDropdown } from '../../../components/layout/UserAccountDropdown';
 import { useAuth } from '../../integration/auth';
-import { useTenant } from '../context/TenantContext';
+import { useTenant } from '../context/tenant-context';
 import { formatRoleLabel } from '../business-identity';
 
 export interface BusinessAdminTopbarProps {
@@ -23,7 +23,9 @@ export interface BusinessAdminTopbarProps {
  * @param {BusinessAdminTopbarProps} props - Topbar properties.
  * @returns {React.ReactElement} Business topbar element.
  */
-export function BusinessAdminTopbar({ onToggleSidebar }: BusinessAdminTopbarProps): React.ReactElement {
+export function BusinessAdminTopbar({
+  onToggleSidebar,
+}: BusinessAdminTopbarProps): React.ReactElement {
   const navigate = useNavigate();
   const auth = useAuth();
   const { actor } = useTenant();

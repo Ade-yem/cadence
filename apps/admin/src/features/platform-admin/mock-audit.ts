@@ -48,7 +48,11 @@ export const MOCK_AUDIT_RECORDS: PlatformAuditRecord[] = [
       name: 'Golden Crust Bakery (Growth Monthly)',
     },
     diff: [
-      { field: 'expiryDate', previousValue: '2026-02-15T23:59:59Z', newValue: '2026-03-17T23:59:59Z' },
+      {
+        field: 'expiryDate',
+        previousValue: '2026-02-15T23:59:59Z',
+        newValue: '2026-03-17T23:59:59Z',
+      },
       { field: 'status', previousValue: 'expired', newValue: 'active' },
     ],
   },
@@ -87,9 +91,7 @@ export const MOCK_AUDIT_RECORDS: PlatformAuditRecord[] = [
       id: 'biz-golden-crust',
       name: 'Golden Crust Bakery Ltd',
     },
-    diff: [
-      { field: 'accountStatus', previousValue: 'pending', newValue: 'active' },
-    ],
+    diff: [{ field: 'accountStatus', previousValue: 'pending', newValue: 'active' }],
   },
   {
     id: 'AUD-905',
@@ -130,9 +132,7 @@ export const MOCK_AUDIT_RECORDS: PlatformAuditRecord[] = [
       id: 'biz-lagos-dough',
       name: 'Lagos Dough Artisans',
     },
-    diff: [
-      { field: 'accountStatus', previousValue: 'active', newValue: 'suspended' },
-    ],
+    diff: [{ field: 'accountStatus', previousValue: 'active', newValue: 'suspended' }],
   },
   {
     id: 'AUD-907',
@@ -164,9 +164,7 @@ export const MOCK_AUDIT_RECORDS: PlatformAuditRecord[] = [
       id: 'SUB-8025',
       name: 'Flour & Butter Co.',
     },
-    diff: [
-      { field: 'status', previousValue: 'active', newValue: 'cancelled' },
-    ],
+    diff: [{ field: 'status', previousValue: 'active', newValue: 'cancelled' }],
   },
   {
     id: 'AUD-909',
@@ -185,9 +183,7 @@ export const MOCK_AUDIT_RECORDS: PlatformAuditRecord[] = [
       id: 'plan-legacy-basic',
       name: 'Legacy Basic (2025)',
     },
-    diff: [
-      { field: 'status', previousValue: 'active', newValue: 'archived' },
-    ],
+    diff: [{ field: 'status', previousValue: 'active', newValue: 'archived' }],
   },
   {
     id: 'AUD-910',
@@ -206,9 +202,7 @@ export const MOCK_AUDIT_RECORDS: PlatformAuditRecord[] = [
       id: 'admin-usr-88',
       name: 'Babatunde Craig',
     },
-    diff: [
-      { field: 'status', previousValue: 'active', newValue: 'suspended' },
-    ],
+    diff: [{ field: 'status', previousValue: 'active', newValue: 'suspended' }],
   },
   {
     id: 'AUD-911',
@@ -249,9 +243,7 @@ export const MOCK_AUDIT_RECORDS: PlatformAuditRecord[] = [
       id: 'plan-growth-m',
       name: 'Growth Monthly',
     },
-    diff: [
-      { field: 'storageAllowance', previousValue: '15 GB', newValue: '20 GB' },
-    ],
+    diff: [{ field: 'storageAllowance', previousValue: '15 GB', newValue: '20 GB' }],
   },
   {
     id: 'AUD-913',
@@ -261,7 +253,8 @@ export const MOCK_AUDIT_RECORDS: PlatformAuditRecord[] = [
     action: 'Admin Session Expired',
     actionType: 'security_event',
     module: 'Security / Auth',
-    description: 'Terminated inactive administrator session in accordance with idle timeout policy.',
+    description:
+      'Terminated inactive administrator session in accordance with idle timeout policy.',
     timestamp: '2026-02-09T22:15:00Z',
     ipAddress: '102.89.44.19',
     status: 'success',

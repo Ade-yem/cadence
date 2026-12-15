@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -9,6 +9,7 @@ import {
   IsOptional,
   IsString,
   IsUUID,
+  Matches,
   MaxLength,
   MinLength,
 } from 'class-validator';
@@ -36,6 +37,24 @@ export class CreateStaffInvitationDto {
   @MinLength(2)
   @MaxLength(160)
   displayName!: string;
+
+  @ApiPropertyOptional({
+    description:
+      'Optional username the staff member can sign in with instead of their email. 3-30 letters, digits, "_" or "."; stored lowercase.',
+    example: 'jane.doe',
+  })
+  @Transform(({ value }) => {
+    if (typeof value !== 'string') return value;
+    const trimmed = value.trim().toLowerCase();
+    return trimmed === '' ? undefined : trimmed;
+  })
+  @IsOptional()
+  @IsString()
+  @Matches(/^[a-z0-9_.]{3,30}$/, {
+    message:
+      'username must be 3-30 characters: letters, digits, underscores or dots',
+  })
+  username?: string;
 
   @ApiProperty({
     description: 'Assigned tenant role code',

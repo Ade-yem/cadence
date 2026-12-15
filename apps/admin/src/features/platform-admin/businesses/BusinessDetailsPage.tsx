@@ -59,13 +59,14 @@ export function BusinessDetailsPage({ actor }: BusinessDetailsPageProps): React.
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Businesses</span>
         </Link>
-        <div className="bg-white border border-[#D9D3C0] rounded-2xl p-12 text-center shadow-xs">
+        <div className="bg-white border border-rule rounded-2xl p-12 text-center shadow-xs">
           <div className="w-12 h-12 rounded-2xl bg-[#8C1D18]/10 text-[#8C1D18] flex items-center justify-center mx-auto mb-3">
             <Building2 className="w-6 h-6" />
           </div>
           <h2 className="text-lg font-bold text-oven-black">Business Not Found</h2>
           <p className="text-xs text-oven-black/60 mt-1 max-w-sm mx-auto">
-            The requested business identifier &quot;{id}&quot; does not exist in the platform tenant registry.
+            The requested business identifier &quot;{id}&quot; does not exist in the platform tenant
+            registry.
           </p>
           <div className="mt-5">
             <Link
@@ -83,10 +84,7 @@ export function BusinessDetailsPage({ actor }: BusinessDetailsPageProps): React.
   const isActive = business.accountStatus === 'active';
   const isSuspended = business.accountStatus === 'suspended';
 
-  const handleConfirmStatusChange = (
-    businessId: string,
-    newStatus: 'active' | 'suspended'
-  ) => {
+  const handleConfirmStatusChange = (businessId: string, newStatus: 'active' | 'suspended') => {
     setBusinesses((prev) =>
       prev.map((b) => (b.id === businessId ? { ...b, accountStatus: newStatus } : b))
     );
@@ -146,7 +144,7 @@ export function BusinessDetailsPage({ actor }: BusinessDetailsPageProps): React.
         {/* Left Column: Business Profile & Primary Admin */}
         <div className="lg:col-span-2 space-y-6">
           {/* Profile & Contact Details Card */}
-          <div className="bg-white border border-[#D9D3C0] rounded-2xl p-4 sm:p-6 shadow-xs space-y-4 sm:space-y-5">
+          <div className="bg-white border border-rule rounded-2xl p-4 sm:p-6 shadow-xs space-y-4 sm:space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E5E0D0] pb-4">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-verdigris/10 text-verdigris flex items-center justify-center font-bold text-base sm:text-lg shrink-0">
@@ -158,27 +156,30 @@ export function BusinessDetailsPage({ actor }: BusinessDetailsPageProps): React.
                 </div>
               </div>
               <span
-                className={`self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${isActive
-                  ? 'bg-[#EBF3E8] text-[#2C571D] border border-[#CBE2C4]'
-                  : isSuspended
-                    ? 'bg-[#FDF2F2] text-[#8C1D18] border border-[#F5C2C0]'
-                    : 'bg-[#FEF3EB] text-[#A9501A] border border-[#FAD7C0]'
-                  }`}
+                className={`self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${
+                  isActive
+                    ? 'bg-[#EBF3E8] text-[#2C571D] border border-[#CBE2C4]'
+                    : isSuspended
+                      ? 'bg-[#FDF2F2] text-[#8C1D18] border border-[#F5C2C0]'
+                      : 'bg-[#FEF3EB] text-copper border border-[#FAD7C0]'
+                }`}
               >
                 <span className="capitalize">{business.accountStatus}</span>
               </span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-xs">
-              <div className="flex items-center gap-2.5 p-3 rounded-xl bg-flour/50 border border-[#D9D3C0]/60 min-w-0">
+              <div className="flex items-center gap-2.5 p-3 rounded-xl bg-flour/50 border border-rule/60 min-w-0">
                 <Mail className="w-4 h-4 text-verdigris shrink-0" />
                 <div className="min-w-0 flex-1">
                   <p className="text-oven-black/60">Business Email</p>
-                  <p className="font-semibold text-oven-black truncate break-all">{business.email}</p>
+                  <p className="font-semibold text-oven-black truncate break-all">
+                    {business.email}
+                  </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2.5 p-3 rounded-xl bg-flour/50 border border-[#D9D3C0]/60 min-w-0">
+              <div className="flex items-center gap-2.5 p-3 rounded-xl bg-flour/50 border border-rule/60 min-w-0">
                 <Phone className="w-4 h-4 text-verdigris shrink-0" />
                 <div className="min-w-0 flex-1">
                   <p className="text-oven-black/60">Phone</p>
@@ -186,7 +187,7 @@ export function BusinessDetailsPage({ actor }: BusinessDetailsPageProps): React.
                 </div>
               </div>
 
-              <div className="flex items-center gap-2.5 p-3 rounded-xl bg-flour/50 border border-[#D9D3C0]/60 min-w-0 sm:col-span-2">
+              <div className="flex items-center gap-2.5 p-3 rounded-xl bg-flour/50 border border-rule/60 min-w-0 sm:col-span-2">
                 <MapPin className="w-4 h-4 text-verdigris shrink-0" />
                 <div className="min-w-0 flex-1">
                   <p className="text-oven-black/60">Registered Address</p>
@@ -194,7 +195,7 @@ export function BusinessDetailsPage({ actor }: BusinessDetailsPageProps): React.
                 </div>
               </div>
 
-              <div className="flex items-center gap-2.5 p-3 rounded-xl bg-flour/50 border border-[#D9D3C0]/60 min-w-0 sm:col-span-2">
+              <div className="flex items-center gap-2.5 p-3 rounded-xl bg-flour/50 border border-rule/60 min-w-0 sm:col-span-2">
                 <FileText className="w-4 h-4 text-verdigris shrink-0" />
                 <div className="min-w-0 flex-1">
                   <p className="text-oven-black/60">Corporate Registry (RC)</p>
@@ -205,7 +206,7 @@ export function BusinessDetailsPage({ actor }: BusinessDetailsPageProps): React.
           </div>
 
           {/* Primary Administrator Information */}
-          <div className="bg-white border border-[#D9D3C0] rounded-2xl p-6 shadow-xs space-y-4">
+          <div className="bg-white border border-rule rounded-2xl p-6 shadow-xs space-y-4">
             <h4 className="text-sm font-bold text-oven-black flex items-center gap-2">
               <User className="w-4 h-4 text-verdigris" />
               <span>Primary Administrator</span>
@@ -214,7 +215,9 @@ export function BusinessDetailsPage({ actor }: BusinessDetailsPageProps): React.
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
               <div>
                 <p className="text-oven-black/60">Full Name</p>
-                <p className="font-bold text-oven-black text-sm mt-0.5">{business.primaryAdminName}</p>
+                <p className="font-bold text-oven-black text-sm mt-0.5">
+                  {business.primaryAdminName}
+                </p>
               </div>
               <div>
                 <p className="text-oven-black/60">Admin Email</p>
@@ -228,7 +231,7 @@ export function BusinessDetailsPage({ actor }: BusinessDetailsPageProps): React.
           </div>
 
           {/* Platform Activity History */}
-          <div className="bg-white border border-[#D9D3C0] rounded-2xl p-6 shadow-xs space-y-4">
+          <div className="bg-white border border-rule rounded-2xl p-6 shadow-xs space-y-4">
             <h4 className="text-sm font-bold text-oven-black flex items-center gap-2">
               <History className="w-4 h-4 text-verdigris" />
               <span>Platform Activity History</span>
@@ -242,7 +245,9 @@ export function BusinessDetailsPage({ actor }: BusinessDetailsPageProps): React.
                       <p className="font-bold text-oven-black">{act.title}</p>
                       <p className="text-oven-black/70 mt-0.5">{act.description}</p>
                       {act.actorName && (
-                        <p className="text-[11px] text-oven-black/50 mt-1">Actor: {act.actorName}</p>
+                        <p className="text-[11px] text-oven-black/50 mt-1">
+                          Actor: {act.actorName}
+                        </p>
                       )}
                     </div>
                     <span className="text-[11px] text-oven-black/50 shrink-0 flex items-center gap-1">
@@ -263,13 +268,13 @@ export function BusinessDetailsPage({ actor }: BusinessDetailsPageProps): React.
         {/* Right Column: Subscription & Registration Details */}
         <div className="space-y-6">
           {/* Subscription Details Card */}
-          <div className="bg-white border border-[#D9D3C0] rounded-2xl p-6 shadow-xs space-y-4">
+          <div className="bg-white border border-rule rounded-2xl p-6 shadow-xs space-y-4">
             <h4 className="text-sm font-bold text-oven-black flex items-center gap-2">
               <CreditCard className="w-4 h-4 text-verdigris" />
               <span>Subscription Details</span>
             </h4>
 
-            <div className="p-4 rounded-xl bg-flour/70 border border-[#D9D3C0]/80 space-y-3 text-xs">
+            <div className="p-4 rounded-xl bg-flour/70 border border-rule/80 space-y-3 text-xs">
               <div className="flex justify-between items-center">
                 <span className="text-oven-black/70">Plan Tier</span>
                 <span className="font-extrabold text-verdigris text-sm">{business.plan}</span>
@@ -300,7 +305,7 @@ export function BusinessDetailsPage({ actor }: BusinessDetailsPageProps): React.
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-oven-black/60 flex items-center gap-1.5">
-                  <Calendar className="w-3.5 h-3.5 text-[#A9501A]" />
+                  <Calendar className="w-3.5 h-3.5 text-copper" />
                   <span>Cycle Expiry</span>
                 </span>
                 <span className="font-mono text-oven-black">{business.subscriptionExpiryDate}</span>
@@ -309,7 +314,7 @@ export function BusinessDetailsPage({ actor }: BusinessDetailsPageProps): React.
           </div>
 
           {/* Registration Details Card */}
-          <div className="bg-white border border-[#D9D3C0] rounded-2xl p-6 shadow-xs space-y-4">
+          <div className="bg-white border border-rule rounded-2xl p-6 shadow-xs space-y-4">
             <h4 className="text-sm font-bold text-oven-black">Registration Details</h4>
 
             <div className="space-y-3 text-xs">

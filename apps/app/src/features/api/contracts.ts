@@ -86,12 +86,11 @@ export interface Identity {
 const VALID_MODULE_KEYS = new Set<string>(MODULE_KEYS);
 
 function nonNegInt(value: unknown, min = 0): number {
-  if (typeof value !== 'number' || !Number.isInteger(value) || value < min)
-    throw invalid();
+  if (typeof value !== 'number' || !Number.isInteger(value) || value < min) throw invalid();
   return value;
 }
 
-function parseEntitlements(value: unknown): EntitlementsDto {
+export function parseEntitlements(value: unknown): EntitlementsDto {
   const e = record(value);
   const rawModules = strings(e.enabledModules);
   if (!rawModules.every((m) => VALID_MODULE_KEYS.has(m))) throw invalid();
@@ -99,9 +98,7 @@ function parseEntitlements(value: unknown): EntitlementsDto {
   return {
     planCode: optionalText(e.planCode),
     tier: text(e.tier) as EntitlementsDto['tier'],
-    subscriptionStatus: text(
-      e.subscriptionStatus
-    ) as EntitlementsDto['subscriptionStatus'],
+    subscriptionStatus: text(e.subscriptionStatus) as EntitlementsDto['subscriptionStatus'],
     enabledModules: rawModules as ModuleKey[],
     maxBranches: nonNegInt(e.maxBranches, 0),
     maxDepartments: nonNegInt(e.maxDepartments, 0),
@@ -110,10 +107,7 @@ function parseEntitlements(value: unknown): EntitlementsDto {
   };
 }
 
-export function parseOffsetPage<T>(
-  value: unknown,
-  parseRow: (row: unknown) => T
-): OffsetPage<T> {
+export function parseOffsetPage<T>(value: unknown, parseRow: (row: unknown) => T): OffsetPage<T> {
   const v = record(value);
   const data = rows(v.data, parseRow);
   const p = record(v.page);
@@ -126,6 +120,19 @@ export function parseOffsetPage<T>(
       totalRecords: nonNegInt(p.totalRecords, 0),
     },
   };
+}
+
+export interface KeysetPage<T> {
+  data: T[];
+  page: { limit: number; nextCursor: string | null };
+}
+
+export function parseKeysetPage<T>(value: unknown, parseRow: (row: unknown) => T): KeysetPage<T> {
+  const v = record(value);
+  const data = rows(v.data, parseRow);
+  const p = record(v.page);
+  if (p.nextCursor !== null && typeof p.nextCursor !== 'string') throw invalid();
+  return { data, page: { limit: nonNegInt(p.limit, 1), nextCursor: p.nextCursor } };
 }
 
 export function parseIdentity(value: unknown): Identity {

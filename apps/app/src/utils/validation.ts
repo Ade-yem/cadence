@@ -37,6 +37,56 @@ export function validateEmail(email: string): FieldValidationResult {
 }
 
 /**
+ * Mirrors the API's username rules (Better Auth username plugin): 3-30 letters,
+ * digits, `_` or `.`. Never contains `@`, so it cannot be mistaken for an email.
+ */
+const USERNAME_REGEX = /^[a-zA-Z0-9_.]{3,30}$/;
+
+/**
+ * @description Whether a sign-in identifier should be treated as an email address
+ * (it contains `@`) rather than a username.
+ * @param {string} identifier - Raw sign-in identifier.
+ * @returns {boolean} `true` when the identifier is email-shaped.
+ */
+export function isEmailIdentifier(identifier: string): boolean {
+  return identifier.includes('@');
+}
+
+/**
+ * @description Validates an optional username chosen at registration. An empty value is valid.
+ * @param {string | undefined} username - The username to validate.
+ * @returns {FieldValidationResult} Object indicating validity and optional error message.
+ */
+export function validateUsername(username: string | undefined): FieldValidationResult {
+  const trimmed = (username ?? '').trim();
+  if (!trimmed) return { isValid: true };
+  if (!USERNAME_REGEX.test(trimmed)) {
+    return {
+      isValid: false,
+      error: 'Use 3-30 letters, numbers, underscores or dots',
+    };
+  }
+  return { isValid: true };
+}
+
+/**
+ * @description Validates a sign-in identifier, which may be an email address or a username.
+ * Username rules are not re-checked here so a rule change never locks out an existing account;
+ * the server remains the authority.
+ * @param {string} identifier - Email address or username.
+ * @returns {FieldValidationResult} Object indicating validity and optional error message.
+ */
+export function validateLoginIdentifier(identifier: string): FieldValidationResult {
+  const trimmed = identifier.trim();
+  if (!trimmed) return { isValid: false, error: 'Email or username is required' };
+  if (isEmailIdentifier(trimmed)) return validateEmail(trimmed);
+  if (/\s/.test(trimmed)) {
+    return { isValid: false, error: 'Please enter a valid email address or username' };
+  }
+  return { isValid: true };
+}
+
+/**
  * @description Validates that a string field is not empty or composed solely of whitespace.
  * @param {string} value - The input value to check.
  * @param {string} fieldName - Human-readable name of the field for error reporting.
@@ -141,7 +191,7 @@ export function validatePasswordMatch(password: string, confirm: string): FieldV
 export function validateLoginForm(values: LoginFormValues): FormValidationResult<LoginFormValues> {
   const errors: Partial<Record<keyof LoginFormValues, string>> = {};
 
-  const idCheck = validateEmail(values.identifier);
+  const idCheck = validateLoginIdentifier(values.identifier);
   if (!idCheck.isValid && idCheck.error) errors.identifier = idCheck.error;
 
   const pwCheck = validateRequired(values.password, 'Password');

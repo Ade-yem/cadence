@@ -2,10 +2,10 @@
  * @file Modal dialog for creating and editing custom roles with canonical backend permissions.
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { X, ShieldCheck, AlertCircle } from 'lucide-react';
 import type { ClientRole } from '../../types';
-import type { MutationResult } from '../../context/TenantContext';
+import type { MutationResult } from '../../context/tenant-context';
 import { Button } from '../../../../components/shared/Button';
 
 export interface RoleModalSubmitPayload {
@@ -67,34 +67,22 @@ const PERMISSION_GROUPS = [
  * @param {RoleModalProps} props - Modal props.
  * @returns {React.ReactElement | null} Modal element or null when closed.
  */
-export function RoleModal({ isOpen, role, onClose, onSave }: RoleModalProps): React.ReactElement | null {
-  const [name, setName] = useState('');
-  const [code, setCode] = useState('');
+export function RoleModal(props: RoleModalProps): React.ReactElement | null {
+  if (!props.isOpen) return null;
+  // Remounting per open and per role gives every session a fresh form.
+  return <RoleModalForm key={props.role?.id ?? 'new'} {...props} />;
+}
+
+function RoleModalForm({ role, onClose, onSave }: RoleModalProps): React.ReactElement {
+  const [name, setName] = useState(role?.name ?? '');
+  const [code, setCode] = useState(role?.code ?? '');
   const [baseRoleKey, setBaseRoleKey] = useState('RECEPTIONIST');
-  const [description, setDescription] = useState('');
-  const [selectedPermissions, setSelectedPermissions] = useState<string[]>([]);
+  const [description, setDescription] = useState(role?.description ?? '');
+  const [selectedPermissions, setSelectedPermissions] = useState<string[]>(
+    role ? role.permissions : ['tenant:read']
+  );
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  useEffect(() => {
-    if (role) {
-      setName(role.name);
-      setCode(role.code);
-      setBaseRoleKey('RECEPTIONIST');
-      setDescription(role.description);
-      setSelectedPermissions(role.permissions);
-    } else {
-      setName('');
-      setCode('');
-      setBaseRoleKey('RECEPTIONIST');
-      setDescription('');
-      setSelectedPermissions(['tenant:read']);
-    }
-    setError(null);
-    setIsSubmitting(false);
-  }, [role, isOpen]);
-
-  if (!isOpen) return null;
 
   const handleTogglePermission = (key: string) => {
     setSelectedPermissions((prev) =>
@@ -142,8 +130,8 @@ export function RoleModal({ isOpen, role, onClose, onSave }: RoleModalProps): Re
       aria-modal="true"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs font-sans animate-in fade-in duration-150 overflow-y-auto"
     >
-      <div className="bg-white rounded-3xl border border-[#D9D3C0] max-w-2xl w-full p-6 sm:p-8 shadow-xl space-y-6 my-8 animate-in zoom-in-95 duration-150">
-        <div className="flex items-center justify-between pb-4 border-b border-[#D9D3C0]/60">
+      <div className="bg-white rounded-3xl border border-rule max-w-2xl w-full p-6 sm:p-8 shadow-xl space-y-6 my-8 animate-in zoom-in-95 duration-150">
+        <div className="flex items-center justify-between pb-4 border-b border-rule/60">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-verdigris/10 text-verdigris flex items-center justify-center">
               <ShieldCheck size={20} />
@@ -185,7 +173,7 @@ export function RoleModal({ isOpen, role, onClose, onSave }: RoleModalProps): Re
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Shift Supervisor"
-                className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white"
+                className="w-full px-3.5 py-2 rounded-xl border border-rule bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white"
                 required
               />
             </div>
@@ -200,7 +188,7 @@ export function RoleModal({ isOpen, role, onClose, onSave }: RoleModalProps): Re
                 disabled={Boolean(role)}
                 onChange={(e) => setCode(e.target.value.toUpperCase())}
                 placeholder="e.g. SHIFT_SUPERVISOR"
-                className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white font-mono disabled:opacity-60"
+                className="w-full px-3.5 py-2 rounded-xl border border-rule bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white font-mono disabled:opacity-60"
                 required={!role}
               />
             </div>
@@ -213,7 +201,7 @@ export function RoleModal({ isOpen, role, onClose, onSave }: RoleModalProps): Re
                 <select
                   value={baseRoleKey}
                   onChange={(e) => setBaseRoleKey(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white"
+                  className="w-full px-3.5 py-2 rounded-xl border border-rule bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white"
                 >
                   <option value="MANAGER">Manager</option>
                   <option value="RECEPTIONIST">Receptionist</option>
@@ -232,7 +220,7 @@ export function RoleModal({ isOpen, role, onClose, onSave }: RoleModalProps): Re
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Brief summary of responsibilities"
-                className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white"
+                className="w-full px-3.5 py-2 rounded-xl border border-rule bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white"
               />
             </div>
           </div>
@@ -242,7 +230,10 @@ export function RoleModal({ isOpen, role, onClose, onSave }: RoleModalProps): Re
               const keys = group.perms.map((p) => p.key);
               const allChecked = keys.every((k) => selectedPermissions.includes(k));
               return (
-                <div key={group.category} className="p-3.5 rounded-2xl bg-flour/50 border border-[#D9D3C0]/60 space-y-2">
+                <div
+                  key={group.category}
+                  className="p-3.5 rounded-2xl bg-flour/50 border border-rule/60 space-y-2"
+                >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-oven-black">{group.category}</span>
                     <button
@@ -255,12 +246,15 @@ export function RoleModal({ isOpen, role, onClose, onSave }: RoleModalProps): Re
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {group.perms.map((perm) => (
-                      <label key={perm.key} className="flex items-center gap-2 text-xs text-oven-black/80 cursor-pointer">
+                      <label
+                        key={perm.key}
+                        className="flex items-center gap-2 text-xs text-oven-black/80 cursor-pointer"
+                      >
                         <input
                           type="checkbox"
                           checked={selectedPermissions.includes(perm.key)}
                           onChange={() => handleTogglePermission(perm.key)}
-                          className="rounded border-[#D9D3C0] text-verdigris focus:ring-verdigris"
+                          className="rounded border-rule text-verdigris focus:ring-verdigris"
                         />
                         <span>{perm.label}</span>
                       </label>
@@ -271,7 +265,7 @@ export function RoleModal({ isOpen, role, onClose, onSave }: RoleModalProps): Re
             })}
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[#D9D3C0]/60">
+          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-rule/60">
             <Button variant="ghost" size="sm" onClick={onClose} disabled={isSubmitting}>
               Cancel
             </Button>

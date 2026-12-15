@@ -5,9 +5,9 @@
 import React from 'react';
 import { useParams } from 'react-router';
 import { Package } from 'lucide-react';
-import { useTenant } from '../context/TenantContext';
+import { useTenant } from '../context/tenant-context';
 import type { OperationalModuleKey } from '../types';
-import { MODULE_VIEW_PERMISSIONS, hasClientPermission, isModuleSubscribed } from '../permissions';
+import { MODULE_VIEW_PERMISSIONS, hasClientPermission } from '../permissions';
 import { PermissionGate } from '../components/PermissionGate';
 import { SubscriptionGate } from '../components/SubscriptionGate';
 import { AdminPageHeader } from '../components/AdminPageHeader';
@@ -30,14 +30,14 @@ const MODULE_TITLES: Record<OperationalModuleKey, string> = {
 export function BusinessOperationsPage(): React.ReactElement {
   const { moduleKey } = useParams<{ moduleKey: string }>();
   const key = (moduleKey as OperationalModuleKey) || 'inventory';
-  const { subscription, actor } = useTenant();
+  const { actor, enabledModules } = useTenant();
 
   const requiredPerm = MODULE_VIEW_PERMISSIONS[key];
   if (requiredPerm && !hasClientPermission(actor, requiredPerm)) {
     return <PermissionGate permission={requiredPerm} />;
   }
 
-  if (subscription && !isModuleSubscribed(subscription, key)) {
+  if (!enabledModules.includes(key)) {
     return (
       <SubscriptionGate
         featureName={MODULE_TITLES[key] || 'Operational Module'}

@@ -7,9 +7,9 @@ import { TenantTemplateSeederService } from './tenant-template-seeder.service.js
 
 describe('TenantsService - Baseline Catalog Seeding', () => {
   let tenantsService: TenantsService;
-  let mockDb: any;
-  let mockAuditService: any;
-  let mockSeederService: any;
+  let mockDb: Database;
+  let mockAuditService: Pick<AuditService, 'log'>;
+  let mockSeederService: Pick<TenantTemplateSeederService, 'seedBaseline'>;
   let mockExistingTenants: { id: string }[];
 
   beforeEach(() => {
@@ -60,7 +60,7 @@ describe('TenantsService - Baseline Catalog Seeding', () => {
         }),
       })),
       insert: vi.fn((_tableObj) => ({
-        values: (vals: any) => ({
+        values: (vals: Record<string, unknown>) => ({
           returning: () => {
             if (vals.name === 'Artisan Bakery') return [mockTenant];
             if (vals.code === 'MAIN') return [mockBranch];
@@ -78,7 +78,9 @@ describe('TenantsService - Baseline Catalog Seeding', () => {
           }),
         }),
       })),
-      transaction: vi.fn(async (cb: (tx: any) => Promise<any>) => cb(mockTx)),
+      transaction: vi.fn(async (cb: (tx: unknown) => Promise<unknown>) =>
+        cb(mockTx),
+      ),
     } as unknown as Database;
 
     tenantsService = new TenantsService(
@@ -107,7 +109,7 @@ describe('TenantsService - Baseline Catalog Seeding', () => {
       expect.anything(),
     );
 
-    const createdDeptNames = result.departments.map((d: any) => d.name);
+    const createdDeptNames = result.departments.map((d) => d.name);
     expect(createdDeptNames).toContain('Reception');
     expect(createdDeptNames).toContain('Production');
     expect(createdDeptNames).toContain('Dispatch');

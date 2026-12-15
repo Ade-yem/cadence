@@ -146,10 +146,10 @@ export function OrderEntry({ base, onSave }: Props) {
                           lines.map((item) =>
                             item.sku === line.sku
                               ? {
-                                ...item,
-                                quantity:
-                                  event.target.value === '' ? NaN : Number(event.target.value),
-                              }
+                                  ...item,
+                                  quantity:
+                                    event.target.value === '' ? NaN : Number(event.target.value),
+                                }
                               : item
                           )
                         )

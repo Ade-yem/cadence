@@ -35,6 +35,29 @@ export class AuthController {
     const isEmailSignUp =
       req.method === 'POST' && requestPath === '/api/auth/sign-up/email';
 
+    // Usernames are assigned to staff by their business owner, never chosen by
+    // the account holder. Keep the plugin's self-service paths closed, and do
+    // not expose an unauthenticated way to probe which usernames exist.
+    if (requestPath === '/api/auth/is-username-available') {
+      return res.status(404).json({
+        code: 'NOT_FOUND',
+        message: 'Not found',
+      });
+    }
+    if (
+      req.method === 'POST' &&
+      (requestPath === '/api/auth/sign-up/email' ||
+        requestPath === '/api/auth/update-user') &&
+      body &&
+      typeof body === 'object' &&
+      ('username' in body || 'displayUsername' in body)
+    ) {
+      return res.status(400).json({
+        code: 'USERNAME_NOT_SELF_ASSIGNABLE',
+        message: 'Usernames are assigned by your business owner.',
+      });
+    }
+
     if (
       isEmailSignUp &&
       typeof body?.email === 'string' &&

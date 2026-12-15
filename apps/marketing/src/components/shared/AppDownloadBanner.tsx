@@ -32,31 +32,87 @@ export function AppDownloadBanner(): React.ReactElement {
             >
               {/* Back Phone (Angled) */}
               <g transform="translate(40, 20) rotate(-15)">
-                <rect x="0" y="0" width="110" height="210" rx="18" fill="#10201F" stroke="#D9D3C0" strokeWidth="2" />
+                <rect
+                  x="0"
+                  y="0"
+                  width="110"
+                  height="210"
+                  rx="18"
+                  fill="#10201F"
+                  stroke="#D9D3C0"
+                  strokeWidth="2"
+                />
                 <rect x="8" y="12" width="94" height="186" rx="12" fill="#0B5C63" />
                 <circle cx="55" cy="18" r="3" fill="#10201F" />
                 {/* Bakery card inside phone */}
                 <rect x="18" y="40" width="74" height="40" rx="6" fill="#F6F3EA" />
-                <line x1="26" y1="52" x2="60" y2="52" stroke="#0B5C63" strokeWidth="2.5" strokeLinecap="round" />
-                <line x1="26" y1="62" x2="78" y2="62" stroke="#A9501A" strokeWidth="2" strokeLinecap="round" />
+                <line
+                  x1="26"
+                  y1="52"
+                  x2="60"
+                  y2="52"
+                  stroke="#0B5C63"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                />
+                <line
+                  x1="26"
+                  y1="62"
+                  x2="78"
+                  y2="62"
+                  stroke="#A9501A"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
               </g>
 
               {/* Front Phone */}
               <g transform="translate(140, 50) rotate(12)">
-                <rect x="0" y="0" width="115" height="220" rx="20" fill="#F6F3EA" stroke="#10201F" strokeWidth="3" />
+                <rect
+                  x="0"
+                  y="0"
+                  width="115"
+                  height="220"
+                  rx="20"
+                  fill="#F6F3EA"
+                  stroke="#10201F"
+                  strokeWidth="3"
+                />
                 <rect x="8" y="12" width="99" height="196" rx="14" fill="#EFEBDB" />
                 <circle cx="57" cy="18" r="3.5" fill="#10201F" />
                 {/* Active register order screen */}
                 <rect x="16" y="38" width="83" height="50" rx="8" fill="#F6F3EA" stroke="#D9D3C0" />
-                <text x="24" y="55" fill="#10201F" fontSize="9" fontWeight="bold" fontFamily="Figtree">
+                <text
+                  x="24"
+                  y="55"
+                  fill="#10201F"
+                  fontSize="9"
+                  fontWeight="bold"
+                  fontFamily="Figtree"
+                >
                   Operations Terminal
                 </text>
-                <text x="24" y="70" fill="#0B5C63" fontSize="8" fontWeight="bold" fontFamily="Figtree">
+                <text
+                  x="24"
+                  y="70"
+                  fill="#0B5C63"
+                  fontSize="8"
+                  fontWeight="bold"
+                  fontFamily="Figtree"
+                >
                   Batch #104 Active
                 </text>
                 {/* Button pill */}
                 <rect x="16" y="96" width="83" height="22" rx="11" fill="#0B5C63" />
-                <text x="57" y="110" fill="#F6F3EA" fontSize="8" fontWeight="bold" textAnchor="middle" fontFamily="Figtree">
+                <text
+                  x="57"
+                  y="110"
+                  fill="#F6F3EA"
+                  fontSize="8"
+                  fontWeight="bold"
+                  textAnchor="middle"
+                  fontFamily="Figtree"
+                >
                   Confirm Shift Handover
                 </text>
               </g>
@@ -66,7 +122,7 @@ export function AppDownloadBanner(): React.ReactElement {
           {/* Right: Content block (7 cols) */}
           <div className="lg:col-span-7 space-y-6">
             <div className="inline-flex items-center gap-2">
-              <svg className="w-4 h-4 text-[#A9501A]" viewBox="0 0 16 16" fill="none">
+              <svg className="w-4 h-4 text-copper" viewBox="0 0 16 16" fill="none">
                 <circle cx="8" cy="2" r="1.5" fill="#A9501A" />
                 <circle cx="14" cy="8" r="1.5" fill="#0B5C63" />
                 <circle cx="8" cy="14" r="1.5" fill="#A9501A" />
@@ -82,7 +138,9 @@ export function AppDownloadBanner(): React.ReactElement {
             </h2>
 
             <p className="text-base sm:text-lg text-oven-black/75 leading-relaxed font-normal max-w-2xl">
-              Turn any tablet or smartphone into an offline-first workstation. Operational crews track production runs while sales teams process customer orders without missing a beat.
+              Turn any tablet or smartphone into an offline-first workstation. Operational crews
+              track production runs while sales teams process customer orders without missing a
+              beat.
             </p>
 
             {/* Checklist */}

@@ -26,9 +26,9 @@ export function AuditDetailsModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-oven-black/50 backdrop-blur-xs font-sans">
-      <div className="w-full max-w-2xl bg-white rounded-2xl border border-[#D9D3C0] shadow-2xl p-6 space-y-5 animate-in fade-in zoom-in-95 max-h-[90vh] overflow-y-auto">
+      <div className="w-full max-w-2xl bg-white rounded-2xl border border-rule shadow-2xl p-6 space-y-5 animate-in fade-in zoom-in-95 max-h-[90vh] overflow-y-auto">
         {/* Modal Header */}
-        <div className="flex items-start justify-between border-b border-[#D9D3C0] pb-3">
+        <div className="flex items-start justify-between border-b border-rule pb-3">
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-xl bg-verdigris/10 text-verdigris">
               <Shield className="w-6 h-6" />
@@ -57,7 +57,7 @@ export function AuditDetailsModal({
 
         {/* Overview Metadata Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-          <div className="p-3.5 rounded-xl border border-[#D9D3C0] bg-[#FDFCF7] flex items-center gap-3">
+          <div className="p-3.5 rounded-xl border border-rule bg-[#FDFCF7] flex items-center gap-3">
             <User className="w-5 h-5 text-verdigris shrink-0" />
             <div>
               <span className="text-oven-black/60 block font-medium">Administrator:</span>
@@ -66,7 +66,7 @@ export function AuditDetailsModal({
             </div>
           </div>
 
-          <div className="p-3.5 rounded-xl border border-[#D9D3C0] bg-[#FDFCF7] flex items-center gap-3">
+          <div className="p-3.5 rounded-xl border border-rule bg-[#FDFCF7] flex items-center gap-3">
             <Globe className="w-5 h-5 text-verdigris shrink-0" />
             <div>
               <span className="text-oven-black/60 block font-medium">Origin IP Address:</span>
@@ -79,13 +79,13 @@ export function AuditDetailsModal({
         </div>
 
         {/* Description */}
-        <div className="p-4 rounded-xl border border-[#D9D3C0] bg-[#FDFCF7] text-xs space-y-1">
+        <div className="p-4 rounded-xl border border-rule bg-[#FDFCF7] text-xs space-y-1">
           <span className="text-oven-black/60 font-bold tracking-wider block">
             Activity Description
           </span>
           <p className="text-oven-black font-medium leading-relaxed">{record.description}</p>
           {record.relatedEntity && (
-            <div className="pt-2 mt-2 border-t border-[#D9D3C0]/60 flex items-center gap-2">
+            <div className="pt-2 mt-2 border-t border-rule/60 flex items-center gap-2">
               <Tag className="w-3.5 h-3.5 text-verdigris" />
               <span className="text-oven-black/60">Target:</span>
               <span className="font-bold text-oven-black">
@@ -101,22 +101,22 @@ export function AuditDetailsModal({
             <h4 className="text-xs font-bold tracking-wider text-verdigris">
               Configuration Changes (Diff)
             </h4>
-            <div className="rounded-xl border border-[#D9D3C0] overflow-hidden text-xs">
+            <div className="rounded-xl border border-rule overflow-hidden text-xs">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-flour text-oven-black font-bold border-b border-[#D9D3C0]">
+                  <tr className="bg-flour text-oven-black font-bold border-b border-rule">
                     <th className="py-2.5 px-3">Field</th>
                     <th className="py-2.5 px-3">Previous Value</th>
                     <th className="py-2.5 px-3">New Value</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#D9D3C0]/60">
+                <tbody className="divide-y divide-rule/60">
                   {record.diff.map((item, idx) => (
                     <tr key={idx} className="hover:bg-[#FDFCF7]">
                       <td className="py-2.5 px-3 font-mono font-bold text-oven-black">
                         {item.field}
                       </td>
-                      <td className="py-2.5 px-3 font-mono text-[#A9501A] bg-[#A9501A]/5">
+                      <td className="py-2.5 px-3 font-mono text-copper bg-copper/5">
                         {item.previousValue}
                       </td>
                       <td className="py-2.5 px-3 font-mono text-[#2C571D] bg-[#2C571D]/5 font-semibold">
@@ -134,7 +134,7 @@ export function AuditDetailsModal({
         )}
 
         {/* Modal Footer */}
-        <div className="flex justify-end pt-3 border-t border-[#D9D3C0]">
+        <div className="flex justify-end pt-3 border-t border-rule">
           <button
             type="button"
             onClick={onClose}

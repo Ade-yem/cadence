@@ -8,12 +8,7 @@ import { Inbox, SearchX, FilterX, Clock, CalendarX } from 'lucide-react';
 import { Button } from './Button';
 
 export type EmptyStateVariant =
-  | 'no-data'
-  | 'no-search-results'
-  | 'no-filter-match'
-  | 'no-activity'
-  | 'no-period-data'
-  | 'custom';
+  'no-data' | 'no-search-results' | 'no-filter-match' | 'no-activity' | 'no-period-data' | 'custom';
 
 export interface EmptyStateAction {
   /** Text label displayed on the action button. */
@@ -103,7 +98,8 @@ export function EmptyState({
     'no-filter-match': {
       icon: <FilterX className={compact ? 'w-6 h-6' : 'w-8 h-8'} aria-hidden="true" />,
       defaultTitle: 'No matching filters',
-      defaultDescription: 'No records matched your selected criteria. Try adjusting or clearing filters.',
+      defaultDescription:
+        'No records matched your selected criteria. Try adjusting or clearing filters.',
     },
     'no-activity': {
       icon: <Clock className={compact ? 'w-6 h-6' : 'w-8 h-8'} aria-hidden="true" />,
@@ -137,16 +133,18 @@ export function EmptyState({
     >
       {/* Visual Badge Icon */}
       <div
-        className={`rounded-2xl bg-[#EFEBDB]/70 border border-[#D9D3C0] text-verdigris flex items-center justify-center mb-4 shadow-2xs ${compact ? 'w-10 h-10' : 'w-14 h-14'
-          }`}
+        className={`rounded-2xl bg-ledger/70 border border-rule text-verdigris flex items-center justify-center mb-4 shadow-2xs ${
+          compact ? 'w-10 h-10' : 'w-14 h-14'
+        }`}
       >
         {renderedIcon}
       </div>
 
       {/* Heading */}
       <h3
-        className={`font-extrabold text-oven-black tracking-tight mb-2 ${compact ? 'text-sm' : 'text-base sm:text-lg'
-          }`}
+        className={`font-extrabold text-oven-black tracking-tight mb-2 ${
+          compact ? 'text-sm' : 'text-base sm:text-lg'
+        }`}
       >
         {renderedTitle}
       </h3>
@@ -154,8 +152,9 @@ export function EmptyState({
       {/* Description */}
       {renderedDescription && (
         <p
-          className={`text-oven-black/70 max-w-sm sm:max-w-md leading-relaxed ${compact ? 'text-xs mb-4' : 'text-xs sm:text-sm mb-6'
-            }`}
+          className={`text-oven-black/70 max-w-sm sm:max-w-md leading-relaxed ${
+            compact ? 'text-xs mb-4' : 'text-xs sm:text-sm mb-6'
+          }`}
         >
           {renderedDescription}
         </p>

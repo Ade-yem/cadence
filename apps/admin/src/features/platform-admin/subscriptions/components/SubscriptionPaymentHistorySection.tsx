@@ -20,22 +20,20 @@ export function SubscriptionPaymentHistorySection({
   paymentRecords,
 }: SubscriptionPaymentHistorySectionProps): React.ReactElement {
   return (
-    <div className="p-5 rounded-xl border border-[#D9D3C0] bg-white space-y-4 font-sans">
+    <div className="p-5 rounded-xl border border-rule bg-white space-y-4 font-sans">
       <div className="flex items-center gap-2 text-verdigris">
         <CreditCard className="w-4 h-4" />
-        <h2 className="text-sm font-bold tracking-wider text-oven-black">
-          Payment Information
-        </h2>
+        <h2 className="text-sm font-bold tracking-wider text-oven-black">Payment Information</h2>
       </div>
       {paymentRecords.length === 0 ? (
         <p className="text-xs text-oven-black/60">
           No payments recorded yet for this billing cycle.
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-[#D9D3C0]">
+        <div className="overflow-x-auto rounded-lg border border-rule">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="bg-flour text-oven-black font-bold border-b border-[#D9D3C0]">
+              <tr className="bg-flour text-oven-black font-bold border-b border-rule">
                 <th className="py-2.5 px-3">Reference</th>
                 <th className="py-2.5 px-3">Method</th>
                 <th className="py-2.5 px-3">Amount</th>
@@ -43,7 +41,7 @@ export function SubscriptionPaymentHistorySection({
                 <th className="py-2.5 px-3">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#D9D3C0]/60">
+            <tbody className="divide-y divide-rule/60">
               {paymentRecords.map((pay) => (
                 <tr key={pay.id} className="hover:bg-[#FDFCF7]">
                   <td className="py-2.5 px-3 font-mono font-bold text-verdigris">

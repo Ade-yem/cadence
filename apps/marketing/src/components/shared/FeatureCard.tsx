@@ -78,19 +78,15 @@ export function FeatureCard({
           )}
         </div>
 
-        <h3 className="text-xl font-bold text-oven-black tracking-tight mb-2">
-          {title}
-        </h3>
+        <h3 className="text-xl font-bold text-oven-black tracking-tight mb-2">{title}</h3>
 
         {shortDescription && (
-          <p className="text-xs font-semibold text-[#A9501A] tracking-wider mb-2">
+          <p className="text-xs font-semibold text-copper tracking-wider mb-2">
             {shortDescription}
           </p>
         )}
 
-        <p className="text-xs text-oven-black/80 leading-relaxed mb-5">
-          {description}
-        </p>
+        <p className="text-xs text-oven-black/80 leading-relaxed mb-5">{description}</p>
 
         {items && items.length > 0 && (
           <div className="pt-4 border-t border-rule/60">
@@ -98,7 +94,7 @@ export function FeatureCard({
               {items.map((item) => (
                 <li key={item} className="flex items-start gap-2 text-xs text-oven-black/90">
                   <span className="w-4 h-4 rounded-full bg-verdigris/15 text-verdigris flex items-center justify-center shrink-0 mt-0.5">
-                    <Check className="w-2.5 h-2.5 stroke-[3]" />
+                    <Check className="w-2.5 h-2.5 stroke-3" />
                   </span>
                   <span>{item}</span>
                 </li>

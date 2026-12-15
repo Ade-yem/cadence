@@ -19,7 +19,9 @@ describe('MailService', () => {
   });
 
   it('returns SENT when Resend succeeds', async () => {
-    const send = vi.fn().mockResolvedValue({ data: { id: '123' }, error: null });
+    const send = vi
+      .fn()
+      .mockResolvedValue({ data: { id: '123' }, error: null });
     const resend = { emails: { send } } as unknown as Resend;
     const result = await deliverWithResend(
       resend,

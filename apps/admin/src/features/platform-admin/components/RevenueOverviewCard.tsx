@@ -35,9 +35,7 @@ export function RevenueOverviewCard({ data }: RevenueOverviewCardProps): React.R
   const paddingY = 25;
 
   const coordinates = points.map((p, idx) => {
-    const x =
-      paddingX +
-      (idx / Math.max(points.length - 1, 1)) * (chartWidth - paddingX * 2);
+    const x = paddingX + (idx / Math.max(points.length - 1, 1)) * (chartWidth - paddingX * 2);
     const normalizedY = (p.amount - minAmount) / range;
     const y = chartHeight - paddingY - normalizedY * (chartHeight - paddingY * 2);
     return { x, y, ...p };
@@ -82,10 +80,11 @@ export function RevenueOverviewCard({ data }: RevenueOverviewCardProps): React.R
               key={filter.id}
               type="button"
               onClick={() => setActiveRange(filter.id)}
-              className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${activeRange === filter.id
-                ? 'bg-white text-oven-black shadow-2xs font-bold'
-                : 'text-oven-black/60 hover:text-oven-black'
-                }`}
+              className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+                activeRange === filter.id
+                  ? 'bg-white text-oven-black shadow-2xs font-bold'
+                  : 'text-oven-black/60 hover:text-oven-black'
+              }`}
             >
               {filter.label}
             </button>
@@ -172,7 +171,7 @@ export function RevenueOverviewCard({ data }: RevenueOverviewCardProps): React.R
                     cx={pt.x}
                     cy={pt.y}
                     r="4"
-                    fill="#F6F3EA"
+                    fill="#F4F1EA"
                     stroke="#A9501A"
                     strokeWidth="2.5"
                     className="transition-transform group-hover:scale-125"

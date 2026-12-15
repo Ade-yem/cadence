@@ -1,3 +1,4 @@
+import { tenantCurrency } from '../common/currency.js';
 import {
   ConflictException,
   ForbiddenException,
@@ -236,6 +237,9 @@ export class CatalogService {
         });
       }
 
+      const currency =
+        input.currency || (await tenantCurrency(client, tenantId));
+
       const [item] = await client
         .insert(schema.catalogItems)
         .values({
@@ -247,7 +251,7 @@ export class CatalogService {
           category: input.category,
           uom: input.uom,
           sellingPrice: input.sellingPrice,
-          currency: input.currency || 'USD',
+          currency,
           status: 'ACTIVE',
         })
         .returning();

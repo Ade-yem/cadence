@@ -138,7 +138,10 @@ describe('Platform Admin - Subscriptions Module', () => {
       const html = renderToStaticMarkup(
         <MemoryRouter initialEntries={[`/admin/subscriptions/${sub.id}`]}>
           <Routes>
-            <Route path="/admin/subscriptions/:id" element={<SubscriptionDetailsPage actor={fullAdminActor} />} />
+            <Route
+              path="/admin/subscriptions/:id"
+              element={<SubscriptionDetailsPage actor={fullAdminActor} />}
+            />
           </Routes>
         </MemoryRouter>
       );
@@ -157,7 +160,10 @@ describe('Platform Admin - Subscriptions Module', () => {
       const html = renderToStaticMarkup(
         <MemoryRouter initialEntries={[`/admin/subscriptions/${sub.id}`]}>
           <Routes>
-            <Route path="/admin/subscriptions/:id" element={<SubscriptionDetailsPage actor={fullAdminActor} />} />
+            <Route
+              path="/admin/subscriptions/:id"
+              element={<SubscriptionDetailsPage actor={fullAdminActor} />}
+            />
           </Routes>
         </MemoryRouter>
       );
@@ -171,7 +177,10 @@ describe('Platform Admin - Subscriptions Module', () => {
       const html = renderToStaticMarkup(
         <MemoryRouter initialEntries={['/admin/subscriptions/NON-EXISTENT-SUB']}>
           <Routes>
-            <Route path="/admin/subscriptions/:id" element={<SubscriptionDetailsPage actor={fullAdminActor} />} />
+            <Route
+              path="/admin/subscriptions/:id"
+              element={<SubscriptionDetailsPage actor={fullAdminActor} />}
+            />
           </Routes>
         </MemoryRouter>
       );

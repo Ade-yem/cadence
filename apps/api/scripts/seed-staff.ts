@@ -178,7 +178,9 @@ async function main() {
     );
   }
 
-  console.log(`\nAll staff seeded for "${tenant.name}". Default password: ${DEFAULT_PASSWORD}`);
+  console.log(
+    `\nAll staff seeded for "${tenant.name}". Default password: ${DEFAULT_PASSWORD}`,
+  );
   process.exit(0);
 }
 

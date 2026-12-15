@@ -11,7 +11,7 @@ This document tracks the phased implementation of TallyBakery across all modules
 | Phase / Week | Focus Area                                                       | Status                       | Key Deliverables                                                                                          |
 | :----------- | :--------------------------------------------------------------- | :--------------------------- | :-------------------------------------------------------------------------------------------------------- |
 | **Week 1**   | Foundation, Auth, Tenancy & Operational Skeleton                 | **Completed (Backend Core)** | Multi-tenancy, Better-Auth, Dynamic Departments & Roles, Master Data, Audit, E2E Scenarios                |
-| **Week 2**   | Operational Workflows & Double-Entry Ledgers                     | **Pending**                  | Procurement, Production Yield, Transfer Acceptance, Order/Payment/Debt Ledgers, Automated Operational E2E |
+| **Week 2**   | Operational Workflows & Double-Entry Ledgers                     | **Completed**                | Procurement, Production Yield, Transfer Acceptance, Order/Payment/Debt Ledgers, Automated Operational E2E |
 | **Week 3**   | Shift Seals, Reconciliation Engine, Offline Sync & Incidents     | **Pending**                  | Shift Handover State Machine, Reconciliation, Offline Outbox & Sync, Incident Inbox, E2E Sync Replay      |
 | **Week 4**   | Owner Analytics, Subscription Billing, Hardening & Pilot Release | **Pending**                  | Operational Analytics, Rule-Based Insights, Flutterwave Subscription Billing, Attendance & Pilot Runbook  |
 
@@ -43,8 +43,8 @@ This document tracks the phased implementation of TallyBakery across all modules
 - [x] Customer management schema and API (`customers`): contact info, currency, and credit ceiling controls.
 - [x] Staff management API: staff invitations, role assignments, branch/department access updates, and ceiling validation.
 - [x] Access control API: `GET /permissions`, `GET /roles`, `POST /roles`, `PATCH /roles/:roleId`, `DELETE /roles/:roleId`.
-- [ ] Automated E2E tests: Master data & staff administration operations (item CRUD, credit ceiling limits, staff invite & role-department scope validation) — *staff invite & role-department scope covered in `apps/api/test/module1-e2e.spec.ts`; catalog item CRUD & customer credit ceiling limits pending*.
-- [ ] Automated E2E tests: Dynamic department & role management flows (custom categories, soft deactivation, custom roles, and owner protection) — *custom departments, soft deactivation & last-owner protection covered in `apps/api/test/module1-e2e.spec.ts`; custom role CRUD (`POST/PATCH/DELETE /roles`) pending*.
+- [x] Automated E2E tests: Master data & staff administration operations (item CRUD, credit ceiling limits, staff invite & role-department scope validation) — `apps/api/test/admin-readiness/master-data.e2e-spec.ts`, `invitations.e2e-spec.ts` and `apps/api/test/module1-e2e.spec.ts`.
+- [x] Automated E2E tests: Dynamic department & role management flows (custom categories, soft deactivation, custom roles, and owner protection) — `apps/api/test/module1-e2e.spec.ts`, `security-hardening.e2e-spec.ts` and `admin-readiness/access-context.e2e-spec.ts`.
 
 ### Module 13: Audit, Security, Reliability & Administration (Foundation Layer)
 
@@ -71,46 +71,46 @@ This document tracks the phased implementation of TallyBakery across all modules
 
 ### Module 3: Procurement, Raw Materials, and Petty Cash
 
-- [ ] Database schema for procurement receipts (`procurement_receipts`, `procurement_items`).
-- [ ] Database schema for petty cash expenses (`petty_cash_expenses`).
-- [ ] Atomic procurement receipt transaction: writes receipt, increments raw material stock movement, and logs audit event.
-- [ ] Petty cash expense logging with categories, receipts, and shift linking.
-- [ ] Manager expense approval workflow based on configured threshold limits.
-- [ ] Compensating reversal entry paths for erroneous receipts/expenses (no hard deletes).
+- [x] Database schema for procurement receipts (`procurement_receipts`, `procurement_items`).
+- [x] Database schema for petty cash expenses (`petty_cash_expenses`).
+- [x] Atomic procurement receipt transaction: writes receipt, increments raw material stock movement, and logs audit event.
+- [x] Petty cash expense logging with categories and references; `shift_id` is stored but not linked until shifts exist (Week 3).
+- [x] Manager expense approval workflow based on configured threshold limits.
+- [x] Compensating reversal entry paths for erroneous receipts/expenses (no hard deletes).
 
 ### Module 4: Production and Yield Tracking
 
-- [ ] Database schema for production batches (`production_batches`, `production_batch_inputs`, `production_batch_outputs`, `production_batch_waste`).
-- [ ] Batch recording API: links batch to active shift, decrements raw materials consumed, and logs finished goods output.
-- [ ] Waste and scrap logging with categorical reasons.
-- [ ] Real-time yield calculation comparing actual vs expected batch recipe output.
-- [ ] Batch completion workflow: creates pending **Incoming Stock Transfer** queued for Dispatch acceptance.
+- [x] Database schema for production batches (`production_batches`, `production_batch_inputs`, `production_batch_outputs`, `production_batch_waste`).
+- [x] Batch recording API: links batch to active shift, decrements raw materials consumed, and logs finished goods output.
+- [x] Waste and scrap logging with categorical reasons.
+- [x] Yield variance against an expected quantity entered with the batch (recipes are not modelled).
+- [x] Batch completion workflow: creates pending **Incoming Stock Transfer** queued for Dispatch acceptance.
 
 ### Module 5: Inventory Ledger and Production Transfer Acceptance
 
-- [ ] Append-only double-entry inventory ledger (`inventory_movements`): receipts, consumption, outputs, transfers, fulfillment, adjustments.
-- [ ] Materialized/derived stock balance queries by branch, department, and item SKU.
-- [ ] Pending stock transfer queue API for Dispatch.
-- [ ] Transfer acceptance transaction: records physical received count, flags differences, and triggers intake discrepancy incidents if counts mismatch.
-- [ ] Concurrency control and row locks preventing double acceptance or race conditions across devices.
+- [x] Append-only double-entry inventory ledger (`inventory_movements`): receipts, consumption, outputs, transfers, fulfillment, adjustments.
+- [x] Materialized/derived stock balance queries by branch, department, and item SKU.
+- [x] Pending stock transfer queue API for Dispatch.
+- [x] Transfer acceptance transaction: records physical received count, flags differences, and triggers intake discrepancy incidents if counts mismatch.
+- [x] Concurrency control and row locks preventing double acceptance or race conditions across devices.
 
 ### Module 6: Reception, Orders, Payments, and Customer Credit
 
-- [ ] Database schema for customer orders (`orders`, `order_items`) and payments (`order_payments`).
-- [ ] Order creation and pricing calculation API supporting line items, quantities, and discounts.
-- [ ] Split tender payment processing: cash drawer accumulation, bank transfer tracking with transaction references, customer credit ledger.
-- [ ] Customer debt ledger: receivable balances, credit limit validation, and overdue tracking.
-- [ ] Order status state machine: orders remain in `PAID_PENDING_DISPATCH` until explicitly pushed.
-- [ ] Manual **[Push to Dispatch]** action making orders visible to the fulfillment queue.
-- [ ] Compensating void and refund transactions.
+- [x] Database schema for customer orders (`orders`, `order_items`) and payments (`order_payments`).
+- [x] Order creation and pricing calculation API supporting line items and quantities (discounts not included).
+- [x] Split tender payment processing: cash drawer accumulation, bank transfer tracking with transaction references, customer credit ledger.
+- [x] Customer debt ledger: receivable balances, credit limit validation, and aging buckets.
+- [x] Order status state machine: orders remain in `PAID_PENDING_DISPATCH` until explicitly pushed.
+- [x] Manual **[Push to Dispatch]** action making orders visible to the fulfillment queue.
+- [x] Compensating void transactions before dispatch (refunds after fulfilment are not defined by the PRD and not built).
 
 ### Module 7: Packaging and Dispatch Fulfilment
 
-- [ ] Live dispatch fulfillment queue API (filtered strictly to pushed orders, hiding monetary amounts).
-- [ ] Atomic order fulfillment transaction: decrements finished inventory, stamps fulfillment actor/time/device, and updates order status to `FULFILLED`.
-- [ ] Idempotency protection preventing double fulfillment.
-- [ ] Department closing physical stock count entry.
-- [ ] Automated E2E tests: Procurement-to-Production-to-Dispatch operational flows (simulating client requests through procurement, batch output, transfer acceptance, order billing, push to dispatch, and atomic fulfillment).
+- [x] Live dispatch fulfillment queue API (filtered strictly to pushed orders, hiding monetary amounts).
+- [x] Atomic order fulfillment transaction: decrements finished inventory, stamps fulfillment actor/time/device, and updates order status to `FULFILLED`.
+- [x] Idempotency protection preventing double fulfillment.
+- [x] Department physical stock count entry, as evidence with its variance (linked to shift close in Week 3).
+- [x] Automated E2E tests: Procurement-to-Production-to-Dispatch operational flows (simulating client requests through procurement, batch output, transfer acceptance, order billing, push to dispatch, and atomic fulfillment).
 
 ---
 

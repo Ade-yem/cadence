@@ -37,22 +37,18 @@ export function PlanBasicPricingSection({
 }: PlanBasicPricingSectionProps): React.ReactElement {
   return (
     <div className="space-y-4 font-sans">
-      <div className="p-5 rounded-xl border border-[#D9D3C0] bg-white space-y-4">
-        <h3 className="text-sm font-bold tracking-wider text-verdigris">
-          Basic Information
-        </h3>
+      <div className="p-5 rounded-xl border border-rule bg-white space-y-4">
+        <h3 className="text-sm font-bold tracking-wider text-verdigris">Basic Information</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-bold text-oven-black/80 mb-1">
-              Plan Name *
-            </label>
+            <label className="block text-xs font-bold text-oven-black/80 mb-1">Plan Name *</label>
             <input
               type="text"
               value={name}
               onChange={(e) => onNameChange(e.target.value)}
               placeholder="e.g. Growth Monthly"
               required
-              className="w-full px-3 py-2 text-sm rounded-lg border border-[#D9D3C0] bg-[#FDFCF7] text-oven-black focus:outline-none focus:ring-2 focus:ring-verdigris"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-rule bg-[#FDFCF7] text-oven-black focus:outline-none focus:ring-2 focus:ring-verdigris"
             />
           </div>
           <div>
@@ -60,7 +56,7 @@ export function PlanBasicPricingSection({
             <select
               value={status}
               onChange={(e) => onStatusChange(e.target.value as PlatformSubscriptionPlan['status'])}
-              className="w-full px-3 py-2 text-sm rounded-lg border border-[#D9D3C0] bg-[#FDFCF7] text-oven-black focus:outline-none focus:ring-2 focus:ring-verdigris"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-rule bg-[#FDFCF7] text-oven-black focus:outline-none focus:ring-2 focus:ring-verdigris"
             >
               <option value="active">Active</option>
               <option value="archived">Archived</option>
@@ -76,12 +72,12 @@ export function PlanBasicPricingSection({
             onChange={(e) => onDescriptionChange(e.target.value)}
             rows={2}
             placeholder="Describe who this plan is tailored for..."
-            className="w-full px-3 py-2 text-sm rounded-lg border border-[#D9D3C0] bg-[#FDFCF7] text-oven-black focus:outline-none focus:ring-2 focus:ring-verdigris"
+            className="w-full px-3 py-2 text-sm rounded-lg border border-rule bg-[#FDFCF7] text-oven-black focus:outline-none focus:ring-2 focus:ring-verdigris"
           />
         </div>
       </div>
 
-      <div className="p-5 rounded-xl border border-[#D9D3C0] bg-white space-y-4">
+      <div className="p-5 rounded-xl border border-rule bg-white space-y-4">
         <h3 className="text-sm font-bold tracking-wider text-verdigris">Pricing</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
@@ -94,7 +90,7 @@ export function PlanBasicPricingSection({
               value={price}
               onChange={(e) => onPriceChange(e.target.value)}
               required
-              className="w-full px-3 py-2 text-sm rounded-lg border border-[#D9D3C0] bg-[#FDFCF7] text-oven-black focus:outline-none focus:ring-2 focus:ring-verdigris"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-rule bg-[#FDFCF7] text-oven-black focus:outline-none focus:ring-2 focus:ring-verdigris"
             />
           </div>
           <div>
@@ -106,7 +102,7 @@ export function PlanBasicPricingSection({
               onChange={(e) =>
                 onBillingPeriodChange(e.target.value as PlatformSubscriptionPlan['billingPeriod'])
               }
-              className="w-full px-3 py-2 text-sm rounded-lg border border-[#D9D3C0] bg-[#FDFCF7] text-oven-black focus:outline-none focus:ring-2 focus:ring-verdigris"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-rule bg-[#FDFCF7] text-oven-black focus:outline-none focus:ring-2 focus:ring-verdigris"
             >
               <option value="monthly">Monthly</option>
               <option value="quarterly">Quarterly</option>

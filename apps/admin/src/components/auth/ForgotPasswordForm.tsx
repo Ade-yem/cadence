@@ -120,8 +120,9 @@ export function ForgotPasswordForm({ onSuccess }: ForgotPasswordFormProps): Reac
             {/* Email Address Field */}
             <div>
               <div
-                className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${errors.email ? 'border-[#B3261E]' : 'border-rule'
-                  }`}
+                className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${
+                  errors.email ? 'border-status-unbalanced' : 'border-rule'
+                }`}
               >
                 <div className="flex items-center justify-center px-3.5 py-2.5 text-verdigris border-r border-[#E5E0D0] bg-[#F9F7F1]/60">
                   <Mail className="w-4 h-4" />
@@ -141,7 +142,7 @@ export function ForgotPasswordForm({ onSuccess }: ForgotPasswordFormProps): Reac
                 />
               </div>
               {errors.email && (
-                <p id="forgot-email-err" className="text-xs text-[#B3261E] mt-1 pl-1">
+                <p id="forgot-email-err" className="text-xs text-status-unbalanced mt-1 pl-1">
                   {errors.email}
                 </p>
               )}

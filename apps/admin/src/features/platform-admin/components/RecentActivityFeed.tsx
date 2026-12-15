@@ -56,9 +56,7 @@ export function RecentActivityFeed({
             </div>
             <div>
               <h2 className="text-base font-bold text-oven-black">Recent Platform Activity</h2>
-              <p className="text-xs text-oven-black/60">
-                Audit stream of administrative actions
-              </p>
+              <p className="text-xs text-oven-black/60">Audit stream of administrative actions</p>
             </div>
           </div>
 
@@ -77,9 +75,7 @@ export function RecentActivityFeed({
 
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="font-bold text-sm text-oven-black truncate">
-                    {act.title}
-                  </p>
+                  <p className="font-bold text-sm text-oven-black truncate">{act.title}</p>
                   <span className="text-[11px] text-oven-black/40 font-medium shrink-0">
                     {act.timestamp}
                   </span>
@@ -91,7 +87,9 @@ export function RecentActivityFeed({
 
                 <div className="mt-1 flex items-center gap-2 text-[11px] text-oven-black/50 font-medium">
                   {act.actorName && (
-                    <span>By <strong className="text-oven-black/70">{act.actorName}</strong></span>
+                    <span>
+                      By <strong className="text-oven-black/70">{act.actorName}</strong>
+                    </span>
                   )}
                   {act.relatedEntity && (
                     <>

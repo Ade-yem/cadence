@@ -59,8 +59,8 @@ export function SubscriptionsOverviewCards({
       value: expired,
       subtext: 'Renewal overdue',
       icon: AlertTriangle,
-      color: 'text-[#A9501A]',
-      bg: 'bg-[#A9501A]/10',
+      color: 'text-copper',
+      bg: 'bg-copper/10',
     },
     {
       id: 'cancelled',
@@ -80,7 +80,7 @@ export function SubscriptionsOverviewCards({
         return (
           <div
             key={card.id}
-            className="p-3.5 sm:p-4 rounded-xl border border-[#D9D3C0] bg-white shadow-xs flex flex-col justify-between"
+            className="p-3.5 sm:p-4 rounded-xl border border-rule bg-white shadow-xs flex flex-col justify-between"
           >
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-oven-black/70 line-clamp-1">
@@ -94,9 +94,7 @@ export function SubscriptionsOverviewCards({
               <h3 className="text-xl sm:text-2xl font-extrabold text-oven-black tracking-tight">
                 {card.value}
               </h3>
-              <p className="text-[11px] text-oven-black/50 mt-0.5 line-clamp-1">
-                {card.subtext}
-              </p>
+              <p className="text-[11px] text-oven-black/50 mt-0.5 line-clamp-1">{card.subtext}</p>
             </div>
           </div>
         );

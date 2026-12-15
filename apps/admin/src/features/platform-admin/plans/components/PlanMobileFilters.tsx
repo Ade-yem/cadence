@@ -35,8 +35,8 @@ export function PlanMobileFilters({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-oven-black/50 backdrop-blur-xs">
-      <div className="w-full max-w-md bg-white rounded-t-2xl sm:rounded-2xl border border-[#D9D3C0] shadow-xl p-5 space-y-4 max-h-[85vh] overflow-y-auto">
-        <div className="flex items-center justify-between border-b border-[#D9D3C0] pb-3">
+      <div className="w-full max-w-md bg-white rounded-t-2xl sm:rounded-2xl border border-rule shadow-xl p-5 space-y-4 max-h-[85vh] overflow-y-auto">
+        <div className="flex items-center justify-between border-b border-rule pb-3">
           <h3 className="text-base font-bold text-oven-black">Filter Plans</h3>
           <button
             type="button"
@@ -50,19 +50,18 @@ export function PlanMobileFilters({
 
         {/* Status Filter */}
         <div className="space-y-1.5">
-          <label className="text-xs font-bold text-oven-black/70 tracking-wider">
-            Status
-          </label>
+          <label className="text-xs font-bold text-oven-black/70 tracking-wider">Status</label>
           <div className="grid grid-cols-3 gap-2">
             {(['all', 'active', 'archived'] as const).map((st) => (
               <button
                 key={st}
                 type="button"
                 onClick={() => onChange({ ...filters, status: st })}
-                className={`py-2 px-3 text-xs font-semibold rounded-lg border capitalize transition-colors ${filters.status === st
-                  ? 'bg-verdigris text-white border-verdigris'
-                  : 'bg-[#FDFCF7] text-oven-black border-[#D9D3C0]'
-                  }`}
+                className={`py-2 px-3 text-xs font-semibold rounded-lg border capitalize transition-colors ${
+                  filters.status === st
+                    ? 'bg-verdigris text-white border-verdigris'
+                    : 'bg-[#FDFCF7] text-oven-black border-rule'
+                }`}
               >
                 {st === 'all' ? 'All' : st}
               </button>
@@ -81,10 +80,11 @@ export function PlanMobileFilters({
                 key={period}
                 type="button"
                 onClick={() => onChange({ ...filters, billingPeriod: period })}
-                className={`py-2 px-3 text-xs font-semibold rounded-lg border capitalize transition-colors ${filters.billingPeriod === period
-                  ? 'bg-verdigris text-white border-verdigris'
-                  : 'bg-[#FDFCF7] text-oven-black border-[#D9D3C0]'
-                  }`}
+                className={`py-2 px-3 text-xs font-semibold rounded-lg border capitalize transition-colors ${
+                  filters.billingPeriod === period
+                    ? 'bg-verdigris text-white border-verdigris'
+                    : 'bg-[#FDFCF7] text-oven-black border-rule'
+                }`}
               >
                 {period === 'all' ? 'All Periods' : period}
               </button>
@@ -93,11 +93,11 @@ export function PlanMobileFilters({
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-3 pt-3 border-t border-[#D9D3C0]">
+        <div className="flex items-center gap-3 pt-3 border-t border-rule">
           <button
             type="button"
             onClick={onReset}
-            className="flex-1 py-2.5 px-4 text-xs font-bold rounded-lg border border-[#D9D3C0] text-oven-black/80 hover:bg-flour"
+            className="flex-1 py-2.5 px-4 text-xs font-bold rounded-lg border border-rule text-oven-black/80 hover:bg-flour"
           >
             Reset Filters
           </button>

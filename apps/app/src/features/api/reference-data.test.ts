@@ -14,13 +14,20 @@ const item = {
   sellingPrice: '1500.0000',
 };
 const supplier = { id: 'supplier', tenantId: 'test-tenant', name: 'Vendor', status: 'ACTIVE' };
+function pageOf(data: unknown[], page = 1, totalPages = 1) {
+  return { data, page: { page, pageSize: 100, totalPages, totalRecords: data.length } };
+}
 function setup(
   department: 'production' | 'reception' | 'disbursement' | 'procurement',
   permissions: string[]
 ) {
   const session = sessionFor(department, { departmentId: 'assigned-department', permissions });
   const request = vi.fn<ApiClient['request']>(async (path) =>
-    path === '/api/v1/items' ? [item] : path === '/api/v1/suppliers' ? [supplier] : []
+    path.startsWith('/api/v1/items?')
+      ? pageOf([item])
+      : path.startsWith('/api/v1/suppliers?')
+        ? pageOf([supplier])
+        : pageOf([])
   );
   return { session, api: { request }, request };
 }
@@ -73,7 +80,7 @@ describe('role-scoped live directories', () => {
     const { api, session, request } = setup('reception', ['items:read', 'items:price:read']);
     expect((await loadReferenceData(api, session)).items?.[0].sellingPrice).toBe('1500.0000');
     expect(request).toHaveBeenCalledWith(
-      '/api/v1/items',
+      '/api/v1/items?page=1&pageSize=100',
       expect.objectContaining({
         scope: {
           tenantId: 'test-tenant',
@@ -133,4 +140,41 @@ it('requires an explicit currency and does not allow customer entry to grant cre
   await expect(
     createCustomer(api, session, { displayName: 'Customer', currency: '' })
   ).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
+});
+
+describe('TEST-OPW-CA-006 paginated reference data', () => {
+  it('returns every catalogue row across pages', async () => {
+    const all = Array.from({ length: 30 }, (_, i) => ({
+      ...item,
+      id: `item-${i}`,
+      itemType: 'FINISHED_GOOD',
+    }));
+    const session = sessionFor('reception', { departmentId: 'd', permissions: ['items:read'] });
+    const request = vi.fn<ApiClient['request']>(async (path) => {
+      const page = Number(new URL(path, 'http://t').searchParams.get('page'));
+      return pageOf(all.slice((page - 1) * 20, page * 20), page, 2);
+    });
+    expect((await loadReferenceData({ request }, session)).items).toHaveLength(30);
+    expect(request).toHaveBeenCalledTimes(2);
+  });
+
+  it('still rejects a row from another tenant on a later page', async () => {
+    const session = sessionFor('reception', { departmentId: 'd', permissions: ['items:read'] });
+    const request = vi.fn<ApiClient['request']>(async (path) =>
+      path.includes('page=1')
+        ? pageOf([item], 1, 2)
+        : pageOf([{ ...item, tenantId: 'other' }], 2, 2)
+    );
+    await expect(loadReferenceData({ request }, session)).rejects.toMatchObject({
+      code: 'INVALID_RESPONSE',
+    });
+  });
+
+  it('rejects a bare array response', async () => {
+    const session = sessionFor('reception', { departmentId: 'd', permissions: ['items:read'] });
+    const request = vi.fn<ApiClient['request']>(async () => [item]);
+    await expect(loadReferenceData({ request }, session)).rejects.toMatchObject({
+      code: 'INVALID_RESPONSE',
+    });
+  });
 });

@@ -1,3 +1,4 @@
+import { tenantCurrency } from '../common/currency.js';
 import {
   BadRequestException,
   ConflictException,
@@ -197,6 +198,9 @@ export class CustomersService {
         creditCeiling = settings.credit.defaultCustomerCreditCeiling;
       }
 
+      const currency =
+        input.currency || (await tenantCurrency(client, tenantId));
+
       const [customer] = await client
         .insert(schema.customers)
         .values({
@@ -207,7 +211,7 @@ export class CustomersService {
           phone: input.phone,
           email: input.email,
           creditCeiling,
-          currency: input.currency || 'USD',
+          currency,
           status: 'ACTIVE',
         })
         .returning();

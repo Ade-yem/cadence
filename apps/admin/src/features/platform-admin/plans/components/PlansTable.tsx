@@ -33,7 +33,7 @@ export function PlansTable({
 
   return (
     <div className="space-y-4">
-      <div className="overflow-x-auto rounded-xl border border-[#D9D3C0] shadow-xs">
+      <div className="overflow-x-auto rounded-xl border border-rule shadow-xs">
         <table className="w-full text-left text-sm font-sans border-collapse">
           <thead>
             <tr className="bg-oven-black text-flour text-xs font-bold tracking-wider">
@@ -46,14 +46,14 @@ export function PlansTable({
               <th className="py-3.5 px-4 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#D9D3C0]/60">
+          <tbody className="divide-y divide-rule/60">
             {displayedPlans.map((plan) => {
               const isArchived = plan.status === 'archived';
 
               return (
                 <tr
                   key={plan.id}
-                  className="odd:bg-[#EFEBDB] even:bg-flour hover:bg-[#FDFCF7] transition-colors"
+                  className="odd:bg-ledger even:bg-flour hover:bg-[#FDFCF7] transition-colors"
                 >
                   {/* Plan Name & Description */}
                   <td className="py-3.5 px-4 max-w-xs">
@@ -100,10 +100,11 @@ export function PlansTable({
                   {/* Status */}
                   <td className="py-3.5 px-4 whitespace-nowrap">
                     <span
-                      className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-bold tracking-wider ${isArchived
-                        ? 'bg-[#A9501A]/10 text-[#A9501A] border border-[#A9501A]/20'
-                        : 'bg-[#2C571D]/10 text-[#2C571D] border border-[#2C571D]/20'
-                        }`}
+                      className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-bold tracking-wider ${
+                        isArchived
+                          ? 'bg-copper/10 text-copper border border-copper/20'
+                          : 'bg-[#2C571D]/10 text-[#2C571D] border border-[#2C571D]/20'
+                      }`}
                     >
                       {plan.status}
                     </span>
@@ -136,14 +137,13 @@ export function PlansTable({
                             type="button"
                             onClick={() => onToggleStatus(plan)}
                             aria-label={
-                              isArchived
-                                ? `Activate ${plan.name}`
-                                : `Archive ${plan.name}`
+                              isArchived ? `Activate ${plan.name}` : `Archive ${plan.name}`
                             }
-                            className={`p-1.5 rounded-md transition-colors ${isArchived
-                              ? 'text-[#2C571D] hover:bg-[#2C571D]/10'
-                              : 'text-[#A9501A] hover:bg-[#A9501A]/10'
-                              }`}
+                            className={`p-1.5 rounded-md transition-colors ${
+                              isArchived
+                                ? 'text-[#2C571D] hover:bg-[#2C571D]/10'
+                                : 'text-copper hover:bg-copper/10'
+                            }`}
                             title={isArchived ? 'Activate Plan' : 'Archive Plan'}
                           >
                             {isArchived ? (
@@ -169,7 +169,7 @@ export function PlansTable({
           <button
             type="button"
             onClick={() => setVisibleCount((prev) => prev + 10)}
-            className="px-5 py-2 text-xs font-bold rounded-lg border border-[#D9D3C0] bg-white text-oven-black hover:bg-flour shadow-xs transition-colors"
+            className="px-5 py-2 text-xs font-bold rounded-lg border border-rule bg-white text-oven-black hover:bg-flour shadow-xs transition-colors"
           >
             View More ({plans.length - visibleCount} remaining)
           </button>

@@ -5,7 +5,7 @@
 
 import React from 'react';
 import { Store, FolderTree, Users, ShieldCheck } from 'lucide-react';
-import { useTenant } from '../context/TenantContext';
+import { useTenant } from '../context/tenant-context';
 import { MetricCard } from '../components/MetricCard';
 import { DashboardHeader } from './components/DashboardHeader';
 import { QuickActionRail } from './components/QuickActionRail';
@@ -97,7 +97,7 @@ export function BusinessOverviewPage(): React.ReactElement {
               subtitle={
                 resourceStates.branches.status === 'forbidden'
                   ? 'Restricted by permissions'
-                  : subscription
+                  : subscription?.maxBranches != null
                     ? `${branches.length} of ${subscription.maxBranches} plan limit`
                     : 'Registered locations'
               }
@@ -121,8 +121,8 @@ export function BusinessOverviewPage(): React.ReactElement {
               subtitle={
                 resourceStates.staff.status === 'forbidden'
                   ? 'Restricted by permissions'
-                  : subscription
-                    ? `${staff.length} of ${subscription.maxStaff} plan seats`
+                  : subscription?.maxStaff != null
+                    ? `${subscription.usage?.staff ?? staff.length} of ${subscription.maxStaff} plan seats`
                     : 'Active memberships'
               }
               icon={<Users className="w-5 h-5" />}

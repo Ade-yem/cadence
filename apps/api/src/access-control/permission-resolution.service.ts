@@ -94,12 +94,13 @@ export class PermissionResolutionService {
       };
     }
 
-    const ceiling = ROLE_CEILINGS[first.baseRoleKey] ?? new Set<PermissionKey>();
+    const ceiling =
+      ROLE_CEILINGS[first.baseRoleKey] ?? new Set<PermissionKey>();
     const rawPermissions: string[] = first.permissionsCustomized
       ? rows
           .map((r) => r.permissionKey)
           .filter((p): p is string => typeof p === 'string')
-      : DEFAULT_ROLE_PERMISSIONS[first.baseRoleKey] ?? [];
+      : (DEFAULT_ROLE_PERMISSIONS[first.baseRoleKey] ?? []);
 
     const grants = new Set<PermissionKey>();
     for (const perm of rawPermissions) {

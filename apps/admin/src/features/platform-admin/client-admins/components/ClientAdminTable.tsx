@@ -47,7 +47,7 @@ export function ClientAdminTable({
   }
 
   return (
-    <div className="bg-white border border-[#D9D3C0] rounded-2xl shadow-xs overflow-hidden font-sans">
+    <div className="bg-white border border-rule rounded-2xl shadow-xs overflow-hidden font-sans">
       {/* Mobile Card Layout (Visible on Small Screens) */}
       <div className="md:hidden divide-y divide-[#E5E0D0]">
         {admins.map((admin) => (
@@ -65,13 +65,25 @@ export function ClientAdminTable({
       <div className="hidden md:block overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-[#D9D3C0] bg-flour/60 text-xs font-bold text-oven-black/80 tracking-wider">
-              <th scope="col" className="py-3.5 px-4 sm:px-6">Administrator</th>
-              <th scope="col" className="py-3.5 px-4 hidden md:table-cell">Email Address</th>
-              <th scope="col" className="py-3.5 px-4">Linked Business</th>
-              <th scope="col" className="py-3.5 px-4">Account Status</th>
-              <th scope="col" className="py-3.5 px-4 hidden lg:table-cell">Created Date</th>
-              <th scope="col" className="py-3.5 px-4 sm:px-6 text-right">Actions</th>
+            <tr className="border-b border-rule bg-flour/60 text-xs font-bold text-oven-black/80 tracking-wider">
+              <th scope="col" className="py-3.5 px-4 sm:px-6">
+                Administrator
+              </th>
+              <th scope="col" className="py-3.5 px-4 hidden md:table-cell">
+                Email Address
+              </th>
+              <th scope="col" className="py-3.5 px-4">
+                Linked Business
+              </th>
+              <th scope="col" className="py-3.5 px-4">
+                Account Status
+              </th>
+              <th scope="col" className="py-3.5 px-4 hidden lg:table-cell">
+                Created Date
+              </th>
+              <th scope="col" className="py-3.5 px-4 sm:px-6 text-right">
+                Actions
+              </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#E5E0D0] text-sm">
@@ -118,28 +130,24 @@ export function ClientAdminTable({
                     >
                       <span>{admin.businessName}</span>
                     </Link>
-                    <div className="text-[11px] text-oven-black/50">
-                      ID: {admin.businessId}
-                    </div>
+                    <div className="text-[11px] text-oven-black/50">ID: {admin.businessId}</div>
                   </td>
 
                   {/* Account Status */}
                   <td className="py-3.5 px-4">
                     <span
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${isActive
-                        ? 'bg-[#EBF3E8] text-[#2C571D] border border-[#CBE2C4]'
-                        : isSuspended
-                          ? 'bg-[#FDF2F2] text-[#8C1D18] border border-[#F5C2C0]'
-                          : 'bg-[#FEF3EB] text-[#A9501A] border border-[#FAD7C0]'
-                        }`}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${
+                        isActive
+                          ? 'bg-[#EBF3E8] text-[#2C571D] border border-[#CBE2C4]'
+                          : isSuspended
+                            ? 'bg-[#FDF2F2] text-[#8C1D18] border border-[#F5C2C0]'
+                            : 'bg-[#FEF3EB] text-copper border border-[#FAD7C0]'
+                      }`}
                     >
                       <span
-                        className={`w-1.5 h-1.5 rounded-full ${isActive
-                          ? 'bg-[#2C571D]'
-                          : isSuspended
-                            ? 'bg-[#8C1D18]'
-                            : 'bg-[#A9501A]'
-                          }`}
+                        className={`w-1.5 h-1.5 rounded-full ${
+                          isActive ? 'bg-[#2C571D]' : isSuspended ? 'bg-[#8C1D18]' : 'bg-copper'
+                        }`}
                       />
                       <span className="capitalize">{admin.status}</span>
                     </span>

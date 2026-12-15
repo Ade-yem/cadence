@@ -1,48 +1,49 @@
-# Requirements Document
+# Requirements: [Feature Name]
 
-## Module: [Feature / Module Name]
+## Context and outcome
 
-### [Project Name / Subsystem]
+[What problem is being addressed, for whom, and what outcome should change?
+Link relevant product requirements or design documents.]
 
----
+## Current behavior and evidence
 
-## Introduction
+- [Implemented behavior with a source/test path and symbol or line reference.]
+- [Relevant documented requirement or proposal, clearly labeled as such.]
+- [Unknowns that affect the requirements.]
 
-[Contextual narrative: Describe what problem, capability, or user need this module addresses. Reference relevant roadmap items, SRS documents, user stories, or architecture goals.]
+## Scope
 
-[State the intended outcome, user impact, and success criteria clearly.]
+### In scope
 
-## Existing Capabilities and Boundaries
+- [Capability or outcome.]
 
-- [Existing capability 1 and relevant codebase anchors/modules]
-- [Existing capability 2 and boundaries: what is in scope vs out of scope]
-- [Security, authentication/authorization, and performance boundaries]
+### Out of scope
 
-## Glossary
+- [Explicitly excluded work.]
 
-- **[Term 1]**: [Definition in the context of this system]
-- **[Term 2]**: [Definition in the context of this system]
+## Terms
+
+- **[Term]**: [Meaning in this feature, if needed.]
 
 ## Requirements
 
-### Requirement 1: [Short Descriptive Title] ([PREFIX-01])
+Use stable IDs and include only requirements relevant to the feature. EARS
+syntax is useful when it makes behavior precise; user stories are optional.
 
-**User Story:** As a [role/user persona], I want to [action/capability] so that [benefit/goal].
+### [FEAT-01] [Requirement title]
 
-#### Acceptance Criteria
+[User story or brief requirement statement, if useful.]
 
-1. WHEN [condition/trigger], THE System SHALL [action/response].
-2. THE System SHALL [invariant/constraint].
-3. WHILE [state/mode], THE System SHALL [behavior].
-4. IF [exceptional condition/failure], THEN THE System SHALL [safe recovery / error handling].
-5. [Additional EARS criteria...]
+#### Acceptance criteria
 
-### Requirement 2: [Short Descriptive Title] ([PREFIX-02])
+- [Observable condition and expected behavior.]
+- [Relevant error, authorization, data-integrity, or accessibility behavior.]
 
-**User Story:** As a [role/user persona], I want to [action/capability] so that [benefit/goal].
+### [FEAT-02] [Requirement title]
 
-#### Acceptance Criteria
+- [Observable condition and expected behavior.]
 
-1. WHEN [condition/trigger], THE System SHALL [action/response].
-2. THE System SHALL [invariant/constraint].
-3. IF [exceptional condition/failure], THEN THE System SHALL [safe recovery / error handling].
+## Assumptions and open questions
+
+- **Assumption:** [Assumption that can be revisited.]
+- **Open question:** [Decision needed, owner if known, and why it matters.]

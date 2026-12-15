@@ -1,11 +1,14 @@
 /**
- * @file Registration Form inputs with reference styling (left icon badges, clean borders).
+ * @file Registration Form inputs in the Cadence Ops design style.
  */
 
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { requireAuthClient, useAuth } from '../../features/integration/auth';
 import { Building2, User, Mail, Lock, Eye, EyeOff, CheckCircle2, AlertCircle } from 'lucide-react';
+import { AuthField } from '@repo/ui/component/AuthField';
+import { AuthNotice } from '@repo/ui/component/AuthNotice';
+import { AuthSubmitButton } from '@repo/ui/component/AuthSubmitButton';
 import { validateRegisterForm } from '../../utils/validation';
 import type { RegisterFormValues } from '../../types';
 
@@ -18,7 +21,9 @@ export interface RegisterFormProps {
  * @param {RegisterFormProps} props Component props.
  * @returns {React.ReactElement} Form element.
  */
-export function RegisterForm({ selectedPlan: _selectedPlan }: RegisterFormProps): React.ReactElement {
+export function RegisterForm({
+  selectedPlan: _selectedPlan,
+}: RegisterFormProps): React.ReactElement {
   const auth = useAuth();
   const navigate = useNavigate();
   const [pending, setPending] = useState(false);
@@ -83,191 +88,115 @@ export function RegisterForm({ selectedPlan: _selectedPlan }: RegisterFormProps)
   };
 
   return (
-    <div>
+    <div className="flex flex-col gap-gutter-md">
       {!auth.client && (
-        <p role="status" className="mb-4 text-sm">
+        <AuthNotice tone="info">
           Registration is currently unavailable. Please try again later.
-        </p>
+        </AuthNotice>
       )}
       {statusNotice && (
-        <div
-          role={statusNotice.type === 'error' ? 'alert' : 'status'}
-          className={`mb-5 p-4 rounded-r-xl rounded-l-md border-l-4 text-sm flex items-start gap-3 shadow-xs ${statusNotice.type === 'error'
-            ? 'bg-[#B3261E]/[0.08] border-[#B3261E] text-[#8C1D18]'
-            : 'bg-status-balanced/[0.08] border-status-balanced text-[#2C571D]'
-            }`}
+        <AuthNotice
+          tone={statusNotice.type}
+          icon={statusNotice.type === 'error' ? <AlertCircle /> : <CheckCircle2 />}
         >
-          {statusNotice.type === 'error' ? (
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#B3261E]" />
-          ) : (
-            <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-status-balanced" />
-          )}
-          <span>{statusNotice.message}</span>
-        </div>
+          {statusNotice.message}
+        </AuthNotice>
       )}
 
-      <form aria-busy={pending} onSubmit={handleSubmit} noValidate className="space-y-3.5">
-        <fieldset disabled={pending} className="sw-form-fields space-y-3.5">
-          {/* Bakery Business Name */}
-          <div>
-            <div
-              className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${errors.businessName ? 'border-[#B3261E]' : 'border-rule'
-                }`}
-            >
-              <div className="flex items-center justify-center px-3.5 py-2.5 text-verdigris border-r border-[#E5E0D0] bg-[#F9F7F1]/60">
-                <Building2 className="w-4 h-4" />
-              </div>
-              <input
-                id="reg-biz-name"
-                name="businessName"
-                type="text"
-                value={values.businessName}
-                onChange={handleChange}
-                placeholder="Business Name"
-                aria-label="Business Name"
-                aria-invalid={!!errors.businessName}
-                aria-describedby={errors.businessName ? 'reg-biz-err' : undefined}
-                className="w-full px-3.5 py-2.5 text-sm text-oven-black placeholder-oven-black/40 focus:outline-none bg-transparent"
-              />
-            </div>
-            {errors.businessName && (
-              <p id="reg-biz-err" className="text-xs text-[#B3261E] mt-1 pl-1">
-                {errors.businessName}
-              </p>
-            )}
-          </div>
+      <form aria-busy={pending} onSubmit={handleSubmit} noValidate>
+        <fieldset
+          disabled={pending}
+          className="m-0 min-w-0 border-0 p-0 flex flex-col gap-gutter-md"
+        >
+          <AuthField
+            id="reg-biz-name"
+            name="businessName"
+            type="text"
+            label="Business Name"
+            icon={<Building2 />}
+            value={values.businessName}
+            onChange={handleChange}
+            placeholder="Your business name"
+            error={errors.businessName}
+            errorId="reg-biz-err"
+            aria-describedby={errors.businessName ? 'reg-biz-err' : undefined}
+          />
 
-          {/* Full name */}
-          <div className="grid grid-cols-1 gap-3">
-            <div>
-              <div
-                className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${errors.fullName ? 'border-[#B3261E]' : 'border-rule'
-                  }`}
-              >
-                <div className="flex items-center justify-center px-3 py-2.5 text-verdigris border-r border-[#E5E0D0] bg-[#F9F7F1]/60">
-                  <User className="w-4 h-4" />
-                </div>
-                <input
-                  id="reg-full-name"
-                  name="fullName"
-                  type="text"
-                  value={values.fullName}
-                  onChange={handleChange}
-                  placeholder="Full Name"
-                  aria-label="Full Name"
-                  aria-invalid={!!errors.fullName}
-                  aria-describedby={errors.fullName ? 'reg-fname-err' : undefined}
-                  className="w-full px-3 py-2.5 text-sm text-oven-black placeholder-oven-black/40 focus:outline-none bg-transparent"
-                />
-              </div>
-              {errors.fullName && (
-                <p id="reg-fname-err" className="text-xs text-[#B3261E] mt-1 pl-1">
-                  {errors.fullName}
-                </p>
-              )}
-            </div>
-          </div>
+          <AuthField
+            id="reg-full-name"
+            name="fullName"
+            type="text"
+            label="Full Name"
+            icon={<User />}
+            autoComplete="name"
+            value={values.fullName}
+            onChange={handleChange}
+            placeholder="Your full name"
+            error={errors.fullName}
+            errorId="reg-fname-err"
+            aria-describedby={errors.fullName ? 'reg-fname-err' : undefined}
+          />
 
-          {/* Email Address */}
-          <div>
-            <div
-              className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${errors.email ? 'border-[#B3261E]' : 'border-rule'
-                }`}
-            >
-              <div className="flex items-center justify-center px-3.5 py-2.5 text-verdigris border-r border-[#E5E0D0] bg-[#F9F7F1]/60">
-                <Mail className="w-4 h-4" />
-              </div>
-              <input
-                id="reg-email"
-                name="email"
-                type="email"
-                value={values.email}
-                onChange={handleChange}
-                placeholder="e-Mail Address"
-                aria-label="e-Mail Address"
-                aria-invalid={!!errors.email}
-                aria-describedby={errors.email ? 'reg-email-err' : undefined}
-                className="w-full px-3.5 py-2.5 text-sm text-oven-black placeholder-oven-black/40 focus:outline-none bg-transparent"
-              />
-            </div>
-            {errors.email && (
-              <p id="reg-email-err" className="text-xs text-[#B3261E] mt-1 pl-1">
-                {errors.email}
-              </p>
-            )}
-          </div>
+          <AuthField
+            id="reg-email"
+            name="email"
+            type="email"
+            label="e-Mail Address"
+            icon={<Mail />}
+            autoComplete="email"
+            value={values.email}
+            onChange={handleChange}
+            placeholder="name@company.com"
+            error={errors.email}
+            errorId="reg-email-err"
+            aria-describedby={errors.email ? 'reg-email-err' : undefined}
+          />
 
-          {/* Password */}
-          <div>
-            <div
-              className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${errors.password ? 'border-[#B3261E]' : 'border-rule'
-                }`}
-            >
-              <div className="flex items-center justify-center px-3.5 py-2.5 text-verdigris border-r border-[#E5E0D0] bg-[#F9F7F1]/60">
-                <Lock className="w-4 h-4" />
-              </div>
-              <input
-                id="reg-password"
-                name="password"
-                type={showPassword ? 'text' : 'password'}
-                value={values.password}
-                onChange={handleChange}
-                placeholder="Password (min 8 chars)"
-                aria-label="Password"
-                aria-invalid={!!errors.password}
-                aria-describedby={errors.password ? 'reg-pw-err' : undefined}
-                className="w-full px-3.5 py-2.5 text-sm text-oven-black placeholder-oven-black/40 focus:outline-none bg-transparent"
-              />
+          <AuthField
+            id="reg-password"
+            name="password"
+            type={showPassword ? 'text' : 'password'}
+            label="Password"
+            icon={<Lock />}
+            autoComplete="new-password"
+            value={values.password}
+            onChange={handleChange}
+            placeholder="Password (min 8 chars)"
+            error={errors.password}
+            errorId="reg-pw-err"
+            aria-describedby={errors.password ? 'reg-pw-err' : undefined}
+            trailing={
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="px-3 text-oven-black/50 hover:text-oven-black cursor-pointer"
+                className="inline-flex items-center justify-center w-8 h-8 rounded-sm text-on-surface-variant cursor-pointer transition-colors duration-150 ease-state-change hover:bg-surface-container-low hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
-                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
               </button>
-            </div>
-            {errors.password && (
-              <p id="reg-pw-err" className="text-xs text-[#B3261E] mt-1 pl-1">
-                {errors.password}
-              </p>
-            )}
-          </div>
+            }
+          />
 
-          {/* Confirm Password */}
-          <div>
-            <div
-              className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${errors.confirmPassword ? 'border-[#B3261E]' : 'border-rule'
-                }`}
-            >
-              <div className="flex items-center justify-center px-3.5 py-2.5 text-verdigris border-r border-[#E5E0D0] bg-[#F9F7F1]/60">
-                <Lock className="w-4 h-4" />
-              </div>
-              <input
-                id="reg-confirm-password"
-                name="confirmPassword"
-                type={showPassword ? 'text' : 'password'}
-                value={values.confirmPassword}
-                onChange={handleChange}
-                placeholder="Confirm Password"
-                aria-label="Confirm Password"
-                aria-invalid={!!errors.confirmPassword}
-                aria-describedby={errors.confirmPassword ? 'reg-cpw-err' : undefined}
-                className="w-full px-3.5 py-2.5 text-sm text-oven-black placeholder-oven-black/40 focus:outline-none bg-transparent"
-              />
-            </div>
-            {errors.confirmPassword && (
-              <p id="reg-cpw-err" className="text-xs text-[#B3261E] mt-1 pl-1">
-                {errors.confirmPassword}
-              </p>
-            )}
-          </div>
+          <AuthField
+            id="reg-confirm-password"
+            name="confirmPassword"
+            type={showPassword ? 'text' : 'password'}
+            label="Confirm Password"
+            icon={<Lock />}
+            autoComplete="new-password"
+            value={values.confirmPassword}
+            onChange={handleChange}
+            placeholder="Confirm Password"
+            error={errors.confirmPassword}
+            errorId="reg-cpw-err"
+            aria-describedby={errors.confirmPassword ? 'reg-cpw-err' : undefined}
+          />
 
           {/* Agree to Terms Checkbox */}
-          <div className="pt-1">
+          <div>
             <label
               htmlFor="reg-agree-terms"
-              className="flex items-start gap-2 cursor-pointer select-none"
+              className="flex items-start gap-gutter-sm cursor-pointer select-none"
             >
               <input
                 id="reg-agree-terms"
@@ -277,30 +206,48 @@ export function RegisterForm({ selectedPlan: _selectedPlan }: RegisterFormProps)
                 onChange={handleChange}
                 aria-invalid={!!errors.agreeToTerms}
                 aria-describedby={errors.agreeToTerms ? 'reg-terms-err' : undefined}
-                className={`w-4 h-4 mt-0.5 rounded border text-verdigris focus:ring-verdigris focus:ring-offset-0 cursor-pointer accent-verdigris shrink-0 transition-colors ${errors.agreeToTerms ? 'border-[#B3261E] ring-1 ring-[#B3261E]' : 'border-rule'
-                  }`}
+                className={`w-4 h-4 mt-0.5 rounded-sm border accent-primary cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${errors.agreeToTerms ? 'border-error' : 'border-outline-variant'}`}
               />
-              <span className="text-xs text-oven-black/80 leading-snug">
+              <span className="font-sans text-label-md text-on-surface-variant">
                 I agree to the{' '}
-                <span className="font-semibold text-verdigris">Terms of Service</span> and{' '}
-                <span className="font-semibold text-verdigris">Privacy Policy</span>
+                <a
+                  href="/terms"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="font-semibold text-primary underline underline-offset-4 hover:text-primary-container"
+                >
+                  Terms of Service
+                </a>{' '}
+                and{' '}
+                <a
+                  href="/privacy"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="font-semibold text-primary underline underline-offset-4 hover:text-primary-container"
+                >
+                  Privacy Policy
+                </a>
               </span>
             </label>
             {errors.agreeToTerms && (
-              <p id="reg-terms-err" className="text-xs text-[#B3261E] mt-1 pl-6 font-medium">
+              <p
+                id="reg-terms-err"
+                className="mt-gutter-xs pl-6 font-sans text-label-md text-error"
+              >
                 {errors.agreeToTerms}
               </p>
             )}
           </div>
 
-          {/* Primary Submit Button */}
-          <button
-            type="submit"
-            disabled={pending || !auth.client}
-            className="w-full mt-2 py-2.5 px-4 rounded-md bg-verdigris hover:bg-[#08484E] text-white font-medium text-sm transition-all shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-verdigris cursor-pointer"
+          <AuthSubmitButton
+            loading={pending}
+            loadingText="Creating account…"
+            disabled={!auth.client}
           >
             Create Business Account
-          </button>
+          </AuthSubmitButton>
         </fieldset>
       </form>
     </div>
