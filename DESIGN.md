@@ -82,7 +82,7 @@ Crisp, purposeful, rhythmic. Animate only `transform`, `opacity` and colour. Eve
 | `surface-enter` | 450ms                 | `cubic-bezier(0.16, 1, 0.3, 1)` (`ease-surface-enter`) | Page and card entrances (upward deceleration)         |
 | `stagger-step`  | 380ms, +80ms per step | `cubic-bezier(0.16, 1, 0.3, 1)`                        | Staggered entrances                                   |
 
-Shared classes from `motion.css`: `anim-fade-up-1/2/3`, `anim-fade-up-card`, `anim-underline`, `anim-ken-burns`, `anim-float-card`, `anim-pulse-dot`, `anim-spin`.
+Shared classes from `motion.css`: `anim-fade-up-1/2/3`, `anim-fade-up-card`, `anim-underline`, `anim-stroke`, `anim-ken-burns`, `anim-float-card`, `anim-pulse-dot`, `anim-spin`.
 
 ## Voice and content
 

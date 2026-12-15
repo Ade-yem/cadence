@@ -25,6 +25,15 @@
   }
 }
 
+@keyframes cadence-stroke-draw {
+  from {
+    stroke-dashoffset: 120;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 @keyframes cadence-ken-burns {
   0%,
   100% {
@@ -82,6 +91,11 @@
   transform-origin: left center;
   animation: cadence-scale-x 480ms cubic-bezier(0.16, 1, 0.3, 1) 340ms both;
 }
+.anim-stroke {
+  stroke-dasharray: 120;
+  stroke-dashoffset: 0;
+  animation: cadence-stroke-draw 950ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
 .anim-ken-burns {
   animation: cadence-ken-burns 18s ease-in-out infinite;
 }
@@ -101,6 +115,7 @@
   .anim-fade-up-3,
   .anim-fade-up-card,
   .anim-underline,
+  .anim-stroke,
   .anim-ken-burns,
   .anim-float-card,
   .anim-pulse-dot,
