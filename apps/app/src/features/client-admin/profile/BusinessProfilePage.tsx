@@ -4,7 +4,7 @@
 
 import React, { useCallback, useState } from 'react';
 import { Building2, CreditCard } from 'lucide-react';
-import { useTenant } from '../context/TenantContext';
+import { useTenant } from '../context/tenant-context';
 import { PermissionGate } from '../components/PermissionGate';
 import { CLIENT_PERMISSIONS, hasClientPermission } from '../permissions';
 import { AdminPageHeader } from '../components/AdminPageHeader';
@@ -155,7 +155,16 @@ const STATUS_LABELS = {
  * @returns {React.ReactElement} Business Profile page.
  */
 export function BusinessProfilePage(): React.ReactElement {
-  const { business, subscription, actor, resourceStates, refreshSubscription, api, businessId, setBusinessIdentity } = useTenant();
+  const {
+    business,
+    subscription,
+    actor,
+    resourceStates,
+    refreshSubscription,
+    api,
+    businessId,
+    setBusinessIdentity,
+  } = useTenant();
 
   const canViewProfile = hasClientPermission(actor, CLIENT_PERMISSIONS.PROFILE_VIEW);
   const canEdit = hasClientPermission(actor, CLIENT_PERMISSIONS.PROFILE_EDIT);
@@ -256,7 +265,9 @@ export function BusinessProfilePage(): React.ReactElement {
               </div>
               <div className="flex items-center justify-between">
                 <dt className="text-xs font-semibold text-oven-black/60">Status</dt>
-                <dd className="text-xs font-semibold text-oven-black">{STATUS_LABELS[subscription.status]}</dd>
+                <dd className="text-xs font-semibold text-oven-black">
+                  {STATUS_LABELS[subscription.status]}
+                </dd>
               </div>
               {subscription.maxBranches === null || subscription.maxStaff === null ? (
                 <p className="text-xs text-oven-black/70">Plan details unavailable.</p>
@@ -264,11 +275,15 @@ export function BusinessProfilePage(): React.ReactElement {
                 <>
                   <div className="flex items-center justify-between">
                     <dt className="text-xs font-semibold text-oven-black/60">Max Branches</dt>
-                    <dd className="text-xs font-semibold text-oven-black">{subscription.maxBranches}</dd>
+                    <dd className="text-xs font-semibold text-oven-black">
+                      {subscription.maxBranches}
+                    </dd>
                   </div>
                   <div className="flex items-center justify-between">
                     <dt className="text-xs font-semibold text-oven-black/60">Max Staff</dt>
-                    <dd className="text-xs font-semibold text-oven-black">{subscription.maxStaff}</dd>
+                    <dd className="text-xs font-semibold text-oven-black">
+                      {subscription.maxStaff}
+                    </dd>
                   </div>
                 </>
               )}

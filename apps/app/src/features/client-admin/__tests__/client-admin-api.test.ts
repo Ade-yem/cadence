@@ -41,22 +41,26 @@ describe('client-admin-api', () => {
   const tenantId = 'tenant-uuid-123';
 
   it('forwards tenantId on branch listing and maps backend branch records', async () => {
-    const api = createMockApi(() => pageOf([
-      {
-        id: 'br-1',
-        tenantId,
-        name: 'Main Bakery',
-        code: 'MAIN',
-        timezone: 'Africa/Lagos',
-        status: 'ACTIVE',
-        createdAt: '2026-01-10T00:00:00.000Z',
-        updatedAt: '2026-01-10T00:00:00.000Z',
-      },
-    ]));
+    const api = createMockApi(() =>
+      pageOf([
+        {
+          id: 'br-1',
+          tenantId,
+          name: 'Main Bakery',
+          code: 'MAIN',
+          timezone: 'Africa/Lagos',
+          status: 'ACTIVE',
+          createdAt: '2026-01-10T00:00:00.000Z',
+          updatedAt: '2026-01-10T00:00:00.000Z',
+        },
+      ])
+    );
 
     const result = await fetchBranches(api, tenantId);
 
-    expect(api.request).toHaveBeenCalledWith('/api/v1/branches?page=1&pageSize=100', { scope: { tenantId } });
+    expect(api.request).toHaveBeenCalledWith('/api/v1/branches?page=1&pageSize=100', {
+      scope: { tenantId },
+    });
     expect(result).toHaveLength(1);
     expect(result[0]).toMatchObject({
       id: 'br-1',
@@ -226,7 +230,9 @@ describe('client-admin-api', () => {
     for (const fetcher of [fetchBranches, fetchDepartments, fetchStaff, fetchRoles]) {
       await expect(fetcher(api, tenantId)).rejects.toMatchObject({ code: 'INVALID_RESPONSE' });
     }
-    await expect(fetchAuditEvents(api, tenantId)).rejects.toMatchObject({ code: 'INVALID_RESPONSE' });
+    await expect(fetchAuditEvents(api, tenantId)).rejects.toMatchObject({
+      code: 'INVALID_RESPONSE',
+    });
   });
 
   it('fetches and creates roles scoped to tenantId', async () => {
@@ -287,19 +293,24 @@ describe('client-admin-api', () => {
   });
 
   it('TEST-ODX-CLI-API-001: parses the safe audit DTO into activity records', async () => {
-    const api = createMockApi(() => ({ page: { limit: 25, nextCursor: null }, data: [
-      {
-        id: 'evt-1',
-        action: 'role:create',
-        subjectType: 'role',
-        actorName: 'Adaeze',
-        summary: { name: 'Supervisor', permissionCount: 3, nested: { x: 1 } },
-        createdAt: '2026-03-01T10:00:00.000Z',
-      },
-    ] }));
+    const api = createMockApi(() => ({
+      page: { limit: 25, nextCursor: null },
+      data: [
+        {
+          id: 'evt-1',
+          action: 'role:create',
+          subjectType: 'role',
+          actorName: 'Adaeze',
+          summary: { name: 'Supervisor', permissionCount: 3, nested: { x: 1 } },
+          createdAt: '2026-03-01T10:00:00.000Z',
+        },
+      ],
+    }));
 
     const events = await fetchAuditEvents(api, tenantId, 25);
-    expect(api.request).toHaveBeenCalledWith('/api/v1/audit-events?limit=25', { scope: { tenantId } });
+    expect(api.request).toHaveBeenCalledWith('/api/v1/audit-events?limit=25', {
+      scope: { tenantId },
+    });
     expect(events).toEqual([
       {
         id: 'evt-1',
@@ -317,7 +328,14 @@ describe('client-admin-api', () => {
     const api = createMockApi(() => ({
       page: { limit: 50, nextCursor: null },
       data: [
-        { id: 'evt-2', action: 'tenant:onboard', subjectType: 'tenant', actorName: null, summary: {}, createdAt: '2026-03-01T10:00:00.000Z' },
+        {
+          id: 'evt-2',
+          action: 'tenant:onboard',
+          subjectType: 'tenant',
+          actorName: null,
+          summary: {},
+          createdAt: '2026-03-01T10:00:00.000Z',
+        },
       ],
     }));
 
@@ -326,9 +344,13 @@ describe('client-admin-api', () => {
   });
 
   it('classifies 401, 403, and 5xx errors safely', () => {
-    expect(classifyClientAdminError(new ApiError(401, 'UNAUTHORIZED', 'Unauthorized'))).toBe('unauthorized');
+    expect(classifyClientAdminError(new ApiError(401, 'UNAUTHORIZED', 'Unauthorized'))).toBe(
+      'unauthorized'
+    );
     expect(classifyClientAdminError(new ApiError(403, 'FORBIDDEN', 'Forbidden'))).toBe('forbidden');
-    expect(classifyClientAdminError(new ApiError(500, 'INTERNAL_ERROR', 'Server error'))).toBe('error');
+    expect(classifyClientAdminError(new ApiError(500, 'INTERNAL_ERROR', 'Server error'))).toBe(
+      'error'
+    );
   });
 });
 
@@ -341,20 +363,35 @@ describe('TEST-OPW-CA-001/003 server-driven list queries', () => {
     ['departments', fetchDepartmentsPage],
     ['staff', fetchStaffPage],
     ['roles', fetchRolesPage],
-  ] as const)('sends page, size, search and status for %s and returns server totals', async (name, fetcher) => {
-    const api = createMockApi(() => empty);
-    const result = await fetcher(api, tenantId, { page: 2, pageSize: 10, search: ' oven & co ', status: 'ACTIVE' });
-    expect(api.request).toHaveBeenCalledWith(
-      `/api/v1/${name}?page=2&pageSize=10&search=oven+%26+co&status=ACTIVE`,
-      { scope: { tenantId } }
-    );
-    expect(result.page).toEqual(empty.page);
-  });
+  ] as const)(
+    'sends page, size, search and status for %s and returns server totals',
+    async (name, fetcher) => {
+      const api = createMockApi(() => empty);
+      const result = await fetcher(api, tenantId, {
+        page: 2,
+        pageSize: 10,
+        search: ' oven & co ',
+        status: 'ACTIVE',
+      });
+      expect(api.request).toHaveBeenCalledWith(
+        `/api/v1/${name}?page=2&pageSize=10&search=oven+%26+co&status=ACTIVE`,
+        { scope: { tenantId } }
+      );
+      expect(result.page).toEqual(empty.page);
+    }
+  );
 
   it('omits empty search and status', async () => {
     const api = createMockApi(() => empty);
-    await fetchBranchesPage(api, tenantId, { page: 1, pageSize: 10, search: '   ', status: undefined });
-    expect(api.request).toHaveBeenCalledWith('/api/v1/branches?page=1&pageSize=10', { scope: { tenantId } });
+    await fetchBranchesPage(api, tenantId, {
+      page: 1,
+      pageSize: 10,
+      search: '   ',
+      status: undefined,
+    });
+    expect(api.request).toHaveBeenCalledWith('/api/v1/branches?page=1&pageSize=10', {
+      scope: { tenantId },
+    });
   });
 
   it('truncates search to the 100 characters the API accepts', async () => {
@@ -367,13 +404,17 @@ describe('TEST-OPW-CA-001/003 server-driven list queries', () => {
   it('sends the role type filter', async () => {
     const api = createMockApi(() => empty);
     await fetchRolesPage(api, tenantId, { page: 1, pageSize: 10, type: 'custom' });
-    expect(api.request).toHaveBeenCalledWith('/api/v1/roles?page=1&pageSize=10&type=custom', { scope: { tenantId } });
+    expect(api.request).toHaveBeenCalledWith('/api/v1/roles?page=1&pageSize=10&type=custom', {
+      scope: { tenantId },
+    });
   });
 
   it('requests the next audit page with the opaque cursor', async () => {
     const api = createMockApi(() => fixtures.auditEvents);
     const result = await fetchAuditEventsPage(api, tenantId, { limit: 2, cursor: 'a+b/=' });
-    expect(api.request).toHaveBeenCalledWith('/api/v1/audit-events?limit=2&cursor=a%2Bb%2F%3D', { scope: { tenantId } });
+    expect(api.request).toHaveBeenCalledWith('/api/v1/audit-events?limit=2&cursor=a%2Bb%2F%3D', {
+      scope: { tenantId },
+    });
     expect(result.nextCursor).toBe(fixtures.auditEvents.page.nextCursor);
   });
 });
@@ -382,7 +423,10 @@ describe('TEST-OPW-CA-005 subscription', () => {
   const tenantId = 'tenant-uuid-123';
   const base = fixtures.subscription;
   const snapshot = async (patch: Record<string, unknown>) =>
-    fetchSubscription(createMockApi(() => ({ ...base, ...patch })), tenantId);
+    fetchSubscription(
+      createMockApi(() => ({ ...base, ...patch })),
+      tenantId
+    );
 
   it('reads limits, modules and usage from the server', async () => {
     const result = await snapshot({});

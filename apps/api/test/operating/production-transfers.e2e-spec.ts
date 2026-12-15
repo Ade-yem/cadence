@@ -682,7 +682,9 @@ describe('Production and transfer acceptance', () => {
         accept(t.id, line),
         accept(t.id, line, {}, second),
       ]);
-      expect(results.map((r) => r.status).sort()).toEqual([201, 409]);
+      expect(results.map((r) => r.status).sort((a, b) => a - b)).toEqual([
+        201, 409,
+      ]);
       expect(Number(await loavesAt())).toBe(before + 48);
     });
 

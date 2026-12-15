@@ -24,13 +24,9 @@ export function AuditOverviewCards({
 }: AuditOverviewCardsProps): React.ReactElement {
   const total = records.length;
 
-  const todayCount = records.filter(
-    (r) => r.timestamp.slice(0, 10) === referenceDate
-  ).length;
+  const todayCount = records.filter((r) => r.timestamp.slice(0, 10) === referenceDate).length;
 
-  const adminActionsCount = records.filter(
-    (r) => r.module !== 'Security / Auth'
-  ).length;
+  const adminActionsCount = records.filter((r) => r.module !== 'Security / Auth').length;
 
   const securityEventsCount = records.filter(
     (r) => r.module === 'Security / Auth' || r.actionType === 'security_event'
@@ -96,9 +92,7 @@ export function AuditOverviewCards({
               <h3 className="text-2xl font-extrabold text-oven-black tracking-tight">
                 {card.value}
               </h3>
-              <p className="text-[11px] text-oven-black/50 mt-0.5 line-clamp-1">
-                {card.subtext}
-              </p>
+              <p className="text-[11px] text-oven-black/50 mt-0.5 line-clamp-1">{card.subtext}</p>
             </div>
           </div>
         );

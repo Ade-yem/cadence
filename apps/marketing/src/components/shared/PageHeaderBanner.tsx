@@ -17,10 +17,7 @@ export interface PageHeaderBannerProps {
  * @param {PageHeaderBannerProps} props Title and optional subtitle/badge.
  * @returns {React.ReactElement} Scalable banner component.
  */
-export function PageHeaderBanner({
-  title,
-  subtitle,
-}: PageHeaderBannerProps): React.ReactElement {
+export function PageHeaderBanner({ title, subtitle }: PageHeaderBannerProps): React.ReactElement {
   return (
     <section className="relative bg-[#0C1716] text-[#E9E4D2] pt-14 pb-16 sm:py-20 border-b border-verdigris-lift/30 overflow-hidden">
       {/* Subtle background glow */}

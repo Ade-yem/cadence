@@ -602,13 +602,13 @@ Removes staff membership and cleans up all scope associations atomically.
 
 `POST /api/v1/staff` with `email` (instead of the deprecated `authUserId`) creates an invitation and returns `202`. It requires an `Idempotency-Key` header. Each row of `GET /api/v1/staff` includes `branchIds` and `departmentIds`.
 
-| Endpoint | Permission | Notes |
-|---|---|---|
-| `GET /api/v1/staff/invitations` | `staff:read` | `status`: `PENDING`, `EXPIRED`, `ACCEPTED`, `REVOKED` |
-| `POST /api/v1/staff/invitations/:id/resend` | `staff:manage` | `Idempotency-Key` required; `429 RATE_LIMITED` |
-| `DELETE /api/v1/staff/invitations/:id` | `staff:manage` | Revokes a pending invitation (`204`) |
-| `GET /api/v1/invitations/preview?token=` | public | Masked email; uniform `404` when unavailable |
-| `POST /api/v1/invitations/accept` | signed in | `{ token }`, `Idempotency-Key`; `410 INVITATION_UNAVAILABLE`, `403 SCOPE_FORBIDDEN`, `409 ALREADY_MEMBER` |
+| Endpoint                                    | Permission     | Notes                                                                                                     |
+| ------------------------------------------- | -------------- | --------------------------------------------------------------------------------------------------------- |
+| `GET /api/v1/staff/invitations`             | `staff:read`   | `status`: `PENDING`, `EXPIRED`, `ACCEPTED`, `REVOKED`                                                     |
+| `POST /api/v1/staff/invitations/:id/resend` | `staff:manage` | `Idempotency-Key` required; `429 RATE_LIMITED`                                                            |
+| `DELETE /api/v1/staff/invitations/:id`      | `staff:manage` | Revokes a pending invitation (`204`)                                                                      |
+| `GET /api/v1/invitations/preview?token=`    | public         | Masked email; uniform `404` when unavailable                                                              |
+| `POST /api/v1/invitations/accept`           | signed in      | `{ token }`, `Idempotency-Key`; `410 INVITATION_UNAVAILABLE`, `403 SCOPE_FORBIDDEN`, `409 ALREADY_MEMBER` |
 
 ---
 
@@ -1028,75 +1028,75 @@ A `departmentId` in a body is checked against the caller's scope: owners may use
 
 ### Procurement and petty cash
 
-| Endpoint | Permission | Notes |
-|---|---|---|
-| `POST /procurement/receipts` | `procurement:create` | `supplierId`, `departmentId` (STORE), `supplierReference`, `receivedOn`, `lines[{itemId, quantity, unitCost}]`, `notes?` |
-| `GET /procurement/receipts`, `GET /procurement/receipts/:id` | `procurement:read` | Filters: `supplierId`, `departmentId`, `from`, `to` |
-| `POST /procurement/receipts/:id/reverse` | `ledger:reverse` | `reason` |
-| `POST /expenses` | `expenses:create` | `departmentId`, `category`, `amount`, `reason`, `payee?`, `reference?`. Approved at once only if within `expenseApprovalAmount` (0 means never) |
-| `GET /expenses` | `expenses:read` | |
-| `POST /expenses/:id/approve`, `/reject` | `expenses:approve` | `expectedVersion`, `note?`; not your own expense |
-| `POST /expenses/:id/reverse` | `ledger:reverse` | `reason`; creates a negative record |
+| Endpoint                                                     | Permission           | Notes                                                                                                                                           |
+| ------------------------------------------------------------ | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /procurement/receipts`                                 | `procurement:create` | `supplierId`, `departmentId` (STORE), `supplierReference`, `receivedOn`, `lines[{itemId, quantity, unitCost}]`, `notes?`                        |
+| `GET /procurement/receipts`, `GET /procurement/receipts/:id` | `procurement:read`   | Filters: `supplierId`, `departmentId`, `from`, `to`                                                                                             |
+| `POST /procurement/receipts/:id/reverse`                     | `ledger:reverse`     | `reason`                                                                                                                                        |
+| `POST /expenses`                                             | `expenses:create`    | `departmentId`, `category`, `amount`, `reason`, `payee?`, `reference?`. Approved at once only if within `expenseApprovalAmount` (0 means never) |
+| `GET /expenses`                                              | `expenses:read`      |                                                                                                                                                 |
+| `POST /expenses/:id/approve`, `/reject`                      | `expenses:approve`   | `expectedVersion`, `note?`; not your own expense                                                                                                |
+| `POST /expenses/:id/reverse`                                 | `ledger:reverse`     | `reason`; creates a negative record                                                                                                             |
 
 ### Production and transfers
 
-| Endpoint | Permission | Notes |
-|---|---|---|
-| `GET /production/options` | `production:create` | Items (no prices), stores and dispatch departments |
-| `POST /production/batches` | `production:create` | `departmentId`, `sourceDepartmentId`, `destinationDepartmentId`, `materials[]`, `outputs[]` (`expectedQuantity?`), `waste[]?`, `notes?` |
-| `GET /production/batches`, `/:id` | `production:read` | |
-| `POST /production/batches/:id/reverse` | `ledger:reverse` | Only while the transfer is pending |
-| `GET /transfers/pending` | `transfer:read` | Blind count: no sent quantities |
-| `POST /transfers/:id/accept` | `transfer:accept` | `lines[{lineId, acceptedQuantity}]`, `reason?`. A differing count without a reason is **locked** and answered `409 DISCREPANCY_REASON_REQUIRED` |
+| Endpoint                               | Permission          | Notes                                                                                                                                           |
+| -------------------------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /production/options`              | `production:create` | Items (no prices), stores and dispatch departments                                                                                              |
+| `POST /production/batches`             | `production:create` | `departmentId`, `sourceDepartmentId`, `destinationDepartmentId`, `materials[]`, `outputs[]` (`expectedQuantity?`), `waste[]?`, `notes?`         |
+| `GET /production/batches`, `/:id`      | `production:read`   |                                                                                                                                                 |
+| `POST /production/batches/:id/reverse` | `ledger:reverse`    | Only while the transfer is pending                                                                                                              |
+| `GET /transfers/pending`               | `transfer:read`     | Blind count: no sent quantities                                                                                                                 |
+| `POST /transfers/:id/accept`           | `transfer:accept`   | `lines[{lineId, acceptedQuantity}]`, `reason?`. A differing count without a reason is **locked** and answered `409 DISCREPANCY_REASON_REQUIRED` |
 
 ### Orders, payments and credit
 
-| Endpoint | Permission | Notes |
-|---|---|---|
-| `POST /orders` | `orders:create` (+ `payments:create` with tenders) | `departmentId` (RECEPTION), `lines[{itemId, quantity}]`, `customerId?`, `tenders[]?` of `CASH`, `TRANSFER` (`bankReference`) or `DEBT`. Prices are the server's |
-| `GET /orders`, `GET /orders/:id` | `orders:read` | Carries money; scoped to Reception |
-| `POST /orders/:id/payments` | `payments:create` | Unpushed orders only |
-| `POST /orders/:id/cancel` | `orders:cancel` | `reason`; writes reversing payments and debt |
-| `GET /orders/dispatch-departments` | `orders:push` | |
-| `POST /orders/:id/push` | `orders:push` | `dispatchDepartmentId`, needed when the branch has several |
-| `GET /fulfillment/queue` | `fulfillment:read` | Pushed orders only; no money or contacts |
-| `POST /orders/:id/fulfill` | `fulfillment:complete` | `deviceId?`; all or nothing |
-| `GET /customers/:id/ledger` | `customers:ledger:read` | `limit`, `cursor`; balance and aging |
-| `POST /customers/:id/repayments` | `repayments:create` | `departmentId`, `amount`, `tenderType` (`CASH`/`TRANSFER`), `bankReference?` |
+| Endpoint                           | Permission                                         | Notes                                                                                                                                                           |
+| ---------------------------------- | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /orders`                     | `orders:create` (+ `payments:create` with tenders) | `departmentId` (RECEPTION), `lines[{itemId, quantity}]`, `customerId?`, `tenders[]?` of `CASH`, `TRANSFER` (`bankReference`) or `DEBT`. Prices are the server's |
+| `GET /orders`, `GET /orders/:id`   | `orders:read`                                      | Carries money; scoped to Reception                                                                                                                              |
+| `POST /orders/:id/payments`        | `payments:create`                                  | Unpushed orders only                                                                                                                                            |
+| `POST /orders/:id/cancel`          | `orders:cancel`                                    | `reason`; writes reversing payments and debt                                                                                                                    |
+| `GET /orders/dispatch-departments` | `orders:push`                                      |                                                                                                                                                                 |
+| `POST /orders/:id/push`            | `orders:push`                                      | `dispatchDepartmentId`, needed when the branch has several                                                                                                      |
+| `GET /fulfillment/queue`           | `fulfillment:read`                                 | Pushed orders only; no money or contacts                                                                                                                        |
+| `POST /orders/:id/fulfill`         | `fulfillment:complete`                             | `deviceId?`; all or nothing                                                                                                                                     |
+| `GET /customers/:id/ledger`        | `customers:ledger:read`                            | `limit`, `cursor`; balance and aging                                                                                                                            |
+| `POST /customers/:id/repayments`   | `repayments:create`                                | `departmentId`, `amount`, `tenderType` (`CASH`/`TRANSFER`), `bankReference?`                                                                                    |
 
 ### Stock and incidents
 
-| Endpoint | Permission | Notes |
-|---|---|---|
-| `GET /inventory/balances` | `inventory:raw:read` or `inventory:read` | Raw: branch-wide; finished: own departments |
-| `GET /inventory/movements` | `inventory:movements:read` | Keyset cursor; `departmentId`, `itemId`, `from`, `to` |
-| `GET /inventory/availability` | `inventory:availability:read` | Finished stock in Dispatch, quantities only |
-| `POST`, `GET /inventory/counts` | `inventory:count` | Records expected and variance; moves nothing |
-| `POST /inventory/adjustments` | `inventory:adjust` | Signed `quantity`, `reason`, `countId?` |
-| `GET /incidents` | `incidents:read` | Read only |
+| Endpoint                        | Permission                               | Notes                                                 |
+| ------------------------------- | ---------------------------------------- | ----------------------------------------------------- |
+| `GET /inventory/balances`       | `inventory:raw:read` or `inventory:read` | Raw: branch-wide; finished: own departments           |
+| `GET /inventory/movements`      | `inventory:movements:read`               | Keyset cursor; `departmentId`, `itemId`, `from`, `to` |
+| `GET /inventory/availability`   | `inventory:availability:read`            | Finished stock in Dispatch, quantities only           |
+| `POST`, `GET /inventory/counts` | `inventory:count`                        | Records expected and variance; moves nothing          |
+| `POST /inventory/adjustments`   | `inventory:adjust`                       | Signed `quantity`, `reason`, `countId?`               |
+| `GET /incidents`                | `incidents:read`                         | Read only                                             |
 
 ### Errors
 
-| Code | Status | Meaning |
-|---|---|---|
-| `STOCK_INSUFFICIENT` | 409 | A balance would go negative; `details.itemIds` |
-| `INVALID_STATUS_TRANSITION` | 409 | The record is no longer in a state that allows this |
-| `STALE_RECORD` | 409 | `expectedVersion` did not match |
-| `DISCREPANCY_REASON_REQUIRED` | 409 | See transfer acceptance |
-| `TENDER_EXCEEDS_TOTAL` | 422 | |
-| `CREDIT_CEILING_EXCEEDED` | 422 | When the business blocks sales over the limit |
-| `REPAYMENT_EXCEEDS_BALANCE` | 422 | |
+| Code                          | Status | Meaning                                             |
+| ----------------------------- | ------ | --------------------------------------------------- |
+| `STOCK_INSUFFICIENT`          | 409    | A balance would go negative; `details.itemIds`      |
+| `INVALID_STATUS_TRANSITION`   | 409    | The record is no longer in a state that allows this |
+| `STALE_RECORD`                | 409    | `expectedVersion` did not match                     |
+| `DISCREPANCY_REASON_REQUIRED` | 409    | See transfer acceptance                             |
+| `TENDER_EXCEEDS_TOTAL`        | 422    |                                                     |
+| `CREDIT_CEILING_EXCEEDED`     | 422    | When the business blocks sales over the limit       |
+| `REPAYMENT_EXCEEDS_BALANCE`   | 422    |                                                     |
 
 ---
 
 ## Tenant profile and settings
 
-| Endpoint | Permission | Notes |
-|---|---|---|
-| `GET /api/v1/tenants/current` | `tenant:read` | Business profile |
-| `PATCH /api/v1/tenants/current` | `tenant:update` | `name`, contact fields, `businessType`, `registrationNumber`, `logoUrl` (`https` only); currency is read-only; `409 CONFLICT` on a taken name |
-| `GET /api/v1/tenants/current/settings` | `settings:read` | Thresholds, credit, notifications, `settingsVersion` |
-| `PATCH /api/v1/tenants/current/settings` | `settings:manage` | `expectedVersion` required; `409 STALE_SETTINGS` |
+| Endpoint                                 | Permission        | Notes                                                                                                                                         |
+| ---------------------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/v1/tenants/current`            | `tenant:read`     | Business profile                                                                                                                              |
+| `PATCH /api/v1/tenants/current`          | `tenant:update`   | `name`, contact fields, `businessType`, `registrationNumber`, `logoUrl` (`https` only); currency is read-only; `409 CONFLICT` on a taken name |
+| `GET /api/v1/tenants/current/settings`   | `settings:read`   | Thresholds, credit, notifications, `settingsVersion`                                                                                          |
+| `PATCH /api/v1/tenants/current/settings` | `settings:manage` | `expectedVersion` required; `409 STALE_SETTINGS`                                                                                              |
 
 `GET /api/v1/subscriptions/current` also returns `entitlements` and `usage`.
 

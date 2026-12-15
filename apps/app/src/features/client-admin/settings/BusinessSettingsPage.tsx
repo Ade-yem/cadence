@@ -3,7 +3,7 @@
  */
 
 import React, { useCallback, useState } from 'react';
-import { useTenant } from '../context/TenantContext';
+import { useTenant } from '../context/tenant-context';
 import { PermissionGate } from '../components/PermissionGate';
 import { CLIENT_PERMISSIONS, hasClientPermission } from '../permissions';
 import { AdminPageHeader } from '../components/AdminPageHeader';

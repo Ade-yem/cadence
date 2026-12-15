@@ -100,10 +100,11 @@ export function PlansTable({
                   {/* Status */}
                   <td className="py-3.5 px-4 whitespace-nowrap">
                     <span
-                      className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-bold tracking-wider ${isArchived
-                        ? 'bg-copper/10 text-copper border border-copper/20'
-                        : 'bg-[#2C571D]/10 text-[#2C571D] border border-[#2C571D]/20'
-                        }`}
+                      className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-bold tracking-wider ${
+                        isArchived
+                          ? 'bg-copper/10 text-copper border border-copper/20'
+                          : 'bg-[#2C571D]/10 text-[#2C571D] border border-[#2C571D]/20'
+                      }`}
                     >
                       {plan.status}
                     </span>
@@ -136,14 +137,13 @@ export function PlansTable({
                             type="button"
                             onClick={() => onToggleStatus(plan)}
                             aria-label={
-                              isArchived
-                                ? `Activate ${plan.name}`
-                                : `Archive ${plan.name}`
+                              isArchived ? `Activate ${plan.name}` : `Archive ${plan.name}`
                             }
-                            className={`p-1.5 rounded-md transition-colors ${isArchived
-                              ? 'text-[#2C571D] hover:bg-[#2C571D]/10'
-                              : 'text-copper hover:bg-copper/10'
-                              }`}
+                            className={`p-1.5 rounded-md transition-colors ${
+                              isArchived
+                                ? 'text-[#2C571D] hover:bg-[#2C571D]/10'
+                                : 'text-copper hover:bg-copper/10'
+                            }`}
                             title={isArchived ? 'Activate Plan' : 'Archive Plan'}
                           >
                             {isArchived ? (

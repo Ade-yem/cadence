@@ -65,7 +65,8 @@ export function BusinessDetailsPage({ actor }: BusinessDetailsPageProps): React.
           </div>
           <h2 className="text-lg font-bold text-oven-black">Business Not Found</h2>
           <p className="text-xs text-oven-black/60 mt-1 max-w-sm mx-auto">
-            The requested business identifier &quot;{id}&quot; does not exist in the platform tenant registry.
+            The requested business identifier &quot;{id}&quot; does not exist in the platform tenant
+            registry.
           </p>
           <div className="mt-5">
             <Link
@@ -83,10 +84,7 @@ export function BusinessDetailsPage({ actor }: BusinessDetailsPageProps): React.
   const isActive = business.accountStatus === 'active';
   const isSuspended = business.accountStatus === 'suspended';
 
-  const handleConfirmStatusChange = (
-    businessId: string,
-    newStatus: 'active' | 'suspended'
-  ) => {
+  const handleConfirmStatusChange = (businessId: string, newStatus: 'active' | 'suspended') => {
     setBusinesses((prev) =>
       prev.map((b) => (b.id === businessId ? { ...b, accountStatus: newStatus } : b))
     );
@@ -158,12 +156,13 @@ export function BusinessDetailsPage({ actor }: BusinessDetailsPageProps): React.
                 </div>
               </div>
               <span
-                className={`self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${isActive
-                  ? 'bg-[#EBF3E8] text-[#2C571D] border border-[#CBE2C4]'
-                  : isSuspended
-                    ? 'bg-[#FDF2F2] text-[#8C1D18] border border-[#F5C2C0]'
-                    : 'bg-[#FEF3EB] text-copper border border-[#FAD7C0]'
-                  }`}
+                className={`self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${
+                  isActive
+                    ? 'bg-[#EBF3E8] text-[#2C571D] border border-[#CBE2C4]'
+                    : isSuspended
+                      ? 'bg-[#FDF2F2] text-[#8C1D18] border border-[#F5C2C0]'
+                      : 'bg-[#FEF3EB] text-copper border border-[#FAD7C0]'
+                }`}
               >
                 <span className="capitalize">{business.accountStatus}</span>
               </span>
@@ -174,7 +173,9 @@ export function BusinessDetailsPage({ actor }: BusinessDetailsPageProps): React.
                 <Mail className="w-4 h-4 text-verdigris shrink-0" />
                 <div className="min-w-0 flex-1">
                   <p className="text-oven-black/60">Business Email</p>
-                  <p className="font-semibold text-oven-black truncate break-all">{business.email}</p>
+                  <p className="font-semibold text-oven-black truncate break-all">
+                    {business.email}
+                  </p>
                 </div>
               </div>
 
@@ -214,7 +215,9 @@ export function BusinessDetailsPage({ actor }: BusinessDetailsPageProps): React.
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
               <div>
                 <p className="text-oven-black/60">Full Name</p>
-                <p className="font-bold text-oven-black text-sm mt-0.5">{business.primaryAdminName}</p>
+                <p className="font-bold text-oven-black text-sm mt-0.5">
+                  {business.primaryAdminName}
+                </p>
               </div>
               <div>
                 <p className="text-oven-black/60">Admin Email</p>
@@ -242,7 +245,9 @@ export function BusinessDetailsPage({ actor }: BusinessDetailsPageProps): React.
                       <p className="font-bold text-oven-black">{act.title}</p>
                       <p className="text-oven-black/70 mt-0.5">{act.description}</p>
                       {act.actorName && (
-                        <p className="text-[11px] text-oven-black/50 mt-1">Actor: {act.actorName}</p>
+                        <p className="text-[11px] text-oven-black/50 mt-1">
+                          Actor: {act.actorName}
+                        </p>
                       )}
                     </div>
                     <span className="text-[11px] text-oven-black/50 shrink-0 flex items-center gap-1">

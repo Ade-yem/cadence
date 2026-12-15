@@ -104,14 +104,10 @@ export function SubscriptionsTable({
                 </td>
 
                 {/* Plan */}
-                <td className="py-3.5 px-4 font-medium text-oven-black">
-                  {sub.planName}
-                </td>
+                <td className="py-3.5 px-4 font-medium text-oven-black">{sub.planName}</td>
 
                 {/* Billing Period */}
-                <td className="py-3.5 px-4 capitalize text-oven-black/80">
-                  {sub.billingPeriod}
-                </td>
+                <td className="py-3.5 px-4 capitalize text-oven-black/80">{sub.billingPeriod}</td>
 
                 {/* Payment Status (strictly independent) */}
                 <td className="py-3.5 px-4">

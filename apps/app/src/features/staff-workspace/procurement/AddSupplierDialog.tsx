@@ -84,7 +84,9 @@ export function AddSupplierDialog({ onClose, onSave }: Props) {
           Category
           <select value={category} onChange={(event) => setCategory(event.target.value)}>
             <option value="Pharmaceuticals & IV Fluids">Pharmaceuticals &amp; IV Fluids</option>
-            <option value="Surgical & Sterile Consumables">Surgical &amp; Sterile Consumables</option>
+            <option value="Surgical & Sterile Consumables">
+              Surgical &amp; Sterile Consumables
+            </option>
             <option value="Lab Reagents & Kits">Lab Reagents &amp; Kits</option>
             <option value="Medical Equipment & PPE">Medical Equipment &amp; PPE</option>
           </select>

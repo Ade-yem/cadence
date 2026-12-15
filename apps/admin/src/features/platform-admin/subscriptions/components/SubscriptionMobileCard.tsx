@@ -63,9 +63,7 @@ export function SubscriptionMobileCard({
       {/* Header: Business & Sub ID */}
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h4 className="text-base font-bold text-oven-black">
-            {subscription.businessName}
-          </h4>
+          <h4 className="text-base font-bold text-oven-black">{subscription.businessName}</h4>
           <p className="text-xs font-mono text-verdigris mt-0.5">{subscription.id}</p>
         </div>
         <div className="flex flex-col items-end gap-1">
@@ -90,13 +88,9 @@ export function SubscriptionMobileCard({
       <div className="flex items-center justify-between text-xs py-2 border-y border-rule/60 bg-[#FDFCF7] -mx-4 px-4">
         <div>
           <span className="font-bold text-oven-black">{subscription.planName}</span>
-          <span className="text-oven-black/60 ml-1 capitalize">
-            ({subscription.billingPeriod})
-          </span>
+          <span className="text-oven-black/60 ml-1 capitalize">({subscription.billingPeriod})</span>
         </div>
-        <div className="font-extrabold text-oven-black">
-          ₦{subscription.price.toLocaleString()}
-        </div>
+        <div className="font-extrabold text-oven-black">₦{subscription.price.toLocaleString()}</div>
       </div>
 
       {/* Dates */}

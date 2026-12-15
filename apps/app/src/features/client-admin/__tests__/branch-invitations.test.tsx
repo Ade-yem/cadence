@@ -260,3 +260,57 @@ describe('TEST-OPW-CA-010 invitations stay current', () => {
     expect(await screen.findByText('new@b.test')).toBeTruthy();
   });
 });
+
+describe('owner-assigned staff usernames', () => {
+  const invite = async (username: string, routes: Record<string, unknown> = {}) => {
+    const harness = mockApi({
+      'GET /api/v1/staff/invitations': pageOf([]),
+      'POST /api/v1/staff': fixtures.invitations.data[0],
+      ...routes,
+    });
+    renderAdmin(<StaffManagementPage />, { api: harness.api });
+    await screen.findByText(/no invitations are waiting/i);
+    await userEvent.click(screen.getByRole('button', { name: /invite staff/i }));
+    const dialog = screen.getByRole('dialog');
+    await userEvent.type(within(dialog).getByLabelText(/^email/i), 'new@b.test');
+    await userEvent.type(within(dialog).getByLabelText(/full name/i), 'New Baker');
+    if (username) await userEvent.type(within(dialog).getByLabelText(/username/i), username);
+    await userEvent.click(within(dialog).getByRole('button', { name: /send invitation/i }));
+    return { ...harness, dialog };
+  };
+  const postedBody = (calls: Parameters<typeof writes>[0]) =>
+    (writes(calls, 'POST')[0]!.options as { body: Record<string, unknown> }).body;
+
+  it('sends the username, lowercased, with the invitation', async () => {
+    const { calls } = await invite('  Baker.One ');
+    await waitFor(() => expect(writes(calls, 'POST')).toHaveLength(1));
+    expect(postedBody(calls)).toMatchObject({ email: 'new@b.test', username: 'baker.one' });
+  });
+
+  it('leaves the username out when it is blank', async () => {
+    const { calls } = await invite('');
+    await waitFor(() => expect(writes(calls, 'POST')).toHaveLength(1));
+    expect(postedBody(calls)).not.toHaveProperty('username');
+  });
+
+  it.each(['ab', 'has space', 'not@allowed'])(
+    'rejects the invalid username %j without calling the API',
+    async (bad) => {
+      const { calls, dialog } = await invite(bad);
+      expect((await within(dialog).findByRole('alert')).textContent).toMatch(/3-30 letters/i);
+      expect(writes(calls, 'POST')).toHaveLength(0);
+    }
+  );
+
+  it('shows the assigned username on a pending invitation', async () => {
+    const harness = mockApi({
+      'GET /api/v1/staff/invitations': pageOf([
+        { ...fixtures.invitations.data[0]!, id: 'u', email: 'u@b.test', username: 'baker.one' },
+      ]),
+    });
+    renderAdmin(<StaffManagementPage />, { api: harness.api });
+    const panel = await screen.findByRole('region', { name: /invitations/i });
+    await within(panel).findByText('u@b.test');
+    expect(within(panel).getByText('@baker.one')).toBeTruthy();
+  });
+});

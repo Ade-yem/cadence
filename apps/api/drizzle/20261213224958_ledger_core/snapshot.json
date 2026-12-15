@@ -3,17 +3,11 @@
   "version": "9",
   "dialect": "postgres",
   "id": "bfb2285c-221b-493b-87b0-80dbf37db813",
-  "prevIds": [
-    "0142a7c6-1419-4e96-b606-c2c6208839cf"
-  ],
+  "prevIds": ["0142a7c6-1419-4e96-b606-c2c6208839cf"],
   "footprints": [
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "document_sequences"
-      ],
+      "statementTarget": ["table", "public", "document_sequences"],
       "writes": [
         "s|tbl|public.document_sequences",
         "n|tbl|public.document_sequences",
@@ -22,17 +16,11 @@
         "n|type|public.document_sequences",
         "n|rel|public.document_sequences_pk"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "inventory_balances"
-      ],
+      "statementTarget": ["table", "public", "inventory_balances"],
       "writes": [
         "s|tbl|public.inventory_balances",
         "n|tbl|public.inventory_balances",
@@ -41,17 +29,11 @@
         "n|type|public.inventory_balances",
         "n|rel|public.inventory_balances_pk"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "inventory_movements"
-      ],
+      "statementTarget": ["table", "public", "inventory_movements"],
       "writes": [
         "s|tbl|public.inventory_movements",
         "n|tbl|public.inventory_movements",
@@ -61,21 +43,12 @@
         "n|rel|public.inventory_movements_pkey",
         "n|rel|public.inventory_movements_source_unique"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "alter_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "catalog_items",
-        "currency"
-      ],
-      "writes": [
-        "s|colprop|public.catalog_items.currency.default"
-      ],
+      "statementTarget": ["column", "public", "catalog_items", "currency"],
+      "writes": ["s|colprop|public.catalog_items.currency.default"],
       "reads": [
         "n|tbl|public.catalog_items",
         "n|sch|public",
@@ -85,15 +58,8 @@
     },
     {
       "statementType": "alter_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "customers",
-        "currency"
-      ],
-      "writes": [
-        "s|colprop|public.customers.currency.default"
-      ],
+      "statementTarget": ["column", "public", "customers", "currency"],
+      "writes": ["s|colprop|public.customers.currency.default"],
       "reads": [
         "n|tbl|public.customers",
         "n|sch|public",
@@ -103,11 +69,7 @@
     },
     {
       "statementType": "add_unique",
-      "statementTarget": [
-        "table",
-        "public",
-        "catalog_items"
-      ],
+      "statementTarget": ["table", "public", "catalog_items"],
       "writes": [
         "s|uq|public.catalog_items.catalog_items_tenant_id_id_unique",
         "n|uq|public.catalog_items.catalog_items_tenant_id_id_unique",
@@ -124,11 +86,7 @@
     },
     {
       "statementType": "add_unique",
-      "statementTarget": [
-        "table",
-        "public",
-        "customers"
-      ],
+      "statementTarget": ["table", "public", "customers"],
       "writes": [
         "s|uq|public.customers.customers_tenant_id_id_unique",
         "n|uq|public.customers.customers_tenant_id_id_unique",
@@ -145,11 +103,7 @@
     },
     {
       "statementType": "add_unique",
-      "statementTarget": [
-        "table",
-        "public",
-        "suppliers"
-      ],
+      "statementTarget": ["table", "public", "suppliers"],
       "writes": [
         "s|uq|public.suppliers.suppliers_tenant_id_id_unique",
         "n|uq|public.suppliers.suppliers_tenant_id_id_unique",
@@ -212,11 +166,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "document_sequences"
-      ],
+      "statementTarget": ["table", "public", "document_sequences"],
       "writes": [
         "s|fk|public.document_sequences.document_sequences_tenant_id_tenants_id_fkey",
         "n|fk|public.document_sequences.document_sequences_tenant_id_tenants_id_fkey",
@@ -235,11 +185,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "inventory_balances"
-      ],
+      "statementTarget": ["table", "public", "inventory_balances"],
       "writes": [
         "s|fk|public.inventory_balances.inventory_balances_tenant_id_tenants_id_fkey",
         "n|fk|public.inventory_balances.inventory_balances_tenant_id_tenants_id_fkey",
@@ -258,11 +204,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "inventory_balances"
-      ],
+      "statementTarget": ["table", "public", "inventory_balances"],
       "writes": [
         "s|fk|public.inventory_balances.inventory_balances_department_fk",
         "n|fk|public.inventory_balances.inventory_balances_department_fk",
@@ -283,11 +225,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "inventory_balances"
-      ],
+      "statementTarget": ["table", "public", "inventory_balances"],
       "writes": [
         "s|fk|public.inventory_balances.inventory_balances_item_fk",
         "n|fk|public.inventory_balances.inventory_balances_item_fk",
@@ -308,11 +246,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "inventory_movements"
-      ],
+      "statementTarget": ["table", "public", "inventory_movements"],
       "writes": [
         "s|fk|public.inventory_movements.inventory_movements_tenant_id_tenants_id_fkey",
         "n|fk|public.inventory_movements.inventory_movements_tenant_id_tenants_id_fkey",
@@ -331,11 +265,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "inventory_movements"
-      ],
+      "statementTarget": ["table", "public", "inventory_movements"],
       "writes": [
         "s|fk|public.inventory_movements.inventory_movements_department_fk",
         "n|fk|public.inventory_movements.inventory_movements_department_fk",
@@ -356,11 +286,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "inventory_movements"
-      ],
+      "statementTarget": ["table", "public", "inventory_movements"],
       "writes": [
         "s|fk|public.inventory_movements.inventory_movements_item_fk",
         "n|fk|public.inventory_movements.inventory_movements_item_fk",
@@ -905,14 +831,10 @@
         "table": "document_sequences",
         "name": "document_sequences_tenant_id_tenants_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "tenant_id"
-        ],
+        "columns": ["tenant_id"],
         "schemaTo": "public",
         "tableTo": "tenants",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -925,14 +847,10 @@
         "table": "inventory_balances",
         "name": "inventory_balances_tenant_id_tenants_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "tenant_id"
-        ],
+        "columns": ["tenant_id"],
         "schemaTo": "public",
         "tableTo": "tenants",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "RESTRICT",
         "entityType": "fks"
@@ -945,16 +863,10 @@
         "table": "inventory_balances",
         "name": "inventory_balances_department_fk",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "department_id"
-        ],
+        "columns": ["tenant_id", "department_id"],
         "schemaTo": "public",
         "tableTo": "departments",
-        "columnsTo": [
-          "tenant_id",
-          "id"
-        ],
+        "columnsTo": ["tenant_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -967,16 +879,10 @@
         "table": "inventory_balances",
         "name": "inventory_balances_item_fk",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "item_id"
-        ],
+        "columns": ["tenant_id", "item_id"],
         "schemaTo": "public",
         "tableTo": "catalog_items",
-        "columnsTo": [
-          "tenant_id",
-          "id"
-        ],
+        "columnsTo": ["tenant_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -989,14 +895,10 @@
         "table": "inventory_movements",
         "name": "inventory_movements_tenant_id_tenants_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "tenant_id"
-        ],
+        "columns": ["tenant_id"],
         "schemaTo": "public",
         "tableTo": "tenants",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "RESTRICT",
         "entityType": "fks"
@@ -1009,16 +911,10 @@
         "table": "inventory_movements",
         "name": "inventory_movements_department_fk",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "department_id"
-        ],
+        "columns": ["tenant_id", "department_id"],
         "schemaTo": "public",
         "tableTo": "departments",
-        "columnsTo": [
-          "tenant_id",
-          "id"
-        ],
+        "columnsTo": ["tenant_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -1031,16 +927,10 @@
         "table": "inventory_movements",
         "name": "inventory_movements_item_fk",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "item_id"
-        ],
+        "columns": ["tenant_id", "item_id"],
         "schemaTo": "public",
         "tableTo": "catalog_items",
-        "columnsTo": [
-          "tenant_id",
-          "id"
-        ],
+        "columnsTo": ["tenant_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -1052,11 +942,7 @@
         "schema": "public",
         "table": "document_sequences",
         "name": "document_sequences_pk",
-        "columns": [
-          "tenant_id",
-          "branch_id",
-          "kind"
-        ],
+        "columns": ["tenant_id", "branch_id", "kind"],
         "nameExplicit": true,
         "entityType": "pks"
       }
@@ -1067,11 +953,7 @@
         "schema": "public",
         "table": "inventory_balances",
         "name": "inventory_balances_pk",
-        "columns": [
-          "tenant_id",
-          "department_id",
-          "item_id"
-        ],
+        "columns": ["tenant_id", "department_id", "item_id"],
         "nameExplicit": true,
         "entityType": "pks"
       }
@@ -1082,9 +964,7 @@
         "schema": "public",
         "table": "inventory_movements",
         "name": "inventory_movements_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -1096,10 +976,7 @@
         "table": "catalog_items",
         "name": "catalog_items_tenant_id_id_unique",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "id"
-        ],
+        "columns": ["tenant_id", "id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -1111,10 +988,7 @@
         "table": "customers",
         "name": "customers_tenant_id_id_unique",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "id"
-        ],
+        "columns": ["tenant_id", "id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -1126,10 +1000,7 @@
         "table": "suppliers",
         "name": "suppliers_tenant_id_id_unique",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "id"
-        ],
+        "columns": ["tenant_id", "id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }

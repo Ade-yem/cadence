@@ -51,14 +51,18 @@ export function useServerList<T>({
   const page = selected.key === filterKey ? selected.page : 1;
 
   const [result, setResult] = useState<{
+    /** The request this result answers; `null` until the first one settles. */
+    key: string | null;
     data: OffsetPage<T> | null;
     status: ServerListStatus;
     error?: string;
   }>({
+    key: null,
     data: null,
     status: 'loading',
   });
   const [attempt, setAttempt] = useState(0);
+  const requestKey = JSON.stringify([page, pageSize, debounced, status, type, revision, attempt]);
   const request = useRef(0);
   const fetchRef = useRef(fetchPage);
   useEffect(() => {
@@ -68,7 +72,6 @@ export function useServerList<T>({
   useEffect(() => {
     if (!enabled) return;
     const current = ++request.current;
-    setResult((previous) => ({ data: previous.data, status: 'loading' }));
     fetchRef
       .current({ page, pageSize, search: debounced, status, type })
       .then((data) => {
@@ -77,12 +80,13 @@ export function useServerList<T>({
           setSelected({ key: filterKey, page: data.page.totalPages });
           return;
         }
-        setResult({ data, status: 'ready' });
+        setResult({ key: requestKey, data, status: 'ready' });
       })
       .catch((error: unknown) => {
         if (current !== request.current) return;
         const kind = classifyClientAdminError(error);
         setResult({
+          key: requestKey,
           data: null,
           status: kind === 'unauthorized' || kind === 'forbidden' ? kind : 'error',
           error: getSafeClientAdminErrorMessage(error, errorMessage),
@@ -101,6 +105,7 @@ export function useServerList<T>({
     revision,
     attempt,
     filterKey,
+    requestKey,
     errorMessage,
   ]);
 
@@ -111,11 +116,15 @@ export function useServerList<T>({
   const setPageSize = useCallback((size: number) => setPageSizeState(size), []);
   const reload = useCallback(async () => setAttempt((n) => n + 1), []);
 
+  // Loading is derived: the newest request has not settled yet.
+  const resultStatus: ServerListStatus =
+    enabled && result.key !== requestKey ? 'loading' : result.status;
+
   return {
     rows: result.data?.data ?? [],
     /** Skeleton only before the first response; refetches keep the current rows. */
-    status: result.status === 'loading' && result.data ? ('ready' as const) : result.status,
-    busy: result.status === 'loading',
+    status: resultStatus === 'loading' && result.data ? ('ready' as const) : resultStatus,
+    busy: resultStatus === 'loading',
     error: result.error,
     page,
     pageSize,

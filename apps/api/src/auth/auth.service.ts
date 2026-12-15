@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { getDrizzleToken } from '@nestjs/drizzle';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
+import { username } from 'better-auth/plugins';
 import { eq } from 'drizzle-orm';
 import { Resend } from 'resend';
 import { deliverWithResend } from '../common/mail/mail.service.js';
@@ -100,6 +101,12 @@ export function createBetterAuthInstance(
         );
       },
     },
+    plugins: [
+      // Lets users sign in with a username as well as an email. Usernames are
+      // 3-30 chars of letters, digits, `_` and `.` (never `@`, so the two
+      // identifier kinds cannot collide) and are normalised to lowercase.
+      username({ displayUsername: false }),
+    ],
     baseURL,
     basePath: '/api/auth',
     secret,

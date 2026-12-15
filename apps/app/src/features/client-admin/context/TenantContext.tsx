@@ -2,7 +2,7 @@
  * @file Session-scoped tenant context for Client Admin dashboard bound to AuthProvider and ApiClient.
  */
 
-import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { ApiError, createApiClient, type ApiClient } from '../../api/http';
 import { useAuth } from '../../integration/auth';
 import type { AuthenticatedActor } from '../../../components/layout/types';
@@ -41,83 +41,17 @@ import type {
   BusinessSubscriptionSnapshot,
   ClientBranch,
   ClientDepartment,
-  ClientDepartmentConfig,
   ClientRole,
   ClientStaffMember,
-  ClientShift,
   BusinessActivityRecord,
-  BusinessSettings,
 } from '../types';
 
-export type ResourceStatus = 'idle' | 'loading' | 'ready' | 'error' | 'forbidden' | 'unauthorized';
-
-export interface ResourceLoadState {
-  status: ResourceStatus;
-  error?: string;
-}
-
-export interface MutationResult {
-  success: boolean;
-  error?: string;
-  /** Machine-readable error code, for pages that show specific follow-up actions. */
-  code?: string;
-}
-
-export interface TenantContextValue {
-  authStatus: 'loading' | 'unavailable' | 'unauthenticated' | 'no_tenant' | 'ready' | 'error';
-  authError?: string;
-  businessId: string;
-  api: ApiClient;
-  /** Bumped after each successful mutation so server-paged lists refetch. */
-  revisions: { branches: number; departments: number; staff: number; roles: number };
-  activityNextCursor: string | null;
-  loadMoreActivity: () => Promise<MutationResult>;
-  business: ClientBusinessProfile;
-  subscription: BusinessSubscriptionSnapshot | undefined;
-  actor: AuthenticatedActor | undefined;
-  branches: ClientBranch[];
-  departments: ClientDepartment[];
-  departmentConfigs: ClientDepartmentConfig[];
-  roles: ClientRole[];
-  staff: ClientStaffMember[];
-  shifts: ClientShift[];
-  activity: BusinessActivityRecord[];
-  settings: BusinessSettings | null;
-  resourceStates: {
-    branches: ResourceLoadState;
-    departments: ResourceLoadState;
-    staff: ResourceLoadState;
-    roles: ResourceLoadState;
-    subscription: ResourceLoadState;
-    activity: ResourceLoadState;
-  };
-  refreshBranches: () => Promise<void>;
-  refreshDepartments: () => Promise<void>;
-  refreshStaff: () => Promise<void>;
-  refreshRoles: () => Promise<void>;
-  refreshSubscription: () => Promise<void>;
-  refreshActivity: () => Promise<void>;
-  refreshAll: () => Promise<void>;
-  addBranch: (input: CreateBranchInput) => Promise<MutationResult>;
-  updateBranch: (id: string, patch: UpdateBranchDto) => Promise<MutationResult>;
-  /** Enabled plan modules from `/me`. */
-  enabledModules: string[];
-  setBusinessIdentity: (name: string, logoUrl: string | null) => void;
-  addDepartment: (input: CreateDepartmentInput) => Promise<MutationResult>;
-  updateDepartment: (id: string, input: UpdateDepartmentInput) => Promise<MutationResult>;
-  addStaff: (input: CreateStaffInput, idempotencyKey: string) => Promise<MutationResult>;
-  updateStaff: (membershipId: string, input: UpdateStaffAccessInput) => Promise<MutationResult>;
-  updateStaffStatus: (
-    membershipId: string,
-    status: 'ACTIVE' | 'INACTIVE' | 'SUSPENDED'
-  ) => Promise<MutationResult>;
-  deleteStaff: (membershipId: string) => Promise<MutationResult>;
-  addRole: (input: CreateRoleInput) => Promise<MutationResult>;
-  updateRole: (roleId: string, input: UpdateRoleInput) => Promise<MutationResult>;
-  deleteRole: (roleId: string) => Promise<MutationResult>;
-}
-
-const TenantContext = createContext<TenantContextValue | undefined>(undefined);
+import {
+  TenantContext,
+  type MutationResult,
+  type ResourceLoadState,
+  type TenantContextValue,
+} from './tenant-context';
 
 const DEFAULT_RESOURCE_STATE: ResourceLoadState = { status: 'idle' };
 
@@ -162,10 +96,15 @@ export function TenantProvider({
   }, [auth.status, auth.session, sessionTenantId]);
 
   /** Name and logo saved on the profile page, so the shell updates without signing in again. */
-  const [identity, setIdentity] = useState<{ tenantId: string; name: string; logoUrl: string | null } | null>(null);
+  const [identity, setIdentity] = useState<{
+    tenantId: string;
+    name: string;
+    logoUrl: string | null;
+  } | null>(null);
   const saved = identity?.tenantId === sessionTenantId ? identity : null;
   const setBusinessIdentity = useCallback(
-    (name: string, logoUrl: string | null) => setIdentity({ tenantId: sessionTenantId, name, logoUrl }),
+    (name: string, logoUrl: string | null) =>
+      setIdentity({ tenantId: sessionTenantId, name, logoUrl }),
     [sessionTenantId]
   );
 
@@ -190,16 +129,20 @@ export function TenantProvider({
   const [departments, setDepartments] = useState<ClientDepartment[]>([]);
   const [roles, setRoles] = useState<ClientRole[]>([]);
   const [staff, setStaff] = useState<ClientStaffMember[]>([]);
-  const [subscription, setSubscription] = useState<BusinessSubscriptionSnapshot | undefined>(undefined);
+  const [subscription, setSubscription] = useState<BusinessSubscriptionSnapshot | undefined>(
+    undefined
+  );
   const [activity, setActivity] = useState<BusinessActivityRecord[]>([]);
   const [activityNextCursor, setActivityNextCursor] = useState<string | null>(null);
   const [revisions, setRevisions] = useState({ branches: 0, departments: 0, staff: 0, roles: 0 });
 
   const [branchesState, setBranchesState] = useState<ResourceLoadState>(DEFAULT_RESOURCE_STATE);
-  const [departmentsState, setDepartmentsState] = useState<ResourceLoadState>(DEFAULT_RESOURCE_STATE);
+  const [departmentsState, setDepartmentsState] =
+    useState<ResourceLoadState>(DEFAULT_RESOURCE_STATE);
   const [staffState, setStaffState] = useState<ResourceLoadState>(DEFAULT_RESOURCE_STATE);
   const [rolesState, setRolesState] = useState<ResourceLoadState>(DEFAULT_RESOURCE_STATE);
-  const [subscriptionState, setSubscriptionState] = useState<ResourceLoadState>(DEFAULT_RESOURCE_STATE);
+  const [subscriptionState, setSubscriptionState] =
+    useState<ResourceLoadState>(DEFAULT_RESOURCE_STATE);
   const [activityState, setActivityState] = useState<ResourceLoadState>(DEFAULT_RESOURCE_STATE);
 
   const loadResource = useCallback(
@@ -212,7 +155,10 @@ export function TenantProvider({
     ) => {
       if (!sessionTenantId || authStatus !== 'ready') return;
       if (!canRead) {
-        setState({ status: 'forbidden', error: 'You do not have permission to view this resource.' });
+        setState({
+          status: 'forbidden',
+          error: 'You do not have permission to view this resource.',
+        });
         return;
       }
       setState({ status: 'loading' });
@@ -223,7 +169,8 @@ export function TenantProvider({
       } catch (err) {
         const kind = classifyClientAdminError(err);
         setState({
-          status: kind === 'unauthorized' ? 'unauthorized' : kind === 'forbidden' ? 'forbidden' : 'error',
+          status:
+            kind === 'unauthorized' ? 'unauthorized' : kind === 'forbidden' ? 'forbidden' : 'error',
           error: getSafeClientAdminErrorMessage(err, fallbackMsg),
         });
       }
@@ -315,12 +262,23 @@ export function TenantProvider({
       refreshSubscription(),
       refreshActivity(),
     ]);
-  }, [refreshBranches, refreshDepartments, refreshStaff, refreshRoles, refreshSubscription, refreshActivity]);
+  }, [
+    refreshBranches,
+    refreshDepartments,
+    refreshStaff,
+    refreshRoles,
+    refreshSubscription,
+    refreshActivity,
+  ]);
 
   useEffect(() => {
     if (authStatus === 'ready' && sessionTenantId) {
       void refreshAll();
     } else {
+      // Tenant data must not outlive its session or survive a switch to another business, so it
+      // is cleared as soon as the session stops being ready. This synchronises state with the
+      // auth session rather than deriving it, which is the case this rule allows.
+      // oxlint-disable-next-line react/set-state-in-effect
       setBranches([]);
       setDepartments([]);
       setRoles([]);
@@ -357,7 +315,10 @@ export function TenantProvider({
   const loadMoreActivity = useCallback(async (): Promise<MutationResult> => {
     if (!activityNextCursor) return { success: true };
     try {
-      const page = await fetchAuditEventsPage(api, sessionTenantId, { limit: 50, cursor: activityNextCursor });
+      const page = await fetchAuditEventsPage(api, sessionTenantId, {
+        limit: 50,
+        cursor: activityNextCursor,
+      });
       setActivity((current) => [
         ...current,
         ...page.items.filter((item) => !current.some((known) => known.id === item.id)),
@@ -365,73 +326,131 @@ export function TenantProvider({
       setActivityNextCursor(page.nextCursor);
       return { success: true };
     } catch (err) {
-      return { success: false, error: getSafeClientAdminErrorMessage(err, 'Failed to load more activity.') };
+      return {
+        success: false,
+        error: getSafeClientAdminErrorMessage(err, 'Failed to load more activity.'),
+      };
     }
   }, [api, sessionTenantId, activityNextCursor]);
 
   const addBranch = useCallback(
     (input: CreateBranchInput) =>
-      runMutation(() => createBranch(api, sessionTenantId, input).then(() => undefined), 'branches', refreshBranches, 'Failed to create branch.'),
+      runMutation(
+        () => createBranch(api, sessionTenantId, input).then(() => undefined),
+        'branches',
+        refreshBranches,
+        'Failed to create branch.'
+      ),
     [runMutation, api, sessionTenantId, refreshBranches]
   );
 
   const updateBranch = useCallback(
     (id: string, patch: UpdateBranchDto) =>
-      runMutation(() => updateBranchApi(api, sessionTenantId, id, patch).then(() => undefined), 'branches', refreshBranches, 'Failed to update branch.'),
+      runMutation(
+        () => updateBranchApi(api, sessionTenantId, id, patch).then(() => undefined),
+        'branches',
+        refreshBranches,
+        'Failed to update branch.'
+      ),
     [runMutation, api, sessionTenantId, refreshBranches]
   );
 
   const addDepartment = useCallback(
     (input: CreateDepartmentInput) =>
-      runMutation(() => createDepartment(api, sessionTenantId, input).then(() => undefined), 'departments', refreshDepartments, 'Failed to create department.'),
+      runMutation(
+        () => createDepartment(api, sessionTenantId, input).then(() => undefined),
+        'departments',
+        refreshDepartments,
+        'Failed to create department.'
+      ),
     [runMutation, api, sessionTenantId, refreshDepartments]
   );
 
   const updateDepartment = useCallback(
     (id: string, input: UpdateDepartmentInput) =>
-      runMutation(() => updateDepartmentApi(api, sessionTenantId, id, input).then(() => undefined), 'departments', refreshDepartments, 'Failed to update department.'),
+      runMutation(
+        () => updateDepartmentApi(api, sessionTenantId, id, input).then(() => undefined),
+        'departments',
+        refreshDepartments,
+        'Failed to update department.'
+      ),
     [runMutation, api, sessionTenantId, refreshDepartments]
   );
 
   const addStaff = useCallback(
     (input: CreateStaffInput, idempotencyKey: string) =>
-      runMutation(() => createStaff(api, sessionTenantId, input, idempotencyKey), 'staff', refreshStaff, 'Failed to add staff member.'),
+      runMutation(
+        () => createStaff(api, sessionTenantId, input, idempotencyKey),
+        'staff',
+        refreshStaff,
+        'Failed to add staff member.'
+      ),
     [runMutation, api, sessionTenantId, refreshStaff]
   );
 
   const updateStaff = useCallback(
     (membershipId: string, input: UpdateStaffAccessInput) =>
-      runMutation(() => updateStaffAccess(api, sessionTenantId, membershipId, input), 'staff', refreshStaff, 'Failed to update staff access.'),
+      runMutation(
+        () => updateStaffAccess(api, sessionTenantId, membershipId, input),
+        'staff',
+        refreshStaff,
+        'Failed to update staff access.'
+      ),
     [runMutation, api, sessionTenantId, refreshStaff]
   );
 
   const updateStaffStatus = useCallback(
     (membershipId: string, status: 'ACTIVE' | 'INACTIVE' | 'SUSPENDED') =>
-      runMutation(() => updateStaffStatusApi(api, sessionTenantId, membershipId, status), 'staff', refreshStaff, 'Failed to update staff status.'),
+      runMutation(
+        () => updateStaffStatusApi(api, sessionTenantId, membershipId, status),
+        'staff',
+        refreshStaff,
+        'Failed to update staff status.'
+      ),
     [runMutation, api, sessionTenantId, refreshStaff]
   );
 
   const deleteStaff = useCallback(
     (membershipId: string) =>
-      runMutation(() => removeStaff(api, sessionTenantId, membershipId), 'staff', refreshStaff, 'Failed to remove staff member.'),
+      runMutation(
+        () => removeStaff(api, sessionTenantId, membershipId),
+        'staff',
+        refreshStaff,
+        'Failed to remove staff member.'
+      ),
     [runMutation, api, sessionTenantId, refreshStaff]
   );
 
   const addRole = useCallback(
     (input: CreateRoleInput) =>
-      runMutation(() => createRole(api, sessionTenantId, input).then(() => undefined), 'roles', refreshRoles, 'Failed to create role.'),
+      runMutation(
+        () => createRole(api, sessionTenantId, input).then(() => undefined),
+        'roles',
+        refreshRoles,
+        'Failed to create role.'
+      ),
     [runMutation, api, sessionTenantId, refreshRoles]
   );
 
   const updateRole = useCallback(
     (roleId: string, input: UpdateRoleInput) =>
-      runMutation(() => updateRoleApi(api, sessionTenantId, roleId, input).then(() => undefined), 'roles', refreshRoles, 'Failed to update role.'),
+      runMutation(
+        () => updateRoleApi(api, sessionTenantId, roleId, input).then(() => undefined),
+        'roles',
+        refreshRoles,
+        'Failed to update role.'
+      ),
     [runMutation, api, sessionTenantId, refreshRoles]
   );
 
   const deleteRole = useCallback(
     (roleId: string) =>
-      runMutation(() => deleteRoleApi(api, sessionTenantId, roleId), 'roles', refreshRoles, 'Failed to delete role.'),
+      runMutation(
+        () => deleteRoleApi(api, sessionTenantId, roleId),
+        'roles',
+        refreshRoles,
+        'Failed to delete role.'
+      ),
     [runMutation, api, sessionTenantId, refreshRoles]
   );
 
@@ -485,17 +504,4 @@ export function TenantProvider({
   };
 
   return <TenantContext.Provider value={value}>{children}</TenantContext.Provider>;
-}
-
-/**
- * @description Accesses the current authenticated Client Admin tenant context.
- * @returns {TenantContextValue} Tenant context value.
- * @throws {Error} When called outside `<TenantProvider>`.
- */
-export function useTenant(): TenantContextValue {
-  const ctx = useContext(TenantContext);
-  if (!ctx) {
-    throw new Error('useTenant must be used within a TenantProvider');
-  }
-  return ctx;
 }

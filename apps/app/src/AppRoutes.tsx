@@ -16,10 +16,18 @@ import { resolvePostLoginPath, safeReturnTo, useAuth } from './features/integrat
 // Lazy-loaded pages
 const Login = lazy(() => import('./pages/Login').then((m) => ({ default: m.Login })));
 const Register = lazy(() => import('./pages/Register').then((m) => ({ default: m.Register })));
-const ForgotPassword = lazy(() => import('./pages/ForgotPassword').then((m) => ({ default: m.ForgotPassword })));
-const ResetPassword = lazy(() => import('./pages/ResetPassword').then((m) => ({ default: m.ResetPassword })));
-const TermsOfServicePage = lazy(() => import('./pages/LegalPages').then((m) => ({ default: m.TermsOfServicePage })));
-const PrivacyPolicyPage = lazy(() => import('./pages/LegalPages').then((m) => ({ default: m.PrivacyPolicyPage })));
+const ForgotPassword = lazy(() =>
+  import('./pages/ForgotPassword').then((m) => ({ default: m.ForgotPassword }))
+);
+const ResetPassword = lazy(() =>
+  import('./pages/ResetPassword').then((m) => ({ default: m.ResetPassword }))
+);
+const TermsOfServicePage = lazy(() =>
+  import('./pages/LegalPages').then((m) => ({ default: m.TermsOfServicePage }))
+);
+const PrivacyPolicyPage = lazy(() =>
+  import('./pages/LegalPages').then((m) => ({ default: m.PrivacyPolicyPage }))
+);
 const InvitationAccept = lazy(() =>
   import('./pages/InvitationAccept').then((m) => ({ default: m.InvitationAccept }))
 );
@@ -65,7 +73,10 @@ export function AppRoutes({
       <Suspense fallback={<RouteSkeleton variant="general" />}>
         <Routes>
           {/* Public & Authentication Routes */}
-          <Route path="/" element={<AuthenticatedEntryGate fallback={<Navigate to="/login" replace />} />} />
+          <Route
+            path="/"
+            element={<AuthenticatedEntryGate fallback={<Navigate to="/login" replace />} />}
+          />
           <Route path="/login" element={<AuthenticatedEntryGate fallback={<Login />} />} />
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />

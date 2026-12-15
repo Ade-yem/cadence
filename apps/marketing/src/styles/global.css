@@ -1,63 +1,65 @@
-@import "tailwindcss";
-@import "@repo/ui/styles/variables.css";
+@import 'tailwindcss';
+@import '@repo/ui/styles/variables.css';
 
 /* Marketing keeps its existing palette and Figtree typography; shared tokens now carry the Cadence Ops palette. */
 :root {
-  --font-family-base: 'Figtree', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --color-oven-black: #10201F;
-  --color-verdigris: #0B5C63;
-  --color-verdigris-lift: #0F7480;
-  --color-copper: #A9501A;
-  --color-flour: #F6F3EA;
-  --color-ledger: #EFEBDB;
-  --color-rule: #D9D3C0;
-  --color-status-open: #8A5A00;
-  --color-status-balanced: #3F7A2A;
-  --color-status-unbalanced: #B3261E;
-  --color-dark-ground: #0C1716;
-  --color-dark-paper: #E9E4D2;
-  --color-dark-verdigris: #52C2C9;
-  --color-dark-copper: #F09A5E;
-  --color-dark-rye: #9BD46F;
-  --color-dark-egg-wash: #F2C14E;
-  --color-dark-red: #FF8A7D;
+  --font-family-base:
+    'Figtree', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --color-oven-black: #10201f;
+  --color-verdigris: #0b5c63;
+  --color-verdigris-lift: #0f7480;
+  --color-copper: #a9501a;
+  --color-flour: #f6f3ea;
+  --color-ledger: #efebdb;
+  --color-rule: #d9d3c0;
+  --color-status-open: #8a5a00;
+  --color-status-balanced: #3f7a2a;
+  --color-status-unbalanced: #b3261e;
+  --color-dark-ground: #0c1716;
+  --color-dark-paper: #e9e4d2;
+  --color-dark-verdigris: #52c2c9;
+  --color-dark-copper: #f09a5e;
+  --color-dark-rye: #9bd46f;
+  --color-dark-egg-wash: #f2c14e;
+  --color-dark-red: #ff8a7d;
 }
 
 @theme {
-  --font-sans: 'Figtree', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans:
+    'Figtree', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
-  --color-oven-black: #10201F;
-  --color-verdigris: #0B5C63;
-  --color-verdigris-lift: #0F7480;
-  --color-copper: #A9501A;
-  --color-flour: #F6F3EA;
-  --color-ledger: #EFEBDB;
-  --color-rule: #D9D3C0;
+  --color-oven-black: #10201f;
+  --color-verdigris: #0b5c63;
+  --color-verdigris-lift: #0f7480;
+  --color-copper: #a9501a;
+  --color-flour: #f6f3ea;
+  --color-ledger: #efebdb;
+  --color-rule: #d9d3c0;
 
-  --color-status-open: #8A5A00;
-  --color-status-balanced: #3F7A2A;
-  --color-status-unbalanced: #B3261E;
+  --color-status-open: #8a5a00;
+  --color-status-balanced: #3f7a2a;
+  --color-status-unbalanced: #b3261e;
 
-  --color-dark-ground: #0C1716;
-  --color-dark-paper: #E9E4D2;
-  --color-dark-verdigris: #52C2C9;
-  --color-dark-copper: #F09A5E;
-  --color-dark-rye: #9BD46F;
-  --color-dark-egg-wash: #F2C14E;
-  --color-dark-red: #FF8A7D;
+  --color-dark-ground: #0c1716;
+  --color-dark-paper: #e9e4d2;
+  --color-dark-verdigris: #52c2c9;
+  --color-dark-copper: #f09a5e;
+  --color-dark-rye: #9bd46f;
+  --color-dark-egg-wash: #f2c14e;
+  --color-dark-red: #ff8a7d;
 }
 
 html {
   scroll-behavior: smooth;
   font-family: var(--font-family-base);
-  background-color: #F6F3EA;
-  color: #10201F;
+  background-color: #f6f3ea;
+  color: #10201f;
 }
 
 body {
   font-family: var(--font-family-base);
-  background-color: #F6F3EA;
-  color: #10201F;
+  background-color: #f6f3ea;
+  color: #10201f;
   margin: 0;
   padding: 0;
   -webkit-font-smoothing: antialiased;
@@ -67,14 +69,14 @@ body {
 /* Subtle ledger graph pattern for architectural / financial SaaS feel */
 .bg-ledger-pattern {
   background-size: 28px 28px;
-  background-image: 
+  background-image:
     linear-gradient(to right, rgba(217, 211, 192, 0.45) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(217, 211, 192, 0.45) 1px, transparent 1px);
 }
 
 .bg-dark-grid {
   background-size: 28px 28px;
-  background-image: 
+  background-image:
     linear-gradient(to right, rgba(82, 194, 201, 0.08) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(82, 194, 201, 0.08) 1px, transparent 1px);
 }
@@ -98,4 +100,3 @@ body {
 .animate-marquee-scroll:hover {
   animation-play-state: paused;
 }
-

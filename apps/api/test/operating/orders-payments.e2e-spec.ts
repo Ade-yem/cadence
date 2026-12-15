@@ -295,7 +295,9 @@ describe('Orders, payments and customer credit', () => {
         pay(order.id, [cash('3600')]),
         pay(order.id, [transfer('3600')]),
       ]);
-      expect(results.map((r) => r.status).sort()).toEqual([201, 422]);
+      expect(results.map((r) => r.status).sort((a, b) => a - b)).toEqual([
+        201, 422,
+      ]);
     });
 
     it('does not post a retried payment twice', async () => {
@@ -583,7 +585,9 @@ describe('Orders, payments and customer credit', () => {
         repay(customerId, '3000'),
         repay(customerId, '3000'),
       ]);
-      expect(results.map((r) => r.status).sort()).toEqual([201, 422]);
+      expect(results.map((r) => r.status).sort((a, b) => a - b)).toEqual([
+        201, 422,
+      ]);
       expect(await owed(customerId)).toBe(0);
     });
 
@@ -675,7 +679,9 @@ describe('Orders, payments and customer credit', () => {
           tenders: [debt('1200')],
         });
       const results = await Promise.all([sale(), sale()]);
-      expect(results.map((r) => r.status).sort()).toEqual([201, 422]);
+      expect(results.map((r) => r.status).sort((a, b) => a - b)).toEqual([
+        201, 422,
+      ]);
       expect(await owed(customerId)).toBe(1200);
     });
   });

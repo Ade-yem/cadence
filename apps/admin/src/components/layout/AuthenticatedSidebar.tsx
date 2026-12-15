@@ -110,15 +110,17 @@ function SidebarBody({
     <div
       onMouseEnter={onHoverStart}
       onMouseLeave={onHoverEnd}
-      className={`flex flex-col h-full bg-white text-oven-black border-r border-rule font-sans select-none ${isMobile
-        ? 'w-full rounded-none'
-        : 'rounded-t-2xl md:rounded-tr-2xl md:rounded-br-2xl transition-all duration-200'
-        } overflow-hidden ${isFloatingHover ? 'shadow-2xl ring-1 ring-oven-black/10' : 'shadow-xs'}`}
+      className={`flex flex-col h-full bg-white text-oven-black border-r border-rule font-sans select-none ${
+        isMobile
+          ? 'w-full rounded-none'
+          : 'rounded-t-2xl md:rounded-tr-2xl md:rounded-br-2xl transition-all duration-200'
+      } overflow-hidden ${isFloatingHover ? 'shadow-2xl ring-1 ring-oven-black/10' : 'shadow-xs'}`}
     >
       {/* Brand Header */}
       <div
-        className={`h-14 flex items-center ${!isExpanded ? 'justify-center' : 'justify-between px-4'
-          } border-b border-[#E5E0D0] shrink-0`}
+        className={`h-14 flex items-center ${
+          !isExpanded ? 'justify-center' : 'justify-between px-4'
+        } border-b border-[#E5E0D0] shrink-0`}
       >
         <Link
           to={brandHomeHref}
@@ -226,12 +228,14 @@ function SidebarBody({
                       if (onHoverEnd) onHoverEnd();
                     }}
                     className={({ isActive }) =>
-                      `flex items-center ${!isExpanded
-                        ? 'justify-center w-11 h-11 mx-auto'
-                        : 'justify-between px-3.5 py-2.5'
-                      } rounded-xl text-[15px] transition-all ${isActive
-                        ? 'bg-ledger text-oven-black font-semibold shadow-2xs'
-                        : 'text-oven-black/80 font-medium hover:text-oven-black hover:bg-flour'
+                      `flex items-center ${
+                        !isExpanded
+                          ? 'justify-center w-11 h-11 mx-auto'
+                          : 'justify-between px-3.5 py-2.5'
+                      } rounded-xl text-[15px] transition-all ${
+                        isActive
+                          ? 'bg-ledger text-oven-black font-semibold shadow-2xs'
+                          : 'text-oven-black/80 font-medium hover:text-oven-black hover:bg-flour'
                       }`
                     }
                   >

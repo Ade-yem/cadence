@@ -45,8 +45,8 @@ export function MetricCard({
                 trendDirection === 'up'
                   ? 'bg-emerald-50 text-emerald-800'
                   : trendDirection === 'down'
-                  ? 'bg-rose-50 text-rose-800'
-                  : 'bg-ledger text-oven-black/70'
+                    ? 'bg-rose-50 text-rose-800'
+                    : 'bg-ledger text-oven-black/70'
               }`}
             >
               {trendDirection === 'up' && <ArrowUpRight className="w-3 h-3" />}
@@ -54,11 +54,7 @@ export function MetricCard({
               {trend}
             </span>
           )}
-          {subtitle && (
-            <span className="text-xs text-oven-black/60 truncate">
-              {subtitle}
-            </span>
-          )}
+          {subtitle && <span className="text-xs text-oven-black/60 truncate">{subtitle}</span>}
         </div>
       </div>
     </div>

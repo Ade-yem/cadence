@@ -127,7 +127,15 @@ export class AccessControlController {
     return this.accessControlService.createRole(
       actor.tenantId,
       {
-        ...body,
+        code: body.code,
+        name: body.name,
+        baseRoleKey: body.baseRoleKey,
+        ...(body.description !== undefined
+          ? { description: body.description }
+          : {}),
+        ...(body.departmentIds !== undefined
+          ? { departmentIds: body.departmentIds }
+          : {}),
         permissions: body.permissions ?? [],
       },
       actor.authUserId,

@@ -12,6 +12,7 @@ When a task depends on how the app behaves in production - an error users hit, a
 ## Role Ceiling Backfill Rollout Runbook
 
 For any existing environment migrating from pre-`base_role_key` schema:
+
 1. Deploy API code that writes `baseRoleKey` (`TenantTemplateSeederService`, `createRole`, `cloneRole`).
 2. Apply migration `N` (`20261209144635_role_ceilings_and_idempotency`) — adds nullable `base_role_key` + `CHECK`, `permissions_customized`, widens `code` to `varchar(100)`, and updates `idempotency_records`.
 3. Run the idempotent backfill script: `pnpm --filter @repo/api db:backfill-role-ceilings`.
@@ -20,6 +21,7 @@ For any existing environment migrating from pre-`base_role_key` schema:
 ## New-Table RLS & Immutability Checklist
 
 Every future migration that creates a new table in `public` MUST either:
+
 1. Call `SELECT public.cadence_protect_tenant_table('public.<table_name>', <append_only>);` (with `append_only = true` for immutable ledgers), OR
 2. Explicitly grant `cadence_app` privileges and add the table to the exempt list in `apps/api/test/tenant-db-rls.spec.ts` (`TEST-SEC-DB-005`).
 

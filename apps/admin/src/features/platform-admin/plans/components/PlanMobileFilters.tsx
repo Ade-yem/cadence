@@ -50,19 +50,18 @@ export function PlanMobileFilters({
 
         {/* Status Filter */}
         <div className="space-y-1.5">
-          <label className="text-xs font-bold text-oven-black/70 tracking-wider">
-            Status
-          </label>
+          <label className="text-xs font-bold text-oven-black/70 tracking-wider">Status</label>
           <div className="grid grid-cols-3 gap-2">
             {(['all', 'active', 'archived'] as const).map((st) => (
               <button
                 key={st}
                 type="button"
                 onClick={() => onChange({ ...filters, status: st })}
-                className={`py-2 px-3 text-xs font-semibold rounded-lg border capitalize transition-colors ${filters.status === st
-                  ? 'bg-verdigris text-white border-verdigris'
-                  : 'bg-[#FDFCF7] text-oven-black border-rule'
-                  }`}
+                className={`py-2 px-3 text-xs font-semibold rounded-lg border capitalize transition-colors ${
+                  filters.status === st
+                    ? 'bg-verdigris text-white border-verdigris'
+                    : 'bg-[#FDFCF7] text-oven-black border-rule'
+                }`}
               >
                 {st === 'all' ? 'All' : st}
               </button>
@@ -81,10 +80,11 @@ export function PlanMobileFilters({
                 key={period}
                 type="button"
                 onClick={() => onChange({ ...filters, billingPeriod: period })}
-                className={`py-2 px-3 text-xs font-semibold rounded-lg border capitalize transition-colors ${filters.billingPeriod === period
-                  ? 'bg-verdigris text-white border-verdigris'
-                  : 'bg-[#FDFCF7] text-oven-black border-rule'
-                  }`}
+                className={`py-2 px-3 text-xs font-semibold rounded-lg border capitalize transition-colors ${
+                  filters.billingPeriod === period
+                    ? 'bg-verdigris text-white border-verdigris'
+                    : 'bg-[#FDFCF7] text-oven-black border-rule'
+                }`}
               >
                 {period === 'all' ? 'All Periods' : period}
               </button>

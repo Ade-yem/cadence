@@ -53,9 +53,7 @@ export function AuditMobileFilters({
 
         {/* Module */}
         <div className="space-y-1.5">
-          <label className="text-xs font-bold text-oven-black/70 tracking-wider">
-            Module
-          </label>
+          <label className="text-xs font-bold text-oven-black/70 tracking-wider">Module</label>
           <select
             value={filters.module}
             onChange={(e) => onChange({ ...filters, module: e.target.value })}
@@ -72,19 +70,18 @@ export function AuditMobileFilters({
 
         {/* Status */}
         <div className="space-y-1.5">
-          <label className="text-xs font-bold text-oven-black/70 tracking-wider">
-            Status
-          </label>
+          <label className="text-xs font-bold text-oven-black/70 tracking-wider">Status</label>
           <div className="grid grid-cols-3 gap-2">
             {(['all', 'success', 'warning', 'failure'] as const).map((st) => (
               <button
                 key={st}
                 type="button"
                 onClick={() => onChange({ ...filters, status: st })}
-                className={`py-2 px-2 text-xs font-semibold rounded-lg border capitalize transition-colors ${filters.status === st
-                  ? 'bg-verdigris text-white border-verdigris'
-                  : 'bg-[#FDFCF7] text-oven-black border-rule'
-                  }`}
+                className={`py-2 px-2 text-xs font-semibold rounded-lg border capitalize transition-colors ${
+                  filters.status === st
+                    ? 'bg-verdigris text-white border-verdigris'
+                    : 'bg-[#FDFCF7] text-oven-black border-rule'
+                }`}
               >
                 {st === 'all' ? 'All' : st}
               </button>

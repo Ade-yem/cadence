@@ -101,9 +101,7 @@ export function ClientAdminsPage({ actor }: ClientAdminsPageProps): React.ReactE
 
   const handleToggleStatus = (admin: PlatformClientAdmin) => {
     const newStatus = admin.status === 'active' ? 'suspended' : 'active';
-    setAdmins((prev) =>
-      prev.map((a) => (a.id === admin.id ? { ...a, status: newStatus } : a))
-    );
+    setAdmins((prev) => prev.map((a) => (a.id === admin.id ? { ...a, status: newStatus } : a)));
   };
 
   return (

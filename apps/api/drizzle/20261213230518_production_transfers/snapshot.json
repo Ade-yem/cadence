@@ -3,17 +3,11 @@
   "version": "9",
   "dialect": "postgres",
   "id": "7944f51a-733a-42e9-93a3-86d25f4d964c",
-  "prevIds": [
-    "5c2500d1-3794-4c11-9ca9-7e316d01cf43"
-  ],
+  "prevIds": ["5c2500d1-3794-4c11-9ca9-7e316d01cf43"],
   "footprints": [
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "incidents"
-      ],
+      "statementTarget": ["table", "public", "incidents"],
       "writes": [
         "s|tbl|public.incidents",
         "n|tbl|public.incidents",
@@ -22,17 +16,11 @@
         "n|type|public.incidents",
         "n|rel|public.incidents_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "production_batch_materials"
-      ],
+      "statementTarget": ["table", "public", "production_batch_materials"],
       "writes": [
         "s|tbl|public.production_batch_materials",
         "n|tbl|public.production_batch_materials",
@@ -42,17 +30,11 @@
         "n|rel|public.production_batch_materials_pkey",
         "n|rel|public.production_batch_materials_item_unique"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "production_batch_outputs"
-      ],
+      "statementTarget": ["table", "public", "production_batch_outputs"],
       "writes": [
         "s|tbl|public.production_batch_outputs",
         "n|tbl|public.production_batch_outputs",
@@ -62,17 +44,11 @@
         "n|rel|public.production_batch_outputs_pkey",
         "n|rel|public.production_batch_outputs_item_unique"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "production_batch_waste"
-      ],
+      "statementTarget": ["table", "public", "production_batch_waste"],
       "writes": [
         "s|tbl|public.production_batch_waste",
         "n|tbl|public.production_batch_waste",
@@ -81,17 +57,11 @@
         "n|type|public.production_batch_waste",
         "n|rel|public.production_batch_waste_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "production_batches"
-      ],
+      "statementTarget": ["table", "public", "production_batches"],
       "writes": [
         "s|tbl|public.production_batches",
         "n|tbl|public.production_batches",
@@ -102,17 +72,11 @@
         "n|rel|public.production_batches_number_unique",
         "n|rel|public.production_batches_tenant_id_id_unique"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "stock_transfer_lines"
-      ],
+      "statementTarget": ["table", "public", "stock_transfer_lines"],
       "writes": [
         "s|tbl|public.stock_transfer_lines",
         "n|tbl|public.stock_transfer_lines",
@@ -122,17 +86,11 @@
         "n|rel|public.stock_transfer_lines_pkey",
         "n|rel|public.stock_transfer_lines_item_unique"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "stock_transfers"
-      ],
+      "statementTarget": ["table", "public", "stock_transfers"],
       "writes": [
         "s|tbl|public.stock_transfers",
         "n|tbl|public.stock_transfers",
@@ -144,18 +102,11 @@
         "n|rel|public.stock_transfers_tenant_id_id_unique",
         "n|rel|public.stock_transfers_batch_unique"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "incidents",
-        "incidents_list_idx"
-      ],
+      "statementTarget": ["index", "public", "incidents", "incidents_list_idx"],
       "writes": [
         "s|idx|public.incidents_list_idx",
         "n|idx|public.incidents_list_idx",
@@ -258,11 +209,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "incidents"
-      ],
+      "statementTarget": ["table", "public", "incidents"],
       "writes": [
         "s|fk|public.incidents.incidents_tenant_id_tenants_id_fkey",
         "n|fk|public.incidents.incidents_tenant_id_tenants_id_fkey",
@@ -281,11 +228,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "incidents"
-      ],
+      "statementTarget": ["table", "public", "incidents"],
       "writes": [
         "s|fk|public.incidents.incidents_department_fk",
         "n|fk|public.incidents.incidents_department_fk",
@@ -306,11 +249,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "production_batch_materials"
-      ],
+      "statementTarget": ["table", "public", "production_batch_materials"],
       "writes": [
         "s|fk|public.production_batch_materials.production_batch_materials_tenant_id_tenants_id_fkey",
         "n|fk|public.production_batch_materials.production_batch_materials_tenant_id_tenants_id_fkey",
@@ -329,11 +268,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "production_batch_materials"
-      ],
+      "statementTarget": ["table", "public", "production_batch_materials"],
       "writes": [
         "s|fk|public.production_batch_materials.production_batch_materials_batch_fk",
         "n|fk|public.production_batch_materials.production_batch_materials_batch_fk",
@@ -354,11 +289,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "production_batch_materials"
-      ],
+      "statementTarget": ["table", "public", "production_batch_materials"],
       "writes": [
         "s|fk|public.production_batch_materials.production_batch_materials_item_fk",
         "n|fk|public.production_batch_materials.production_batch_materials_item_fk",
@@ -379,11 +310,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "production_batch_outputs"
-      ],
+      "statementTarget": ["table", "public", "production_batch_outputs"],
       "writes": [
         "s|fk|public.production_batch_outputs.production_batch_outputs_tenant_id_tenants_id_fkey",
         "n|fk|public.production_batch_outputs.production_batch_outputs_tenant_id_tenants_id_fkey",
@@ -402,11 +329,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "production_batch_outputs"
-      ],
+      "statementTarget": ["table", "public", "production_batch_outputs"],
       "writes": [
         "s|fk|public.production_batch_outputs.production_batch_outputs_batch_fk",
         "n|fk|public.production_batch_outputs.production_batch_outputs_batch_fk",
@@ -427,11 +350,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "production_batch_outputs"
-      ],
+      "statementTarget": ["table", "public", "production_batch_outputs"],
       "writes": [
         "s|fk|public.production_batch_outputs.production_batch_outputs_item_fk",
         "n|fk|public.production_batch_outputs.production_batch_outputs_item_fk",
@@ -452,11 +371,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "production_batch_waste"
-      ],
+      "statementTarget": ["table", "public", "production_batch_waste"],
       "writes": [
         "s|fk|public.production_batch_waste.production_batch_waste_tenant_id_tenants_id_fkey",
         "n|fk|public.production_batch_waste.production_batch_waste_tenant_id_tenants_id_fkey",
@@ -475,11 +390,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "production_batch_waste"
-      ],
+      "statementTarget": ["table", "public", "production_batch_waste"],
       "writes": [
         "s|fk|public.production_batch_waste.production_batch_waste_batch_fk",
         "n|fk|public.production_batch_waste.production_batch_waste_batch_fk",
@@ -500,11 +411,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "production_batch_waste"
-      ],
+      "statementTarget": ["table", "public", "production_batch_waste"],
       "writes": [
         "s|fk|public.production_batch_waste.production_batch_waste_item_fk",
         "n|fk|public.production_batch_waste.production_batch_waste_item_fk",
@@ -525,11 +432,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "production_batches"
-      ],
+      "statementTarget": ["table", "public", "production_batches"],
       "writes": [
         "s|fk|public.production_batches.production_batches_tenant_id_tenants_id_fkey",
         "n|fk|public.production_batches.production_batches_tenant_id_tenants_id_fkey",
@@ -548,11 +451,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "production_batches"
-      ],
+      "statementTarget": ["table", "public", "production_batches"],
       "writes": [
         "s|fk|public.production_batches.production_batches_department_fk",
         "n|fk|public.production_batches.production_batches_department_fk",
@@ -573,11 +472,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "stock_transfer_lines"
-      ],
+      "statementTarget": ["table", "public", "stock_transfer_lines"],
       "writes": [
         "s|fk|public.stock_transfer_lines.stock_transfer_lines_tenant_id_tenants_id_fkey",
         "n|fk|public.stock_transfer_lines.stock_transfer_lines_tenant_id_tenants_id_fkey",
@@ -596,11 +491,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "stock_transfer_lines"
-      ],
+      "statementTarget": ["table", "public", "stock_transfer_lines"],
       "writes": [
         "s|fk|public.stock_transfer_lines.stock_transfer_lines_transfer_fk",
         "n|fk|public.stock_transfer_lines.stock_transfer_lines_transfer_fk",
@@ -621,11 +512,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "stock_transfer_lines"
-      ],
+      "statementTarget": ["table", "public", "stock_transfer_lines"],
       "writes": [
         "s|fk|public.stock_transfer_lines.stock_transfer_lines_item_fk",
         "n|fk|public.stock_transfer_lines.stock_transfer_lines_item_fk",
@@ -646,11 +533,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "stock_transfers"
-      ],
+      "statementTarget": ["table", "public", "stock_transfers"],
       "writes": [
         "s|fk|public.stock_transfers.stock_transfers_tenant_id_tenants_id_fkey",
         "n|fk|public.stock_transfers.stock_transfers_tenant_id_tenants_id_fkey",
@@ -669,11 +552,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "stock_transfers"
-      ],
+      "statementTarget": ["table", "public", "stock_transfers"],
       "writes": [
         "s|fk|public.stock_transfers.stock_transfers_batch_fk",
         "n|fk|public.stock_transfers.stock_transfers_batch_fk",
@@ -694,11 +573,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "stock_transfers"
-      ],
+      "statementTarget": ["table", "public", "stock_transfers"],
       "writes": [
         "s|fk|public.stock_transfers.stock_transfers_destination_fk",
         "n|fk|public.stock_transfers.stock_transfers_destination_fk",
@@ -2005,14 +1880,10 @@
         "table": "incidents",
         "name": "incidents_tenant_id_tenants_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "tenant_id"
-        ],
+        "columns": ["tenant_id"],
         "schemaTo": "public",
         "tableTo": "tenants",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "RESTRICT",
         "entityType": "fks"
@@ -2025,16 +1896,10 @@
         "table": "incidents",
         "name": "incidents_department_fk",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "department_id"
-        ],
+        "columns": ["tenant_id", "department_id"],
         "schemaTo": "public",
         "tableTo": "departments",
-        "columnsTo": [
-          "tenant_id",
-          "id"
-        ],
+        "columnsTo": ["tenant_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -2047,14 +1912,10 @@
         "table": "production_batch_materials",
         "name": "production_batch_materials_tenant_id_tenants_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "tenant_id"
-        ],
+        "columns": ["tenant_id"],
         "schemaTo": "public",
         "tableTo": "tenants",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "RESTRICT",
         "entityType": "fks"
@@ -2067,16 +1928,10 @@
         "table": "production_batch_materials",
         "name": "production_batch_materials_batch_fk",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "batch_id"
-        ],
+        "columns": ["tenant_id", "batch_id"],
         "schemaTo": "public",
         "tableTo": "production_batches",
-        "columnsTo": [
-          "tenant_id",
-          "id"
-        ],
+        "columnsTo": ["tenant_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -2089,16 +1944,10 @@
         "table": "production_batch_materials",
         "name": "production_batch_materials_item_fk",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "item_id"
-        ],
+        "columns": ["tenant_id", "item_id"],
         "schemaTo": "public",
         "tableTo": "catalog_items",
-        "columnsTo": [
-          "tenant_id",
-          "id"
-        ],
+        "columnsTo": ["tenant_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -2111,14 +1960,10 @@
         "table": "production_batch_outputs",
         "name": "production_batch_outputs_tenant_id_tenants_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "tenant_id"
-        ],
+        "columns": ["tenant_id"],
         "schemaTo": "public",
         "tableTo": "tenants",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "RESTRICT",
         "entityType": "fks"
@@ -2131,16 +1976,10 @@
         "table": "production_batch_outputs",
         "name": "production_batch_outputs_batch_fk",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "batch_id"
-        ],
+        "columns": ["tenant_id", "batch_id"],
         "schemaTo": "public",
         "tableTo": "production_batches",
-        "columnsTo": [
-          "tenant_id",
-          "id"
-        ],
+        "columnsTo": ["tenant_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -2153,16 +1992,10 @@
         "table": "production_batch_outputs",
         "name": "production_batch_outputs_item_fk",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "item_id"
-        ],
+        "columns": ["tenant_id", "item_id"],
         "schemaTo": "public",
         "tableTo": "catalog_items",
-        "columnsTo": [
-          "tenant_id",
-          "id"
-        ],
+        "columnsTo": ["tenant_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -2175,14 +2008,10 @@
         "table": "production_batch_waste",
         "name": "production_batch_waste_tenant_id_tenants_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "tenant_id"
-        ],
+        "columns": ["tenant_id"],
         "schemaTo": "public",
         "tableTo": "tenants",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "RESTRICT",
         "entityType": "fks"
@@ -2195,16 +2024,10 @@
         "table": "production_batch_waste",
         "name": "production_batch_waste_batch_fk",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "batch_id"
-        ],
+        "columns": ["tenant_id", "batch_id"],
         "schemaTo": "public",
         "tableTo": "production_batches",
-        "columnsTo": [
-          "tenant_id",
-          "id"
-        ],
+        "columnsTo": ["tenant_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -2217,16 +2040,10 @@
         "table": "production_batch_waste",
         "name": "production_batch_waste_item_fk",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "item_id"
-        ],
+        "columns": ["tenant_id", "item_id"],
         "schemaTo": "public",
         "tableTo": "catalog_items",
-        "columnsTo": [
-          "tenant_id",
-          "id"
-        ],
+        "columnsTo": ["tenant_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -2239,14 +2056,10 @@
         "table": "production_batches",
         "name": "production_batches_tenant_id_tenants_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "tenant_id"
-        ],
+        "columns": ["tenant_id"],
         "schemaTo": "public",
         "tableTo": "tenants",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "RESTRICT",
         "entityType": "fks"
@@ -2259,16 +2072,10 @@
         "table": "production_batches",
         "name": "production_batches_department_fk",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "department_id"
-        ],
+        "columns": ["tenant_id", "department_id"],
         "schemaTo": "public",
         "tableTo": "departments",
-        "columnsTo": [
-          "tenant_id",
-          "id"
-        ],
+        "columnsTo": ["tenant_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -2281,14 +2088,10 @@
         "table": "stock_transfer_lines",
         "name": "stock_transfer_lines_tenant_id_tenants_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "tenant_id"
-        ],
+        "columns": ["tenant_id"],
         "schemaTo": "public",
         "tableTo": "tenants",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "RESTRICT",
         "entityType": "fks"
@@ -2301,16 +2104,10 @@
         "table": "stock_transfer_lines",
         "name": "stock_transfer_lines_transfer_fk",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "transfer_id"
-        ],
+        "columns": ["tenant_id", "transfer_id"],
         "schemaTo": "public",
         "tableTo": "stock_transfers",
-        "columnsTo": [
-          "tenant_id",
-          "id"
-        ],
+        "columnsTo": ["tenant_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -2323,16 +2120,10 @@
         "table": "stock_transfer_lines",
         "name": "stock_transfer_lines_item_fk",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "item_id"
-        ],
+        "columns": ["tenant_id", "item_id"],
         "schemaTo": "public",
         "tableTo": "catalog_items",
-        "columnsTo": [
-          "tenant_id",
-          "id"
-        ],
+        "columnsTo": ["tenant_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -2345,14 +2136,10 @@
         "table": "stock_transfers",
         "name": "stock_transfers_tenant_id_tenants_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "tenant_id"
-        ],
+        "columns": ["tenant_id"],
         "schemaTo": "public",
         "tableTo": "tenants",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "RESTRICT",
         "entityType": "fks"
@@ -2365,16 +2152,10 @@
         "table": "stock_transfers",
         "name": "stock_transfers_batch_fk",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "batch_id"
-        ],
+        "columns": ["tenant_id", "batch_id"],
         "schemaTo": "public",
         "tableTo": "production_batches",
-        "columnsTo": [
-          "tenant_id",
-          "id"
-        ],
+        "columnsTo": ["tenant_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -2387,16 +2168,10 @@
         "table": "stock_transfers",
         "name": "stock_transfers_destination_fk",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "destination_department_id"
-        ],
+        "columns": ["tenant_id", "destination_department_id"],
         "schemaTo": "public",
         "tableTo": "departments",
-        "columnsTo": [
-          "tenant_id",
-          "id"
-        ],
+        "columnsTo": ["tenant_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -2408,9 +2183,7 @@
         "schema": "public",
         "table": "incidents",
         "name": "incidents_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -2421,9 +2194,7 @@
         "schema": "public",
         "table": "production_batch_materials",
         "name": "production_batch_materials_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -2434,9 +2205,7 @@
         "schema": "public",
         "table": "production_batch_outputs",
         "name": "production_batch_outputs_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -2447,9 +2216,7 @@
         "schema": "public",
         "table": "production_batch_waste",
         "name": "production_batch_waste_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -2460,9 +2227,7 @@
         "schema": "public",
         "table": "production_batches",
         "name": "production_batches_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -2473,9 +2238,7 @@
         "schema": "public",
         "table": "stock_transfer_lines",
         "name": "stock_transfer_lines_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -2486,9 +2249,7 @@
         "schema": "public",
         "table": "stock_transfers",
         "name": "stock_transfers_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -2500,10 +2261,7 @@
         "table": "production_batch_materials",
         "name": "production_batch_materials_item_unique",
         "nameExplicit": true,
-        "columns": [
-          "batch_id",
-          "item_id"
-        ],
+        "columns": ["batch_id", "item_id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -2515,10 +2273,7 @@
         "table": "production_batch_outputs",
         "name": "production_batch_outputs_item_unique",
         "nameExplicit": true,
-        "columns": [
-          "batch_id",
-          "item_id"
-        ],
+        "columns": ["batch_id", "item_id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -2530,11 +2285,7 @@
         "table": "production_batches",
         "name": "production_batches_number_unique",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "branch_id",
-          "number"
-        ],
+        "columns": ["tenant_id", "branch_id", "number"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -2546,10 +2297,7 @@
         "table": "production_batches",
         "name": "production_batches_tenant_id_id_unique",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "id"
-        ],
+        "columns": ["tenant_id", "id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -2561,10 +2309,7 @@
         "table": "stock_transfer_lines",
         "name": "stock_transfer_lines_item_unique",
         "nameExplicit": true,
-        "columns": [
-          "transfer_id",
-          "item_id"
-        ],
+        "columns": ["transfer_id", "item_id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -2576,11 +2321,7 @@
         "table": "stock_transfers",
         "name": "stock_transfers_number_unique",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "branch_id",
-          "number"
-        ],
+        "columns": ["tenant_id", "branch_id", "number"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -2592,10 +2333,7 @@
         "table": "stock_transfers",
         "name": "stock_transfers_tenant_id_id_unique",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "id"
-        ],
+        "columns": ["tenant_id", "id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -2607,10 +2345,7 @@
         "table": "stock_transfers",
         "name": "stock_transfers_batch_unique",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "batch_id"
-        ],
+        "columns": ["tenant_id", "batch_id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }

@@ -66,9 +66,7 @@ export function ConfirmDialog({
           </button>
         </div>
 
-        <p className="text-xs sm:text-sm text-oven-black/70 leading-relaxed">
-          {message}
-        </p>
+        <p className="text-xs sm:text-sm text-oven-black/70 leading-relaxed">{message}</p>
 
         <div className="flex items-center justify-end gap-2.5 pt-2">
           <Button variant="ghost" size="sm" onClick={onCancel}>

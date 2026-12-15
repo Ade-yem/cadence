@@ -2,16 +2,19 @@
  * @file Modal for inviting staff by email and updating an existing member's role and scope.
  */
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useRef } from 'react';
 import { X, UserPlus, AlertCircle } from 'lucide-react';
 import type { ClientStaffMember } from '../../types';
-import { useTenant, type MutationResult } from '../../context/TenantContext';
+import { useTenant, type MutationResult } from '../../context/tenant-context';
 import { createKeyCache } from '../../../api/idempotency';
 import { Button } from '../../../../components/shared/Button';
+import { validateUsername } from '../../../../utils/validation';
 
 export interface StaffModalSubmitPayload {
   email: string;
   displayName: string;
+  /** Optional sign-in username the owner assigns to the invitee (lowercase). */
+  username?: string;
   roleKey: string;
   branchIds: string[];
   departmentIds: string[];
@@ -49,7 +52,11 @@ function ScopeChecklist({
         {options.length === 0 && <p className="text-xs text-oven-black/60">None available.</p>}
         {options.map((option) => (
           <label key={option.id} className="flex items-center gap-2 text-xs">
-            <input type="checkbox" checked={selected.includes(option.id)} onChange={() => onToggle(option.id)} />
+            <input
+              type="checkbox"
+              checked={selected.includes(option.id)}
+              onChange={() => onToggle(option.id)}
+            />
             <span>{option.name}</span>
           </label>
         ))}
@@ -62,30 +69,24 @@ function ScopeChecklist({
  * @description Invites a new staff member, or edits the access of an existing one.
  * @returns {React.ReactElement | null} Modal element or null when closed.
  */
-export function StaffModal({ isOpen, staffMember, onClose, onSave }: StaffModalProps): React.ReactElement | null {
+export function StaffModal(props: StaffModalProps): React.ReactElement | null {
+  if (!props.isOpen) return null;
+  // Remounting per open and per member gives every session a fresh form and idempotency keys.
+  return <StaffModalForm key={props.staffMember?.id ?? 'invite'} {...props} />;
+}
+
+function StaffModalForm({ staffMember, onClose, onSave }: StaffModalProps): React.ReactElement {
   const { departments, roles, branches } = useTenant();
 
   const [email, setEmail] = useState('');
   const [displayName, setDisplayName] = useState('');
-  const [roleKey, setRoleKey] = useState('');
-  const [branchIds, setBranchIds] = useState<string[]>([]);
-  const [departmentIds, setDepartmentIds] = useState<string[]>([]);
+  const [username, setUsername] = useState('');
+  const [roleKey, setRoleKey] = useState(staffMember?.roleId ?? '');
+  const [branchIds, setBranchIds] = useState<string[]>(staffMember?.branchIds ?? []);
+  const [departmentIds, setDepartmentIds] = useState<string[]>(staffMember?.departmentIds ?? []);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const keys = useRef(createKeyCache());
-
-  useEffect(() => {
-    setEmail('');
-    setDisplayName('');
-    setRoleKey(staffMember?.roleId ?? '');
-    setBranchIds(staffMember?.branchIds ?? []);
-    setDepartmentIds(staffMember?.departmentIds ?? []);
-    setError(null);
-    setIsSubmitting(false);
-    keys.current.reset();
-  }, [staffMember, isOpen]);
-
-  if (!isOpen) return null;
 
   const role = roleKey || roles[0]?.code || '';
   const toggle = (list: string[], id: string) =>
@@ -95,13 +96,18 @@ export function StaffModal({ isOpen, staffMember, onClose, onSave }: StaffModalP
     const next = toggle(branchIds, id);
     setBranchIds(next);
     if (!next.includes(id))
-      setDepartmentIds((current) => current.filter((d) => departments.find((x) => x.id === d)?.branchId !== id));
+      setDepartmentIds((current) =>
+        current.filter((d) => departments.find((x) => x.id === d)?.branchId !== id)
+      );
   };
 
   const validate = (): string | null => {
     if (!staffMember) {
       if (!EMAIL.test(email.trim())) return 'Enter a valid email address.';
-      if (displayName.trim().length < 2) return 'Enter the person\'s full name (at least 2 characters).';
+      if (displayName.trim().length < 2)
+        return "Enter the person's full name (at least 2 characters).";
+      const usernameCheck = validateUsername(username);
+      if (!usernameCheck.isValid) return usernameCheck.error ?? 'Enter a valid username.';
     }
     if (!role) return 'Role selection is required.';
     return null;
@@ -120,6 +126,7 @@ export function StaffModal({ isOpen, staffMember, onClose, onSave }: StaffModalP
     const payload = {
       email: email.trim().toLowerCase(),
       displayName: displayName.trim(),
+      ...(username.trim() ? { username: username.trim().toLowerCase() } : {}),
       roleKey: role,
       branchIds,
       departmentIds,
@@ -211,6 +218,27 @@ export function StaffModal({ isOpen, staffMember, onClose, onSave }: StaffModalP
                   className={FIELD}
                 />
               </div>
+              <div>
+                <label htmlFor="staff-username" className={LABEL}>
+                  Username (optional)
+                </label>
+                <input
+                  id="staff-username"
+                  type="text"
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  maxLength={30}
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  aria-describedby="staff-username-help"
+                  className={FIELD}
+                />
+                <p id="staff-username-help" className="mt-1 text-2xs text-oven-black/60">
+                  Lets them sign in with this instead of their email. 3-30 letters, numbers,
+                  underscores or dots.
+                </p>
+              </div>
             </>
           )}
 
@@ -218,7 +246,12 @@ export function StaffModal({ isOpen, staffMember, onClose, onSave }: StaffModalP
             <label htmlFor="staff-role" className={LABEL}>
               Role *
             </label>
-            <select id="staff-role" value={role} onChange={(e) => setRoleKey(e.target.value)} className={FIELD}>
+            <select
+              id="staff-role"
+              value={role}
+              onChange={(e) => setRoleKey(e.target.value)}
+              className={FIELD}
+            >
               <option value="">Select role...</option>
               {roles.map((r) => (
                 <option key={r.id} value={r.code}>
@@ -229,7 +262,12 @@ export function StaffModal({ isOpen, staffMember, onClose, onSave }: StaffModalP
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <ScopeChecklist legend="Branches" options={branches} selected={branchIds} onToggle={toggleBranch} />
+            <ScopeChecklist
+              legend="Branches"
+              options={branches}
+              selected={branchIds}
+              onToggle={toggleBranch}
+            />
             <ScopeChecklist
               legend="Departments"
               options={departmentOptions}

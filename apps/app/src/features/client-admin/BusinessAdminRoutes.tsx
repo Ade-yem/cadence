@@ -7,7 +7,8 @@ import React, { Suspense, lazy } from 'react';
 import { Routes, Route, Navigate, Link } from 'react-router';
 import type { ApiClient } from '../api/http';
 import { useAuth } from '../integration/auth';
-import { TenantProvider, useTenant } from './context/TenantContext';
+import { TenantProvider } from './context/TenantContext';
+import { useTenant } from './context/tenant-context';
 import { BusinessAdminLayout } from './layout/BusinessAdminLayout';
 import { RouteSkeleton } from '../../components/loading/RouteSkeleton';
 import { ErrorState } from '../../components/shared/ErrorState';
@@ -102,13 +103,18 @@ function TenantSessionGate({ children }: { children: React.ReactNode }): React.R
     const message =
       authStatus === 'no_tenant'
         ? 'Your account does not currently have an active tenant workspace selected.'
-        : authError || 'Please sign in with an authorized business account to access the Client Admin dashboard.';
+        : authError ||
+          'Please sign in with an authorized business account to access the Client Admin dashboard.';
 
     return (
       <div className="min-h-screen bg-flour flex items-center justify-center p-6">
         <div className="max-w-lg w-full space-y-4">
           <ErrorState
-            variant={authStatus === 'unauthenticated' || authStatus === 'no_tenant' ? 'unauthorized' : 'server'}
+            variant={
+              authStatus === 'unauthenticated' || authStatus === 'no_tenant'
+                ? 'unauthorized'
+                : 'server'
+            }
             title={title}
             description={message}
             onRetry={auth.refresh}

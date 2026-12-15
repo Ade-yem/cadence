@@ -2,10 +2,10 @@
  * @file Modal dialog for creating and editing shifts with integrated conflict detection.
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { X, CalendarClock, AlertTriangle, AlertCircle } from 'lucide-react';
 import type { ClientShift, ShiftConflict } from '../../types';
-import { useTenant } from '../../context/TenantContext';
+import { useTenant } from '../../context/tenant-context';
 import { detectShiftConflicts } from '../utils/conflict-detector';
 import { Button } from '../../../../components/shared/Button';
 
@@ -13,7 +13,10 @@ export interface ShiftModalProps {
   isOpen: boolean;
   shift: ClientShift | null;
   onClose: () => void;
-  onSave: (data: Omit<ClientShift, 'id' | 'businessId' | 'createdAt'>) => { success: boolean; error?: string };
+  onSave: (data: Omit<ClientShift, 'id' | 'businessId' | 'createdAt'>) => {
+    success: boolean;
+    error?: string;
+  };
 }
 
 const DAYS_OF_WEEK = [
@@ -26,23 +29,44 @@ const DAYS_OF_WEEK = [
   { key: 'sun', label: 'Sun' },
 ] as const;
 
-export function ShiftModal({ isOpen, shift, onClose, onSave }: ShiftModalProps): React.ReactElement | null {
+export function ShiftModal(props: ShiftModalProps): React.ReactElement | null {
+  if (!props.isOpen) return null;
+  // Remounting per open and per shift gives every session a fresh form.
+  return <ShiftModalForm key={props.shift?.id ?? 'new'} {...props} />;
+}
+
+function ShiftModalForm({ shift, onClose, onSave }: ShiftModalProps): React.ReactElement {
   const { departments, branches, staff, shifts, subscription } = useTenant();
 
-  const [formData, setFormData] = useState({
-    name: '',
-    shiftType: 'day' as 'day' | 'evening' | 'night' | 'custom',
-    startTime: '06:00',
-    endTime: '14:00',
-    assignedDepartmentId: '',
-    assignedBranchId: '',
-    assignedStaffIds: [] as string[],
-    shiftDays: ['mon', 'tue', 'wed', 'thu', 'fri'] as ('mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun')[],
-    rotationPattern: 'fixed' as 'fixed' | 'weekly_rotation' | 'biweekly_rotation',
-    status: 'active' as 'active' | 'inactive',
-  });
+  const [formData, setFormData] = useState<Omit<ClientShift, 'id' | 'businessId' | 'createdAt'>>(
+    () =>
+      shift
+        ? {
+            name: shift.name,
+            shiftType: shift.shiftType,
+            startTime: shift.startTime,
+            endTime: shift.endTime,
+            assignedDepartmentId: shift.assignedDepartmentId,
+            assignedBranchId: shift.assignedBranchId || '',
+            assignedStaffIds: shift.assignedStaffIds,
+            shiftDays: shift.shiftDays,
+            rotationPattern: shift.rotationPattern,
+            status: shift.status,
+          }
+        : {
+            name: '',
+            shiftType: 'day',
+            startTime: '06:00',
+            endTime: '14:00',
+            assignedDepartmentId: departments[0]?.id || '',
+            assignedBranchId: branches[0]?.id || '',
+            assignedStaffIds: [],
+            shiftDays: ['mon', 'tue', 'wed', 'thu', 'fri'],
+            rotationPattern: 'fixed',
+            status: 'active',
+          }
+  );
 
-  const [conflicts, setConflicts] = useState<ShiftConflict[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   const staffDirectory = React.useMemo(() => {
@@ -53,53 +77,19 @@ export function ShiftModal({ isOpen, shift, onClose, onSave }: ShiftModalProps):
     return map;
   }, [staff]);
 
-  useEffect(() => {
-    if (shift) {
-      setFormData({
-        name: shift.name,
-        shiftType: shift.shiftType,
-        startTime: shift.startTime,
-        endTime: shift.endTime,
-        assignedDepartmentId: shift.assignedDepartmentId,
-        assignedBranchId: shift.assignedBranchId || '',
-        assignedStaffIds: shift.assignedStaffIds,
-        shiftDays: shift.shiftDays,
-        rotationPattern: shift.rotationPattern,
-        status: shift.status,
-      });
-    } else {
-      setFormData({
-        name: '',
-        shiftType: 'day',
-        startTime: '06:00',
-        endTime: '14:00',
-        assignedDepartmentId: departments[0]?.id || '',
-        assignedBranchId: branches[0]?.id || '',
-        assignedStaffIds: [],
-        shiftDays: ['mon', 'tue', 'wed', 'thu', 'fri'],
-        rotationPattern: 'fixed',
-        status: 'active',
-      });
-    }
-    setError(null);
-    setConflicts([]);
-  }, [shift, isOpen, departments, branches]);
-
-  // Run live conflict detection
-  useEffect(() => {
-    if (!isOpen) return;
-    const detected = detectShiftConflicts({
-      targetShift: {
-        id: shift?.id,
-        ...formData,
-      },
-      existingShifts: shifts,
-      staffDirectory,
-    });
-    setConflicts(detected);
-  }, [formData, isOpen, shift, shifts, staffDirectory]);
-
-  if (!isOpen) return null;
+  // Live conflict detection, derived from the form rather than stored.
+  const conflicts: ShiftConflict[] = React.useMemo(
+    () =>
+      detectShiftConflicts({
+        targetShift: {
+          id: shift?.id,
+          ...formData,
+        },
+        existingShifts: shifts,
+        staffDirectory,
+      }),
+    [formData, shift, shifts, staffDirectory]
+  );
 
   const handleToggleDay = (day: 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun') => {
     setFormData((prev) => {
@@ -116,14 +106,20 @@ export function ShiftModal({ isOpen, shift, onClose, onSave }: ShiftModalProps):
       const exists = prev.assignedStaffIds.includes(staffId);
       return {
         ...prev,
-        assignedStaffIds: exists ? prev.assignedStaffIds.filter((id) => id !== staffId) : [...prev.assignedStaffIds, staffId],
+        assignedStaffIds: exists
+          ? prev.assignedStaffIds.filter((id) => id !== staffId)
+          : [...prev.assignedStaffIds, staffId],
       };
     });
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name.trim() || !formData.assignedDepartmentId || formData.shiftDays.length === 0) {
+    if (
+      !formData.name.trim() ||
+      !formData.assignedDepartmentId ||
+      formData.shiftDays.length === 0
+    ) {
       setError('Shift name, department, and at least one shift day are required.');
       return;
     }
@@ -217,7 +213,12 @@ export function ShiftModal({ isOpen, shift, onClose, onSave }: ShiftModalProps):
               </label>
               <select
                 value={formData.shiftType}
-                onChange={(e) => setFormData({ ...formData, shiftType: e.target.value as any })}
+                onChange={(e) =>
+                  setFormData({
+                    ...formData,
+                    shiftType: e.target.value as ClientShift['shiftType'],
+                  })
+                }
                 className="w-full px-3.5 py-2 rounded-xl border border-rule bg-white text-xs sm:text-sm focus:outline-none focus:border-verdigris"
               >
                 <option value="day">Day Shift</option>
@@ -233,7 +234,12 @@ export function ShiftModal({ isOpen, shift, onClose, onSave }: ShiftModalProps):
               </label>
               <select
                 value={formData.rotationPattern}
-                onChange={(e) => setFormData({ ...formData, rotationPattern: e.target.value as any })}
+                onChange={(e) =>
+                  setFormData({
+                    ...formData,
+                    rotationPattern: e.target.value as ClientShift['rotationPattern'],
+                  })
+                }
                 className="w-full px-3.5 py-2 rounded-xl border border-rule bg-white text-xs sm:text-sm focus:outline-none focus:border-verdigris"
               >
                 <option value="fixed">Fixed Roster</option>
@@ -314,16 +320,17 @@ export function ShiftModal({ isOpen, shift, onClose, onSave }: ShiftModalProps):
             </label>
             <div className="flex flex-wrap gap-1.5">
               {DAYS_OF_WEEK.map((d) => {
-                const isSelected = formData.shiftDays.includes(d.key as any);
+                const isSelected = formData.shiftDays.includes(d.key);
                 return (
                   <button
                     key={d.key}
                     type="button"
-                    onClick={() => handleToggleDay(d.key as any)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${isSelected
-                      ? 'bg-verdigris text-white shadow-xs'
-                      : 'bg-flour text-oven-black/70 hover:bg-[#EFE9D9]'
-                      }`}
+                    onClick={() => handleToggleDay(d.key)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                      isSelected
+                        ? 'bg-verdigris text-white shadow-xs'
+                        : 'bg-flour text-oven-black/70 hover:bg-[#EFE9D9]'
+                    }`}
                   >
                     {d.label}
                   </button>

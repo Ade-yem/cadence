@@ -263,7 +263,9 @@ describe('Push, fulfilment and stock control', () => {
         fulfil(sent.id),
         fulfil(sent.id, second),
       ]);
-      expect(results.map((r) => r.status).sort()).toEqual([201, 409]);
+      expect(results.map((r) => r.status).sort((a, b) => a - b)).toEqual([
+        201, 409,
+      ]);
       expect(Number(await loaves())).toBe(before - 2);
 
       const again = await pushed('1');

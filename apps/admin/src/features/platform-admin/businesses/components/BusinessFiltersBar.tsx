@@ -126,10 +126,11 @@ export function BusinessFiltersBar({
             onClick={onClear}
             disabled={!isFiltered}
             aria-label="Clear Filters"
-            className={`inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition-colors w-full justify-center ${isFiltered
-              ? 'text-copper bg-copper/10 hover:bg-copper/20 cursor-pointer'
-              : 'text-oven-black/40 bg-flour cursor-not-allowed opacity-60'
-              }`}
+            className={`inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition-colors w-full justify-center ${
+              isFiltered
+                ? 'text-copper bg-copper/10 hover:bg-copper/20 cursor-pointer'
+                : 'text-oven-black/40 bg-flour cursor-not-allowed opacity-60'
+            }`}
             title="Reset all filters"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -141,15 +142,18 @@ export function BusinessFiltersBar({
 
       {/* Results Counter Summary & Mobile Clear Action */}
       <div className="flex items-center justify-between text-xs text-oven-black/60 pt-1 border-t border-rule/40">
-        <span>Showing {totalResults} matching business{totalResults === 1 ? '' : 'es'}</span>
+        <span>
+          Showing {totalResults} matching business{totalResults === 1 ? '' : 'es'}
+        </span>
         <button
           type="button"
           onClick={onClear}
           disabled={!isFiltered}
-          className={`text-xs font-semibold transition-colors ${isFiltered
-            ? 'text-copper hover:underline cursor-pointer'
-            : 'text-oven-black/30 cursor-not-allowed'
-            }`}
+          className={`text-xs font-semibold transition-colors ${
+            isFiltered
+              ? 'text-copper hover:underline cursor-pointer'
+              : 'text-oven-black/30 cursor-not-allowed'
+          }`}
         >
           Clear Filters
         </button>

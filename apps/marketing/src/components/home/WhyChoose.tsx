@@ -26,7 +26,13 @@ export function HomeWhyChoose(): React.ReactElement {
         className="hidden xl:flex absolute top-12 right-12 w-14 h-14 rounded-full border border-rule/70 items-center justify-center text-oven-black/20 select-none pointer-events-none"
         aria-hidden="true"
       >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" className="w-8 h-8" strokeWidth="1">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          className="w-8 h-8"
+          strokeWidth="1"
+        >
           <circle cx="12" cy="12" r="10" />
           <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
         </svg>
@@ -73,7 +79,8 @@ export function HomeWhyChoose(): React.ReactElement {
 
             {/* Description Paragraph */}
             <p className="text-base sm:text-lg text-oven-black/75 leading-relaxed font-normal max-w-2xl">
-              Manage your departments, inventory, sales, staff, and finances from one connected platform designed to simplify daily business operations.
+              Manage your departments, inventory, sales, staff, and finances from one connected
+              platform designed to simplify daily business operations.
             </p>
 
             {/* 4 Feature Checklist Items with double-check motif */}

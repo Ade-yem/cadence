@@ -10,7 +10,10 @@ import { AuthProvider } from '../../integration/AuthProvider';
 import type { AuthClient, AuthenticatedSession } from '../../integration/auth';
 import { BusinessAdminRoutes } from '../BusinessAdminRoutes';
 import { getClientAdminNavGroups } from '../layout/nav-config';
-import { MOCK_SUBSCRIPTION_GOLDEN_CRUST, MOCK_SUBSCRIPTION_IKEJA_ARTISAN } from './fixtures/mock-tenants';
+import {
+  MOCK_SUBSCRIPTION_GOLDEN_CRUST,
+  MOCK_SUBSCRIPTION_IKEJA_ARTISAN,
+} from './fixtures/mock-tenants';
 import { CLIENT_PERMISSIONS } from '../permissions';
 
 const mockSession: AuthenticatedSession = {

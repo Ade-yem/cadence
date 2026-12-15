@@ -118,56 +118,56 @@ export class SubscriptionsService {
     tenantId: string,
   ): Promise<TenantSubscriptionDto | null> {
     return this.withTenant(tenantId, async (client) => {
-    const [sub] = await client
-      .select()
-      .from(schema.tenantSubscriptions)
-      .where(eq(schema.tenantSubscriptions.tenantId, tenantId))
-      .limit(1);
+      const [sub] = await client
+        .select()
+        .from(schema.tenantSubscriptions)
+        .where(eq(schema.tenantSubscriptions.tenantId, tenantId))
+        .limit(1);
 
-    if (!sub) {
-      return null;
-    }
+      if (!sub) {
+        return null;
+      }
 
-    const [plan] = await client
-      .select()
-      .from(schema.subscriptionPlans)
-      .where(eq(schema.subscriptionPlans.id, sub.planId))
-      .limit(1);
+      const [plan] = await client
+        .select()
+        .from(schema.subscriptionPlans)
+        .where(eq(schema.subscriptionPlans.id, sub.planId))
+        .limit(1);
 
-    const [entitlements, usage] = this.entitlementService
-      ? await Promise.all([
-          this.entitlementService.resolve(tenantId, client),
-          this.entitlementService.getUsage(tenantId, client),
-        ])
-      : [undefined, undefined];
+      const [entitlements, usage] = this.entitlementService
+        ? await Promise.all([
+            this.entitlementService.resolve(tenantId, client),
+            this.entitlementService.getUsage(tenantId, client),
+          ])
+        : [undefined, undefined];
 
-    return {
-      id: sub.id,
-      tenantId: sub.tenantId,
-      planId: sub.planId,
-      status: sub.status as TenantSubscriptionDto['status'],
-      currentPeriodStart: sub.currentPeriodStart,
-      currentPeriodEnd: sub.currentPeriodEnd,
-      gracePeriodEnd: sub.gracePeriodEnd,
-      cancelAtPeriodEnd: sub.cancelAtPeriodEnd,
-      plan: plan
-        ? {
-            id: plan.id,
-            code: plan.code,
-            name: plan.name,
-            tier: plan.tier as SubscriptionPlanDto['tier'],
-            description: plan.description,
-            priceAmount: plan.priceAmount,
-            currency: plan.currency,
-            interval: plan.interval as SubscriptionPlanDto['interval'],
-            maxBranches: plan.maxBranches,
-            maxStaff: plan.maxStaff,
-            active: plan.active,
-          }
-        : undefined,
-      ...(entitlements ? { entitlements } : {}),
-      ...(usage ? { usage } : {}),
-    };
+      return {
+        id: sub.id,
+        tenantId: sub.tenantId,
+        planId: sub.planId,
+        status: sub.status as TenantSubscriptionDto['status'],
+        currentPeriodStart: sub.currentPeriodStart,
+        currentPeriodEnd: sub.currentPeriodEnd,
+        gracePeriodEnd: sub.gracePeriodEnd,
+        cancelAtPeriodEnd: sub.cancelAtPeriodEnd,
+        plan: plan
+          ? {
+              id: plan.id,
+              code: plan.code,
+              name: plan.name,
+              tier: plan.tier as SubscriptionPlanDto['tier'],
+              description: plan.description,
+              priceAmount: plan.priceAmount,
+              currency: plan.currency,
+              interval: plan.interval as SubscriptionPlanDto['interval'],
+              maxBranches: plan.maxBranches,
+              maxStaff: plan.maxStaff,
+              active: plan.active,
+            }
+          : undefined,
+        ...(entitlements ? { entitlements } : {}),
+        ...(usage ? { usage } : {}),
+      };
     });
   }
 
@@ -223,47 +223,54 @@ export class SubscriptionsService {
         body: dto,
       });
 
-      const tx1Result = await this.withTenant(actor.tenantId, async (client) => {
-        const begin = await this.idempotencyService!.beginExternalIdempotentOp({
-          tenantId: actor.tenantId,
-          actorAuthUserId: actor.authUserId,
-          idempotencyKey,
-          operation: 'SUBSCRIPTION_CHECKOUT',
-          fingerprint,
-        });
+      const tx1Result = await this.withTenant(
+        actor.tenantId,
+        async (client) => {
+          const begin =
+            await this.idempotencyService!.beginExternalIdempotentOp({
+              tenantId: actor.tenantId,
+              actorAuthUserId: actor.authUserId,
+              idempotencyKey,
+              operation: 'SUBSCRIPTION_CHECKOUT',
+              fingerprint,
+            });
 
-        if (begin.kind === 'replay') {
-          return { kind: 'replay' as const, body: begin.body as CheckoutSessionDto };
-        }
+          if (begin.kind === 'replay') {
+            return {
+              kind: 'replay' as const,
+              body: begin.body as CheckoutSessionDto,
+            };
+          }
 
-        const derivedTxRef = this.idempotencyService!.deriveTxRef(
-          actor.tenantId,
-          actor.authUserId,
-          idempotencyKey,
-          begin.generation,
-        );
-        const derivedInvoiceNumber = `INV-${new Date().getFullYear()}-${derivedTxRef.slice(4, 12).toUpperCase()}`;
+          const derivedTxRef = this.idempotencyService!.deriveTxRef(
+            actor.tenantId,
+            actor.authUserId,
+            idempotencyKey,
+            begin.generation,
+          );
+          const derivedInvoiceNumber = `INV-${new Date().getFullYear()}-${derivedTxRef.slice(4, 12).toUpperCase()}`;
 
-        const [inserted] = await client
-          .insert(schema.subscriptionInvoices)
-          .values({
-            tenantId: actor.tenantId,
-            planId: plan.id,
-            invoiceNumber: derivedInvoiceNumber,
-            amount: plan.priceAmount,
-            currency: plan.currency,
-            status: 'PENDING',
+          const [inserted] = await client
+            .insert(schema.subscriptionInvoices)
+            .values({
+              tenantId: actor.tenantId,
+              planId: plan.id,
+              invoiceNumber: derivedInvoiceNumber,
+              amount: plan.priceAmount,
+              currency: plan.currency,
+              status: 'PENDING',
+              txRef: derivedTxRef,
+            })
+            .returning();
+
+          return {
+            kind: 'claimed' as const,
+            begin,
             txRef: derivedTxRef,
-          })
-          .returning();
-
-        return {
-          kind: 'claimed' as const,
-          begin,
-          txRef: derivedTxRef,
-          invoice: inserted!,
-        };
-      });
+            invoice: inserted!,
+          };
+        },
+      );
 
       if (tx1Result.kind === 'replay') {
         return tx1Result.body;
@@ -638,47 +645,47 @@ export class SubscriptionsService {
     input?: { reason?: string },
   ): Promise<{ cancelAtPeriodEnd: boolean }> {
     return this.withTenant(actor.tenantId, async (client) => {
-    const [sub] = await client
-      .select()
-      .from(schema.tenantSubscriptions)
-      .where(eq(schema.tenantSubscriptions.tenantId, actor.tenantId))
-      .limit(1);
+      const [sub] = await client
+        .select()
+        .from(schema.tenantSubscriptions)
+        .where(eq(schema.tenantSubscriptions.tenantId, actor.tenantId))
+        .limit(1);
 
-    if (!sub) {
-      throw new HttpException(
-        {
-          code: ERROR_CODES.RESOURCE_NOT_FOUND,
-          message: 'No active subscription found to cancel',
-        },
-        HttpStatus.NOT_FOUND,
-      );
-    }
+      if (!sub) {
+        throw new HttpException(
+          {
+            code: ERROR_CODES.RESOURCE_NOT_FOUND,
+            message: 'No active subscription found to cancel',
+          },
+          HttpStatus.NOT_FOUND,
+        );
+      }
 
-    await client
-      .update(schema.tenantSubscriptions)
-      .set({
-        cancelAtPeriodEnd: true,
-        canceledAt: new Date(),
-        metadata: {
-          ...sub.metadata,
-          cancelReason: input?.reason || 'User initiated cancellation',
-        },
-        updatedAt: new Date(),
-      })
-      .where(eq(schema.tenantSubscriptions.id, sub.id));
+      await client
+        .update(schema.tenantSubscriptions)
+        .set({
+          cancelAtPeriodEnd: true,
+          canceledAt: new Date(),
+          metadata: {
+            ...sub.metadata,
+            cancelReason: input?.reason || 'User initiated cancellation',
+          },
+          updatedAt: new Date(),
+        })
+        .where(eq(schema.tenantSubscriptions.id, sub.id));
 
-    await this.audit?.log({
-      tenantId: actor.tenantId,
-      actorAuthUserId: actor.authUserId || 'system',
-      actorMembershipId: actor.membershipId || 'system',
-      action: 'TENANT_SUBSCRIPTION_CANCELLED_PENDING',
-      subjectType: 'tenant_subscriptions',
-      subjectId: sub.id,
-      requestId: actor.requestId || 'internal',
-      summary: { reason: input?.reason },
-    });
+      await this.audit?.log({
+        tenantId: actor.tenantId,
+        actorAuthUserId: actor.authUserId || 'system',
+        actorMembershipId: actor.membershipId || 'system',
+        action: 'TENANT_SUBSCRIPTION_CANCELLED_PENDING',
+        subjectType: 'tenant_subscriptions',
+        subjectId: sub.id,
+        requestId: actor.requestId || 'internal',
+        summary: { reason: input?.reason },
+      });
 
-    return { cancelAtPeriodEnd: true };
+      return { cancelAtPeriodEnd: true };
     });
   }
 
@@ -745,9 +752,7 @@ export class SubscriptionsService {
       page: {
         limit: safeLimit,
         nextCursor:
-          hasMore && last
-            ? encodeKeysetCursor(last.createdAt, last.id)
-            : null,
+          hasMore && last ? encodeKeysetCursor(last.createdAt, last.id) : null,
       },
     };
   }

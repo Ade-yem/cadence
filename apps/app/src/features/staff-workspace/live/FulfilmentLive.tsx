@@ -8,19 +8,8 @@ import { formatQuantity, isQuantity, scaled } from '../../api/decimal';
 import { parseFulfillmentOrder, parseStockCount } from '../../api/operations';
 import { StaffHeading } from '../StaffPages';
 import { ConfirmPanel } from './ConfirmPanel';
-import {
-  can,
-  Confirmation,
-  Field,
-  ListState,
-  Problem,
-  SubmitButton,
-  useDraft,
-  useList,
-  useOnline,
-  useSubmit,
-  type LiveContext,
-} from './kit';
+import { Confirmation, Field, ListState, Problem, SubmitButton } from './kit';
+import { can, useDraft, useList, useOnline, useSubmit, type LiveContext } from './kit-hooks';
 
 export function FulfilmentBoard({ context }: { context: LiveContext }): React.ReactElement {
   const list = useList(context, '/api/v1/fulfillment/queue', parseFulfillmentOrder);

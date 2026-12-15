@@ -37,18 +37,12 @@ export function ClientAdminFiltersBar({
   totalResults,
 }: ClientAdminFiltersBarProps): React.ReactElement {
   const isFiltered =
-    Boolean(filters.search) ||
-    filters.businessId !== 'all' ||
-    filters.status !== 'all';
+    Boolean(filters.search) || filters.businessId !== 'all' || filters.status !== 'all';
 
   return (
     <div className="bg-white border border-rule rounded-2xl p-3 sm:p-4 shadow-xs space-y-3 font-sans">
       {/* Mobile Controls */}
-      <ClientAdminMobileFilters
-        filters={filters}
-        onChange={onChange}
-        businesses={businesses}
-      />
+      <ClientAdminMobileFilters filters={filters} onChange={onChange} businesses={businesses} />
 
       {/* Desktop Toolbar Grid (Hidden on Mobile) */}
       <div className="hidden md:grid md:grid-cols-12 gap-3 items-center">
@@ -109,10 +103,11 @@ export function ClientAdminFiltersBar({
             onClick={onClear}
             disabled={!isFiltered}
             aria-label="Clear Filters"
-            className={`inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition-colors w-full justify-center ${isFiltered
-              ? 'text-copper bg-copper/10 hover:bg-copper/20 cursor-pointer'
-              : 'text-oven-black/40 bg-flour cursor-not-allowed opacity-60'
-              }`}
+            className={`inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition-colors w-full justify-center ${
+              isFiltered
+                ? 'text-copper bg-copper/10 hover:bg-copper/20 cursor-pointer'
+                : 'text-oven-black/40 bg-flour cursor-not-allowed opacity-60'
+            }`}
             title="Reset all filters"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -124,15 +119,18 @@ export function ClientAdminFiltersBar({
 
       {/* Summary Counter & Mobile Clear Action */}
       <div className="flex items-center justify-between text-xs text-oven-black/60 pt-1 border-t border-rule/40">
-        <span>Showing {totalResults} administrator account{totalResults === 1 ? '' : 's'}</span>
+        <span>
+          Showing {totalResults} administrator account{totalResults === 1 ? '' : 's'}
+        </span>
         <button
           type="button"
           onClick={onClear}
           disabled={!isFiltered}
-          className={`text-xs font-semibold transition-colors ${isFiltered
-            ? 'text-copper hover:underline cursor-pointer'
-            : 'text-oven-black/30 cursor-not-allowed'
-            }`}
+          className={`text-xs font-semibold transition-colors ${
+            isFiltered
+              ? 'text-copper hover:underline cursor-pointer'
+              : 'text-oven-black/30 cursor-not-allowed'
+          }`}
         >
           Clear Filters
         </button>

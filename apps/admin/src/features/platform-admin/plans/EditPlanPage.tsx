@@ -35,9 +35,7 @@ export function EditPlanPage({
     return (
       <div className="p-8 text-center rounded-xl border border-rule bg-white font-sans max-w-xl mx-auto space-y-4">
         <h2 className="text-xl font-bold text-oven-black">Plan Not Found</h2>
-        <p className="text-sm text-oven-black/70">
-          Cannot edit non-existent subscription plan.
-        </p>
+        <p className="text-sm text-oven-black/70">Cannot edit non-existent subscription plan.</p>
         <Link
           to="/admin/plans"
           className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-verdigris text-white text-xs font-bold"

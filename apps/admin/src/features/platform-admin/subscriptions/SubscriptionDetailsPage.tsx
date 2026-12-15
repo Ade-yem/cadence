@@ -114,9 +114,7 @@ export function SubscriptionDetailsPage({
       <div className="p-5 rounded-xl border border-rule bg-white space-y-4">
         <div className="flex items-center gap-2 text-verdigris">
           <ShieldCheck className="w-4 h-4" />
-          <h2 className="text-sm font-bold tracking-wider text-oven-black">
-            Plan Features
-          </h2>
+          <h2 className="text-sm font-bold tracking-wider text-oven-black">Plan Features</h2>
         </div>
         <div className="space-y-3 text-xs">
           <div>
@@ -137,13 +135,17 @@ export function SubscriptionDetailsPage({
             <div>
               <span className="text-oven-black/60 block">Staff Limit:</span>
               <span className="font-bold text-oven-black">
-                {sub.usageLimits.staffAccounts === 'unlimited' ? 'Unlimited' : sub.usageLimits.staffAccounts}
+                {sub.usageLimits.staffAccounts === 'unlimited'
+                  ? 'Unlimited'
+                  : sub.usageLimits.staffAccounts}
               </span>
             </div>
             <div>
               <span className="text-oven-black/60 block">Depts Limit:</span>
               <span className="font-bold text-oven-black">
-                {sub.usageLimits.departments === 'unlimited' ? 'Unlimited' : sub.usageLimits.departments}
+                {sub.usageLimits.departments === 'unlimited'
+                  ? 'Unlimited'
+                  : sub.usageLimits.departments}
               </span>
             </div>
             <div>
@@ -164,9 +166,7 @@ export function SubscriptionDetailsPage({
       <div className="p-5 rounded-xl border border-rule bg-white space-y-4">
         <div className="flex items-center gap-2 text-verdigris">
           <History className="w-4 h-4" />
-          <h2 className="text-sm font-bold tracking-wider text-oven-black">
-            Subscription History
-          </h2>
+          <h2 className="text-sm font-bold tracking-wider text-oven-black">Subscription History</h2>
         </div>
         {sub.historyEvents.length === 0 ? (
           <p className="text-xs text-oven-black/60">No history events recorded yet.</p>
@@ -180,7 +180,9 @@ export function SubscriptionDetailsPage({
                 <div>
                   <p className="font-bold text-oven-black">{evt.title}</p>
                   <p className="text-oven-black/70 mt-0.5">{evt.description}</p>
-                  <p className="text-[11px] text-verdigris font-medium mt-1">Actor: {evt.actorName}</p>
+                  <p className="text-[11px] text-verdigris font-medium mt-1">
+                    Actor: {evt.actorName}
+                  </p>
                 </div>
                 <span className="text-[11px] text-oven-black/50 whitespace-nowrap">
                   {new Date(evt.timestamp).toLocaleString()}

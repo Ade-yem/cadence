@@ -56,16 +56,18 @@ export function ClientAdminMobileCard({
 
         {/* Status Badge */}
         <span
-          className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold ${isActive
-            ? 'bg-[#EBF3E8] text-[#2C571D] border border-[#CBE2C4]'
-            : isSuspended
-              ? 'bg-[#FDF2F2] text-[#8C1D18] border border-[#F5C2C0]'
-              : 'bg-[#FEF3EB] text-copper border border-[#FAD7C0]'
-            }`}
+          className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold ${
+            isActive
+              ? 'bg-[#EBF3E8] text-[#2C571D] border border-[#CBE2C4]'
+              : isSuspended
+                ? 'bg-[#FDF2F2] text-[#8C1D18] border border-[#F5C2C0]'
+                : 'bg-[#FEF3EB] text-copper border border-[#FAD7C0]'
+          }`}
         >
           <span
-            className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-[#2C571D]' : isSuspended ? 'bg-[#8C1D18]' : 'bg-copper'
-              }`}
+            className={`w-1.5 h-1.5 rounded-full ${
+              isActive ? 'bg-[#2C571D]' : isSuspended ? 'bg-[#8C1D18]' : 'bg-copper'
+            }`}
           />
           <span className="capitalize">{admin.status}</span>
         </span>

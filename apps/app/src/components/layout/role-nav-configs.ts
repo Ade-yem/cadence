@@ -133,7 +133,12 @@ export const STAFF_NAV_GROUPS: LayoutNavGroup[] = [
         path: '/workspace/tasks',
         icon: 'ClipboardList',
         // Each department holds only one of these.
-        anyPermissions: [PERMISSION_KEYS.PRODUCTION_READ, PERMISSION_KEYS.ORDERS_READ, PERMISSION_KEYS.FULFILLMENT_READ, PERMISSION_KEYS.PROCUREMENT_READ],
+        anyPermissions: [
+          PERMISSION_KEYS.PRODUCTION_READ,
+          PERMISSION_KEYS.ORDERS_READ,
+          PERMISSION_KEYS.FULFILLMENT_READ,
+          PERMISSION_KEYS.PROCUREMENT_READ,
+        ],
       },
       {
         label: 'My Records',

@@ -26,9 +26,7 @@ export function PreferencesSection({
     <div className="p-5 rounded-xl border border-rule bg-white space-y-4 font-sans">
       <div className="flex items-center gap-2 text-verdigris">
         <Sliders className="w-4 h-4" />
-        <h2 className="text-sm font-bold tracking-wider text-oven-black">
-          Platform Preferences
-        </h2>
+        <h2 className="text-sm font-bold tracking-wider text-oven-black">Platform Preferences</h2>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -73,9 +71,7 @@ export function PreferencesSection({
 
         {/* Date Format */}
         <div>
-          <label className="block text-xs font-bold text-oven-black/80 mb-1">
-            Date Format *
-          </label>
+          <label className="block text-xs font-bold text-oven-black/80 mb-1">Date Format *</label>
           <select
             disabled={disabled}
             value={settings.dateFormat}
@@ -90,9 +86,7 @@ export function PreferencesSection({
 
         {/* Time Format */}
         <div>
-          <label className="block text-xs font-bold text-oven-black/80 mb-1">
-            Time Format *
-          </label>
+          <label className="block text-xs font-bold text-oven-black/80 mb-1">Time Format *</label>
           <select
             disabled={disabled}
             value={settings.timeFormat}

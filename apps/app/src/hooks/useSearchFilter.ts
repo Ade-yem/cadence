@@ -60,10 +60,7 @@ export interface UseSearchFilterReturn<T> {
  * });
  * ```
  */
-export function filterAndSortDataset<T>(
-  items: T[],
-  options: FilterAndSortOptions<T> = {}
-): T[] {
+export function filterAndSortDataset<T>(items: T[], options: FilterAndSortOptions<T> = {}): T[] {
   const { search = '', searchKeys, filters = {}, sortBy, sortOrder = 'asc' } = options;
 
   let result = [...items];

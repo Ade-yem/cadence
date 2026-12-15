@@ -3,17 +3,11 @@
   "version": "9",
   "dialect": "postgres",
   "id": "75828508-25bf-49c6-9763-672d7e42d644",
-  "prevIds": [
-    "7944f51a-733a-42e9-93a3-86d25f4d964c"
-  ],
+  "prevIds": ["7944f51a-733a-42e9-93a3-86d25f4d964c"],
   "footprints": [
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "customer_ledger_entries"
-      ],
+      "statementTarget": ["table", "public", "customer_ledger_entries"],
       "writes": [
         "s|tbl|public.customer_ledger_entries",
         "n|tbl|public.customer_ledger_entries",
@@ -22,17 +16,11 @@
         "n|type|public.customer_ledger_entries",
         "n|rel|public.customer_ledger_entries_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "order_items"
-      ],
+      "statementTarget": ["table", "public", "order_items"],
       "writes": [
         "s|tbl|public.order_items",
         "n|tbl|public.order_items",
@@ -42,17 +30,11 @@
         "n|rel|public.order_items_pkey",
         "n|rel|public.order_items_item_unique"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "orders"
-      ],
+      "statementTarget": ["table", "public", "orders"],
       "writes": [
         "s|tbl|public.orders",
         "n|tbl|public.orders",
@@ -63,17 +45,11 @@
         "n|rel|public.orders_number_unique",
         "n|rel|public.orders_tenant_id_id_unique"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "payments"
-      ],
+      "statementTarget": ["table", "public", "payments"],
       "writes": [
         "s|tbl|public.payments",
         "n|tbl|public.payments",
@@ -83,9 +59,7 @@
         "n|rel|public.payments_pkey",
         "n|rel|public.payments_reverses_unique"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_index",
@@ -133,12 +107,7 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "orders",
-        "orders_list_idx"
-      ],
+      "statementTarget": ["index", "public", "orders", "orders_list_idx"],
       "writes": [
         "s|idx|public.orders_list_idx",
         "n|idx|public.orders_list_idx",
@@ -155,12 +124,7 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "orders",
-        "orders_queue_idx"
-      ],
+      "statementTarget": ["index", "public", "orders", "orders_queue_idx"],
       "writes": [
         "s|idx|public.orders_queue_idx",
         "n|idx|public.orders_queue_idx",
@@ -178,12 +142,7 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "payments",
-        "payments_order_idx"
-      ],
+      "statementTarget": ["index", "public", "payments", "payments_order_idx"],
       "writes": [
         "s|idx|public.payments_order_idx",
         "n|idx|public.payments_order_idx",
@@ -199,12 +158,7 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "payments",
-        "payments_shift_idx"
-      ],
+      "statementTarget": ["index", "public", "payments", "payments_shift_idx"],
       "writes": [
         "s|idx|public.payments_shift_idx",
         "n|idx|public.payments_shift_idx",
@@ -221,11 +175,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "customer_ledger_entries"
-      ],
+      "statementTarget": ["table", "public", "customer_ledger_entries"],
       "writes": [
         "s|fk|public.customer_ledger_entries.customer_ledger_entries_tenant_id_tenants_id_fkey",
         "n|fk|public.customer_ledger_entries.customer_ledger_entries_tenant_id_tenants_id_fkey",
@@ -244,11 +194,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "customer_ledger_entries"
-      ],
+      "statementTarget": ["table", "public", "customer_ledger_entries"],
       "writes": [
         "s|fk|public.customer_ledger_entries.customer_ledger_entries_customer_fk",
         "n|fk|public.customer_ledger_entries.customer_ledger_entries_customer_fk",
@@ -269,11 +215,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "order_items"
-      ],
+      "statementTarget": ["table", "public", "order_items"],
       "writes": [
         "s|fk|public.order_items.order_items_tenant_id_tenants_id_fkey",
         "n|fk|public.order_items.order_items_tenant_id_tenants_id_fkey",
@@ -292,11 +234,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "order_items"
-      ],
+      "statementTarget": ["table", "public", "order_items"],
       "writes": [
         "s|fk|public.order_items.order_items_order_fk",
         "n|fk|public.order_items.order_items_order_fk",
@@ -317,11 +255,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "order_items"
-      ],
+      "statementTarget": ["table", "public", "order_items"],
       "writes": [
         "s|fk|public.order_items.order_items_item_fk",
         "n|fk|public.order_items.order_items_item_fk",
@@ -342,11 +276,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "orders"
-      ],
+      "statementTarget": ["table", "public", "orders"],
       "writes": [
         "s|fk|public.orders.orders_tenant_id_tenants_id_fkey",
         "n|fk|public.orders.orders_tenant_id_tenants_id_fkey",
@@ -365,11 +295,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "orders"
-      ],
+      "statementTarget": ["table", "public", "orders"],
       "writes": [
         "s|fk|public.orders.orders_department_fk",
         "n|fk|public.orders.orders_department_fk",
@@ -390,11 +316,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "orders"
-      ],
+      "statementTarget": ["table", "public", "orders"],
       "writes": [
         "s|fk|public.orders.orders_customer_fk",
         "n|fk|public.orders.orders_customer_fk",
@@ -415,11 +337,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "payments"
-      ],
+      "statementTarget": ["table", "public", "payments"],
       "writes": [
         "s|fk|public.payments.payments_tenant_id_tenants_id_fkey",
         "n|fk|public.payments.payments_tenant_id_tenants_id_fkey",
@@ -438,11 +356,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "payments"
-      ],
+      "statementTarget": ["table", "public", "payments"],
       "writes": [
         "s|fk|public.payments.payments_order_fk",
         "n|fk|public.payments.payments_order_fk",
@@ -463,11 +377,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "payments"
-      ],
+      "statementTarget": ["table", "public", "payments"],
       "writes": [
         "s|fk|public.payments.payments_customer_fk",
         "n|fk|public.payments.payments_customer_fk",
@@ -1655,14 +1565,10 @@
         "table": "customer_ledger_entries",
         "name": "customer_ledger_entries_tenant_id_tenants_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "tenant_id"
-        ],
+        "columns": ["tenant_id"],
         "schemaTo": "public",
         "tableTo": "tenants",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "RESTRICT",
         "entityType": "fks"
@@ -1675,16 +1581,10 @@
         "table": "customer_ledger_entries",
         "name": "customer_ledger_entries_customer_fk",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "customer_id"
-        ],
+        "columns": ["tenant_id", "customer_id"],
         "schemaTo": "public",
         "tableTo": "customers",
-        "columnsTo": [
-          "tenant_id",
-          "id"
-        ],
+        "columnsTo": ["tenant_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -1697,14 +1597,10 @@
         "table": "order_items",
         "name": "order_items_tenant_id_tenants_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "tenant_id"
-        ],
+        "columns": ["tenant_id"],
         "schemaTo": "public",
         "tableTo": "tenants",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "RESTRICT",
         "entityType": "fks"
@@ -1717,16 +1613,10 @@
         "table": "order_items",
         "name": "order_items_order_fk",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "order_id"
-        ],
+        "columns": ["tenant_id", "order_id"],
         "schemaTo": "public",
         "tableTo": "orders",
-        "columnsTo": [
-          "tenant_id",
-          "id"
-        ],
+        "columnsTo": ["tenant_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -1739,16 +1629,10 @@
         "table": "order_items",
         "name": "order_items_item_fk",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "item_id"
-        ],
+        "columns": ["tenant_id", "item_id"],
         "schemaTo": "public",
         "tableTo": "catalog_items",
-        "columnsTo": [
-          "tenant_id",
-          "id"
-        ],
+        "columnsTo": ["tenant_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -1761,14 +1645,10 @@
         "table": "orders",
         "name": "orders_tenant_id_tenants_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "tenant_id"
-        ],
+        "columns": ["tenant_id"],
         "schemaTo": "public",
         "tableTo": "tenants",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "RESTRICT",
         "entityType": "fks"
@@ -1781,16 +1661,10 @@
         "table": "orders",
         "name": "orders_department_fk",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "department_id"
-        ],
+        "columns": ["tenant_id", "department_id"],
         "schemaTo": "public",
         "tableTo": "departments",
-        "columnsTo": [
-          "tenant_id",
-          "id"
-        ],
+        "columnsTo": ["tenant_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -1803,16 +1677,10 @@
         "table": "orders",
         "name": "orders_customer_fk",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "customer_id"
-        ],
+        "columns": ["tenant_id", "customer_id"],
         "schemaTo": "public",
         "tableTo": "customers",
-        "columnsTo": [
-          "tenant_id",
-          "id"
-        ],
+        "columnsTo": ["tenant_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -1825,14 +1693,10 @@
         "table": "payments",
         "name": "payments_tenant_id_tenants_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "tenant_id"
-        ],
+        "columns": ["tenant_id"],
         "schemaTo": "public",
         "tableTo": "tenants",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "RESTRICT",
         "entityType": "fks"
@@ -1845,16 +1709,10 @@
         "table": "payments",
         "name": "payments_order_fk",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "order_id"
-        ],
+        "columns": ["tenant_id", "order_id"],
         "schemaTo": "public",
         "tableTo": "orders",
-        "columnsTo": [
-          "tenant_id",
-          "id"
-        ],
+        "columnsTo": ["tenant_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -1867,16 +1725,10 @@
         "table": "payments",
         "name": "payments_customer_fk",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "customer_id"
-        ],
+        "columns": ["tenant_id", "customer_id"],
         "schemaTo": "public",
         "tableTo": "customers",
-        "columnsTo": [
-          "tenant_id",
-          "id"
-        ],
+        "columnsTo": ["tenant_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -1888,9 +1740,7 @@
         "schema": "public",
         "table": "customer_ledger_entries",
         "name": "customer_ledger_entries_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -1901,9 +1751,7 @@
         "schema": "public",
         "table": "order_items",
         "name": "order_items_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -1914,9 +1762,7 @@
         "schema": "public",
         "table": "orders",
         "name": "orders_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -1927,9 +1773,7 @@
         "schema": "public",
         "table": "payments",
         "name": "payments_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -1941,10 +1785,7 @@
         "table": "order_items",
         "name": "order_items_item_unique",
         "nameExplicit": true,
-        "columns": [
-          "order_id",
-          "item_id"
-        ],
+        "columns": ["order_id", "item_id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -1956,11 +1797,7 @@
         "table": "orders",
         "name": "orders_number_unique",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "branch_id",
-          "number"
-        ],
+        "columns": ["tenant_id", "branch_id", "number"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -1972,10 +1809,7 @@
         "table": "orders",
         "name": "orders_tenant_id_id_unique",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "id"
-        ],
+        "columns": ["tenant_id", "id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -1987,10 +1821,7 @@
         "table": "payments",
         "name": "payments_reverses_unique",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "reverses_payment_id"
-        ],
+        "columns": ["tenant_id", "reverses_payment_id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }

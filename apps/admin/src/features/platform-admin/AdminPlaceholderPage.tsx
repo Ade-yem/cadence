@@ -31,10 +31,7 @@ export function AdminPlaceholderPage({
 }: AdminPlaceholderPageProps): React.ReactElement {
   return (
     <div>
-      <AdminPageHeader
-        title={title}
-        description={description}
-      />
+      <AdminPageHeader title={title} description={description} />
 
       <div className="rounded-xl border border-rule bg-white p-8 sm:p-12 text-center shadow-xs max-w-2xl mx-auto mt-4">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-verdigris/10 text-verdigris mb-4">
@@ -48,7 +45,8 @@ export function AdminPlaceholderPage({
           {title} Interface Planned
         </h2>
         <p className="mt-2 text-sm text-oven-black/70 max-w-md mx-auto leading-relaxed">
-          The {title.toLowerCase()} module is part of the Platform Admin roadmap. Tenant data models and operational workflows are currently staged for implementation.
+          The {title.toLowerCase()} module is part of the Platform Admin roadmap. Tenant data models
+          and operational workflows are currently staged for implementation.
         </p>
       </div>
     </div>

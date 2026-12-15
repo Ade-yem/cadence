@@ -58,10 +58,10 @@ export function ReceiptForm({
   try {
     total = formatMoney(
       receiptTotal(values.quantity, values.unitCost) +
-      (values.additionalLines ?? []).reduce(
-        (sum, line) => sum + receiptTotal(line.quantity, line.unitCost),
-        0
-      )
+        (values.additionalLines ?? []).reduce(
+          (sum, line) => sum + receiptTotal(line.quantity, line.unitCost),
+          0
+        )
     );
   } catch {
     /* Incomplete inputs. */

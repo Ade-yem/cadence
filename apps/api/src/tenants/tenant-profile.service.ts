@@ -127,9 +127,7 @@ export class TenantProfileService {
 
       if (dto.name !== undefined) {
         const trimmedName = dto.name.trim();
-        if (
-          trimmedName.toLowerCase() !== current.name.trim().toLowerCase()
-        ) {
+        if (trimmedName.toLowerCase() !== current.name.trim().toLowerCase()) {
           const availRes = await client.execute(
             sql`SELECT public.is_business_name_available(${trimmedName}) AS available`,
           );

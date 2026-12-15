@@ -5,7 +5,7 @@
 
 import React from 'react';
 import { Store, FolderTree, Users, ShieldCheck } from 'lucide-react';
-import { useTenant } from '../context/TenantContext';
+import { useTenant } from '../context/tenant-context';
 import { MetricCard } from '../components/MetricCard';
 import { DashboardHeader } from './components/DashboardHeader';
 import { QuickActionRail } from './components/QuickActionRail';

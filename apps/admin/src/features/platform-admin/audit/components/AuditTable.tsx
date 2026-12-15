@@ -31,10 +31,7 @@ function getStatusBadge(status: PlatformAuditRecord['status']) {
  * @param {AuditTableProps} props - Component properties.
  * @returns {React.ReactElement} Audit table element.
  */
-export function AuditTable({
-  records,
-  onViewDetails,
-}: AuditTableProps): React.ReactElement {
+export function AuditTable({ records, onViewDetails }: AuditTableProps): React.ReactElement {
   const [visibleCount, setVisibleCount] = useState<number>(10);
 
   if (records.length === 0) {

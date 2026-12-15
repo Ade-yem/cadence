@@ -78,9 +78,7 @@ export function FeatureCard({
           )}
         </div>
 
-        <h3 className="text-xl font-bold text-oven-black tracking-tight mb-2">
-          {title}
-        </h3>
+        <h3 className="text-xl font-bold text-oven-black tracking-tight mb-2">{title}</h3>
 
         {shortDescription && (
           <p className="text-xs font-semibold text-copper tracking-wider mb-2">
@@ -88,9 +86,7 @@ export function FeatureCard({
           </p>
         )}
 
-        <p className="text-xs text-oven-black/80 leading-relaxed mb-5">
-          {description}
-        </p>
+        <p className="text-xs text-oven-black/80 leading-relaxed mb-5">{description}</p>
 
         {items && items.length > 0 && (
           <div className="pt-4 border-t border-rule/60">

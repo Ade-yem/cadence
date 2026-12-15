@@ -26,9 +26,7 @@ export function SecuritySection({
     <div className="p-5 rounded-xl border border-rule bg-white space-y-4 font-sans">
       <div className="flex items-center gap-2 text-verdigris">
         <ShieldAlert className="w-4 h-4" />
-        <h2 className="text-sm font-bold tracking-wider text-oven-black">
-          Security Settings
-        </h2>
+        <h2 className="text-sm font-bold tracking-wider text-oven-black">Security Settings</h2>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

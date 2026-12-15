@@ -19,9 +19,7 @@ export function PermissionGate({ permission }: PermissionGateProps): React.React
         </div>
 
         <div className="space-y-2">
-          <h2 className="text-xl font-extrabold text-oven-black">
-            Permission Denied
-          </h2>
+          <h2 className="text-xl font-extrabold text-oven-black">Permission Denied</h2>
           <p className="text-xs sm:text-sm text-oven-black/70 max-w-md mx-auto leading-relaxed">
             Your user account does not hold the authorized permission (
             <code className="font-mono bg-[#8C1D18]/10 text-[#8C1D18] px-1.5 py-0.5 rounded text-xs font-semibold">

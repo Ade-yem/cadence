@@ -61,8 +61,9 @@ export function BusinessStatusModal({
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
             <div
-              className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${isSuspending ? 'bg-[#8C1D18]/10 text-[#8C1D18]' : 'bg-[#2C571D]/10 text-[#2C571D]'
-                }`}
+              className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                isSuspending ? 'bg-[#8C1D18]/10 text-[#8C1D18]' : 'bg-[#2C571D]/10 text-[#2C571D]'
+              }`}
             >
               {isSuspending ? (
                 <AlertTriangle className="w-5 h-5" />
@@ -91,27 +92,32 @@ export function BusinessStatusModal({
 
         {/* Warning / Explanation Notice */}
         <div
-          className={`p-3.5 rounded-xl text-xs leading-relaxed ${isSuspending
-            ? 'bg-[#8C1D18]/10 text-[#8C1D18] border border-[#8C1D18]/20'
-            : 'bg-[#2C571D]/10 text-[#2C571D] border border-[#2C571D]/20'
-            }`}
+          className={`p-3.5 rounded-xl text-xs leading-relaxed ${
+            isSuspending
+              ? 'bg-[#8C1D18]/10 text-[#8C1D18] border border-[#8C1D18]/20'
+              : 'bg-[#2C571D]/10 text-[#2C571D] border border-[#2C571D]/20'
+          }`}
         >
           {isSuspending ? (
             <p>
-              Suspending this business will immediately revoke login access for all primary administrators
-              and staff. Recorded offline mutations will pause sync until reactivation.
+              Suspending this business will immediately revoke login access for all primary
+              administrators and staff. Recorded offline mutations will pause sync until
+              reactivation.
             </p>
           ) : (
             <p>
-              Activating this business will restore tenant login capabilities and resume synchronization
-              gateways for all registered retail and bakery branches.
+              Activating this business will restore tenant login capabilities and resume
+              synchronization gateways for all registered retail and bakery branches.
             </p>
           )}
         </div>
 
         {/* Optional Reason / Note Input */}
         <div>
-          <label htmlFor="status-reason" className="block text-xs font-semibold text-oven-black mb-1.5">
+          <label
+            htmlFor="status-reason"
+            className="block text-xs font-semibold text-oven-black mb-1.5"
+          >
             Administrative Reason or Audit Note
           </label>
           <textarea
@@ -140,10 +146,11 @@ export function BusinessStatusModal({
           <button
             type="button"
             onClick={handleConfirm}
-            className={`px-4 py-2.5 rounded-xl text-xs font-semibold text-white shadow-xs transition-colors cursor-pointer ${isSuspending
-              ? 'bg-[#8C1D18] hover:bg-[#8C1D18]/90'
-              : 'bg-[#2C571D] hover:bg-[#2C571D]/90'
-              }`}
+            className={`px-4 py-2.5 rounded-xl text-xs font-semibold text-white shadow-xs transition-colors cursor-pointer ${
+              isSuspending
+                ? 'bg-[#8C1D18] hover:bg-[#8C1D18]/90'
+                : 'bg-[#2C571D] hover:bg-[#2C571D]/90'
+            }`}
           >
             {isSuspending ? 'Confirm Suspension' : 'Confirm Activation'}
           </button>

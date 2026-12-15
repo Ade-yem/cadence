@@ -90,7 +90,7 @@ export function ProcurementPreviewWorkspace() {
     status: 'ready',
     session: previewSession,
     client: null,
-    refresh: async () => { },
+    refresh: async () => {},
     signIn: async () => previewSession,
     signOut: async () => {
       navigate('/login');

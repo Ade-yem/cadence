@@ -30,7 +30,8 @@ export const PRICING_PLANS: PricingPlan[] = [
   {
     id: 'growth',
     name: 'Growth',
-    tagline: 'For expanding businesses managing multiple departments, wholesale accounts, and daily shifts.',
+    tagline:
+      'For expanding businesses managing multiple departments, wholesale accounts, and daily shifts.',
     monthlyPrice: 99,
     annualMonthlyPrice: 79,
     isPopular: true,
@@ -52,7 +53,8 @@ export const PRICING_PLANS: PricingPlan[] = [
   {
     id: 'business',
     name: 'Business',
-    tagline: 'For multi-location enterprises, regional manufacturers, and high-volume commercial chains.',
+    tagline:
+      'For multi-location enterprises, regional manufacturers, and high-volume commercial chains.',
     monthlyPrice: 199,
     annualMonthlyPrice: 159,
     departmentLimit: 'Unlimited departments',

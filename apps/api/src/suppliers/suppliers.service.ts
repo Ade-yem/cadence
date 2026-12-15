@@ -104,7 +104,10 @@ export class SuppliersService {
   /**
    * Retrieves a single supplier by ID within the caller's tenant.
    */
-  async findById(actor: ActorContext, supplierId: string): Promise<SupplierRow> {
+  async findById(
+    actor: ActorContext,
+    supplierId: string,
+  ): Promise<SupplierRow> {
     return this.withTenant(actor.tenantId, async (client) => {
       const [supplier] = await client
         .select()

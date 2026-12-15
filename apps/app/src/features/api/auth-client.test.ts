@@ -70,7 +70,7 @@ function setup() {
           status: 'ACTIVE',
         },
       ]);
-    if (path === '/api/auth/sign-in/email') {
+    if (path === '/api/auth/sign-in/email' || path === '/api/auth/sign-in/username') {
       signedIn = true;
       return { user, token: 'not-a-browser-token' };
     }
@@ -157,6 +157,27 @@ describe('documented cookie authentication', () => {
     expect(request).toHaveBeenCalledWith('/api/auth/get-session');
     expect(request).toHaveBeenCalledWith('/api/v1/me');
   });
+  it('signs in with a username through the username endpoint, never the email one', async () => {
+    const { client, request, signOut } = setup();
+    signOut();
+    await client.signIn('  Baker.One  ', 'test-password');
+    expect(request).toHaveBeenCalledWith('/api/auth/sign-in/username', {
+      method: 'POST',
+      body: { username: 'Baker.One', password: 'test-password', rememberMe: false },
+    });
+    expect(request).not.toHaveBeenCalledWith('/api/auth/sign-in/email', expect.anything());
+    expect(request).toHaveBeenCalledWith('/api/v1/me');
+  });
+  it('treats any identifier containing @ as an email', async () => {
+    const { client, request, signOut } = setup();
+    signOut();
+    await client.signIn(' Baker@Example.com ', 'test-password');
+    expect(request).toHaveBeenCalledWith('/api/auth/sign-in/email', {
+      method: 'POST',
+      body: { email: 'Baker@Example.com', password: 'test-password', rememberMe: false },
+    });
+    expect(request).not.toHaveBeenCalledWith('/api/auth/sign-in/username', expect.anything());
+  });
   it('does not report signed-in success if the cookie session is missing', async () => {
     const { client, request } = setup();
     request.mockImplementation(async (path) =>
@@ -218,13 +239,13 @@ describe('documented cookie authentication', () => {
     );
     await expect(client.getSession()).rejects.toMatchObject({ code: 'INVALID_RESPONSE' });
   });
-  it('registers only documented identity fields and leaves business creation separate', async () => {
+  it('registers only identity fields and never sends a username, which is owner-assigned to staff', async () => {
     const { client, request } = setup();
     await client.register({
       businessName: 'Business',
       fullName: user.name,
       email: user.email,
-      username: 'not-supported',
+      username: 'ignored',
       password: 'test-password',
       confirmPassword: 'test-password',
       agreeToTerms: true,

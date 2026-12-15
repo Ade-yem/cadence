@@ -82,7 +82,7 @@ describe('Tenant admin access contracts', () => {
         ts.ScriptTarget.Latest,
         true,
       );
-      function visit(node: ts.Node) {
+      const visit = (node: ts.Node): void => {
         if (
           ts.isBinaryExpression(node) &&
           operators.includes(node.operatorToken.kind) &&
@@ -97,7 +97,7 @@ describe('Tenant admin access contracts', () => {
           );
         }
         ts.forEachChild(node, visit);
-      }
+      };
       visit(source);
     }
     expect(offenders).toEqual([]);

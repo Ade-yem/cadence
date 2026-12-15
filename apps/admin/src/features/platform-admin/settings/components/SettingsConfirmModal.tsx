@@ -47,7 +47,8 @@ export function SettingsConfirmModal({
             Apply Platform Configuration Changes?
           </h3>
           <p className="text-sm text-oven-black/70 mt-1">
-            Updating platform settings modifies global behaviors for all client businesses and platform operations. This action will be logged in the immutable Audit trail.
+            Updating platform settings modifies global behaviors for all client businesses and
+            platform operations. This action will be logged in the immutable Audit trail.
           </p>
         </div>
 

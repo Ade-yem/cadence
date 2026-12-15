@@ -10,12 +10,18 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { ERROR_CODES } from '@repo/shared';
 
 const CADENCE_FAVICON_SVG = readFileSync(
-  new URL('../../../packages/ui/src/assets/cadence-favicon.svg', import.meta.url),
+  new URL(
+    '../../../packages/ui/src/assets/cadence-favicon.svg',
+    import.meta.url,
+  ),
   'utf8',
 );
 
 const CADENCE_LOGO_SVG = readFileSync(
-  new URL('../../../packages/ui/src/assets/cadence-light-mode-logo.svg', import.meta.url),
+  new URL(
+    '../../../packages/ui/src/assets/cadence-light-mode-logo.svg',
+    import.meta.url,
+  ),
   'utf8',
 );
 
@@ -107,7 +113,9 @@ export function configureApp(app: INestApplication): void {
       '/',
       (
         _req: unknown,
-        res: { type: (contentType: string) => { send: (body: string) => void } },
+        res: {
+          type: (contentType: string) => { send: (body: string) => void };
+        },
       ) => {
         res.type('text/html').send(renderApiRootHtml());
       },

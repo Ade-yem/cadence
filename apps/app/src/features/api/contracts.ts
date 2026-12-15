@@ -86,8 +86,7 @@ export interface Identity {
 const VALID_MODULE_KEYS = new Set<string>(MODULE_KEYS);
 
 function nonNegInt(value: unknown, min = 0): number {
-  if (typeof value !== 'number' || !Number.isInteger(value) || value < min)
-    throw invalid();
+  if (typeof value !== 'number' || !Number.isInteger(value) || value < min) throw invalid();
   return value;
 }
 
@@ -99,9 +98,7 @@ export function parseEntitlements(value: unknown): EntitlementsDto {
   return {
     planCode: optionalText(e.planCode),
     tier: text(e.tier) as EntitlementsDto['tier'],
-    subscriptionStatus: text(
-      e.subscriptionStatus
-    ) as EntitlementsDto['subscriptionStatus'],
+    subscriptionStatus: text(e.subscriptionStatus) as EntitlementsDto['subscriptionStatus'],
     enabledModules: rawModules as ModuleKey[],
     maxBranches: nonNegInt(e.maxBranches, 0),
     maxDepartments: nonNegInt(e.maxDepartments, 0),
@@ -110,10 +107,7 @@ export function parseEntitlements(value: unknown): EntitlementsDto {
   };
 }
 
-export function parseOffsetPage<T>(
-  value: unknown,
-  parseRow: (row: unknown) => T
-): OffsetPage<T> {
+export function parseOffsetPage<T>(value: unknown, parseRow: (row: unknown) => T): OffsetPage<T> {
   const v = record(value);
   const data = rows(v.data, parseRow);
   const p = record(v.page);
@@ -133,10 +127,7 @@ export interface KeysetPage<T> {
   page: { limit: number; nextCursor: string | null };
 }
 
-export function parseKeysetPage<T>(
-  value: unknown,
-  parseRow: (row: unknown) => T
-): KeysetPage<T> {
+export function parseKeysetPage<T>(value: unknown, parseRow: (row: unknown) => T): KeysetPage<T> {
   const v = record(value);
   const data = rows(v.data, parseRow);
   const p = record(v.page);

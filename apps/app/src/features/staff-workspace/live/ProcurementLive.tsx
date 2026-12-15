@@ -6,20 +6,8 @@ import { isAmount, isQuantity, formatMoney, formatQuantity } from '../../api/dec
 import { parseReceipt } from '../../api/operations';
 import type { CatalogItem, ApiSupplier } from '../../api/contracts';
 import { StaffHeading } from '../StaffPages';
-import {
-  can,
-  Confirmation,
-  Field,
-  ListState,
-  Problem,
-  ReasonDialog,
-  SubmitButton,
-  useDraft,
-  useList,
-  useOnline,
-  useSubmit,
-  type LiveContext,
-} from './kit';
+import { Confirmation, Field, ListState, Problem, ReasonDialog, SubmitButton } from './kit';
+import { can, useDraft, useList, useOnline, useSubmit, type LiveContext } from './kit-hooks';
 
 interface Line {
   itemId: string;

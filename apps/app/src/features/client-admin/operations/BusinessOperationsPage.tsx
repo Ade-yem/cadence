@@ -5,7 +5,7 @@
 import React from 'react';
 import { useParams } from 'react-router';
 import { Package } from 'lucide-react';
-import { useTenant } from '../context/TenantContext';
+import { useTenant } from '../context/tenant-context';
 import type { OperationalModuleKey } from '../types';
 import { MODULE_VIEW_PERMISSIONS, hasClientPermission } from '../permissions';
 import { PermissionGate } from '../components/PermissionGate';

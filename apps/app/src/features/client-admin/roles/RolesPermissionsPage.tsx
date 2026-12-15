@@ -4,7 +4,7 @@
 
 import React, { useState, useCallback } from 'react';
 import { Plus, Edit2, Trash2, ShieldCheck, Lock } from 'lucide-react';
-import { useTenant } from '../context/TenantContext';
+import { useTenant } from '../context/tenant-context';
 import type { ClientRole } from '../types';
 import { SearchFilterBar } from '../components/SearchFilterBar';
 import { ConfirmDialog } from '../components/ConfirmDialog';
@@ -22,15 +22,7 @@ import { fetchRolesPage } from '../services/client-admin-api';
  * @returns {React.ReactElement} Roles & Permissions page.
  */
 export function RolesPermissionsPage(): React.ReactElement {
-  const {
-    actor,
-    addRole,
-    updateRole,
-    deleteRole,
-    api,
-    businessId,
-    revisions,
-  } = useTenant();
+  const { actor, addRole, updateRole, deleteRole, api, businessId, revisions } = useTenant();
 
   const canView = hasClientPermission(actor, CLIENT_PERMISSIONS.ROLES_VIEW);
   const canManage = hasClientPermission(actor, CLIENT_PERMISSIONS.ROLES_MANAGE);
@@ -40,7 +32,9 @@ export function RolesPermissionsPage(): React.ReactElement {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingRole, setEditingRole] = useState<ClientRole | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<ClientRole | null>(null);
-  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(
+    null
+  );
 
   const fetchPage = useCallback(
     (query: Parameters<typeof fetchRolesPage>[2]) => fetchRolesPage(api, businessId, query),
@@ -126,10 +120,11 @@ export function RolesPermissionsPage(): React.ReactElement {
       {feedback && (
         <div
           role="status"
-          className={`px-4 py-3 rounded-2xl text-xs font-semibold border ${feedback.type === 'success'
-            ? 'bg-[#EBF3E8] border-[#CBE2C4] text-status-balanced'
-            : 'bg-[#8C1D18]/10 border-[#8C1D18]/20 text-[#8C1D18]'
-            }`}
+          className={`px-4 py-3 rounded-2xl text-xs font-semibold border ${
+            feedback.type === 'success'
+              ? 'bg-[#EBF3E8] border-[#CBE2C4] text-status-balanced'
+              : 'bg-[#8C1D18]/10 border-[#8C1D18]/20 text-[#8C1D18]'
+          }`}
         >
           {feedback.message}
         </div>
@@ -187,12 +182,12 @@ export function RolesPermissionsPage(): React.ReactElement {
             action={
               hasFilters
                 ? {
-                  label: 'Clear Filters',
-                  onClick: () => {
-                    setSearch('');
-                    setTypeFilter('all');
-                  },
-                }
+                    label: 'Clear Filters',
+                    onClick: () => {
+                      setSearch('');
+                      setTypeFilter('all');
+                    },
+                  }
                 : canManage
                   ? { label: 'Create Role', onClick: () => setIsModalOpen(true) }
                   : undefined
@@ -223,12 +218,15 @@ export function RolesPermissionsPage(): React.ReactElement {
                           )}
                         </div>
                         {role.description && (
-                          <div className="text-xs text-oven-black/60 mt-0.5">{role.description}</div>
+                          <div className="text-xs text-oven-black/60 mt-0.5">
+                            {role.description}
+                          </div>
                         )}
                       </td>
                       <td className="py-4 px-5 font-mono text-xs text-verdigris">{role.code}</td>
                       <td className="py-4 px-5 text-xs text-oven-black/70">
-                        {role.permissions.length} permission{role.permissions.length === 1 ? '' : 's'}
+                        {role.permissions.length} permission
+                        {role.permissions.length === 1 ? '' : 's'}
                       </td>
                       {canManage && (
                         <td className="py-4 px-5 text-right">

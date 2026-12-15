@@ -9,7 +9,11 @@ import { DirectoryDialog } from './DirectoryDialog';
 import { loadReferenceData, type ReferenceData } from './reference-data';
 import { type ApiClient } from './http';
 import { CustomerDirectory, CatalogueDirectory } from './ReferenceDirectories';
-import { findOperationalPage, OPERATIONAL_PAGES, OperationalContent } from '../staff-workspace/live/operational-pages';
+import { OperationalContent } from '../staff-workspace/live/operational-pages';
+import {
+  findOperationalPage,
+  OPERATIONAL_PAGES,
+} from '../staff-workspace/live/operational-registry';
 import './api.css';
 
 function resolveDepartmentType(
@@ -97,15 +101,23 @@ export function LiveWorkspace({ api, session }: { api: ApiClient; session: Staff
       },
       ...(departmentType === 'STORE'
         ? [
-          { path: `${base}/suppliers`, label: 'Suppliers', permission: PERMISSION_KEYS.SUPPLIERS_READ },
-          { path: `${base}/purchase-orders`, label: 'Purchase orders' },
-          { path: `${base}/records`, label: 'Receiving ledger' },
-        ]
+            {
+              path: `${base}/suppliers`,
+              label: 'Suppliers',
+              permission: PERMISSION_KEYS.SUPPLIERS_READ,
+            },
+            { path: `${base}/purchase-orders`, label: 'Purchase orders' },
+            { path: `${base}/records`, label: 'Receiving ledger' },
+          ]
         : departmentType === 'RECEPTION'
           ? [
-            { path: `${base}/customers`, label: 'Customers', permission: PERMISSION_KEYS.CUSTOMERS_READ },
-            { path: `${base}/records`, label: 'Orders & payments' },
-          ]
+              {
+                path: `${base}/customers`,
+                label: 'Customers',
+                permission: PERMISSION_KEYS.CUSTOMERS_READ,
+              },
+              { path: `${base}/records`, label: 'Orders & payments' },
+            ]
           : [{ path: `${base}/records`, label: 'Department records' }]),
       { path: `${base}/tasks`, label: 'Department tasks' },
       { path: `${base}/history`, label: 'Activity history' },
@@ -114,11 +126,15 @@ export function LiveWorkspace({ api, session }: { api: ApiClient; session: Staff
     ] as { path: string; label: string; permission?: string }[]
   )
     .filter((link) => !link.permission || can(link.permission))
-    .filter((link) => !OPERATIONAL_PAGES[departmentType].some((p) => `${base}${p.path}` === link.path));
+    .filter(
+      (link) => !OPERATIONAL_PAGES[departmentType].some((p) => `${base}${p.path}` === link.path)
+    );
   const links = [staticLinks[0]!, ...operationalLinks, ...staticLinks.slice(1)];
   let content;
   if (operational && loaded.data)
-    content = <OperationalContent page={operational} api={api} session={session} data={loaded.data} />;
+    content = (
+      <OperationalContent page={operational} api={api} session={session} data={loaded.data} />
+    );
   else if (page === '/profile')
     content = (
       <>
@@ -154,22 +170,22 @@ export function LiveWorkspace({ api, session }: { api: ApiClient; session: Staff
       </>
     );
   else if (
-    !operational &&
-    [
-      '/tasks',
-      '/history',
-      '/schedule',
-      '/records',
-      '/purchase-orders',
-      '/stock',
-      '/handover',
-      '/repayments',
-      '/credits',
-      '/orders/new',
-      '/receipts',
-      '/receipts/new',
-      '/sync',
-    ].includes(page) ||
+    (!operational &&
+      [
+        '/tasks',
+        '/history',
+        '/schedule',
+        '/records',
+        '/purchase-orders',
+        '/stock',
+        '/handover',
+        '/repayments',
+        '/credits',
+        '/orders/new',
+        '/receipts',
+        '/receipts/new',
+        '/sync',
+      ].includes(page)) ||
     page.startsWith('/records/')
   )
     content = (
@@ -190,8 +206,10 @@ export function LiveWorkspace({ api, session }: { api: ApiClient; session: Staff
       />
     );
   else if (
-    (page === '/suppliers' && (departmentType !== 'STORE' || !can(PERMISSION_KEYS.SUPPLIERS_READ))) ||
-    (page === '/customers' && (departmentType !== 'RECEPTION' || !can(PERMISSION_KEYS.CUSTOMERS_READ))) ||
+    (page === '/suppliers' &&
+      (departmentType !== 'STORE' || !can(PERMISSION_KEYS.SUPPLIERS_READ))) ||
+    (page === '/customers' &&
+      (departmentType !== 'RECEPTION' || !can(PERMISSION_KEYS.CUSTOMERS_READ))) ||
     (page === '/catalogue' && !can(PERMISSION_KEYS.ITEMS_READ))
   )
     content = (
@@ -287,7 +305,9 @@ export function LiveWorkspace({ api, session }: { api: ApiClient; session: Staff
           phone: s.contactPhone ?? '',
           email: s.contactEmail ?? '',
         }))}
-        onOpenAddSupplier={can(PERMISSION_KEYS.SUPPLIERS_MANAGE) ? () => setDialog('supplier') : undefined}
+        onOpenAddSupplier={
+          can(PERMISSION_KEYS.SUPPLIERS_MANAGE) ? () => setDialog('supplier') : undefined
+        }
       />
     );
   else if (page === '/customers')

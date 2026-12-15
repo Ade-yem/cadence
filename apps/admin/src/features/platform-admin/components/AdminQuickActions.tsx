@@ -4,13 +4,7 @@
 
 import React from 'react';
 import { Link } from 'react-router';
-import {
-  Building2,
-  Layers,
-  CreditCard,
-  History,
-  Zap,
-} from 'lucide-react';
+import { Building2, Layers, CreditCard, History, Zap } from 'lucide-react';
 import { hasPlatformPermission, PLATFORM_PERMISSIONS } from '../permissions';
 import type { AuthenticatedActor } from '../../../components/layout/types';
 

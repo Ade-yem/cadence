@@ -5,7 +5,7 @@
 import React, { useState } from 'react';
 import { resolvePostLoginPath, safeReturnTo, useAuth } from '../../features/integration/auth';
 import { useNavigate } from 'react-router';
-import { Mail, Lock, Eye, EyeOff, AlertCircle } from 'lucide-react';
+import { User, Lock, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import { AuthField } from '@repo/ui/component/AuthField';
 import { AuthNotice } from '@repo/ui/component/AuthNotice';
 import { AuthSubmitButton } from '@repo/ui/component/AuthSubmitButton';
@@ -95,12 +95,12 @@ export function LoginForm({ onSuccess }: LoginFormProps): React.ReactElement {
             id="login-identifier"
             name="identifier"
             type="text"
-            label="Email Address"
-            icon={<Mail />}
+            label="Email or Username"
+            icon={<User />}
             autoComplete="username"
             value={values.identifier}
             onChange={handleChange}
-            placeholder="name@company.com"
+            placeholder="name@company.com or username"
             error={errors.identifier}
             errorId="login-id-err"
             aria-describedby={errors.identifier ? 'login-id-err' : undefined}

@@ -13,11 +13,7 @@ import { AuthenticatedSidebar } from '../AuthenticatedSidebar';
 import { AuthenticatedTopbar } from '../AuthenticatedTopbar';
 import { AuthenticatedAppLayout } from '../AuthenticatedAppLayout';
 import { BUSINESS_OWNER_NAV_GROUPS } from '../role-nav-configs';
-import {
-  BusinessOwnerLayout,
-  ManagerLayout,
-  StaffLayout,
-} from '../role-layouts';
+import { BusinessOwnerLayout, ManagerLayout, StaffLayout } from '../role-layouts';
 import type { AuthenticatedActor, LayoutNavGroup } from '../types';
 
 describe('Shared Authenticated Application Layout System', () => {
@@ -173,10 +169,7 @@ describe('Shared Authenticated Application Layout System', () => {
   describe('2. User Account Dropdown (UserAccountDropdown)', () => {
     it('renders actor trigger with avatar initials, full name, and designation', () => {
       const html = renderToStaticMarkup(
-        <UserAccountDropdown
-          actor={mockSuperAdmin}
-          onSignOut={() => { }}
-        />
+        <UserAccountDropdown actor={mockSuperAdmin} onSignOut={() => {}} />
       );
       expect(html).toContain('Amara Okafor');
       expect(html).toContain('Platform Super Admin');
@@ -185,11 +178,7 @@ describe('Shared Authenticated Application Layout System', () => {
 
     it('includes role badge and profile/sign-out menu attributes', () => {
       const html = renderToStaticMarkup(
-        <UserAccountDropdown
-          actor={mockOwner}
-          onSignOut={() => { }}
-          isOpen={true}
-        />
+        <UserAccountDropdown actor={mockOwner} onSignOut={() => {}} isOpen={true} />
       );
       expect(html).toContain('adeleke@grandflour.com');
       expect(html).toContain('Grand Flourish Bakeries');
@@ -206,7 +195,7 @@ describe('Shared Authenticated Application Layout System', () => {
             actor={mockSuperAdmin}
             groups={BUSINESS_OWNER_NAV_GROUPS}
             isCollapsed={false}
-            onToggleCollapse={() => { }}
+            onToggleCollapse={() => {}}
             brandTitle="TALLYBAKERY"
             brandSubtitle="Platform Admin"
           />
@@ -227,7 +216,7 @@ describe('Shared Authenticated Application Layout System', () => {
             actor={mockSuperAdmin}
             groups={BUSINESS_OWNER_NAV_GROUPS}
             isCollapsed={true}
-            onToggleCollapse={() => { }}
+            onToggleCollapse={() => {}}
             brandTitle="TALLYBAKERY"
           />
         </MemoryRouter>
@@ -247,7 +236,7 @@ describe('Shared Authenticated Application Layout System', () => {
             actor={restrictedActor}
             groups={BUSINESS_OWNER_NAV_GROUPS}
             isCollapsed={false}
-            onToggleCollapse={() => { }}
+            onToggleCollapse={() => {}}
           />
         </MemoryRouter>
       );
@@ -263,9 +252,9 @@ describe('Shared Authenticated Application Layout System', () => {
             actor={mockSuperAdmin}
             groups={BUSINESS_OWNER_NAV_GROUPS}
             isCollapsed={true}
-            onToggleCollapse={() => { }}
+            onToggleCollapse={() => {}}
             mobileOpen={true}
-            onCloseMobile={() => { }}
+            onCloseMobile={() => {}}
           />
         </MemoryRouter>
       );
@@ -286,9 +275,9 @@ describe('Shared Authenticated Application Layout System', () => {
             actor={mockSuperAdmin}
             groups={BUSINESS_OWNER_NAV_GROUPS}
             isCollapsed={false}
-            onToggleCollapse={() => { }}
+            onToggleCollapse={() => {}}
             mobileOpen={true}
-            onCloseMobile={() => { }}
+            onCloseMobile={() => {}}
           />
         </MemoryRouter>
       );
@@ -303,8 +292,8 @@ describe('Shared Authenticated Application Layout System', () => {
         <AuthenticatedTopbar
           actor={mockManager}
           title="Shift Operations"
-          onToggleMobileSidebar={() => { }}
-          onSignOut={() => { }}
+          onToggleMobileSidebar={() => {}}
+          onSignOut={() => {}}
         />
       );
       expect(html).toContain('Shift Operations');
@@ -318,8 +307,8 @@ describe('Shared Authenticated Application Layout System', () => {
         <AuthenticatedTopbar
           actor={mockManager}
           title="Shift Operations"
-          onToggleMobileSidebar={() => { }}
-          onSignOut={() => { }}
+          onToggleMobileSidebar={() => {}}
+          onSignOut={() => {}}
           actions={<div data-testid="test-action">Live Gateway Pill</div>}
         />
       );

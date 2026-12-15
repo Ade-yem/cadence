@@ -67,12 +67,13 @@ export function PlatformOverviewCards({
               </div>
               <div className="mt-1.5 flex items-center gap-2 text-xs">
                 <span
-                  className={`font-bold flex items-center px-2 py-0.5 rounded-full ${metric.trend === 'down'
+                  className={`font-bold flex items-center px-2 py-0.5 rounded-full ${
+                    metric.trend === 'down'
                       ? 'text-[#8A5A00] bg-status-open/10'
                       : metric.trend === 'neutral'
                         ? 'text-oven-black/70 bg-oven-black/5'
                         : 'text-status-balanced bg-status-balanced/10'
-                    }`}
+                  }`}
                 >
                   {metric.trend === 'down' ? (
                     <ArrowDownRight className="w-3.5 h-3.5 mr-0.5" />
@@ -81,9 +82,7 @@ export function PlatformOverviewCards({
                   ) : null}
                   {metric.change}
                 </span>
-                <span className="text-oven-black/50 font-medium truncate">
-                  · {metric.subtext}
-                </span>
+                <span className="text-oven-black/50 font-medium truncate">· {metric.subtext}</span>
               </div>
             </div>
           </div>

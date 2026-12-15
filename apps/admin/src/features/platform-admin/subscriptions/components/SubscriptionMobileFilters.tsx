@@ -62,10 +62,11 @@ export function SubscriptionMobileFilters({
                 key={st}
                 type="button"
                 onClick={() => onChange({ ...filters, subscriptionStatus: st })}
-                className={`py-2 px-2.5 text-xs font-semibold rounded-lg border capitalize transition-colors ${filters.subscriptionStatus === st
-                  ? 'bg-verdigris text-white border-verdigris'
-                  : 'bg-[#FDFCF7] text-oven-black border-rule'
-                  }`}
+                className={`py-2 px-2.5 text-xs font-semibold rounded-lg border capitalize transition-colors ${
+                  filters.subscriptionStatus === st
+                    ? 'bg-verdigris text-white border-verdigris'
+                    : 'bg-[#FDFCF7] text-oven-black border-rule'
+                }`}
               >
                 {st === 'all' ? 'All' : st}
               </button>
@@ -84,10 +85,11 @@ export function SubscriptionMobileFilters({
                 key={ps}
                 type="button"
                 onClick={() => onChange({ ...filters, paymentStatus: ps })}
-                className={`py-2 px-2.5 text-xs font-semibold rounded-lg border capitalize transition-colors ${filters.paymentStatus === ps
-                  ? 'bg-verdigris text-white border-verdigris'
-                  : 'bg-[#FDFCF7] text-oven-black border-rule'
-                  }`}
+                className={`py-2 px-2.5 text-xs font-semibold rounded-lg border capitalize transition-colors ${
+                  filters.paymentStatus === ps
+                    ? 'bg-verdigris text-white border-verdigris'
+                    : 'bg-[#FDFCF7] text-oven-black border-rule'
+                }`}
               >
                 {ps === 'all' ? 'All' : ps}
               </button>

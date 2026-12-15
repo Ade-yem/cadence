@@ -47,22 +47,26 @@ export function BusinessMobileCard({
           <div className="flex items-center gap-2 text-xs text-oven-black/50 mt-0.5">
             <span>{business.id}</span>
             <span>•</span>
-            <span>{business.branchesCount} branch{business.branchesCount === 1 ? '' : 'es'}</span>
+            <span>
+              {business.branchesCount} branch{business.branchesCount === 1 ? '' : 'es'}
+            </span>
           </div>
         </div>
 
         {/* Status Badge */}
         <span
-          className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold ${isActive
-            ? 'bg-[#EBF3E8] text-[#2C571D] border border-[#CBE2C4]'
-            : isSuspended
-              ? 'bg-[#FDF2F2] text-[#8C1D18] border border-[#F5C2C0]'
-              : 'bg-[#FEF3EB] text-copper border border-[#FAD7C0]'
-            }`}
+          className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold ${
+            isActive
+              ? 'bg-[#EBF3E8] text-[#2C571D] border border-[#CBE2C4]'
+              : isSuspended
+                ? 'bg-[#FDF2F2] text-[#8C1D18] border border-[#F5C2C0]'
+                : 'bg-[#FEF3EB] text-copper border border-[#FAD7C0]'
+          }`}
         >
           <span
-            className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-[#2C571D]' : isSuspended ? 'bg-[#8C1D18]' : 'bg-copper'
-              }`}
+            className={`w-1.5 h-1.5 rounded-full ${
+              isActive ? 'bg-[#2C571D]' : isSuspended ? 'bg-[#8C1D18]' : 'bg-copper'
+            }`}
           />
           <span className="capitalize">{business.accountStatus}</span>
         </span>
@@ -73,12 +77,13 @@ export function BusinessMobileCard({
         <div>
           <span className="text-oven-black/50 text-[11px] block">Plan Tier</span>
           <span
-            className={`inline-block mt-0.5 px-2 py-0.5 rounded text-xs font-semibold ${business.plan === 'Business'
-              ? 'bg-verdigris/10 text-verdigris'
-              : business.plan === 'Growth'
-                ? 'bg-copper/10 text-copper'
-                : 'bg-oven-black/10 text-oven-black'
-              }`}
+            className={`inline-block mt-0.5 px-2 py-0.5 rounded text-xs font-semibold ${
+              business.plan === 'Business'
+                ? 'bg-verdigris/10 text-verdigris'
+                : business.plan === 'Growth'
+                  ? 'bg-copper/10 text-copper'
+                  : 'bg-oven-black/10 text-oven-black'
+            }`}
           >
             {business.plan}
           </span>
@@ -89,13 +94,17 @@ export function BusinessMobileCard({
             <Calendar className="w-3 h-3" />
             <span>Registered</span>
           </span>
-          <span className="font-medium text-oven-black mt-0.5 block">{business.registrationDate}</span>
+          <span className="font-medium text-oven-black mt-0.5 block">
+            {business.registrationDate}
+          </span>
         </div>
 
         <div className="col-span-2 pt-1 flex items-center justify-between text-xs">
           <div className="min-w-0 flex items-center gap-1.5 text-oven-black/70">
             <User className="w-3.5 h-3.5 text-verdigris shrink-0" />
-            <span className="font-semibold text-oven-black truncate">{business.primaryAdminName}</span>
+            <span className="font-semibold text-oven-black truncate">
+              {business.primaryAdminName}
+            </span>
           </div>
           <div className="min-w-0 flex items-center gap-1.5 text-oven-black/60 text-[11px]">
             <Mail className="w-3 h-3 shrink-0" />

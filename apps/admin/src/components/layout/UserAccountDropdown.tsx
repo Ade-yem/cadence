@@ -53,7 +53,12 @@ export function UserAccountDropdown({
 
   const initials =
     actor.initials ||
-    actor.fullName.split(' ').map((n) => n[0]).slice(0, 2).join('').toUpperCase();
+    actor.fullName
+      .split(' ')
+      .map((n) => n[0])
+      .slice(0, 2)
+      .join('')
+      .toUpperCase();
 
   const handleSignOutClick = () => {
     setInternalIsOpen(false);
@@ -114,8 +119,9 @@ export function UserAccountDropdown({
 
         {showChevron && (
           <ChevronDown
-            className={`w-4 h-4 text-oven-black/50 transition-transform duration-150 hidden sm:block ${isDropdownOpen ? 'rotate-180 text-verdigris' : ''
-              }`}
+            className={`w-4 h-4 text-oven-black/50 transition-transform duration-150 hidden sm:block ${
+              isDropdownOpen ? 'rotate-180 text-verdigris' : ''
+            }`}
           />
         )}
       </button>

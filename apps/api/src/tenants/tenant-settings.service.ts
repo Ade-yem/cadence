@@ -243,9 +243,9 @@ export class TenantSettingsService {
       }
 
       const changes: Array<{ field: string; from: unknown; to: unknown }> = [];
-      for (const key of Object.keys(
-        nextThresholds,
-      ) as Array<keyof TenantOperationsThresholds>) {
+      for (const key of Object.keys(nextThresholds) as Array<
+        keyof TenantOperationsThresholds
+      >) {
         if (nextThresholds[key] !== current.thresholds[key]) {
           changes.push({
             field: `thresholds.${key}`,
@@ -254,9 +254,9 @@ export class TenantSettingsService {
           });
         }
       }
-      for (const key of Object.keys(
-        nextCredit,
-      ) as Array<keyof TenantOperationsCreditSettings>) {
+      for (const key of Object.keys(nextCredit) as Array<
+        keyof TenantOperationsCreditSettings
+      >) {
         if (nextCredit[key] !== current.credit[key]) {
           changes.push({
             field: `credit.${key}`,

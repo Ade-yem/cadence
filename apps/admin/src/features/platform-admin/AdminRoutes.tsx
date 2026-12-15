@@ -33,14 +33,17 @@ export interface AdminRoutesProps {
 /**
  * Derives an AuthenticatedActor from the active Better Auth session.
  */
-function resolveActorFromSession(session: NonNullable<ReturnType<typeof useAuth>['session']>): AuthenticatedActor {
+function resolveActorFromSession(
+  session: NonNullable<ReturnType<typeof useAuth>['session']>
+): AuthenticatedActor {
   const displayName = session.displayName || session.email || 'Platform Admin';
-  const initials = displayName
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part: string) => part[0]?.toUpperCase() ?? '')
-    .join('') || 'PA';
+  const initials =
+    displayName
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part: string) => part[0]?.toUpperCase() ?? '')
+      .join('') || 'PA';
   return {
     id: session.userId,
     fullName: displayName,
@@ -127,7 +130,11 @@ export function AdminRoutes({ actor }: AdminRoutesProps): React.ReactElement {
           <div className="max-w-lg w-full space-y-4">
             <ErrorState
               variant={auth.status === 'unavailable' ? 'server' : 'unauthorized'}
-              title={auth.status === 'unavailable' ? 'Authentication Service Unavailable' : 'Authentication Required'}
+              title={
+                auth.status === 'unavailable'
+                  ? 'Authentication Service Unavailable'
+                  : 'Authentication Required'
+              }
               description={
                 auth.error ||
                 'Please sign in with an authorized platform administrator account to access the Cadence Platform Admin portal.'
@@ -181,17 +188,15 @@ export function AdminRoutes({ actor }: AdminRoutesProps): React.ReactElement {
         <Route
           path="client-admins"
           element={
-            <AdminRouteGate actor={resolvedActor} permission={PLATFORM_PERMISSIONS.CLIENT_ADMINS_VIEW}>
+            <AdminRouteGate
+              actor={resolvedActor}
+              permission={PLATFORM_PERMISSIONS.CLIENT_ADMINS_VIEW}
+            >
               <ClientAdminsPage actor={resolvedActor} />
             </AdminRouteGate>
           }
         />
-        <Route
-          path="users"
-          element={
-            <Navigate to="../client-admins" replace />
-          }
-        />
+        <Route path="users" element={<Navigate to="../client-admins" replace />} />
         <Route
           path="plans"
           element={
@@ -227,7 +232,10 @@ export function AdminRoutes({ actor }: AdminRoutesProps): React.ReactElement {
         <Route
           path="subscriptions"
           element={
-            <AdminRouteGate actor={resolvedActor} permission={PLATFORM_PERMISSIONS.SUBSCRIPTIONS_VIEW}>
+            <AdminRouteGate
+              actor={resolvedActor}
+              permission={PLATFORM_PERMISSIONS.SUBSCRIPTIONS_VIEW}
+            >
               <SubscriptionsDirectoryPage actor={resolvedActor} />
             </AdminRouteGate>
           }
@@ -235,7 +243,10 @@ export function AdminRoutes({ actor }: AdminRoutesProps): React.ReactElement {
         <Route
           path="subscriptions/:id"
           element={
-            <AdminRouteGate actor={resolvedActor} permission={PLATFORM_PERMISSIONS.SUBSCRIPTIONS_VIEW}>
+            <AdminRouteGate
+              actor={resolvedActor}
+              permission={PLATFORM_PERMISSIONS.SUBSCRIPTIONS_VIEW}
+            >
               <SubscriptionDetailsPage actor={resolvedActor} />
             </AdminRouteGate>
           }
@@ -251,7 +262,10 @@ export function AdminRoutes({ actor }: AdminRoutesProps): React.ReactElement {
         <Route
           path="transactions"
           element={
-            <AdminRouteGate actor={resolvedActor} permission={PLATFORM_PERMISSIONS.SUBSCRIPTIONS_VIEW}>
+            <AdminRouteGate
+              actor={resolvedActor}
+              permission={PLATFORM_PERMISSIONS.SUBSCRIPTIONS_VIEW}
+            >
               <AdminPlaceholderPage
                 title="Transactions"
                 description="Audit platform-wide billing records, payment gateway settlements, and invoices."

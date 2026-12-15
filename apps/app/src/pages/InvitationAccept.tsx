@@ -2,7 +2,7 @@
  * @file Public page where an invited person previews and accepts a staff invitation.
  */
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { ApiError, createApiClient, type ApiClient } from '../features/api/http';
 import { createKeyCache } from '../features/api/idempotency';
@@ -64,29 +64,36 @@ export function InvitationAccept({ api: injected }: { api?: ApiClient } = {}): R
   const keys = useRef(createKeyCache());
   const heading = useRef<HTMLHeadingElement>(null);
 
-  const load = useCallback(async () => {
-    if (!token) return;
-    setState({ status: 'loading' });
-    try {
-      const response = await api.request(
-        `/api/v1/invitations/preview?token=${encodeURIComponent(token)}`
-      );
-      setState({ status: 'ready', preview: parsePreview(response) });
-    } catch (err) {
-      setState(
-        err instanceof ApiError && (err.status === 404 || err.status === 410)
-          ? { status: 'unavailable' }
-          : {
-              status: 'error',
-              message: err instanceof ApiError ? err.message : 'Please try again.',
-            }
-      );
-    }
-  }, [api, token]);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    if (!token) return;
+    let current = true;
+    api
+      .request(`/api/v1/invitations/preview?token=${encodeURIComponent(token)}`)
+      .then((response) => {
+        if (current) setState({ status: 'ready', preview: parsePreview(response) });
+      })
+      .catch((err: unknown) => {
+        if (!current) return;
+        setState(
+          err instanceof ApiError && (err.status === 404 || err.status === 410)
+            ? { status: 'unavailable' }
+            : {
+                status: 'error',
+                message: err instanceof ApiError ? err.message : 'Please try again.',
+              }
+        );
+      });
+    return () => {
+      current = false;
+    };
+  }, [api, token, attempt]);
+
+  const retry = () => {
+    setState({ status: 'loading' });
+    setAttempt((n) => n + 1);
+  };
 
   useEffect(() => {
     if (state.status !== 'loading') heading.current?.focus();
@@ -128,7 +135,7 @@ export function InvitationAccept({ api: injected }: { api?: ApiClient } = {}): R
             variant="server"
             title="Could not check the invitation"
             description={state.message}
-            onRetry={load}
+            onRetry={retry}
           />
         )}
 

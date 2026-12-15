@@ -115,12 +115,7 @@ export interface ApiResponse<T> {
 }
 
 // Operational Department Types
-export const DEPARTMENT_TYPES = [
-  'RECEPTION',
-  'PRODUCTION',
-  'DISPATCH',
-  'STORE',
-] as const;
+export const DEPARTMENT_TYPES = ['RECEPTION', 'PRODUCTION', 'DISPATCH', 'STORE'] as const;
 
 export type DepartmentType = (typeof DEPARTMENT_TYPES)[number];
 
@@ -189,8 +184,7 @@ export const PERMISSION_KEYS = {
   CUSTOMERS_LEDGER_READ: 'customers:ledger:read',
 } as const;
 
-export type PermissionKey =
-  (typeof PERMISSION_KEYS)[keyof typeof PERMISSION_KEYS];
+export type PermissionKey = (typeof PERMISSION_KEYS)[keyof typeof PERMISSION_KEYS];
 
 // Dynamic Departments & Roles DTOs
 export interface CreateDepartmentDto {
@@ -401,10 +395,7 @@ export const MODULE_PERMISSIONS: Record<ModuleKey, readonly PermissionKey[]> = {
     PERMISSION_KEYS.ORDERS_PUSH,
     PERMISSION_KEYS.ORDERS_CANCEL,
   ],
-  procurement: [
-    PERMISSION_KEYS.PROCUREMENT_READ,
-    PERMISSION_KEYS.PROCUREMENT_CREATE,
-  ],
+  procurement: [PERMISSION_KEYS.PROCUREMENT_READ, PERMISSION_KEYS.PROCUREMENT_CREATE],
   production: [
     PERMISSION_KEYS.PRODUCTION_READ,
     PERMISSION_KEYS.PRODUCTION_CREATE,
@@ -586,17 +577,15 @@ export interface UpdateBranchDto {
 }
 
 // Staff Invitations
-export type StaffInvitationStatus =
-  | 'PENDING'
-  | 'EXPIRED'
-  | 'ACCEPTED'
-  | 'REVOKED';
+export type StaffInvitationStatus = 'PENDING' | 'EXPIRED' | 'ACCEPTED' | 'REVOKED';
 
 export interface StaffInvitationDto {
   id: string;
   tenantId: string;
   email: string;
   displayName: string;
+  /** Owner-assigned sign-in username, applied to the account on acceptance. */
+  username: string | null;
   roleKey: string;
   branchIds: string[];
   departmentIds: string[];
@@ -616,6 +605,8 @@ export interface StaffInvitationDto {
 export interface CreateStaffInvitationDto {
   email: string;
   displayName: string;
+  /** Optional: 3-30 letters, digits, `_` or `.`; the staff member can then sign in with it. */
+  username?: string;
   roleKey: string;
   branchIds: string[];
   departmentIds: string[];
@@ -936,7 +927,12 @@ export interface StockCountDto {
   shiftId: string | null;
   createdByMembershipId: string;
   createdAt: string;
-  lines: { itemId: string; countedQuantity: string; expectedQuantity: string; varianceQuantity: string }[];
+  lines: {
+    itemId: string;
+    countedQuantity: string;
+    expectedQuantity: string;
+    varianceQuantity: string;
+  }[];
 }
 
 export interface InventoryAdjustmentDto {

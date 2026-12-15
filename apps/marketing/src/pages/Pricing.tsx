@@ -20,13 +20,12 @@ export function Pricing(): React.ReactElement {
     <div className="bg-flour text-oven-black font-sans">
       {/* 1. Cinematic Full-Width Photographic Hero */}
       <InnerPageHero
-
         heading="The Right Plan for Your Business."
         description="Choose a plan that supports your operational needs and gives your team the tools to work efficiently."
         backgroundImage="/images/4880311.jpg"
         primaryCta={{
           text: 'Get Started',
-          href: import.meta.env.VITE_PUBLIC_APP_URL || "",
+          href: import.meta.env.VITE_PUBLIC_APP_URL || '',
         }}
         secondaryCta={{
           text: 'Contact Sales',
@@ -40,8 +39,9 @@ export function Pricing(): React.ReactElement {
           {/* Billing Switch */}
           <div className="flex items-center justify-center gap-3 mb-14">
             <span
-              className={`text-sm font-semibold ${!isAnnual ? 'text-oven-black' : 'text-oven-black/60'
-                }`}
+              className={`text-sm font-semibold ${
+                !isAnnual ? 'text-oven-black' : 'text-oven-black/60'
+              }`}
             >
               Monthly Billing
             </span>
@@ -53,13 +53,15 @@ export function Pricing(): React.ReactElement {
               className="relative inline-flex h-7 w-14 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out bg-verdigris focus:outline-none focus:ring-2 focus:ring-verdigris"
             >
               <span
-                className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-flour shadow-md ring-0 transition duration-200 ease-in-out ${isAnnual ? 'translate-x-7' : 'translate-x-0'
-                  }`}
+                className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-flour shadow-md ring-0 transition duration-200 ease-in-out ${
+                  isAnnual ? 'translate-x-7' : 'translate-x-0'
+                }`}
               />
             </button>
             <span
-              className={`text-sm font-semibold flex items-center gap-1.5 ${isAnnual ? 'text-oven-black' : 'text-oven-black/60'
-                }`}
+              className={`text-sm font-semibold flex items-center gap-1.5 ${
+                isAnnual ? 'text-oven-black' : 'text-oven-black/60'
+              }`}
             >
               <span>Annual Billing</span>
               <span className="px-2.5 py-0.5 rounded-full bg-copper/10 text-copper text-xs font-bold border border-copper/30">
@@ -84,10 +86,16 @@ export function Pricing(): React.ReactElement {
             Ready to Empower Your Operations Team?
           </h2>
           <p className="text-base sm:text-lg text-flour/90 max-w-xl mx-auto leading-relaxed">
-            Choose the plan that suits your operational volume and start gaining clarity across all shifts.
+            Choose the plan that suits your operational volume and start gaining clarity across all
+            shifts.
           </p>
           <div className="flex flex-wrap justify-center gap-4 pt-2">
-            <Button to={import.meta.env.VITE_PUBLIC_APP_URL || ""} variant="copper" size="lg" icon={<ArrowRight className="w-4 h-4" />}>
+            <Button
+              to={import.meta.env.VITE_PUBLIC_APP_URL || ''}
+              variant="copper"
+              size="lg"
+              icon={<ArrowRight className="w-4 h-4" />}
+            >
               Get Started Now
             </Button>
             <Button

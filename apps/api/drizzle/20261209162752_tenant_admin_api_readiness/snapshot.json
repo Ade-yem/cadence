@@ -3,17 +3,11 @@
   "version": "9",
   "dialect": "postgres",
   "id": "0142a7c6-1419-4e96-b606-c2c6208839cf",
-  "prevIds": [
-    "e44de048-d4ae-4f44-a012-6a286a9be4bb"
-  ],
+  "prevIds": ["e44de048-d4ae-4f44-a012-6a286a9be4bb"],
   "footprints": [
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "staff_invitations"
-      ],
+      "statementTarget": ["table", "public", "staff_invitations"],
       "writes": [
         "s|tbl|public.staff_invitations",
         "n|tbl|public.staff_invitations",
@@ -23,63 +17,37 @@
         "n|rel|public.staff_invitations_pkey",
         "n|rel|public.staff_invitations_token_hash_unique"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "branches",
-        "address"
-      ],
+      "statementTarget": ["column", "public", "branches", "address"],
       "writes": [
         "s|col|public.branches.address",
         "n|col|public.branches.address",
         "e|col|public.branches.address"
       ],
-      "reads": [
-        "n|tbl|public.branches",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.branches", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "branches",
-        "contact_email"
-      ],
+      "statementTarget": ["column", "public", "branches", "contact_email"],
       "writes": [
         "s|col|public.branches.contact_email",
         "n|col|public.branches.contact_email",
         "e|col|public.branches.contact_email"
       ],
-      "reads": [
-        "n|tbl|public.branches",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.branches", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "branches",
-        "contact_phone"
-      ],
+      "statementTarget": ["column", "public", "branches", "contact_phone"],
       "writes": [
         "s|col|public.branches.contact_phone",
         "n|col|public.branches.contact_phone",
         "e|col|public.branches.contact_phone"
       ],
-      "reads": [
-        "n|tbl|public.branches",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.branches", "n|sch|public"]
     },
     {
       "statementType": "add_column",
@@ -94,100 +62,57 @@
         "n|col|public.branches.manager_membership_id",
         "e|col|public.branches.manager_membership_id"
       ],
-      "reads": [
-        "n|tbl|public.branches",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.branches", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "tenants",
-        "contact_email"
-      ],
+      "statementTarget": ["column", "public", "tenants", "contact_email"],
       "writes": [
         "s|col|public.tenants.contact_email",
         "n|col|public.tenants.contact_email",
         "e|col|public.tenants.contact_email"
       ],
-      "reads": [
-        "n|tbl|public.tenants",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.tenants", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "tenants",
-        "contact_phone"
-      ],
+      "statementTarget": ["column", "public", "tenants", "contact_phone"],
       "writes": [
         "s|col|public.tenants.contact_phone",
         "n|col|public.tenants.contact_phone",
         "e|col|public.tenants.contact_phone"
       ],
-      "reads": [
-        "n|tbl|public.tenants",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.tenants", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "tenants",
-        "address"
-      ],
+      "statementTarget": ["column", "public", "tenants", "address"],
       "writes": [
         "s|col|public.tenants.address",
         "n|col|public.tenants.address",
         "e|col|public.tenants.address"
       ],
-      "reads": [
-        "n|tbl|public.tenants",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.tenants", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "tenants",
-        "business_type"
-      ],
+      "statementTarget": ["column", "public", "tenants", "business_type"],
       "writes": [
         "s|col|public.tenants.business_type",
         "n|col|public.tenants.business_type",
         "e|col|public.tenants.business_type"
       ],
-      "reads": [
-        "n|tbl|public.tenants",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.tenants", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "tenants",
-        "registration_number"
-      ],
+      "statementTarget": ["column", "public", "tenants", "registration_number"],
       "writes": [
         "s|col|public.tenants.registration_number",
         "n|col|public.tenants.registration_number",
         "e|col|public.tenants.registration_number"
       ],
-      "reads": [
-        "n|tbl|public.tenants",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.tenants", "n|sch|public"]
     },
     {
       "statementType": "add_column",
@@ -202,10 +127,7 @@
         "n|col|public.subscription_plans.max_departments",
         "e|col|public.subscription_plans.max_departments"
       ],
-      "reads": [
-        "n|tbl|public.subscription_plans",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.subscription_plans", "n|sch|public"]
     },
     {
       "statementType": "add_column",
@@ -220,10 +142,7 @@
         "n|col|public.subscription_plans.enabled_modules",
         "e|col|public.subscription_plans.enabled_modules"
       ],
-      "reads": [
-        "n|tbl|public.subscription_plans",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.subscription_plans", "n|sch|public"]
     },
     {
       "statementType": "create_index",
@@ -430,11 +349,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "staff_invitations"
-      ],
+      "statementTarget": ["table", "public", "staff_invitations"],
       "writes": [
         "s|fk|public.staff_invitations.staff_invitations_tenant_id_tenants_id_fkey",
         "n|fk|public.staff_invitations.staff_invitations_tenant_id_tenants_id_fkey",
@@ -453,11 +368,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "staff_invitations"
-      ],
+      "statementTarget": ["table", "public", "staff_invitations"],
       "writes": [
         "s|fk|public.staff_invitations.staff_invitations_role_fk",
         "n|fk|public.staff_invitations.staff_invitations_role_fk",
@@ -478,11 +389,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "staff_invitations"
-      ],
+      "statementTarget": ["table", "public", "staff_invitations"],
       "writes": [
         "s|fk|public.staff_invitations.staff_invitations_invited_by_fk",
         "n|fk|public.staff_invitations.staff_invitations_invited_by_fk",
@@ -503,11 +410,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "staff_invitations"
-      ],
+      "statementTarget": ["table", "public", "staff_invitations"],
       "writes": [
         "s|fk|public.staff_invitations.staff_invitations_accepted_by_fk",
         "n|fk|public.staff_invitations.staff_invitations_accepted_by_fk",
@@ -528,11 +431,7 @@
     },
     {
       "statementType": "add_check",
-      "statementTarget": [
-        "table",
-        "public",
-        "catalog_items"
-      ],
+      "statementTarget": ["table", "public", "catalog_items"],
       "writes": [
         "s|ck|public.catalog_items.catalog_items_status_check",
         "n|ck|public.catalog_items.catalog_items_status_check",
@@ -547,11 +446,7 @@
     },
     {
       "statementType": "add_check",
-      "statementTarget": [
-        "table",
-        "public",
-        "customers"
-      ],
+      "statementTarget": ["table", "public", "customers"],
       "writes": [
         "s|ck|public.customers.customers_status_check",
         "n|ck|public.customers.customers_status_check",
@@ -566,11 +461,7 @@
     },
     {
       "statementType": "add_check",
-      "statementTarget": [
-        "table",
-        "public",
-        "suppliers"
-      ],
+      "statementTarget": ["table", "public", "suppliers"],
       "writes": [
         "s|ck|public.suppliers.suppliers_status_check",
         "n|ck|public.suppliers.suppliers_status_check",
@@ -585,11 +476,7 @@
     },
     {
       "statementType": "add_check",
-      "statementTarget": [
-        "table",
-        "public",
-        "subscription_plans"
-      ],
+      "statementTarget": ["table", "public", "subscription_plans"],
       "writes": [
         "s|ck|public.subscription_plans.subscription_plans_enabled_modules_check",
         "n|ck|public.subscription_plans.subscription_plans_enabled_modules_check",
@@ -1461,14 +1348,10 @@
         "table": "staff_invitations",
         "name": "staff_invitations_tenant_id_tenants_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "tenant_id"
-        ],
+        "columns": ["tenant_id"],
         "schemaTo": "public",
         "tableTo": "tenants",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -1481,16 +1364,10 @@
         "table": "staff_invitations",
         "name": "staff_invitations_role_fk",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "role_key"
-        ],
+        "columns": ["tenant_id", "role_key"],
         "schemaTo": "public",
         "tableTo": "tenant_roles",
-        "columnsTo": [
-          "tenant_id",
-          "code"
-        ],
+        "columnsTo": ["tenant_id", "code"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -1503,16 +1380,10 @@
         "table": "staff_invitations",
         "name": "staff_invitations_invited_by_fk",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "invited_by_membership_id"
-        ],
+        "columns": ["tenant_id", "invited_by_membership_id"],
         "schemaTo": "public",
         "tableTo": "tenant_memberships",
-        "columnsTo": [
-          "tenant_id",
-          "id"
-        ],
+        "columnsTo": ["tenant_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -1525,16 +1396,10 @@
         "table": "staff_invitations",
         "name": "staff_invitations_accepted_by_fk",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "accepted_membership_id"
-        ],
+        "columns": ["tenant_id", "accepted_membership_id"],
         "schemaTo": "public",
         "tableTo": "tenant_memberships",
-        "columnsTo": [
-          "tenant_id",
-          "id"
-        ],
+        "columnsTo": ["tenant_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -1546,9 +1411,7 @@
         "schema": "public",
         "table": "staff_invitations",
         "name": "staff_invitations_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -1560,9 +1423,7 @@
         "table": "staff_invitations",
         "name": "staff_invitations_token_hash_unique",
         "nameExplicit": true,
-        "columns": [
-          "token_hash"
-        ],
+        "columns": ["token_hash"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }

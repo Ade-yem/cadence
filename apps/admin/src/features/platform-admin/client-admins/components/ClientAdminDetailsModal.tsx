@@ -125,12 +125,9 @@ export function ClientAdminDetailsModal({
           <div>
             <p className="text-oven-black/60">Account Status</p>
             <span
-              className={`inline-flex items-center gap-1 font-semibold mt-1 capitalize ${isActive
-                ? 'text-[#2C571D]'
-                : isSuspended
-                  ? 'text-[#8C1D18]'
-                  : 'text-copper'
-                }`}
+              className={`inline-flex items-center gap-1 font-semibold mt-1 capitalize ${
+                isActive ? 'text-[#2C571D]' : isSuspended ? 'text-[#8C1D18]' : 'text-copper'
+              }`}
             >
               {admin.status}
             </span>

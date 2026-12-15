@@ -28,10 +28,7 @@ describe('Platform Admin - Businesses Management Module', () => {
     designation: 'Super Admin',
     roleBadge: 'Super Admin',
     initials: 'AO',
-    permissions: [
-      PLATFORM_PERMISSIONS.BUSINESSES_VIEW,
-      PLATFORM_PERMISSIONS.BUSINESSES_MANAGE,
-    ],
+    permissions: [PLATFORM_PERMISSIONS.BUSINESSES_VIEW, PLATFORM_PERMISSIONS.BUSINESSES_MANAGE],
   };
 
   const readOnlyActor: AuthenticatedActor = {

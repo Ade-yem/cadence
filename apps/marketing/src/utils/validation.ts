@@ -89,7 +89,9 @@ export function validatePasswordMatch(password: string, confirm: string): FieldV
  * @param {ContactFormValues} values - Contact form input values.
  * @returns {FormValidationResult<ContactFormValues>} Validation status with keyed errors.
  */
-export function validateContactForm(values: ContactFormValues): FormValidationResult<ContactFormValues> {
+export function validateContactForm(
+  values: ContactFormValues
+): FormValidationResult<ContactFormValues> {
   const errors: Partial<Record<keyof ContactFormValues, string>> = {};
 
   const nameCheck = validateRequired(values.name, 'Full name');
@@ -135,7 +137,9 @@ export function validateLoginForm(values: LoginFormValues): FormValidationResult
  * @param {RegisterFormValues} values - Registration form inputs.
  * @returns {FormValidationResult<RegisterFormValues>} Validation status with keyed errors.
  */
-export function validateRegisterForm(values: RegisterFormValues): FormValidationResult<RegisterFormValues> {
+export function validateRegisterForm(
+  values: RegisterFormValues
+): FormValidationResult<RegisterFormValues> {
   const errors: Partial<Record<keyof RegisterFormValues, string>> = {};
 
   const bizCheck = validateRequired(values.businessName, 'Bakery business name');

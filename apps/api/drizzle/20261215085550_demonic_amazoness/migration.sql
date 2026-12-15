@@ -1,0 +1,3 @@
+ALTER TABLE "staff_invitations" ADD COLUMN "username" varchar(30);--> statement-breakpoint
+CREATE UNIQUE INDEX "staff_invitations_pending_username_unique" ON "staff_invitations" (lower("username")) WHERE "status" = 'PENDING' AND "username" IS NOT NULL;--> statement-breakpoint
+ALTER TABLE "staff_invitations" ADD CONSTRAINT "staff_invitations_username_check" CHECK ("username" IS NULL OR "username" ~ '^[a-z0-9_.]{3,30}$');

@@ -240,9 +240,7 @@
         "status": "ACTIVE",
         "createdAt": "2026-12-13T22:24:20.870Z",
         "updatedAt": "2026-12-13T22:24:20.870Z",
-        "branchIds": [
-          "7987ac47-685c-404d-8051-22d28dd656cc"
-        ],
+        "branchIds": ["7987ac47-685c-404d-8051-22d28dd656cc"],
         "departmentIds": [
           "1fcfa601-acc9-45af-98d1-dae5bc9843d4",
           "5832f25d-9c64-4522-8d04-6e39ed1a13de",
@@ -283,9 +281,7 @@
           "shifts:open",
           "shifts:seal"
         ],
-        "departmentIds": [
-          "85273b40-4650-4f00-836f-cb382074762a"
-        ],
+        "departmentIds": ["85273b40-4650-4f00-836f-cb382074762a"],
         "createdAt": "2026-12-13T22:24:20.870Z",
         "updatedAt": "2026-12-13T22:24:20.870Z"
       },
@@ -367,9 +363,7 @@
           "shifts:open",
           "shifts:seal"
         ],
-        "departmentIds": [
-          "5832f25d-9c64-4522-8d04-6e39ed1a13de"
-        ],
+        "departmentIds": ["5832f25d-9c64-4522-8d04-6e39ed1a13de"],
         "createdAt": "2026-12-13T22:24:20.870Z",
         "updatedAt": "2026-12-13T22:24:20.870Z"
       },
@@ -646,9 +640,7 @@
       "blockSalesOverCeiling": true
     },
     "notifications": {
-      "alertChannels": [
-        "IN_APP"
-      ]
+      "alertChannels": ["IN_APP"]
     }
   },
   "invitations": {
@@ -659,12 +651,8 @@
         "email": "contract-40b5cc61-9bd7-4a03-af1b-71d2d18e46ec@cadence.test",
         "displayName": "Invitee Person",
         "roleKey": "RECEPTIONIST",
-        "branchIds": [
-          "7987ac47-685c-404d-8051-22d28dd656cc"
-        ],
-        "departmentIds": [
-          "5832f25d-9c64-4522-8d04-6e39ed1a13de"
-        ],
+        "branchIds": ["7987ac47-685c-404d-8051-22d28dd656cc"],
+        "departmentIds": ["5832f25d-9c64-4522-8d04-6e39ed1a13de"],
         "status": "PENDING",
         "expiresAt": "2026-12-20T22:24:21.149Z",
         "resendCount": 0,

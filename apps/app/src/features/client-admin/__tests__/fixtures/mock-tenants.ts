@@ -39,7 +39,15 @@ export const MOCK_SUBSCRIPTION_GOLDEN_CRUST: BusinessSubscriptionSnapshot = {
   maxBranches: 5,
   maxStaff: 40,
   maxDepartments: 8,
-  enabledModules: ['inventory', 'sales', 'orders', 'procurement', 'production', 'payments', 'credits'],
+  enabledModules: [
+    'inventory',
+    'sales',
+    'orders',
+    'procurement',
+    'production',
+    'payments',
+    'credits',
+  ],
   isMultiBranchSupported: true,
 };
 
@@ -187,7 +195,8 @@ export const INITIAL_DEPARTMENTS: ClientDepartment[] = [
     id: 'dept-sales',
     businessId: 'TEN-001',
     name: 'Sales & Front Counter',
-    description: 'Cashier checkout, retail counters, walk-in customer reception, and daily cash balancing.',
+    description:
+      'Cashier checkout, retail counters, walk-in customer reception, and daily cash balancing.',
     managerName: 'Chioma Okafor',
     managerId: 'staff-chioma-gc',
     status: 'active',

@@ -4,7 +4,7 @@
 
 import React, { useState, useCallback } from 'react';
 import { Plus, Edit2, Power, Trash2, Users } from 'lucide-react';
-import { useTenant } from '../context/TenantContext';
+import { useTenant } from '../context/tenant-context';
 import type { ClientStaffMember } from '../types';
 import { SearchFilterBar } from '../components/SearchFilterBar';
 import { StatusBadge } from '../components/StatusBadge';
@@ -44,7 +44,9 @@ export function StaffManagementPage(): React.ReactElement {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingStaff, setEditingStaff] = useState<ClientStaffMember | null>(null);
   const [confirmRemove, setConfirmRemove] = useState<ClientStaffMember | null>(null);
-  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(
+    null
+  );
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const fetchPage = useCallback(
@@ -86,6 +88,7 @@ export function StaffManagementPage(): React.ReactElement {
       {
         email: data.email,
         displayName: data.displayName,
+        ...(data.username ? { username: data.username } : {}),
         roleKey: data.roleKey,
         branchIds: data.branchIds,
         departmentIds: data.departmentIds,
@@ -154,10 +157,11 @@ export function StaffManagementPage(): React.ReactElement {
       {feedback && (
         <div
           role="status"
-          className={`px-4 py-3 rounded-2xl text-xs font-semibold border ${feedback.type === 'success'
-            ? 'bg-[#EBF3E8] border-[#CBE2C4] text-status-balanced'
-            : 'bg-[#8C1D18]/10 border-[#8C1D18]/20 text-[#8C1D18]'
-            }`}
+          className={`px-4 py-3 rounded-2xl text-xs font-semibold border ${
+            feedback.type === 'success'
+              ? 'bg-[#EBF3E8] border-[#CBE2C4] text-status-balanced'
+              : 'bg-[#8C1D18]/10 border-[#8C1D18]/20 text-[#8C1D18]'
+          }`}
         >
           {feedback.message}
         </div>
@@ -212,12 +216,12 @@ export function StaffManagementPage(): React.ReactElement {
             action={
               hasFilters
                 ? {
-                  label: 'Clear Filters',
-                  onClick: () => {
-                    setSearch('');
-                    setStatusFilter('all');
-                  },
-                }
+                    label: 'Clear Filters',
+                    onClick: () => {
+                      setSearch('');
+                      setStatusFilter('all');
+                    },
+                  }
                 : canManage
                   ? { label: 'Invite Staff', onClick: () => setIsModalOpen(true) }
                   : undefined
@@ -240,9 +244,13 @@ export function StaffManagementPage(): React.ReactElement {
                     <tr key={member.id} className="hover:bg-flour/40 transition-colors">
                       <td className="py-4 px-5">
                         <div className="font-semibold text-oven-black">{member.fullName}</div>
-                        <div className="text-xs text-oven-black/60">{member.email || member.staffId}</div>
+                        <div className="text-xs text-oven-black/60">
+                          {member.email || member.staffId}
+                        </div>
                       </td>
-                      <td className="py-4 px-5 text-xs font-semibold text-verdigris">{member.roleName}</td>
+                      <td className="py-4 px-5 text-xs font-semibold text-verdigris">
+                        {member.roleName}
+                      </td>
                       <td className="py-4 px-5">
                         <StatusBadge status={member.status} />
                       </td>

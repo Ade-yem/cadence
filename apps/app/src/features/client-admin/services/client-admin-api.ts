@@ -65,6 +65,8 @@ export interface UpdateDepartmentInput {
 export interface CreateStaffInput {
   email: string;
   displayName: string;
+  /** Optional owner-assigned sign-in username; applied when the invitation is accepted. */
+  username?: string;
   roleKey: string;
   branchIds: string[];
   departmentIds: string[];
@@ -81,7 +83,10 @@ export interface ListQuery {
  * @description Builds the query string of a server-paginated list.
  */
 function listQuery(path: string, query: ListQuery & { type?: string }): string {
-  const params = new URLSearchParams({ page: String(query.page), pageSize: String(query.pageSize) });
+  const params = new URLSearchParams({
+    page: String(query.page),
+    pageSize: String(query.pageSize),
+  });
   const search = query.search?.trim().slice(0, 100);
   if (search) params.set('search', search);
   if (query.status) params.set('status', query.status);
@@ -152,7 +157,8 @@ function mapBranch(raw: unknown, fallbackTenantId: string): ClientBranch {
     timezone: parsed.timezone,
     status: normalizeStatus(src.status),
     createdAt: optionalText(src.createdAt) ?? new Date(0).toISOString(),
-    updatedAt: optionalText(src.updatedAt) ?? optionalText(src.createdAt) ?? new Date(0).toISOString(),
+    updatedAt:
+      optionalText(src.updatedAt) ?? optionalText(src.createdAt) ?? new Date(0).toISOString(),
   };
 }
 
@@ -174,7 +180,8 @@ function mapDepartment(raw: unknown, fallbackTenantId: string): ClientDepartment
     staffCount: typeof src.staffCount === 'number' ? src.staffCount : 0,
     status: normalizeStatus(src.status),
     createdAt: optionalText(src.createdAt) ?? new Date(0).toISOString(),
-    updatedAt: optionalText(src.updatedAt) ?? optionalText(src.createdAt) ?? new Date(0).toISOString(),
+    updatedAt:
+      optionalText(src.updatedAt) ?? optionalText(src.createdAt) ?? new Date(0).toISOString(),
   };
 }
 
@@ -184,7 +191,8 @@ function mapStaff(raw: unknown, fallbackTenantId: string): ClientStaffMember {
   if (!membershipId) {
     throw invalid();
   }
-  const user = src.user && typeof src.user === 'object' ? (src.user as Record<string, unknown>) : undefined;
+  const user =
+    src.user && typeof src.user === 'object' ? (src.user as Record<string, unknown>) : undefined;
   const fullName =
     optionalText(src.displayName) ??
     optionalText(src.fullName) ??
@@ -325,8 +333,13 @@ export async function createBranch(
  * @returns {Promise<ClientDepartment[]>} Validated list of departments.
  * @throws {ApiError} On unauthorized, forbidden, or contract failures.
  */
-export async function fetchDepartments(api: ApiClient, tenantId: string): Promise<ClientDepartment[]> {
-  return fetchAllPages(api, '/api/v1/departments', { tenantId }, (item) => mapDepartment(item, tenantId));
+export async function fetchDepartments(
+  api: ApiClient,
+  tenantId: string
+): Promise<ClientDepartment[]> {
+  return fetchAllPages(api, '/api/v1/departments', { tenantId }, (item) =>
+    mapDepartment(item, tenantId)
+  );
 }
 
 /**
@@ -337,7 +350,9 @@ export async function fetchDepartmentsPage(
   tenantId: string,
   query: ListQuery
 ): Promise<OffsetPage<ClientDepartment>> {
-  const response = await api.request(listQuery('/api/v1/departments', query), { scope: { tenantId } });
+  const response = await api.request(listQuery('/api/v1/departments', query), {
+    scope: { tenantId },
+  });
   return parseOffsetPage(response, (item) => mapDepartment(item, tenantId));
 }
 
@@ -432,6 +447,7 @@ export async function createStaff(
       body: {
         email: input.email.trim().toLowerCase(),
         displayName: input.displayName.trim(),
+        ...(input.username?.trim() ? { username: input.username.trim().toLowerCase() } : {}),
         roleKey: input.roleKey,
         branchIds: input.branchIds,
         departmentIds: input.departmentIds,
@@ -493,7 +509,11 @@ export async function updateStaffStatus(
  * @returns {Promise<void>} Resolves when removed.
  * @throws {ApiError} On not-found or permission failures.
  */
-export async function removeStaff(api: ApiClient, tenantId: string, membershipId: string): Promise<void> {
+export async function removeStaff(
+  api: ApiClient,
+  tenantId: string,
+  membershipId: string
+): Promise<void> {
   await api.request(`/api/v1/staff/${encodeURIComponent(membershipId)}`, {
     method: 'DELETE',
     scope: { tenantId },
@@ -736,7 +756,10 @@ function parseTenantProfile(value: unknown): TenantProfileDto {
   };
 }
 
-export async function fetchTenantProfile(api: ApiClient, tenantId: string): Promise<TenantProfileDto> {
+export async function fetchTenantProfile(
+  api: ApiClient,
+  tenantId: string
+): Promise<TenantProfileDto> {
   return parseTenantProfile(await api.request('/api/v1/tenants/current', { scope: { tenantId } }));
 }
 
@@ -746,7 +769,11 @@ export async function updateTenantProfile(
   patch: UpdateTenantProfileDto
 ): Promise<TenantProfileDto> {
   return parseTenantProfile(
-    await api.request('/api/v1/tenants/current', { method: 'PATCH', scope: { tenantId }, body: patch })
+    await api.request('/api/v1/tenants/current', {
+      method: 'PATCH',
+      scope: { tenantId },
+      body: patch,
+    })
   );
 }
 
@@ -775,13 +802,18 @@ function parseTenantSettings(value: unknown): TenantSettingsDto {
       blockSalesOverCeiling: c.blockSalesOverCeiling,
     },
     notifications: {
-      alertChannels: strings(n.alertChannels) as TenantSettingsDto['notifications']['alertChannels'],
+      alertChannels: strings(
+        n.alertChannels
+      ) as TenantSettingsDto['notifications']['alertChannels'],
     },
     ...(meta ? { meta: { customersAboveCeiling: count(meta.customersAboveCeiling) } } : {}),
   };
 }
 
-export async function fetchTenantSettings(api: ApiClient, tenantId: string): Promise<TenantSettingsDto> {
+export async function fetchTenantSettings(
+  api: ApiClient,
+  tenantId: string
+): Promise<TenantSettingsDto> {
   return parseTenantSettings(
     await api.request('/api/v1/tenants/current/settings', { scope: { tenantId } })
   );
@@ -793,7 +825,11 @@ export async function updateTenantSettings(
   body: UpdateTenantSettingsDto
 ): Promise<TenantSettingsDto> {
   return parseTenantSettings(
-    await api.request('/api/v1/tenants/current/settings', { method: 'PATCH', scope: { tenantId }, body })
+    await api.request('/api/v1/tenants/current/settings', {
+      method: 'PATCH',
+      scope: { tenantId },
+      body,
+    })
   );
 }
 
@@ -801,6 +837,8 @@ export interface PendingInvitation {
   id: string;
   email: string;
   displayName: string;
+  /** Owner-assigned sign-in username, if one was set on the invitation. */
+  username: string | null;
   roleKey: string;
   status: 'PENDING' | 'EXPIRED' | 'ACCEPTED' | 'REVOKED';
   expiresAt: string;
@@ -815,6 +853,7 @@ function parseInvitation(value: unknown): PendingInvitation {
     id: text(v.id),
     email: text(v.email),
     displayName: text(v.displayName),
+    username: optionalText(v.username) ?? null,
     roleKey: text(v.roleKey),
     status: status as PendingInvitation['status'],
     expiresAt: text(v.expiresAt),
@@ -823,7 +862,10 @@ function parseInvitation(value: unknown): PendingInvitation {
 }
 
 /** @description Pending and expired invitations; accepted and revoked ones are history. */
-export async function fetchInvitations(api: ApiClient, tenantId: string): Promise<PendingInvitation[]> {
+export async function fetchInvitations(
+  api: ApiClient,
+  tenantId: string
+): Promise<PendingInvitation[]> {
   const all = await fetchAllPages(api, '/api/v1/staff/invitations', { tenantId }, parseInvitation);
   return all.filter((i) => i.status === 'PENDING' || i.status === 'EXPIRED');
 }
@@ -844,7 +886,11 @@ export async function resendInvitation(
   return { delivered: response.delivery !== 'FAILED' && response.delivery !== 'SKIPPED' };
 }
 
-export async function revokeInvitation(api: ApiClient, tenantId: string, id: string): Promise<void> {
+export async function revokeInvitation(
+  api: ApiClient,
+  tenantId: string,
+  id: string
+): Promise<void> {
   await api.request(`/api/v1/staff/invitations/${encodeURIComponent(id)}`, {
     method: 'DELETE',
     scope: { tenantId },

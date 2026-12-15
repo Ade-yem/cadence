@@ -1,5 +1,10 @@
 import { DEFAULT_CURRENCY } from '../common/currency.js';
-import { Injectable, Inject, ConflictException, Optional } from '@nestjs/common';
+import {
+  Injectable,
+  Inject,
+  ConflictException,
+  Optional,
+} from '@nestjs/common';
 import { getDrizzleToken } from '@nestjs/drizzle';
 import { eq, sql } from 'drizzle-orm';
 import { extractRows, type Database } from '../database/database.types.js';

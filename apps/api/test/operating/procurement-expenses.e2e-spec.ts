@@ -315,7 +315,9 @@ describe('Procurement and petty cash', () => {
         reverse(receipt.id),
         reverse(receipt.id),
       ]);
-      expect(results.map((r) => r.status).sort()).toEqual([201, 409]);
+      expect(results.map((r) => r.status).sort((a, b) => a - b)).toEqual([
+        201, 409,
+      ]);
       expect(
         Number(await balance(op, op.departments.store, op.items.sugar)),
       ).toBe(before - 4);
@@ -587,7 +589,9 @@ describe('Procurement and petty cash', () => {
         decide(expense.id, 'approve', manager),
         decide(expense.id, 'reject', second),
       ]);
-      expect(results.map((r) => r.status).sort()).toEqual([201, 409]);
+      expect(results.map((r) => r.status).sort((a, b) => a - b)).toEqual([
+        201, 409,
+      ]);
     });
 
     it('keeps ordinary staff from deciding', async () => {

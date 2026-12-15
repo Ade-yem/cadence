@@ -2,10 +2,10 @@
  * @file Modal dialog for creating and editing custom roles with canonical backend permissions.
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { X, ShieldCheck, AlertCircle } from 'lucide-react';
 import type { ClientRole } from '../../types';
-import type { MutationResult } from '../../context/TenantContext';
+import type { MutationResult } from '../../context/tenant-context';
 import { Button } from '../../../../components/shared/Button';
 
 export interface RoleModalSubmitPayload {
@@ -67,34 +67,22 @@ const PERMISSION_GROUPS = [
  * @param {RoleModalProps} props - Modal props.
  * @returns {React.ReactElement | null} Modal element or null when closed.
  */
-export function RoleModal({ isOpen, role, onClose, onSave }: RoleModalProps): React.ReactElement | null {
-  const [name, setName] = useState('');
-  const [code, setCode] = useState('');
+export function RoleModal(props: RoleModalProps): React.ReactElement | null {
+  if (!props.isOpen) return null;
+  // Remounting per open and per role gives every session a fresh form.
+  return <RoleModalForm key={props.role?.id ?? 'new'} {...props} />;
+}
+
+function RoleModalForm({ role, onClose, onSave }: RoleModalProps): React.ReactElement {
+  const [name, setName] = useState(role?.name ?? '');
+  const [code, setCode] = useState(role?.code ?? '');
   const [baseRoleKey, setBaseRoleKey] = useState('RECEPTIONIST');
-  const [description, setDescription] = useState('');
-  const [selectedPermissions, setSelectedPermissions] = useState<string[]>([]);
+  const [description, setDescription] = useState(role?.description ?? '');
+  const [selectedPermissions, setSelectedPermissions] = useState<string[]>(
+    role ? role.permissions : ['tenant:read']
+  );
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  useEffect(() => {
-    if (role) {
-      setName(role.name);
-      setCode(role.code);
-      setBaseRoleKey('RECEPTIONIST');
-      setDescription(role.description);
-      setSelectedPermissions(role.permissions);
-    } else {
-      setName('');
-      setCode('');
-      setBaseRoleKey('RECEPTIONIST');
-      setDescription('');
-      setSelectedPermissions(['tenant:read']);
-    }
-    setError(null);
-    setIsSubmitting(false);
-  }, [role, isOpen]);
-
-  if (!isOpen) return null;
 
   const handleTogglePermission = (key: string) => {
     setSelectedPermissions((prev) =>
@@ -242,7 +230,10 @@ export function RoleModal({ isOpen, role, onClose, onSave }: RoleModalProps): Re
               const keys = group.perms.map((p) => p.key);
               const allChecked = keys.every((k) => selectedPermissions.includes(k));
               return (
-                <div key={group.category} className="p-3.5 rounded-2xl bg-flour/50 border border-rule/60 space-y-2">
+                <div
+                  key={group.category}
+                  className="p-3.5 rounded-2xl bg-flour/50 border border-rule/60 space-y-2"
+                >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-oven-black">{group.category}</span>
                     <button
@@ -255,7 +246,10 @@ export function RoleModal({ isOpen, role, onClose, onSave }: RoleModalProps): Re
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {group.perms.map((perm) => (
-                      <label key={perm.key} className="flex items-center gap-2 text-xs text-oven-black/80 cursor-pointer">
+                      <label
+                        key={perm.key}
+                        className="flex items-center gap-2 text-xs text-oven-black/80 cursor-pointer"
+                      >
                         <input
                           type="checkbox"
                           checked={selectedPermissions.includes(perm.key)}

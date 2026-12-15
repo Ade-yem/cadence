@@ -3,17 +3,11 @@
   "version": "9",
   "dialect": "postgres",
   "id": "5c2500d1-3794-4c11-9ca9-7e316d01cf43",
-  "prevIds": [
-    "bfb2285c-221b-493b-87b0-80dbf37db813"
-  ],
+  "prevIds": ["bfb2285c-221b-493b-87b0-80dbf37db813"],
   "footprints": [
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "cash_expenses"
-      ],
+      "statementTarget": ["table", "public", "cash_expenses"],
       "writes": [
         "s|tbl|public.cash_expenses",
         "n|tbl|public.cash_expenses",
@@ -24,17 +18,11 @@
         "n|rel|public.cash_expenses_number_unique",
         "n|rel|public.cash_expenses_reverses_unique"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "procurement_receipt_lines"
-      ],
+      "statementTarget": ["table", "public", "procurement_receipt_lines"],
       "writes": [
         "s|tbl|public.procurement_receipt_lines",
         "n|tbl|public.procurement_receipt_lines",
@@ -44,17 +32,11 @@
         "n|rel|public.procurement_receipt_lines_pkey",
         "n|rel|public.procurement_receipt_lines_item_unique"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "procurement_receipts"
-      ],
+      "statementTarget": ["table", "public", "procurement_receipts"],
       "writes": [
         "s|tbl|public.procurement_receipts",
         "n|tbl|public.procurement_receipts",
@@ -66,9 +48,7 @@
         "n|rel|public.procurement_receipts_tenant_id_id_unique",
         "n|rel|public.procurement_receipts_reverses_unique"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_index",
@@ -137,11 +117,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "cash_expenses"
-      ],
+      "statementTarget": ["table", "public", "cash_expenses"],
       "writes": [
         "s|fk|public.cash_expenses.cash_expenses_tenant_id_tenants_id_fkey",
         "n|fk|public.cash_expenses.cash_expenses_tenant_id_tenants_id_fkey",
@@ -160,11 +136,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "cash_expenses"
-      ],
+      "statementTarget": ["table", "public", "cash_expenses"],
       "writes": [
         "s|fk|public.cash_expenses.cash_expenses_department_fk",
         "n|fk|public.cash_expenses.cash_expenses_department_fk",
@@ -185,11 +157,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "procurement_receipt_lines"
-      ],
+      "statementTarget": ["table", "public", "procurement_receipt_lines"],
       "writes": [
         "s|fk|public.procurement_receipt_lines.procurement_receipt_lines_tenant_id_tenants_id_fkey",
         "n|fk|public.procurement_receipt_lines.procurement_receipt_lines_tenant_id_tenants_id_fkey",
@@ -208,11 +176,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "procurement_receipt_lines"
-      ],
+      "statementTarget": ["table", "public", "procurement_receipt_lines"],
       "writes": [
         "s|fk|public.procurement_receipt_lines.procurement_receipt_lines_receipt_fk",
         "n|fk|public.procurement_receipt_lines.procurement_receipt_lines_receipt_fk",
@@ -233,11 +197,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "procurement_receipt_lines"
-      ],
+      "statementTarget": ["table", "public", "procurement_receipt_lines"],
       "writes": [
         "s|fk|public.procurement_receipt_lines.procurement_receipt_lines_item_fk",
         "n|fk|public.procurement_receipt_lines.procurement_receipt_lines_item_fk",
@@ -258,11 +218,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "procurement_receipts"
-      ],
+      "statementTarget": ["table", "public", "procurement_receipts"],
       "writes": [
         "s|fk|public.procurement_receipts.procurement_receipts_tenant_id_tenants_id_fkey",
         "n|fk|public.procurement_receipts.procurement_receipts_tenant_id_tenants_id_fkey",
@@ -281,11 +237,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "procurement_receipts"
-      ],
+      "statementTarget": ["table", "public", "procurement_receipts"],
       "writes": [
         "s|fk|public.procurement_receipts.procurement_receipts_department_fk",
         "n|fk|public.procurement_receipts.procurement_receipts_department_fk",
@@ -306,11 +258,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "procurement_receipts"
-      ],
+      "statementTarget": ["table", "public", "procurement_receipts"],
       "writes": [
         "s|fk|public.procurement_receipts.procurement_receipts_supplier_fk",
         "n|fk|public.procurement_receipts.procurement_receipts_supplier_fk",
@@ -1176,14 +1124,10 @@
         "table": "cash_expenses",
         "name": "cash_expenses_tenant_id_tenants_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "tenant_id"
-        ],
+        "columns": ["tenant_id"],
         "schemaTo": "public",
         "tableTo": "tenants",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "RESTRICT",
         "entityType": "fks"
@@ -1196,16 +1140,10 @@
         "table": "cash_expenses",
         "name": "cash_expenses_department_fk",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "department_id"
-        ],
+        "columns": ["tenant_id", "department_id"],
         "schemaTo": "public",
         "tableTo": "departments",
-        "columnsTo": [
-          "tenant_id",
-          "id"
-        ],
+        "columnsTo": ["tenant_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -1218,14 +1156,10 @@
         "table": "procurement_receipt_lines",
         "name": "procurement_receipt_lines_tenant_id_tenants_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "tenant_id"
-        ],
+        "columns": ["tenant_id"],
         "schemaTo": "public",
         "tableTo": "tenants",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "RESTRICT",
         "entityType": "fks"
@@ -1238,16 +1172,10 @@
         "table": "procurement_receipt_lines",
         "name": "procurement_receipt_lines_receipt_fk",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "receipt_id"
-        ],
+        "columns": ["tenant_id", "receipt_id"],
         "schemaTo": "public",
         "tableTo": "procurement_receipts",
-        "columnsTo": [
-          "tenant_id",
-          "id"
-        ],
+        "columnsTo": ["tenant_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -1260,16 +1188,10 @@
         "table": "procurement_receipt_lines",
         "name": "procurement_receipt_lines_item_fk",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "item_id"
-        ],
+        "columns": ["tenant_id", "item_id"],
         "schemaTo": "public",
         "tableTo": "catalog_items",
-        "columnsTo": [
-          "tenant_id",
-          "id"
-        ],
+        "columnsTo": ["tenant_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -1282,14 +1204,10 @@
         "table": "procurement_receipts",
         "name": "procurement_receipts_tenant_id_tenants_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "tenant_id"
-        ],
+        "columns": ["tenant_id"],
         "schemaTo": "public",
         "tableTo": "tenants",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "RESTRICT",
         "entityType": "fks"
@@ -1302,16 +1220,10 @@
         "table": "procurement_receipts",
         "name": "procurement_receipts_department_fk",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "department_id"
-        ],
+        "columns": ["tenant_id", "department_id"],
         "schemaTo": "public",
         "tableTo": "departments",
-        "columnsTo": [
-          "tenant_id",
-          "id"
-        ],
+        "columnsTo": ["tenant_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -1324,16 +1236,10 @@
         "table": "procurement_receipts",
         "name": "procurement_receipts_supplier_fk",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "supplier_id"
-        ],
+        "columns": ["tenant_id", "supplier_id"],
         "schemaTo": "public",
         "tableTo": "suppliers",
-        "columnsTo": [
-          "tenant_id",
-          "id"
-        ],
+        "columnsTo": ["tenant_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -1345,9 +1251,7 @@
         "schema": "public",
         "table": "cash_expenses",
         "name": "cash_expenses_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -1358,9 +1262,7 @@
         "schema": "public",
         "table": "procurement_receipt_lines",
         "name": "procurement_receipt_lines_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -1371,9 +1273,7 @@
         "schema": "public",
         "table": "procurement_receipts",
         "name": "procurement_receipts_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -1385,11 +1285,7 @@
         "table": "cash_expenses",
         "name": "cash_expenses_number_unique",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "branch_id",
-          "number"
-        ],
+        "columns": ["tenant_id", "branch_id", "number"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -1401,10 +1297,7 @@
         "table": "cash_expenses",
         "name": "cash_expenses_reverses_unique",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "reverses_expense_id"
-        ],
+        "columns": ["tenant_id", "reverses_expense_id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -1416,10 +1309,7 @@
         "table": "procurement_receipt_lines",
         "name": "procurement_receipt_lines_item_unique",
         "nameExplicit": true,
-        "columns": [
-          "receipt_id",
-          "item_id"
-        ],
+        "columns": ["receipt_id", "item_id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -1431,11 +1321,7 @@
         "table": "procurement_receipts",
         "name": "procurement_receipts_number_unique",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "branch_id",
-          "number"
-        ],
+        "columns": ["tenant_id", "branch_id", "number"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -1447,10 +1333,7 @@
         "table": "procurement_receipts",
         "name": "procurement_receipts_tenant_id_id_unique",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "id"
-        ],
+        "columns": ["tenant_id", "id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -1462,10 +1345,7 @@
         "table": "procurement_receipts",
         "name": "procurement_receipts_reverses_unique",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "reverses_receipt_id"
-        ],
+        "columns": ["tenant_id", "reverses_receipt_id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }

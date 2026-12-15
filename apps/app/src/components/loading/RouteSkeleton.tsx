@@ -63,10 +63,7 @@ function DashboardSkeleton(): React.ReactElement {
         className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
       >
         {[1, 2, 3, 4].map((i) => (
-          <div
-            key={i}
-            className="p-5 bg-white rounded-2xl border border-rule space-y-3 shadow-2xs"
-          >
+          <div key={i} className="p-5 bg-white rounded-2xl border border-rule space-y-3 shadow-2xs">
             <div className="flex justify-between items-center">
               <div className="h-4 w-24 bg-ledger rounded" />
               <div className="w-8 h-8 rounded-xl bg-ledger/80" />
@@ -97,7 +94,10 @@ function DashboardSkeleton(): React.ReactElement {
         <div className="h-5 w-48 bg-ledger rounded" />
         <div className="space-y-3">
           {[1, 2, 3, 4].map((row) => (
-            <div key={row} className="h-10 w-full bg-ledger/50 rounded-lg flex items-center px-4 gap-4">
+            <div
+              key={row}
+              className="h-10 w-full bg-ledger/50 rounded-lg flex items-center px-4 gap-4"
+            >
               <div className="h-4 w-1/4 bg-ledger rounded" />
               <div className="h-4 w-1/4 bg-ledger rounded" />
               <div className="h-4 w-1/4 bg-ledger rounded" />
@@ -142,7 +142,10 @@ function ManagementSkeleton(): React.ReactElement {
       >
         <div className="h-10 w-full bg-ledger/70 rounded-lg" />
         {[1, 2, 3, 4, 5].map((row) => (
-          <div key={row} className="h-12 w-full bg-ledger/40 rounded-lg flex items-center px-4 gap-4">
+          <div
+            key={row}
+            className="h-12 w-full bg-ledger/40 rounded-lg flex items-center px-4 gap-4"
+          >
             <div className="w-8 h-8 rounded-full bg-ledger" />
             <div className="h-4 flex-1 bg-ledger rounded" />
             <div className="h-4 w-28 bg-ledger rounded" />
@@ -167,10 +170,7 @@ function DetailSkeleton(): React.ReactElement {
       </div>
 
       {/* Two Column Panels */}
-      <div
-        data-testid="skeleton-info-panels"
-        className="grid grid-cols-1 lg:grid-cols-3 gap-6"
-      >
+      <div data-testid="skeleton-info-panels" className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Main information card */}
         <div className="lg:col-span-2 p-6 bg-white rounded-2xl border border-rule space-y-5 shadow-2xs">
           <div className="h-5 w-40 bg-ledger rounded" />

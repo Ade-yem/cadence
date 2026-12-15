@@ -2,10 +2,10 @@
  * @file Modal for creating a branch or editing its details.
  */
 
-import React, { useState, useEffect, useId } from 'react';
+import React, { useState, useId } from 'react';
 import { X, Store, AlertCircle } from 'lucide-react';
 import type { ClientBranch, ClientStaffMember } from '../../types';
-import type { MutationResult } from '../../context/TenantContext';
+import type { MutationResult } from '../../context/tenant-context';
 import type { CreateBranchInput, UpdateBranchDto } from '../../services/client-admin-api';
 import { Button } from '../../../../components/shared/Button';
 import { FIELD, LABEL, TextField } from '../../components/FormControls';
@@ -65,26 +65,23 @@ function patchOf(draft: Draft, branch: ClientBranch): UpdateBranchDto {
   return patch as UpdateBranchDto;
 }
 
-export function BranchModal({
-  isOpen,
+export function BranchModal(props: BranchModalProps): React.ReactElement | null {
+  if (!props.isOpen) return null;
+  // Remounting per open and per branch gives every session a fresh form.
+  return <BranchModalForm key={props.branch?.id ?? 'new'} {...props} />;
+}
+
+function BranchModalForm({
   branch,
   staff,
   onClose,
   onCreate,
   onUpdate,
-}: BranchModalProps): React.ReactElement | null {
+}: BranchModalProps): React.ReactElement {
   const [draft, setDraft] = useState<Draft>(() => draftOf(branch));
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const managerId = useId();
-
-  useEffect(() => {
-    setDraft(draftOf(branch));
-    setError(null);
-    setIsSubmitting(false);
-  }, [branch, isOpen]);
-
-  if (!isOpen) return null;
 
   const field = (key: keyof Draft, transform: (v: string) => string = (v) => v) => ({
     value: draft[key],
@@ -163,9 +160,17 @@ export function BranchModal({
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="sm:col-span-2">
-              <TextField label="Branch name *" placeholder="e.g. Lekki Main Branch" {...field('name')} />
+              <TextField
+                label="Branch name *"
+                placeholder="e.g. Lekki Main Branch"
+                {...field('name')}
+              />
             </div>
-            <TextField label="Branch code *" placeholder="e.g. LEK1" {...field('code', (v) => v.toUpperCase())} />
+            <TextField
+              label="Branch code *"
+              placeholder="e.g. LEK1"
+              {...field('code', (v) => v.toUpperCase())}
+            />
             <TextField label="Timezone" placeholder="Africa/Lagos" {...field('timezone')} />
             <div className="sm:col-span-2">
               <TextField label="Address" {...field('address')} />

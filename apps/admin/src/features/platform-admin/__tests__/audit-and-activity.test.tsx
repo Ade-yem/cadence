@@ -83,7 +83,9 @@ describe('Platform Admin - Audit and Activity Module', () => {
         </MemoryRouter>
       );
 
-      expect(html).toContain('placeholder="Search by administrator, description, or activity ID..."');
+      expect(html).toContain(
+        'placeholder="Search by administrator, description, or activity ID..."'
+      );
       expect(html).toContain('All Modules');
       expect(html).toContain('All Actions');
       expect(html).toContain('All Statuses');
@@ -117,12 +119,7 @@ describe('Platform Admin - Audit and Activity Module', () => {
   describe('2. Activity Details View & Diffs', () => {
     it('renders complete activity information, diffs, IP address, and related entity', () => {
       const log = MOCK_AUDIT_RECORDS[0];
-      const html = renderToStaticMarkup(
-        <AuditDetailsModal
-          record={log}
-          onClose={() => { }}
-        />
-      );
+      const html = renderToStaticMarkup(<AuditDetailsModal record={log} onClose={() => {}} />);
 
       expect(html).toContain(log.id);
       expect(html).toContain(log.adminName);
@@ -140,10 +137,7 @@ describe('Platform Admin - Audit and Activity Module', () => {
     it('renders gracefully when diff or IP address is not recorded', () => {
       const logWithoutDiff = MOCK_AUDIT_RECORDS[2];
       const html = renderToStaticMarkup(
-        <AuditDetailsModal
-          record={logWithoutDiff}
-          onClose={() => { }}
-        />
+        <AuditDetailsModal record={logWithoutDiff} onClose={() => {}} />
       );
 
       expect(html).toContain(logWithoutDiff.id);

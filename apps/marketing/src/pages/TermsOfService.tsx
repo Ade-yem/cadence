@@ -28,8 +28,8 @@ export function TermsOfService(): React.ReactElement {
             <section>
               <h2 className="text-xl font-bold text-oven-black mb-2">1. Acceptance of Terms</h2>
               <p>
-                By accessing or registering for the Cadence platform, you agree to comply with
-                these Terms of Service. If you are registering on behalf of a commercial enterprise,
+                By accessing or registering for the Cadence platform, you agree to comply with these
+                Terms of Service. If you are registering on behalf of a commercial enterprise,
                 retailer, manufacturer, or corporate entity, you represent that you possess the
                 authority to bind that entity.
               </p>
@@ -40,8 +40,8 @@ export function TermsOfService(): React.ReactElement {
                 2. Operational Ledger Responsibility
               </h2>
               <p>
-                Cadence provides mathematical reconciliation tools for inventory, production,
-                and cash drawers. Users remain responsible for accurate physical inventory counts,
+                Cadence provides mathematical reconciliation tools for inventory, production, and
+                cash drawers. Users remain responsible for accurate physical inventory counts,
                 correct bill-of-materials ratios, and genuine staff credential management.
               </p>
             </section>

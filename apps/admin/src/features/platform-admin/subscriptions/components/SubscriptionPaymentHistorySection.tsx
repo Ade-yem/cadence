@@ -23,9 +23,7 @@ export function SubscriptionPaymentHistorySection({
     <div className="p-5 rounded-xl border border-rule bg-white space-y-4 font-sans">
       <div className="flex items-center gap-2 text-verdigris">
         <CreditCard className="w-4 h-4" />
-        <h2 className="text-sm font-bold tracking-wider text-oven-black">
-          Payment Information
-        </h2>
+        <h2 className="text-sm font-bold tracking-wider text-oven-black">Payment Information</h2>
       </div>
       {paymentRecords.length === 0 ? (
         <p className="text-xs text-oven-black/60">

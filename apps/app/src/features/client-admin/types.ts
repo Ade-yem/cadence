@@ -8,13 +8,7 @@ import type { DepartmentType, SubscriptionTier } from '@repo/shared';
  * Operational modules available across the Cadence platform.
  */
 export type OperationalModuleKey =
-  | 'inventory'
-  | 'sales'
-  | 'orders'
-  | 'procurement'
-  | 'production'
-  | 'payments'
-  | 'credits';
+  'inventory' | 'sales' | 'orders' | 'procurement' | 'production' | 'payments' | 'credits';
 
 /**
  * Client business organization profile.
@@ -171,7 +165,7 @@ export interface ClientShift {
   name: string;
   shiftType: 'day' | 'evening' | 'night' | 'custom';
   startTime: string; // HH:mm format
-  endTime: string;   // HH:mm format
+  endTime: string; // HH:mm format
   assignedDepartmentId: string;
   assignedBranchId?: string;
   assignedStaffIds: string[];

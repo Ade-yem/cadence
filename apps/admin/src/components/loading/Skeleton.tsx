@@ -49,10 +49,7 @@ export interface SkeletonChartProps extends BaseSkeletonProps {
  * @param {SkeletonCardProps} props - Configuration.
  * @returns {React.ReactElement} Card skeleton element.
  */
-export function SkeletonCard({
-  count = 1,
-  className = '',
-}: SkeletonCardProps): React.ReactElement {
+export function SkeletonCard({ count = 1, className = '' }: SkeletonCardProps): React.ReactElement {
   const cards = Array.from({ length: count }, (_, i) => i);
 
   return (
@@ -118,27 +115,16 @@ export function SkeletonTable({
         {/* Table Header */}
         <div className="bg-ledger/40 border-b border-rule px-4 py-3.5 flex items-center gap-4">
           {colList.map((col) => (
-            <div
-              key={col}
-              data-skeleton-col
-              className="h-3.5 bg-ledger rounded flex-1"
-            />
+            <div key={col} data-skeleton-col className="h-3.5 bg-ledger rounded flex-1" />
           ))}
         </div>
 
         {/* Table Rows */}
         <div className="divide-y divide-rule/40">
           {rowList.map((row) => (
-            <div
-              key={row}
-              data-skeleton-row
-              className="px-4 py-3.5 flex items-center gap-4"
-            >
+            <div key={row} data-skeleton-row className="px-4 py-3.5 flex items-center gap-4">
               {colList.map((col) => (
-                <div
-                  key={col}
-                  className="h-4 bg-ledger/60 rounded flex-1"
-                />
+                <div key={col} className="h-4 bg-ledger/60 rounded flex-1" />
               ))}
             </div>
           ))}
@@ -176,10 +162,7 @@ export function SkeletonList({
           className="flex items-center gap-3.5 pb-3 border-b border-rule/40 last:border-b-0 last:pb-0"
         >
           {hasAvatar && (
-            <div
-              data-skeleton-avatar
-              className="w-10 h-10 rounded-xl bg-ledger shrink-0"
-            />
+            <div data-skeleton-avatar className="w-10 h-10 rounded-xl bg-ledger shrink-0" />
           )}
           <div className="flex-1 space-y-1.5">
             <div className="h-4 w-40 bg-ledger rounded" />
@@ -248,10 +231,7 @@ export function SkeletonProfile({ className = '' }: BaseSkeletonProps): React.Re
 
       {/* Header & Avatar card */}
       <div className="bg-white border border-rule rounded-3xl p-6 shadow-xs flex items-center gap-5">
-        <div
-          data-skeleton-profile-avatar
-          className="w-20 h-20 rounded-2xl bg-ledger shrink-0"
-        />
+        <div data-skeleton-profile-avatar className="w-20 h-20 rounded-2xl bg-ledger shrink-0" />
         <div className="space-y-2 flex-1">
           <div className="h-6 w-48 bg-ledger rounded-lg" />
           <div className="h-4 w-32 bg-ledger/70 rounded" />
@@ -344,11 +324,7 @@ export function SkeletonChart({
         className="w-full bg-ledger/30 rounded-xl border border-dashed border-rule flex items-end justify-between p-6 gap-3"
       >
         {[40, 70, 45, 90, 60, 80, 50].map((h, i) => (
-          <div
-            key={i}
-            style={{ height: `${h}%` }}
-            className="w-full bg-ledger/60 rounded-t-md"
-          />
+          <div key={i} style={{ height: `${h}%` }} className="w-full bg-ledger/60 rounded-t-md" />
         ))}
       </div>
     </div>

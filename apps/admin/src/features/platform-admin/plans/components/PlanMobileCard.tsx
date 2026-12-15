@@ -34,15 +34,14 @@ export function PlanMobileCard({
       <div className="flex items-start justify-between gap-2">
         <div>
           <h4 className="text-base font-bold text-oven-black">{plan.name}</h4>
-          <p className="text-xs text-oven-black/70 line-clamp-2 mt-0.5">
-            {plan.description}
-          </p>
+          <p className="text-xs text-oven-black/70 line-clamp-2 mt-0.5">{plan.description}</p>
         </div>
         <span
-          className={`shrink-0 inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold tracking-wider ${isArchived
-            ? 'bg-copper/10 text-copper border border-copper/20'
-            : 'bg-[#2C571D]/10 text-[#2C571D] border border-[#2C571D]/20'
-            }`}
+          className={`shrink-0 inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold tracking-wider ${
+            isArchived
+              ? 'bg-copper/10 text-copper border border-copper/20'
+              : 'bg-[#2C571D]/10 text-[#2C571D] border border-[#2C571D]/20'
+          }`}
         >
           {plan.status}
         </span>
@@ -66,9 +65,7 @@ export function PlanMobileCard({
       <div className="space-y-1.5 text-xs">
         <div>
           <span className="text-oven-black/60 font-medium">Modules: </span>
-          <span className="text-oven-black font-semibold">
-            {plan.includedModules.join(', ')}
-          </span>
+          <span className="text-oven-black font-semibold">{plan.includedModules.join(', ')}</span>
         </div>
         <div>
           <span className="text-oven-black/60 font-medium">Staff Limits: </span>
@@ -103,10 +100,11 @@ export function PlanMobileCard({
             <button
               type="button"
               onClick={() => onToggleStatus(plan)}
-              className={`inline-flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-semibold ${isArchived
-                ? 'text-[#2C571D] hover:bg-[#2C571D]/10 border border-[#2C571D]/30'
-                : 'text-copper hover:bg-copper/10 border border-copper/30'
-                }`}
+              className={`inline-flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-semibold ${
+                isArchived
+                  ? 'text-[#2C571D] hover:bg-[#2C571D]/10 border border-[#2C571D]/30'
+                  : 'text-copper hover:bg-copper/10 border border-copper/30'
+              }`}
             >
               {isArchived ? (
                 <>

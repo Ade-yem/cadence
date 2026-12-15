@@ -38,14 +38,10 @@ export function PlanBasicPricingSection({
   return (
     <div className="space-y-4 font-sans">
       <div className="p-5 rounded-xl border border-rule bg-white space-y-4">
-        <h3 className="text-sm font-bold tracking-wider text-verdigris">
-          Basic Information
-        </h3>
+        <h3 className="text-sm font-bold tracking-wider text-verdigris">Basic Information</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-bold text-oven-black/80 mb-1">
-              Plan Name *
-            </label>
+            <label className="block text-xs font-bold text-oven-black/80 mb-1">Plan Name *</label>
             <input
               type="text"
               value={name}

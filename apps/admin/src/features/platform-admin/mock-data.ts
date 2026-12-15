@@ -16,9 +16,7 @@ import { PLATFORM_PERMISSIONS } from './permissions';
 export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   {
     groupTitle: 'Overview',
-    items: [
-      { label: 'Dashboard', path: '/admin/dashboard', icon: 'LayoutDashboard' },
-    ],
+    items: [{ label: 'Dashboard', path: '/admin/dashboard', icon: 'LayoutDashboard' }],
   },
   {
     groupTitle: 'Platform Management',
@@ -261,5 +259,3 @@ export const MOCK_PLATFORM_ACTIVITIES: PlatformActivityItem[] = [
 ];
 
 export { MOCK_PLATFORM_BUSINESSES, MOCK_CLIENT_ADMINS } from './mock-businesses';
-
-

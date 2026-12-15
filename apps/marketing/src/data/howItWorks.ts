@@ -18,7 +18,8 @@ export const HOMEPAGE_STEPS: WorkflowStep[] = [
   {
     step: 1,
     title: 'Create Your Business Workspace',
-    summary: 'Register your enterprise in minutes with multi-branch, fiscal, and currency configurations.',
+    summary:
+      'Register your enterprise in minutes with multi-branch, fiscal, and currency configurations.',
     details:
       'Set up your corporate profile, configure primary operating currencies, register branch locations, and establish standard tax, inventory, and accounting parameters.',
     iconName: 'Building2',

@@ -8,6 +8,7 @@ import {
   IsArray,
   IsIn,
   IsUUID,
+  Matches,
   MaxLength,
   ValidateIf,
 } from 'class-validator';
@@ -39,6 +40,25 @@ export class CreateStaffDto {
   @MaxLength(255)
   @IsOptional()
   email?: string;
+
+  @ApiProperty({
+    description:
+      'Optional username the invitee can sign in with (email invitations only). 3-30 letters, digits, "_" or "."; stored lowercase.',
+    example: 'jane.doe',
+    required: false,
+  })
+  @Transform(({ value }) => {
+    if (typeof value !== 'string') return value;
+    const trimmed = value.trim().toLowerCase();
+    return trimmed === '' ? undefined : trimmed;
+  })
+  @IsOptional()
+  @IsString()
+  @Matches(/^[a-z0-9_.]{3,30}$/, {
+    message:
+      'username must be 3-30 characters: letters, digits, underscores or dots',
+  })
+  username?: string;
 
   @ApiProperty({
     description: 'Staff member display or legal name within this bakery',

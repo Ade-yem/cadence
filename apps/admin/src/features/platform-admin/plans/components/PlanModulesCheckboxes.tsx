@@ -23,9 +23,7 @@ export function PlanModulesCheckboxes({
 }: PlanModulesCheckboxesProps): React.ReactElement {
   return (
     <div className="p-5 rounded-xl border border-rule bg-white space-y-3 font-sans">
-      <h3 className="text-sm font-bold tracking-wider text-verdigris">
-        Included Modules *
-      </h3>
+      <h3 className="text-sm font-bold tracking-wider text-verdigris">Included Modules *</h3>
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
         {CADENCE_MODULES.map((mod) => (
           <label

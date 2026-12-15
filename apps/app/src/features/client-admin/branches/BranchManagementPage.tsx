@@ -4,7 +4,7 @@
 
 import React, { useState, useCallback } from 'react';
 import { Plus, Store } from 'lucide-react';
-import { useTenant } from '../context/TenantContext';
+import { useTenant } from '../context/tenant-context';
 import { SubscriptionGate } from '../components/SubscriptionGate';
 import { SearchFilterBar } from '../components/SearchFilterBar';
 import { StatusBadge } from '../components/StatusBadge';
@@ -105,7 +105,9 @@ export function BranchManagementPage(): React.ReactElement {
     setFeedback(null);
     const res = await updateBranch(branch.id, { status });
     if (res.success) {
-      setFeedback({ text: `Branch "${branch.name}" ${status === 'ACTIVE' ? 'reactivated' : 'deactivated'}.` });
+      setFeedback({
+        text: `Branch "${branch.name}" ${status === 'ACTIVE' ? 'reactivated' : 'deactivated'}.`,
+      });
     } else {
       setFeedback({
         text:
@@ -203,12 +205,12 @@ export function BranchManagementPage(): React.ReactElement {
             action={
               hasFilters
                 ? {
-                  label: 'Clear Filters',
-                  onClick: () => {
-                    setSearch('');
-                    setStatusFilter('all');
-                  },
-                }
+                    label: 'Clear Filters',
+                    onClick: () => {
+                      setSearch('');
+                      setStatusFilter('all');
+                    },
+                  }
                 : canManage
                   ? { label: 'Add Branch', onClick: () => setIsModalOpen(true) }
                   : undefined

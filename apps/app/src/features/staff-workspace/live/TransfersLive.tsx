@@ -6,17 +6,8 @@ import type { TransferForDispatchDto } from '@repo/shared';
 import { isQuantity } from '../../api/decimal';
 import { parseAcceptedTransfer, parsePendingTransfer } from '../../api/operations';
 import { StaffHeading } from '../StaffPages';
-import {
-  can,
-  Confirmation,
-  Field,
-  ListState,
-  Problem,
-  useList,
-  useOnline,
-  useSubmit,
-  type LiveContext,
-} from './kit';
+import { Confirmation, Field, ListState, Problem } from './kit';
+import { can, useList, useOnline, useSubmit, type LiveContext } from './kit-hooks';
 
 function TransferCard({
   context,

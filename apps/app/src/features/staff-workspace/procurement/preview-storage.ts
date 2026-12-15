@@ -67,7 +67,8 @@ export function loadProcurementPreview(): ProcurementLoadResult {
     if (!isValidSnapshot(parsed)) {
       return {
         snapshot: initialProcurementSnapshot,
-        error: 'Saved procurement preview data could not be validated. It has not been overwritten.',
+        error:
+          'Saved procurement preview data could not be validated. It has not been overwritten.',
       };
     }
     return { snapshot: parsed, error: '' };

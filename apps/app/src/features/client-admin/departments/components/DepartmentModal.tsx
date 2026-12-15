@@ -2,11 +2,11 @@
  * @file Modal dialog for creating and editing departments via `/api/v1/departments`.
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { X, FolderTree, AlertCircle } from 'lucide-react';
 import { DEPARTMENT_TYPES, type DepartmentType } from '@repo/shared';
 import type { ClientDepartment, ClientBranch } from '../../types';
-import type { MutationResult } from '../../context/TenantContext';
+import type { MutationResult } from '../../context/tenant-context';
 import { Button } from '../../../../components/shared/Button';
 
 const DEPARTMENT_TYPE_LABELS: Record<DepartmentType, string> = {
@@ -38,42 +38,25 @@ export interface DepartmentModalProps {
  * @param {DepartmentModalProps} props - Modal props.
  * @returns {React.ReactElement | null} Modal element or null when closed.
  */
-export function DepartmentModal({
-  isOpen,
+export function DepartmentModal(props: DepartmentModalProps): React.ReactElement | null {
+  if (!props.isOpen) return null;
+  // Remounting per open and per department gives every session a fresh form.
+  return <DepartmentModalForm key={props.department?.id ?? 'new'} {...props} />;
+}
+
+function DepartmentModalForm({
   department,
   branches,
   onClose,
   onSave,
-}: DepartmentModalProps): React.ReactElement | null {
-  const [branchId, setBranchId] = useState(
-    () => department?.branchId || branches[0]?.id || ''
-  );
+}: DepartmentModalProps): React.ReactElement {
+  const [branchId, setBranchId] = useState(() => department?.branchId || branches[0]?.id || '');
   const [name, setName] = useState(() => department?.name ?? '');
   const [code, setCode] = useState(() => department?.code ?? '');
   const [type, setType] = useState<DepartmentType | ''>(() => department?.type ?? '');
   const [description, setDescription] = useState(() => department?.description ?? '');
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  useEffect(() => {
-    if (department) {
-      setBranchId(department.branchId || branches[0]?.id || '');
-      setName(department.name);
-      setCode(department.code || '');
-      setType(department.type || '');
-      setDescription(department.description);
-    } else {
-      setBranchId(branches[0]?.id || '');
-      setName('');
-      setCode('');
-      setType('');
-      setDescription('');
-    }
-    setError(null);
-    setIsSubmitting(false);
-  }, [department, branches, isOpen]);
-
-  if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

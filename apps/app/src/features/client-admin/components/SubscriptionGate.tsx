@@ -32,9 +32,7 @@ export function SubscriptionGate({
           <h2 className="text-2xl font-black text-oven-black tracking-tight">
             Unlock {featureName}
           </h2>
-          <p className="text-sm text-oven-black/70 leading-relaxed">
-            {description}
-          </p>
+          <p className="text-sm text-oven-black/70 leading-relaxed">{description}</p>
         </div>
 
         <div className="p-4 rounded-2xl bg-flour border border-rule/60 max-w-md mx-auto text-xs text-oven-black/80 flex items-center justify-between">
@@ -52,11 +50,7 @@ export function SubscriptionGate({
           >
             View Subscription & Profile
           </Button>
-          <Button
-            variant="ghost"
-            size="md"
-            to="/business/dashboard"
-          >
+          <Button variant="ghost" size="md" to="/business/dashboard">
             Back to Dashboard
           </Button>
         </div>

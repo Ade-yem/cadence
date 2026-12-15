@@ -4,7 +4,7 @@
 
 import React, { useState, useCallback } from 'react';
 import { Plus, Edit2, Power, FolderTree } from 'lucide-react';
-import { useTenant } from '../context/TenantContext';
+import { useTenant } from '../context/tenant-context';
 import type { ClientDepartment } from '../types';
 import { SearchFilterBar } from '../components/SearchFilterBar';
 import { StatusBadge } from '../components/StatusBadge';
@@ -22,15 +22,8 @@ import { fetchDepartmentsPage } from '../services/client-admin-api';
  * @returns {React.ReactElement} Department Builder page.
  */
 export function DepartmentBuilderPage(): React.ReactElement {
-  const {
-    branches,
-    actor,
-    addDepartment,
-    updateDepartment,
-    api,
-    businessId,
-    revisions,
-  } = useTenant();
+  const { branches, actor, addDepartment, updateDepartment, api, businessId, revisions } =
+    useTenant();
 
   const canView = hasClientPermission(actor, CLIENT_PERMISSIONS.DEPARTMENTS_VIEW);
   const canManage = hasClientPermission(actor, CLIENT_PERMISSIONS.DEPARTMENTS_MANAGE);
@@ -39,11 +32,14 @@ export function DepartmentBuilderPage(): React.ReactElement {
   const [statusFilter, setStatusFilter] = useState('all');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingDepartment, setEditingDepartment] = useState<ClientDepartment | null>(null);
-  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(
+    null
+  );
   const [togglingId, setTogglingId] = useState<string | null>(null);
 
   const fetchPage = useCallback(
-    (query: Parameters<typeof fetchDepartmentsPage>[2]) => fetchDepartmentsPage(api, businessId, query),
+    (query: Parameters<typeof fetchDepartmentsPage>[2]) =>
+      fetchDepartmentsPage(api, businessId, query),
     [api, businessId]
   );
   const list = useServerList({
@@ -135,10 +131,11 @@ export function DepartmentBuilderPage(): React.ReactElement {
       {feedback && (
         <div
           role="status"
-          className={`px-4 py-3 rounded-2xl text-xs font-semibold border ${feedback.type === 'success'
-            ? 'bg-[#EBF3E8] border-[#CBE2C4] text-status-balanced'
-            : 'bg-[#8C1D18]/10 border-[#8C1D18]/20 text-[#8C1D18]'
-            }`}
+          className={`px-4 py-3 rounded-2xl text-xs font-semibold border ${
+            feedback.type === 'success'
+              ? 'bg-[#EBF3E8] border-[#CBE2C4] text-status-balanced'
+              : 'bg-[#8C1D18]/10 border-[#8C1D18]/20 text-[#8C1D18]'
+          }`}
         >
           {feedback.message}
         </div>
@@ -192,20 +189,20 @@ export function DepartmentBuilderPage(): React.ReactElement {
             action={
               hasFilters
                 ? {
-                  label: 'Clear Filters',
-                  onClick: () => {
-                    setSearch('');
-                    setStatusFilter('all');
-                  },
-                }
-                : canManage
-                  ? {
-                    label: 'Add Department',
+                    label: 'Clear Filters',
                     onClick: () => {
-                      setEditingDepartment(null);
-                      setIsModalOpen(true);
+                      setSearch('');
+                      setStatusFilter('all');
                     },
                   }
+                : canManage
+                  ? {
+                      label: 'Add Department',
+                      onClick: () => {
+                        setEditingDepartment(null);
+                        setIsModalOpen(true);
+                      },
+                    }
                   : undefined
             }
           />
@@ -233,7 +230,9 @@ export function DepartmentBuilderPage(): React.ReactElement {
                       <td className="py-4 px-5 font-mono text-xs text-oven-black/80">
                         {dept.type || '—'}
                       </td>
-                      <td className="py-4 px-5 text-xs text-oven-black/70">{dept.description || '—'}</td>
+                      <td className="py-4 px-5 text-xs text-oven-black/70">
+                        {dept.description || '—'}
+                      </td>
                       <td className="py-4 px-5">
                         <StatusBadge status={dept.status} />
                       </td>

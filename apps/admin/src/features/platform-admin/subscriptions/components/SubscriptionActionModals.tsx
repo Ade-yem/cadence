@@ -66,7 +66,8 @@ export function SubscriptionActionModals({
         </div>
 
         <p className="text-xs text-oven-black/70">
-          Target Business: <strong className="text-oven-black">{subscription.businessName}</strong> ({subscription.id})
+          Target Business: <strong className="text-oven-black">{subscription.businessName}</strong>{' '}
+          ({subscription.id})
         </p>
 
         {/* Change Plan Form */}
@@ -85,7 +86,8 @@ export function SubscriptionActionModals({
               ))}
             </select>
             <p className="text-[11px] text-oven-black/60">
-              New plan terms, included modules, and limits take effect immediately upon confirmation.
+              New plan terms, included modules, and limits take effect immediately upon
+              confirmation.
             </p>
           </div>
         )}
@@ -106,7 +108,8 @@ export function SubscriptionActionModals({
               <option value={365}>365 Days (1 Year)</option>
             </select>
             <p className="text-[11px] text-oven-black/60">
-              The expiry date will be incremented by {extendDays} days without mutating past records.
+              The expiry date will be incremented by {extendDays} days without mutating past
+              records.
             </p>
           </div>
         )}
@@ -114,7 +117,9 @@ export function SubscriptionActionModals({
         {/* Cancel Subscription Form */}
         {modalType === 'cancel' && (
           <div className="space-y-3">
-            <label className="block text-xs font-bold text-oven-black/80">Cancellation Reason</label>
+            <label className="block text-xs font-bold text-oven-black/80">
+              Cancellation Reason
+            </label>
             <textarea
               rows={3}
               value={cancelReason}
@@ -123,7 +128,8 @@ export function SubscriptionActionModals({
               className="w-full px-3 py-2 text-sm rounded-lg border border-rule bg-[#FDFCF7] text-oven-black"
             />
             <p className="text-[11px] text-copper">
-              Warning: Cancelling revokes write privileges for the client business upon cycle expiration.
+              Warning: Cancelling revokes write privileges for the client business upon cycle
+              expiration.
             </p>
           </div>
         )}
@@ -144,10 +150,11 @@ export function SubscriptionActionModals({
               if (modalType === 'extend') onConfirmExtend(subscription, extendDays);
               if (modalType === 'cancel') onConfirmCancel(subscription, cancelReason);
             }}
-            className={`flex-1 py-2 px-4 rounded-lg text-xs font-bold text-white shadow-xs ${modalType === 'cancel'
-              ? 'bg-copper hover:bg-copper/90'
-              : 'bg-verdigris hover:bg-verdigris/90'
-              }`}
+            className={`flex-1 py-2 px-4 rounded-lg text-xs font-bold text-white shadow-xs ${
+              modalType === 'cancel'
+                ? 'bg-copper hover:bg-copper/90'
+                : 'bg-verdigris hover:bg-verdigris/90'
+            }`}
           >
             Confirm
           </button>

@@ -27,10 +27,7 @@ import { TenantScopeGuard } from '../auth/guards/tenant-scope.guard.js';
 import { PERMISSION_KEYS } from '../access-control/permissions.js';
 import { OffsetPaginationQueryDto } from '../common/pagination/index.js';
 import { createUuidPipe } from '../common/pipes/parse-uuid.pipe.js';
-import {
-  CreateSupplierDto,
-  UpdateSupplierDto,
-} from './dto/supplier.dto.js';
+import { CreateSupplierDto, UpdateSupplierDto } from './dto/supplier.dto.js';
 import { SuppliersService } from './suppliers.service.js';
 
 /**

@@ -2,7 +2,7 @@
  * @file Modal dialog for defining or editing a department operational duty.
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { X, CheckSquare } from 'lucide-react';
 import type { DepartmentDuty } from '../../types';
 import { Button } from '../../../../components/shared/Button';
@@ -14,21 +14,15 @@ export interface DutyEditorModalProps {
   onSave: (duty: DepartmentDuty) => void;
 }
 
-export function DutyEditorModal({ isOpen, duty, onClose, onSave }: DutyEditorModalProps): React.ReactElement | null {
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
+export function DutyEditorModal(props: DutyEditorModalProps): React.ReactElement | null {
+  if (!props.isOpen) return null;
+  // Remounting per open and per duty gives every session a fresh form.
+  return <DutyEditorForm key={props.duty?.id ?? 'new'} {...props} />;
+}
 
-  useEffect(() => {
-    if (duty) {
-      setTitle(duty.title);
-      setDescription(duty.description);
-    } else {
-      setTitle('');
-      setDescription('');
-    }
-  }, [duty, isOpen]);
-
-  if (!isOpen) return null;
+function DutyEditorForm({ duty, onClose, onSave }: DutyEditorModalProps): React.ReactElement {
+  const [title, setTitle] = useState(duty?.title ?? '');
+  const [description, setDescription] = useState(duty?.description ?? '');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

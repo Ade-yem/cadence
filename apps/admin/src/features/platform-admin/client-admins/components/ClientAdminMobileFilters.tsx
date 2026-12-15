@@ -57,10 +57,11 @@ export function ClientAdminMobileFilters({
               key={opt.value}
               type="button"
               onClick={() => onChange({ ...filters, status: opt.value })}
-              className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${isSelected
-                ? 'bg-verdigris text-white shadow-2xs'
-                : 'bg-flour text-oven-black/70 hover:bg-ledger'
-                }`}
+              className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+                isSelected
+                  ? 'bg-verdigris text-white shadow-2xs'
+                  : 'bg-flour text-oven-black/70 hover:bg-ledger'
+              }`}
             >
               {opt.label}
             </button>
@@ -71,16 +72,18 @@ export function ClientAdminMobileFilters({
           type="button"
           onClick={() => setMobileExpanded((prev) => !prev)}
           aria-label="Toggle enterprise filter"
-          className={`shrink-0 ml-auto flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${filters.businessId !== 'all'
-            ? 'bg-verdigris/10 text-verdigris border-verdigris/30'
-            : 'bg-white text-oven-black/70 border-rule'
-            }`}
+          className={`shrink-0 ml-auto flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+            filters.businessId !== 'all'
+              ? 'bg-verdigris/10 text-verdigris border-verdigris/30'
+              : 'bg-white text-oven-black/70 border-rule'
+          }`}
         >
           <Building2 className="w-3 h-3" />
           <span>Business</span>
           <ChevronDown
-            className={`w-3 h-3 transition-transform duration-150 ${mobileExpanded ? 'rotate-180' : ''
-              }`}
+            className={`w-3 h-3 transition-transform duration-150 ${
+              mobileExpanded ? 'rotate-180' : ''
+            }`}
           />
         </button>
       </div>

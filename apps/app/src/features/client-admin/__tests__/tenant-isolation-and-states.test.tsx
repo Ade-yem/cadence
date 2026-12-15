@@ -47,7 +47,13 @@ describe('Client Admin Tenant Isolation & Standardized States', () => {
       fullName: 'Adaeze',
       email: 'adaeze@bakery.ng',
       designation: 'MANAGER',
-      permissions: ['branches:read', 'departments:manage', 'staff:read', 'audit:read', 'tenant:read'],
+      permissions: [
+        'branches:read',
+        'departments:manage',
+        'staff:read',
+        'audit:read',
+        'tenant:read',
+      ],
     };
 
     expect(hasClientPermission(actor, CLIENT_PERMISSIONS.BRANCHES_VIEW)).toBe(true);

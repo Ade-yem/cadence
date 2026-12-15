@@ -29,10 +29,11 @@ export function PricingCard({
 
   return (
     <div
-      className={`relative rounded-2xl flex flex-col justify-between p-6 sm:p-8 transition-all duration-200 ${isPopular
-        ? 'bg-ledger border-2 border-verdigris shadow-md scale-100 lg:-translate-y-2'
-        : 'bg-ledger border border-rule hover:border-verdigris/50'
-        } ${className}`}
+      className={`relative rounded-2xl flex flex-col justify-between p-6 sm:p-8 transition-all duration-200 ${
+        isPopular
+          ? 'bg-ledger border-2 border-verdigris shadow-md scale-100 lg:-translate-y-2'
+          : 'bg-ledger border border-rule hover:border-verdigris/50'
+      } ${className}`}
     >
       {isPopular && (
         <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 text-xs font-bold tracking-wider text-flour bg-verdigris rounded-full shadow-sm">
@@ -48,9 +49,7 @@ export function PricingCard({
           </span>
         </div>
 
-        <p className="text-xs text-oven-black/70 leading-relaxed mb-5 min-h-9">
-          {plan.tagline}
-        </p>
+        <p className="text-xs text-oven-black/70 leading-relaxed mb-5 min-h-9">{plan.tagline}</p>
 
         {/* Pricing display */}
         <div className="p-4 rounded-xl bg-flour border border-rule mb-6">

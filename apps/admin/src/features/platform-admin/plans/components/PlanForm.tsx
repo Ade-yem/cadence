@@ -125,10 +125,7 @@ export function PlanForm({
       />
 
       {/* 3. Included Modules */}
-      <PlanModulesCheckboxes
-        includedModules={includedModules}
-        onToggle={toggleModule}
-      />
+      <PlanModulesCheckboxes includedModules={includedModules} onToggle={toggleModule} />
 
       {/* 4. Usage Limits */}
       <PlanUsageLimitsSection

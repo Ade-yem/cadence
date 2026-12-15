@@ -3,7 +3,7 @@
  */
 
 import React, { useCallback, useRef, useState } from 'react';
-import { useTenant } from '../../context/TenantContext';
+import { useTenant } from '../../context/tenant-context';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { useRecord } from '../../components/useRecord';
 import { createKeyCache } from '../../../api/idempotency';
@@ -97,6 +97,9 @@ export function InvitationsPanel({ canManage }: { canManage: boolean }): React.R
             >
               <span>
                 <strong>{invitation.displayName}</strong> <span>{invitation.email}</span>
+                {invitation.username && (
+                  <span className="ml-1 text-oven-black/60">@{invitation.username}</span>
+                )}
               </span>
               <span className="flex items-center gap-3">
                 <span

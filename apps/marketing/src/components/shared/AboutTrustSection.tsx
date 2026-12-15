@@ -10,22 +10,26 @@ import { Layers, ShieldCheck, Scale, Award } from 'lucide-react';
 const TRUST_POINTS = [
   {
     title: 'Expertise & Objectivity',
-    description: 'Designed around real-world business floors, inventory warehouses, and fulfillment workflows.',
+    description:
+      'Designed around real-world business floors, inventory warehouses, and fulfillment workflows.',
     icon: Layers,
   },
   {
     title: 'Isolated Station Roles',
-    description: 'Operators manage production yields; sales teams handle orders and registers with security.',
+    description:
+      'Operators manage production yields; sales teams handle orders and registers with security.',
     icon: ShieldCheck,
   },
   {
     title: 'Immutable Ledgers',
-    description: 'Every stock movement and cash transaction is recorded with tamper-evident audit trails.',
+    description:
+      'Every stock movement and cash transaction is recorded with tamper-evident audit trails.',
     icon: Scale,
   },
   {
     title: 'Verifiable Reconciliation',
-    description: 'End-of-shift drawer handovers balance to the exact currency unit before sign-off.',
+    description:
+      'End-of-shift drawer handovers balance to the exact currency unit before sign-off.',
     icon: Award,
   },
 ] as const;
@@ -62,9 +66,7 @@ export function AboutTrustSection(): React.ReactElement {
                 <circle cx="8" cy="14" r="1.5" fill="#A9501A" />
                 <circle cx="2" cy="8" r="1.5" fill="#0B5C63" />
               </svg>
-              <span className="text-sm font-semibold text-verdigris tracking-wide">
-                About Us
-              </span>
+              <span className="text-sm font-semibold text-verdigris tracking-wide">About Us</span>
             </div>
 
             <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-oven-black tracking-tight leading-[1.18]">
@@ -72,7 +74,8 @@ export function AboutTrustSection(): React.ReactElement {
             </h2>
 
             <p className="text-base sm:text-lg text-oven-black/75 leading-relaxed font-normal max-w-2xl">
-              We are dedicated to providing businesses with a reliable, ledger-backed platform that eliminates discrepancies between warehouses, production units, and sales registers.
+              We are dedicated to providing businesses with a reliable, ledger-backed platform that
+              eliminates discrepancies between warehouses, production units, and sales registers.
             </p>
 
             {/* 4 Feature Items */}

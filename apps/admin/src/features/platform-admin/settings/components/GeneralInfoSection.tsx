@@ -37,9 +37,7 @@ export function GeneralInfoSection({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Platform Name */}
         <div>
-          <label className="block text-xs font-bold text-oven-black/80 mb-1">
-            Platform Name *
-          </label>
+          <label className="block text-xs font-bold text-oven-black/80 mb-1">Platform Name *</label>
           <input
             type="text"
             disabled={disabled}
@@ -81,9 +79,7 @@ export function GeneralInfoSection({
       {/* Support Contacts */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-rule/60">
         <div>
-          <label className="block text-xs font-bold text-oven-black/80 mb-1">
-            Support Email *
-          </label>
+          <label className="block text-xs font-bold text-oven-black/80 mb-1">Support Email *</label>
           <input
             type="email"
             disabled={disabled}

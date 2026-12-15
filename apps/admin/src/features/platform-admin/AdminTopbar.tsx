@@ -101,11 +101,7 @@ export function AdminTopbar({
         </button>
 
         {/* User Account Dropdown */}
-        <UserAccountDropdown
-          actor={actor}
-          showEmail
-          showChevron={false}
-        />
+        <UserAccountDropdown actor={actor} showEmail showChevron={false} />
       </div>
     </header>
   );

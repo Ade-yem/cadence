@@ -21,21 +21,10 @@ import {
 } from '../../api/operations';
 import { ConfirmPanel } from './ConfirmPanel';
 import { StaffHeading } from '../StaffPages';
-import { emptyTenders, readTenders, TenderInputs, type TenderDraft } from './TenderInputs';
-import {
-  can,
-  Confirmation,
-  Field,
-  ListState,
-  Problem,
-  ReasonDialog,
-  SubmitButton,
-  useDraft,
-  useList,
-  useOnline,
-  useSubmit,
-  type LiveContext,
-} from './kit';
+import { TenderInputs } from './TenderInputs';
+import { emptyTenders, readTenders, type TenderDraft } from './tenders';
+import { Confirmation, Field, ListState, Problem, ReasonDialog, SubmitButton } from './kit';
+import { can, useDraft, useList, useOnline, useSubmit, type LiveContext } from './kit-hooks';
 
 const PAYMENT_LABEL: Record<OrderDto['paymentStatus'], string> = {
   UNPAID: 'not yet paid',

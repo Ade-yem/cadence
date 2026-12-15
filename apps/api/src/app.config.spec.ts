@@ -27,7 +27,10 @@ describe('API root / logo endpoint', () => {
   it('registers GET / on the HTTP adapter in configureApp', () => {
     const handlers = new Map<
       string,
-      (req: unknown, res: { type: (t: string) => { send: (b: string) => void } }) => void
+      (
+        req: unknown,
+        res: { type: (t: string) => { send: (b: string) => void } },
+      ) => void
     >();
 
     const mockHttpAdapter = {
@@ -59,6 +62,8 @@ describe('API root / logo endpoint', () => {
     handlers.get('/')?.({}, { type });
 
     expect(type).toHaveBeenCalledWith('text/html');
-    expect(send).toHaveBeenCalledWith(expect.stringContaining('M44 24L37 17H28L15 30V34L28 47H31L41 37'));
+    expect(send).toHaveBeenCalledWith(
+      expect.stringContaining('M44 24L37 17H28L15 30V34L28 47H31L41 37'),
+    );
   });
 });

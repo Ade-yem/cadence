@@ -5,16 +5,19 @@
  */
 
 import React from 'react';
-import { WifiOff, ServerCrash, AlertCircle, ShieldAlert, Clock, RefreshCw, LogIn } from 'lucide-react';
+import {
+  WifiOff,
+  ServerCrash,
+  AlertCircle,
+  ShieldAlert,
+  Clock,
+  RefreshCw,
+  LogIn,
+} from 'lucide-react';
 import { Button } from './Button';
 
 export type ErrorStateVariant =
-  | 'network'
-  | 'server'
-  | 'request-failed'
-  | 'unauthorized'
-  | 'session-expired'
-  | 'custom';
+  'network' | 'server' | 'request-failed' | 'unauthorized' | 'session-expired' | 'custom';
 
 export interface ErrorStateAction {
   label: string;
@@ -89,7 +92,8 @@ export function ErrorState({
     server: {
       icon: <ServerCrash className={iconSize} aria-hidden="true" />,
       defaultTitle: 'Server Encountered an Issue',
-      defaultDescription: 'Our backend service encountered a temporary error. Our engineering team has been alerted.',
+      defaultDescription:
+        'Our backend service encountered a temporary error. Our engineering team has been alerted.',
       badgeStyle: 'bg-status-unbalanced/10 border-status-unbalanced/20 text-status-unbalanced',
     },
     'request-failed': {
@@ -132,24 +136,27 @@ export function ErrorState({
     >
       {/* Icon Badge */}
       <div
-        className={`rounded-2xl border flex items-center justify-center mb-3.5 shadow-2xs ${compact ? 'w-9 h-9' : 'w-12 h-12'
-          } ${activeConfig.badgeStyle}`}
+        className={`rounded-2xl border flex items-center justify-center mb-3.5 shadow-2xs ${
+          compact ? 'w-9 h-9' : 'w-12 h-12'
+        } ${activeConfig.badgeStyle}`}
       >
         {activeConfig.icon}
       </div>
 
       {/* Heading */}
       <h3
-        className={`font-extrabold text-oven-black tracking-tight mb-1.5 ${compact ? 'text-xs sm:text-sm' : 'text-base sm:text-lg'
-          }`}
+        className={`font-extrabold text-oven-black tracking-tight mb-1.5 ${
+          compact ? 'text-xs sm:text-sm' : 'text-base sm:text-lg'
+        }`}
       >
         {renderedTitle}
       </h3>
 
       {/* Safe Description (Never outputs raw stack trace or internal error strings) */}
       <p
-        className={`text-oven-black/70 max-w-sm sm:max-w-md leading-relaxed ${compact ? 'text-xs mb-3' : 'text-xs sm:text-sm mb-5'
-          }`}
+        className={`text-oven-black/70 max-w-sm sm:max-w-md leading-relaxed ${
+          compact ? 'text-xs mb-3' : 'text-xs sm:text-sm mb-5'
+        }`}
       >
         {renderedDescription}
       </p>

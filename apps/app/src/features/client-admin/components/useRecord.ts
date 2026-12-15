@@ -21,9 +21,8 @@ export function useRecord<T>(
     loadRef.current = load;
   });
 
-  const reload = useCallback(async () => {
+  const run = useCallback(async () => {
     const current = ++request.current;
-    setState((s) => ({ data: s.data, error: null }));
     try {
       const data = await loadRef.current();
       if (current === request.current) setState({ data, error: null });
@@ -35,12 +34,18 @@ export function useRecord<T>(
     }
   }, [fallback]);
 
+  /** Retry from the UI: clears a shown error straight away, then loads again. */
+  const reload = useCallback(() => {
+    setState((s) => ({ data: s.data, error: null }));
+    return run();
+  }, [run]);
+
   useEffect(() => {
-    if (enabled) void reload();
+    if (enabled) void run();
     return () => {
       request.current += 1;
     };
-  }, [enabled, reload, revision]);
+  }, [enabled, run, revision]);
 
   const set = useCallback((data: T) => setState({ data, error: null }), []);
   return { ...state, reload, set };
