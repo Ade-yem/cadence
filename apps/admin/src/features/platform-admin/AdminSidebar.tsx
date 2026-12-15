@@ -119,7 +119,7 @@ function AdminSidebarBody({
             >
               <path
                 d="M4 15C4 10.5 7.5 7 12 7C16.5 7 20 10.5 20 15C20 16 19 17 18 17H6C5 17 4 16 4 15Z"
-                fill="#F6F3EA"
+                fill="#F4F1EA"
               />
               <path
                 d="M9 13V10M12 13V9M15 13V10"

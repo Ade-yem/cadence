@@ -172,7 +172,7 @@ export function RevenueOverviewCard({ data }: RevenueOverviewCardProps): React.R
                     cx={pt.x}
                     cy={pt.y}
                     r="4"
-                    fill="#F6F3EA"
+                    fill="#F4F1EA"
                     stroke="#A9501A"
                     strokeWidth="2.5"
                     className="transition-transform group-hover:scale-125"

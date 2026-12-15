@@ -5,11 +5,14 @@
 import React from 'react';
 import lightLogoUrl from '../assets/cadence-light-mode-logo.svg';
 import darkLogoUrl from '../assets/cadence_dark_mode_logo_svg.svg';
+import withTagLogoUrl from '../assets/cadence_business_lockup_svg.svg';
 
 export interface LogoProps {
   variant?: 'light' | 'dark';
   className?: string;
   showTagline?: boolean;
+  /** `md` (default) is 40px tall; `lg` is 56px, for hero placements. */
+  size?: 'md' | 'lg';
   to?: string;
 }
 
@@ -22,9 +25,11 @@ export function Logo({
   variant = 'light',
   className = '',
   showTagline = false,
+  size = 'md',
   to = '/',
 }: LogoProps): React.ReactElement {
   const isDark = variant === 'dark';
+  const isLight = variant === 'light';
 
   return (
     <a
@@ -33,19 +38,10 @@ export function Logo({
       aria-label="Cadence Home"
     >
       <img
-        src={isDark ? darkLogoUrl : lightLogoUrl}
+        src={showTagline && isLight ? withTagLogoUrl : isDark ? darkLogoUrl : lightLogoUrl}
         alt="Cadence"
-        className="h-10 w-auto rounded-md transition-transform group-hover:scale-[1.02]"
+        className={`${size === 'lg' ? 'h-14' : 'h-10'} w-auto rounded-md transition-transform group-hover:scale-[1.02]`}
       />
-      {showTagline && (
-        <span
-          className={`text-[9px] tracking-widest font-semibold mt-1 pl-0.5 ${
-            isDark ? 'text-[#E9E4D2]/60' : 'text-oven-black/60'
-          }`}
-        >
-          Business Cadence
-        </span>
-      )}
     </a>
   );
 }

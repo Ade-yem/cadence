@@ -1,6 +1,6 @@
 # Staff application
 
-Canonical routes cover Production, Reception, Disbursement and Procurement under `/workspace/:department`. Existing Figtree typography, Logo, Button, layouts, route boundaries and workflow forms are retained.
+Canonical routes cover Production, Reception, Disbursement and Procurement under `/workspace/:department`. Existing Cadence Ops typography, Logo, Button, layouts, route boundaries and workflow forms are retained.
 
 Runtime demo authentication and seeded data have been removed. Cookie sign-in, verified workspace selection, catalogues and supported supplier/customer entry connect to the supplied Cadence API. See `../api/README.md` for coverage and verification. No server success is simulated.
 

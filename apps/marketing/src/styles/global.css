@@ -1,6 +1,28 @@
 @import "tailwindcss";
 @import "@repo/ui/styles/variables.css";
 
+/* Marketing keeps its existing palette and Figtree typography; shared tokens now carry the Cadence Ops palette. */
+:root {
+  --font-family-base: 'Figtree', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --color-oven-black: #10201F;
+  --color-verdigris: #0B5C63;
+  --color-verdigris-lift: #0F7480;
+  --color-copper: #A9501A;
+  --color-flour: #F6F3EA;
+  --color-ledger: #EFEBDB;
+  --color-rule: #D9D3C0;
+  --color-status-open: #8A5A00;
+  --color-status-balanced: #3F7A2A;
+  --color-status-unbalanced: #B3261E;
+  --color-dark-ground: #0C1716;
+  --color-dark-paper: #E9E4D2;
+  --color-dark-verdigris: #52C2C9;
+  --color-dark-copper: #F09A5E;
+  --color-dark-rye: #9BD46F;
+  --color-dark-egg-wash: #F2C14E;
+  --color-dark-red: #FF8A7D;
+}
+
 @theme {
   --font-sans: 'Figtree', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
