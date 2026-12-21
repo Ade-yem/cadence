@@ -190,6 +190,8 @@ describe('TEST-MWP-CASH-001..008', () => {
     await userEvent.click(screen.getByRole('button', { name: /record cash/i }));
     const reloaded = await screen.findByRole('dialog', { name: /record cash/i });
     expect((within(reloaded).getByLabelText(/amount/i) as HTMLInputElement).value).toBe('1250');
-    expect((within(reloaded).getByLabelText(/reason/i) as HTMLInputElement).value).toBe('Generator');
+    expect((within(reloaded).getByLabelText(/reason/i) as HTMLInputElement).value).toBe(
+      'Generator'
+    );
   });
 });

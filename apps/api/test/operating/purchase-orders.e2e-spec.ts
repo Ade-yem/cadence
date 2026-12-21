@@ -61,7 +61,9 @@ describe('Purchase orders (MWP-05)', () => {
 
   it('TEST-MWP-PO-003: partial then full receive transitions PARTIALLY_RECEIVED -> RECEIVED and updates stock once', async () => {
     const po = assertStatus(await createPo(), 201);
-    const beforeFlour = Number(await balance(op, op.departments.store, op.items.flour));
+    const beforeFlour = Number(
+      await balance(op, op.departments.store, op.items.flour),
+    );
 
     const r1 = assertStatus(
       await post('/procurement/receipts', manager, {
@@ -102,7 +104,9 @@ describe('Purchase orders (MWP-05)', () => {
       200,
     );
     expect(full.status).toBe('RECEIVED');
-    const afterFlour = Number(await balance(op, op.departments.store, op.items.flour));
+    const afterFlour = Number(
+      await balance(op, op.departments.store, op.items.flour),
+    );
     expect(afterFlour - beforeFlour).toBe(20);
     expect(await ledgerMismatches(op.owner.tenantId)).toEqual([]);
   });
@@ -215,7 +219,10 @@ describe('Purchase orders (MWP-05)', () => {
   });
 
   it('TEST-MWP-PO-008: Store B sees none of Store A POs and GET /:id returns 404', async () => {
-    const poA = assertStatus(await createPo(manager, op.departments.store), 201);
+    const poA = assertStatus(
+      await createPo(manager, op.departments.store),
+      201,
+    );
     const listB = assertStatus(
       await api('get', '/procurement/purchase-orders', storeBManager),
       200,
@@ -236,14 +243,14 @@ describe('Purchase orders (MWP-05)', () => {
     try {
       await client.query('BEGIN');
       await client.query(`SET LOCAL ROLE cadence_app`);
-      await client.query(
-        `SELECT set_config('app.tenant_id', $1, true)`,
-        [op.owner.tenantId],
-      );
+      await client.query(`SELECT set_config('app.tenant_id', $1, true)`, [
+        op.owner.tenantId,
+      ]);
       await expect(
-        client.query(`UPDATE purchase_order_lines SET quantity = 999 WHERE id = $1`, [
-          lineId,
-        ]),
+        client.query(
+          `UPDATE purchase_order_lines SET quantity = 999 WHERE id = $1`,
+          [lineId],
+        ),
       ).rejects.toThrow();
       await client.query('ROLLBACK');
     } finally {

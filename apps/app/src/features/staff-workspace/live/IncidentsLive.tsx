@@ -74,9 +74,7 @@ export function IncidentsPage({ context }: { context: LiveContext }): React.Reac
                   <p className="pg-row-title">{label(incident.type)}</p>
                   <p className="pg-row-sub">
                     {label(incident.subjectType)} ·{' '}
-                    <span className="pg-mono">
-                      {new Date(incident.createdAt).toLocaleString()}
-                    </span>
+                    <span className="pg-mono">{new Date(incident.createdAt).toLocaleString()}</span>
                   </p>
                 </div>
                 <div className="pg-row-meta">

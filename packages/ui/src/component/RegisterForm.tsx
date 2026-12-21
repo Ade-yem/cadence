@@ -262,7 +262,11 @@ export function RegisterForm(): React.ReactElement {
             )}
           </div>
 
-          <AuthSubmitButton loading={pending} loadingText="Creating account…" disabled={!auth.client}>
+          <AuthSubmitButton
+            loading={pending}
+            loadingText="Creating account…"
+            disabled={!auth.client}
+          >
             Create Account
           </AuthSubmitButton>
         </fieldset>

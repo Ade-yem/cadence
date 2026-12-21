@@ -107,19 +107,17 @@ export function configureApp(app: INestApplication): void {
     }),
   );
 
-  app
-    .getHttpAdapter()
-    .get(
-      '/',
-      (
-        _req: unknown,
-        res: {
-          type: (contentType: string) => { send: (body: string) => void };
-        },
-      ) => {
-        res.type('text/html').send(renderApiRootHtml());
+  app.getHttpAdapter().get(
+    '/',
+    (
+      _req: unknown,
+      res: {
+        type: (contentType: string) => { send: (body: string) => void };
       },
-    );
+    ) => {
+      res.type('text/html').send(renderApiRootHtml());
+    },
+  );
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('TallyBakery API')

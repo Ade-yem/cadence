@@ -57,7 +57,9 @@ const isDraft = (value: unknown): value is Draft => {
   const d = value as Draft;
   return (
     !!d &&
-    [d.supplierId, d.supplierReference, d.receivedOn, d.notes].every((v) => typeof v === 'string') &&
+    [d.supplierId, d.supplierReference, d.receivedOn, d.notes].every(
+      (v) => typeof v === 'string'
+    ) &&
     Array.isArray(d.lines) &&
     d.lines.length > 0 &&
     d.lines.every((l) => [l?.itemId, l?.quantity, l?.unitCost].every((v) => typeof v === 'string'))
@@ -577,7 +579,9 @@ export function ReceiptLedger({
                 ? { label: 'Reversal', tone: 'muted' as const }
                 : RECEIPT_STATUS[receipt.status];
               const summary = receipt.lines
-                .map((l) => `${formatQuantity(l.quantity)} ${itemUom(l.itemId)} ${itemName(l.itemId)}`)
+                .map(
+                  (l) => `${formatQuantity(l.quantity)} ${itemUom(l.itemId)} ${itemName(l.itemId)}`
+                )
                 .join(' · ');
               return (
                 <div key={receipt.id} className="pg-row">

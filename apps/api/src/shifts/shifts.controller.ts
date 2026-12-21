@@ -63,7 +63,9 @@ export class ShiftsController {
     return this.shifts.get(actor, id);
   }
 
-  @ApiOperation({ summary: 'Get expected vs counted reconciliation for a shift' })
+  @ApiOperation({
+    summary: 'Get expected vs counted reconciliation for a shift',
+  })
   @Get(':id/reconciliation')
   @RequirePermission(PERMISSION_KEYS.SHIFTS_READ)
   reconciliation(

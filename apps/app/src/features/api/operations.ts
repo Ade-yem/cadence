@@ -1,7 +1,12 @@
 /**
  * @file Runtime parsers for the operational API responses.
  */
-import { ACTIVITY_TYPES, ORDER_STATUSES, PURCHASE_ORDER_STATUSES, SHIFT_STATUSES } from '@repo/shared';
+import {
+  ACTIVITY_TYPES,
+  ORDER_STATUSES,
+  PURCHASE_ORDER_STATUSES,
+  SHIFT_STATUSES,
+} from '@repo/shared';
 import type {
   AcceptedTransferDto,
   ActivityItemDto,

@@ -59,10 +59,9 @@ export function ShiftPage({
     setLoading(true);
     setLoadError(null);
     try {
-      const res = await api.request(
-        `/api/v1/shifts/current?departmentId=${session.departmentId}`,
-        { scope }
-      );
+      const res = await api.request(`/api/v1/shifts/current?departmentId=${session.departmentId}`, {
+        scope,
+      });
       const current = res === null || res === undefined ? null : parseShift(res);
       setShift(current);
       if (
@@ -217,7 +216,9 @@ export function ShiftPage({
             </SubmitButton>
           </form>
         ) : (
-          <section className="pg-card pg-empty">No shift is currently open for this department.</section>
+          <section className="pg-card pg-empty">
+            No shift is currently open for this department.
+          </section>
         )
       ) : (
         <div className="pg-wrap">
@@ -230,7 +231,10 @@ export function ShiftPage({
                   <span className="pg-mono">{new Date(shift.openedAt).toLocaleString()}</span>
                 </p>
               </div>
-              <StatusChip tone={SHIFT_CHIP[shift.status].tone} label={SHIFT_CHIP[shift.status].label} />
+              <StatusChip
+                tone={SHIFT_CHIP[shift.status].tone}
+                label={SHIFT_CHIP[shift.status].label}
+              />
             </div>
 
             {shift.status === 'OPEN' || shift.status === 'DRAFT_HANDOVER' ? (

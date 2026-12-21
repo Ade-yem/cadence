@@ -137,9 +137,7 @@ export function WorkspaceOverview({
       })
       .then((res) => {
         if (controller.signal.aborted) return;
-        setCurrentShift(
-          res && typeof res === 'object' && 'id' in res ? parseShift(res) : null
-        );
+        setCurrentShift(res && typeof res === 'object' && 'id' in res ? parseShift(res) : null);
       })
       .catch(() => {
         if (!controller.signal.aborted) setCurrentShift(null);
@@ -258,7 +256,10 @@ export function WorkspaceOverview({
       id: 'overdue-pos',
       tone: 'urgent',
       title: `${overduePos.length} purchase ${overduePos.length === 1 ? 'order is' : 'orders are'} overdue`,
-      detail: `${overduePos.map((p) => p.number).slice(0, 3).join(', ')} past expected delivery date.`,
+      detail: `${overduePos
+        .map((p) => p.number)
+        .slice(0, 3)
+        .join(', ')} past expected delivery date.`,
       to: `${base}/purchase-orders`,
       action: 'Review POs',
     });

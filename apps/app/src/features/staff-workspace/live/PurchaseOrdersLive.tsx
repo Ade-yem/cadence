@@ -5,7 +5,14 @@ import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { Plus, Trash2 } from 'lucide-react';
 import type { PurchaseOrderDto } from '@repo/shared';
-import { formatMoney, formatQuantity, isAmount, isQuantity, scaled, unscaled } from '../../api/decimal';
+import {
+  formatMoney,
+  formatQuantity,
+  isAmount,
+  isQuantity,
+  scaled,
+  unscaled,
+} from '../../api/decimal';
 import { parsePurchaseOrder } from '../../api/operations';
 import type { ApiSupplier, CatalogItem } from '@repo/ui/api/contracts';
 import {
@@ -328,8 +335,7 @@ export function PurchaseOrdersPage({
                   Cancel PO
                 </button>
               ) : null}
-              {canCreate &&
-              (active.status === 'OPEN' || active.status === 'PARTIALLY_RECEIVED') ? (
+              {canCreate && (active.status === 'OPEN' || active.status === 'PARTIALLY_RECEIVED') ? (
                 <Link className="pg-btn" to={`${base}/receipts/new?po=${active.id}`}>
                   Receive delivery
                 </Link>
@@ -340,7 +346,10 @@ export function PurchaseOrdersPage({
       >
         {active ? (
           <>
-            <StatusChip tone={PO_STATUS[active.status].tone} label={PO_STATUS[active.status].label} />
+            <StatusChip
+              tone={PO_STATUS[active.status].tone}
+              label={PO_STATUS[active.status].label}
+            />
             {active.cancelReason ? (
               <p className="pg-banner is-info">Cancelled: {active.cancelReason}</p>
             ) : null}
@@ -540,7 +549,11 @@ export function PurchaseOrdersPage({
           </Field>
           <Problem message={cancelError ?? canceller.error} />
           <div className="pg-row-meta">
-            <button type="submit" className="pg-btn pg-btn-danger" disabled={canceller.busy || !online}>
+            <button
+              type="submit"
+              className="pg-btn pg-btn-danger"
+              disabled={canceller.busy || !online}
+            >
               Confirm cancel
             </button>
             <button

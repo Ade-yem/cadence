@@ -13,15 +13,7 @@ import {
   type ShiftDto,
   type ShiftReconciliationDto,
 } from '@repo/shared';
-import {
-  and,
-  asc,
-  desc,
-  eq,
-  inArray,
-  ne,
-  sql,
-} from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, ne, sql } from 'drizzle-orm';
 import { AuditService } from '../audit/audit.service.js';
 import type { ActorContext } from '../auth/actor-context.js';
 import { tenantCurrency } from '../common/currency.js';
@@ -240,17 +232,19 @@ export class ShiftsService {
             ),
           );
 
-        const syntheticClosing: CountRow[] = normalizedClosing.map((c, idx) => ({
-          id: `closing-${idx}`,
-          tenantId: actor.tenantId,
-          shiftId: id,
-          phase: 'CLOSING',
-          kind: c.kind,
-          itemId: c.itemId,
-          counted: c.counted,
-          currency: c.currency,
-          createdAt: new Date(),
-        }));
+        const syntheticClosing: CountRow[] = normalizedClosing.map(
+          (c, idx) => ({
+            id: `closing-${idx}`,
+            tenantId: actor.tenantId,
+            shiftId: id,
+            phase: 'CLOSING',
+            kind: c.kind,
+            itemId: c.itemId,
+            counted: c.counted,
+            currency: c.currency,
+            createdAt: new Date(),
+          }),
+        );
 
         const recon = await this.computeReconciliation(
           tx,
@@ -360,8 +354,7 @@ export class ShiftsService {
         if (outgoingMembershipId === actor.membershipId) {
           throw new ForbiddenException({
             code: ERROR_CODES.SCOPE_FORBIDDEN,
-            message:
-              'A different staff member must co-sign the handover.',
+            message: 'A different staff member must co-sign the handover.',
           });
         }
 
@@ -389,8 +382,7 @@ export class ShiftsService {
           tenantId: actor.tenantId,
           actorAuthUserId: actor.authUserId,
           actorMembershipId: actor.membershipId,
-          action:
-            nextStatus === 'SEALED' ? 'shift:seal' : 'shift:dispute',
+          action: nextStatus === 'SEALED' ? 'shift:seal' : 'shift:dispute',
           subjectType: 'shift',
           subjectId: id,
           requestId: actor.requestId,
@@ -427,11 +419,13 @@ export class ShiftsService {
   ): Promise<ShiftReconciliationDto> {
     const currency = await tenantCurrency(tx as unknown as Database, tenantId);
     const openingCash =
-      counts.find((c) => c.phase === 'OPENING' && c.kind === 'CASH')
-        ?.counted ?? '0.0000';
+      counts.find((c) => c.phase === 'OPENING' && c.kind === 'CASH')?.counted ??
+      '0.0000';
     const closingCash =
-      [...counts].reverse().find((c) => c.phase === 'CLOSING' && c.kind === 'CASH')
-        ?.counted ?? '0.0000';
+      [...counts]
+        .reverse()
+        .find((c) => c.phase === 'CLOSING' && c.kind === 'CASH')?.counted ??
+      '0.0000';
 
     const expenseRows = await tx
       .select({
@@ -461,7 +455,10 @@ export class ShiftsService {
     ];
     const items = itemIds.length
       ? await tx
-          .select({ id: schema.catalogItems.id, name: schema.catalogItems.name })
+          .select({
+            id: schema.catalogItems.id,
+            name: schema.catalogItems.name,
+          })
           .from(schema.catalogItems)
           .where(
             and(
@@ -521,7 +518,8 @@ export class ShiftsService {
       ...itemIds.map((itemId) => {
         const opCount =
           counts.find(
-            (c) => c.phase === 'OPENING' && c.kind === 'ITEM' && c.itemId === itemId,
+            (c) =>
+              c.phase === 'OPENING' && c.kind === 'ITEM' && c.itemId === itemId,
           )?.counted ?? '0.0000';
         const clCount =
           [...counts]

@@ -34,9 +34,7 @@ export function StockPage({ context }: { context: LiveContext }): React.ReactEle
 
   const movements = useKeysetList(context, '/api/v1/inventory/movements', parseInventoryMovement, {
     limit: 50,
-    params: selected
-      ? { departmentId: selected.departmentId, itemId: selected.itemId }
-      : undefined,
+    params: selected ? { departmentId: selected.departmentId, itemId: selected.itemId } : undefined,
     enabled: canMovements && selected !== null,
   });
 

@@ -8,11 +8,7 @@ import { DirectoryDialog } from './DirectoryDialog';
 import { loadReferenceData, scopeFor, type ReferenceData } from './reference-data';
 import { type ApiClient } from '@repo/ui/api/http';
 import { CustomerDirectory } from './ReferenceDirectories';
-import {
-  CatalogueLive,
-  ProfileLive,
-  SuppliersLive,
-} from '../staff-workspace/live/DirectoryLive';
+import { CatalogueLive, ProfileLive, SuppliersLive } from '../staff-workspace/live/DirectoryLive';
 import { OperationalContent } from '../staff-workspace/live/operational-pages';
 import {
   findOperationalPage,

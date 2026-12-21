@@ -345,7 +345,11 @@ export class InventoryService {
               'CNT',
             ),
             note: dto.note || null,
-            shiftId: await liveShiftId(tx, actor.tenantId, location.departmentId),
+            shiftId: await liveShiftId(
+              tx,
+              actor.tenantId,
+              location.departmentId,
+            ),
             createdByMembershipId: actor.membershipId,
           })
           .returning();

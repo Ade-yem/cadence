@@ -4,14 +4,7 @@ import { extractRows } from '../database/database.types.js';
 import type { TenantTx } from '../database/tenant-db.service.js';
 
 export type DocumentKind =
-  | 'RCV'
-  | 'EXP'
-  | 'BAT'
-  | 'TRF'
-  | 'ORD'
-  | 'CNT'
-  | 'ADJ'
-  | 'PO';
+  'RCV' | 'EXP' | 'BAT' | 'TRF' | 'ORD' | 'CNT' | 'ADJ' | 'PO';
 
 /** Human-readable, per-branch document numbers. */
 @Injectable()

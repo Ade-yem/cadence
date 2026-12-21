@@ -55,9 +55,9 @@ describe('Department activity (MWP-06)', () => {
     );
 
     const feed = assertStatus(await api('get', '/activity', procOnly), 200);
-    expect(feed.data.some((i: { type: string }) => i.type === 'RECEIPT_POSTED')).toBe(
-      true,
-    );
+    expect(
+      feed.data.some((i: { type: string }) => i.type === 'RECEIPT_POSTED'),
+    ).toBe(true);
     expect(
       feed.data.some((i: { type: string }) => i.type.startsWith('CASH_')),
     ).toBe(false);

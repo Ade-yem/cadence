@@ -75,7 +75,10 @@ export const shiftCounts = pgTable(
   },
   (table) => [
     index('shift_counts_shift_idx').on(table.tenantId, table.shiftId),
-    check('shift_counts_phase_check', sql`${table.phase} IN ('OPENING', 'CLOSING')`),
+    check(
+      'shift_counts_phase_check',
+      sql`${table.phase} IN ('OPENING', 'CLOSING')`,
+    ),
     check('shift_counts_kind_check', sql`${table.kind} IN ('CASH', 'ITEM')`),
     check('shift_counts_non_neg_check', sql`${table.counted} >= 0`),
     foreignKey({

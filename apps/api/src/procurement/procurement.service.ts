@@ -195,7 +195,11 @@ export class ProcurementService {
             ),
             notes: dto.notes || null,
             purchaseOrderId: dto.purchaseOrderId ?? null,
-            shiftId: await liveShiftId(tx, actor.tenantId, location.departmentId),
+            shiftId: await liveShiftId(
+              tx,
+              actor.tenantId,
+              location.departmentId,
+            ),
             createdByMembershipId: actor.membershipId,
           })
           .returning();

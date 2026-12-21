@@ -1,5 +1,8 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { PURCHASE_ORDER_STATUSES, type PurchaseOrderStatus } from '@repo/shared';
+import {
+  PURCHASE_ORDER_STATUSES,
+  type PurchaseOrderStatus,
+} from '@repo/shared';
 import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,

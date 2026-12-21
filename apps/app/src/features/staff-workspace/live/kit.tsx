@@ -161,13 +161,7 @@ export function PageHeader({
 export type ChipTone = 'posted' | 'pending' | 'muted' | 'danger';
 
 /** Dot-and-text status chip; never conveys state by colour alone. */
-export function StatusChip({
-  tone,
-  label,
-}: {
-  tone: ChipTone;
-  label: string;
-}): React.ReactElement {
+export function StatusChip({ tone, label }: { tone: ChipTone; label: string }): React.ReactElement {
   return (
     <span className={`pg-chip is-${tone}`}>
       <span className="pg-chip-dot" aria-hidden="true" />

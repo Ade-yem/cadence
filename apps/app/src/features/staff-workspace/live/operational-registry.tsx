@@ -82,7 +82,13 @@ export const OPERATIONAL_PAGES: Record<DepartmentType, OperationalPage[]> = {
     {
       path: '/history',
       label: 'Activity',
-      permissions: ['procurement:read', 'expenses:read', 'inventory:count', 'inventory:adjust', 'shifts:read'],
+      permissions: [
+        'procurement:read',
+        'expenses:read',
+        'inventory:count',
+        'inventory:adjust',
+        'shifts:read',
+      ],
       render: (context) => <ActivityPage context={context} />,
     },
     {

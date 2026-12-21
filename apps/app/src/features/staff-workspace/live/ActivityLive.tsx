@@ -142,9 +142,7 @@ export function ActivityPage({ context }: { context: LiveContext }): React.React
                     <div className="pg-row-meta">
                       <StatusChip tone={statusTone(item.status)} label={item.status} />
                       {item.amount && item.currency ? (
-                        <span className="pg-amount">
-                          {formatMoney(item.amount, item.currency)}
-                        </span>
+                        <span className="pg-amount">{formatMoney(item.amount, item.currency)}</span>
                       ) : null}
                     </div>
                   </Link>

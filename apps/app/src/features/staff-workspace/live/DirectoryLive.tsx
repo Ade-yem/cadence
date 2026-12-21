@@ -8,13 +8,7 @@ import { formatMoney, formatQuantity } from '../../api/decimal';
 import { parseInventoryBalance, parseReceipt } from '../../api/operations';
 import type { ApiSupplier, CatalogItem } from '@repo/ui/api/contracts';
 import type { Department } from '@repo/ui/auth/auth';
-import {
-  DetailPanel,
-  FilterBar,
-  ListState,
-  PageHeader,
-  StatusChip,
-} from './kit';
+import { DetailPanel, FilterBar, ListState, PageHeader, StatusChip } from './kit';
 import { can, useList, usePagedList, type LiveContext } from './kit-hooks';
 
 export function CatalogueLive({

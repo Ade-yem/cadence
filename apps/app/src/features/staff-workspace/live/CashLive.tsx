@@ -104,9 +104,7 @@ export function CashPage({ context }: { context: LiveContext }): React.ReactElem
     const approvedToday = rows.filter(
       (r) => r.status === 'APPROVED' && isoDay(new Date(r.createdAt)) === todayKey
     );
-    const approvedWeek = rows.filter(
-      (r) => r.status === 'APPROVED' && r.createdAt >= sevenDaysAgo
-    );
+    const approvedWeek = rows.filter((r) => r.status === 'APPROVED' && r.createdAt >= sevenDaysAgo);
     return { awaiting, approvedToday, approvedWeek };
   }, [rows]);
 
@@ -422,7 +420,10 @@ export function CashPage({ context }: { context: LiveContext }): React.ReactElem
               </select>
             </FilterBar>
 
-            <ListState list={{ ...list, rows: filtered }} empty="No cash entries match these filters.">
+            <ListState
+              list={{ ...list, rows: filtered }}
+              empty="No cash entries match these filters."
+            >
               <div className="pg-list">
                 {filtered.map((item) => {
                   const chip = STATUS_META[item.status];
@@ -554,7 +555,11 @@ export function CashPage({ context }: { context: LiveContext }): React.ReactElem
           </Field>
           <Problem message={rejectError} />
           <div className="pg-row-meta">
-            <button type="submit" className="pg-btn pg-btn-danger" disabled={decision.busy || !online}>
+            <button
+              type="submit"
+              className="pg-btn pg-btn-danger"
+              disabled={decision.busy || !online}
+            >
               Confirm reject
             </button>
             <button
@@ -589,7 +594,11 @@ export function CashPage({ context }: { context: LiveContext }): React.ReactElem
           </Field>
           <Problem message={reverseError ?? reversal.error} />
           <div className="pg-row-meta">
-            <button type="submit" className="pg-btn pg-btn-danger" disabled={reversal.busy || !online}>
+            <button
+              type="submit"
+              className="pg-btn pg-btn-danger"
+              disabled={reversal.busy || !online}
+            >
               Confirm reversal
             </button>
             <button

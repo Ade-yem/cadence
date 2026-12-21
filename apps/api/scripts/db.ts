@@ -8,12 +8,18 @@ const connectionString = process.env.DATABASE_URL!;
 const db = drizzle(connectionString);
 
 async function main() {
-  const email = 'adeyinka@adehlabs.test'
-  const res = await db.select().from(schema.user).where(eq(schema.user.email, email))
-  console.log(res)
+  const email = 'adeyinka@adehlabs.test';
+  const res = await db
+    .select()
+    .from(schema.user)
+    .where(eq(schema.user.email, email));
+  console.log(res);
   if (res) {
-   const resu = await db.update(schema.user).set({username: "adeyinka"}).where(eq(schema.user.email, email))
-   console.log(resu)
+    const resu = await db
+      .update(schema.user)
+      .set({ username: 'adeyinka' })
+      .where(eq(schema.user.email, email));
+    console.log(resu);
   }
 
   process.exit(0);

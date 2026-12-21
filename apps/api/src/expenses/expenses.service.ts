@@ -123,7 +123,11 @@ export class ExpensesService {
             payee: dto.payee || null,
             reference: dto.reference || null,
             status,
-            shiftId: await liveShiftId(tx, actor.tenantId, location.departmentId),
+            shiftId: await liveShiftId(
+              tx,
+              actor.tenantId,
+              location.departmentId,
+            ),
             createdByMembershipId: actor.membershipId,
           })
           .returning();
