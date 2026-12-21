@@ -3,8 +3,8 @@
  */
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { ApiError, createApiClient, type ApiClient } from '../../api/http';
-import { useAuth } from '../../integration/auth';
+import { ApiError, createApiClient, type ApiClient } from '@repo/ui/api/http';
+import { useAuth } from '@repo/ui/auth/auth';
 import type { AuthenticatedActor } from '../../../components/layout/types';
 import { hasClientPermission, CLIENT_PERMISSIONS } from '../permissions';
 import {

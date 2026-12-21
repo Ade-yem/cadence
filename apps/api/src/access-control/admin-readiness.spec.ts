@@ -124,7 +124,11 @@ describe('Tenant admin access contracts', () => {
         'orders:push',
         'orders:cancel',
       ],
-      procurement: ['procurement:read', 'procurement:create'],
+      procurement: [
+        'procurement:read',
+        'procurement:create',
+        'procurement:po:cancel',
+      ],
       production: ['production:read', 'production:create', 'transfer:create'],
       payments: [
         'payments:create',

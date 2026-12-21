@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { AuthContext, type Department } from '../../../integration/auth';
+import { AuthContext, type Department } from '@repo/ui/auth/auth';
 import { WorkspaceContext, type WorkspaceSnapshot } from '../../../integration/workspace';
 import { AssignedAccess } from '../../policy';
 import { dataFor, sessionFor, authState } from './data';

@@ -7,3 +7,4 @@ export * from './procurement.schema.js';
 export * from './production.schema.js';
 export * from './orders.schema.js';
 export * from './inventory-control.schema.js';
+export * from './shifts.schema.js';

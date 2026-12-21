@@ -3,7 +3,7 @@
  */
 
 import { createContext, useContext } from 'react';
-import type { ApiClient } from '../../api/http';
+import type { ApiClient } from '@repo/ui/api/http';
 import type { AuthenticatedActor } from '../../../components/layout/types';
 import type {
   CreateBranchInput,

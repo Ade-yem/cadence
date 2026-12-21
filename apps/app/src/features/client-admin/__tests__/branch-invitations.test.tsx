@@ -9,7 +9,7 @@ import fixtures from '../../../test-fixtures/api-responses.json';
 import { mockApi, renderAdmin, pageOf, OWNER_PERMISSIONS } from './harness';
 import { BranchManagementPage } from '../branches/BranchManagementPage';
 import { StaffManagementPage } from '../staff/StaffManagementPage';
-import { ApiError } from '../../api/http';
+import { ApiError } from '@repo/ui/api/http';
 
 afterEach(cleanup);
 

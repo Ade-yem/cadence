@@ -9,9 +9,9 @@ import { RouteSkeleton } from './components/loading/RouteSkeleton';
 import { NotFound } from './pages/NotFound';
 import { WorkspaceRoute } from './features/staff-workspace/WorkspaceRoute';
 import { ProcurementPreviewWorkspace } from './features/staff-workspace/procurement/ProcurementPreviewWorkspace';
-import type { ApiClient } from './features/api/http';
+import type { ApiClient } from '@repo/ui/api/http';
 import type { WorkspaceAdapter } from './features/integration/workspace';
-import { resolvePostLoginPath, safeReturnTo, useAuth } from './features/integration/auth';
+import { resolvePostLoginPath, safeReturnTo, useAuth } from '@repo/ui/auth/auth';
 
 // Lazy-loaded pages
 const Login = lazy(() => import('./pages/Login').then((m) => ({ default: m.Login })));

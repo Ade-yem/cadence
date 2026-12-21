@@ -4,8 +4,8 @@
 import { vi } from 'vitest';
 import { render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { AuthContext, type StaffSession } from '../../../integration/auth';
-import type { ApiClient, RequestOptions } from '../../../api/http';
+import { AuthContext, type StaffSession } from '@repo/ui/auth/auth';
+import type { ApiClient, RequestOptions } from '@repo/ui/api/http';
 import { LiveWorkspace } from '../../../api/LiveWorkspace';
 import { AssignedAccess } from '../../policy';
 

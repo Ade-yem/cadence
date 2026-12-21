@@ -11,9 +11,9 @@ import {
   parseItem,
   parseSupplier,
   parseCustomer,
-} from '../contracts';
-import { fetchAllPages, MAX_PAGES } from '../paging';
-import type { ApiClient } from '../http';
+} from '@repo/ui/api/contracts';
+import { fetchAllPages, MAX_PAGES } from '@repo/ui/api/paging';
+import type { ApiClient } from '@repo/ui/api/http';
 
 const invalid = { code: 'INVALID_RESPONSE' };
 const id = (value: unknown) => value;

@@ -4,10 +4,10 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { ApiError, createApiClient, type ApiClient } from '../features/api/http';
+import { ApiError, createApiClient, type ApiClient } from '@repo/ui/api/http';
 import { createKeyCache } from '../features/api/idempotency';
-import { record, text } from '../features/api/contracts';
-import { useAuth } from '../features/integration/auth';
+import { record, text } from '@repo/ui/api/contracts';
+import { useAuth } from '@repo/ui/auth/auth';
 import { ErrorState } from '../components/shared/ErrorState';
 import { Button } from '../components/shared/Button';
 

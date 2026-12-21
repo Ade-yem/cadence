@@ -1,4 +1,4 @@
-import type { StaffSession } from './auth';
+import type { StaffSession } from '@repo/ui/auth/auth';
 import type { WorkspaceCommand, WorkspaceSnapshot } from './workspace';
 
 export function assertCanSubmit(

@@ -29,6 +29,8 @@ import { IncidentsModule } from './incidents/incidents.module.js';
 import { OrdersModule } from './orders/orders.module.js';
 import { CreditModule } from './credit/credit.module.js';
 import { InventoryModule } from './inventory/inventory.module.js';
+import { ActivityModule } from './activity/activity.module.js';
+import { ShiftsModule } from './shifts/shifts.module.js';
 
 @Module({
   imports: [
@@ -62,6 +64,8 @@ import { InventoryModule } from './inventory/inventory.module.js';
     OrdersModule,
     CreditModule,
     InventoryModule,
+    ActivityModule,
+    ShiftsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

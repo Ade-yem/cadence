@@ -38,3 +38,11 @@ export function unscaled(value: bigint): string {
   const absolute = value < 0n ? -value : value;
   return `${value < 0n ? '-' : ''}${absolute / 10_000n}.${(absolute % 10_000n).toString().padStart(4, '0')}`;
 }
+
+/** @description Sums decimal amounts per currency exactly, returning formatted totals. */
+export function totalsByCurrency(rows: { amount: string; currency: string }[]): string[] {
+  const totals = new Map<string, bigint>();
+  for (const row of rows)
+    totals.set(row.currency, (totals.get(row.currency) ?? 0n) + scaled(row.amount));
+  return [...totals].map(([currency, value]) => formatMoney(unscaled(value), currency));
+}

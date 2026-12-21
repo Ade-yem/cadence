@@ -41,6 +41,7 @@ export const procurementReceipts = pgTable(
     reversesReceiptId: uuid('reverses_receipt_id'),
     reversalReason: text('reversal_reason'),
     notes: text('notes'),
+    purchaseOrderId: uuid('purchase_order_id'),
     shiftId: uuid('shift_id'),
     createdByMembershipId: uuid('created_by_membership_id').notNull(),
     createdAt: createdAt(),
@@ -77,6 +78,93 @@ export const procurementReceipts = pgTable(
       name: 'procurement_receipts_supplier_fk',
       columns: [table.tenantId, table.supplierId],
       foreignColumns: [suppliers.tenantId, suppliers.id],
+    }),
+    foreignKey({
+      name: 'procurement_receipts_po_fk',
+      columns: [table.tenantId, table.purchaseOrderId],
+      foreignColumns: [purchaseOrders.tenantId, purchaseOrders.id],
+    }),
+  ],
+);
+
+export const purchaseOrders = pgTable(
+  'purchase_orders',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    tenantId: tenantId(),
+    branchId: uuid('branch_id').notNull(),
+    departmentId: uuid('department_id').notNull(),
+    supplierId: uuid('supplier_id').notNull(),
+    number: varchar('number', { length: 20 }).notNull(),
+    status: varchar('status', { length: 20 }).default('OPEN').notNull(),
+    expectedOn: date('expected_on'),
+    notes: text('notes'),
+    currency: varchar('currency', { length: 3 }).notNull(),
+    cancelReason: text('cancel_reason'),
+    cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
+    cancelledByMembershipId: uuid('cancelled_by_membership_id'),
+    version: integer('version').default(1).notNull(),
+    createdByMembershipId: uuid('created_by_membership_id').notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    unique('purchase_orders_number_unique').on(table.tenantId, table.number),
+    unique('purchase_orders_tenant_id_id_unique').on(table.tenantId, table.id),
+    index('purchase_orders_list_idx').on(
+      table.tenantId,
+      table.createdAt,
+      table.id,
+    ),
+    check(
+      'purchase_orders_status_check',
+      sql`${table.status} IN ('OPEN', 'PARTIALLY_RECEIVED', 'RECEIVED', 'CANCELLED')`,
+    ),
+    foreignKey({
+      name: 'purchase_orders_department_fk',
+      columns: [table.tenantId, table.departmentId],
+      foreignColumns: [departments.tenantId, departments.id],
+    }),
+    foreignKey({
+      name: 'purchase_orders_supplier_fk',
+      columns: [table.tenantId, table.supplierId],
+      foreignColumns: [suppliers.tenantId, suppliers.id],
+    }),
+  ],
+);
+
+export const purchaseOrderLines = pgTable(
+  'purchase_order_lines',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    tenantId: tenantId(),
+    purchaseOrderId: uuid('purchase_order_id').notNull(),
+    itemId: uuid('item_id').notNull(),
+    quantity: amount('quantity').notNull(),
+    expectedUnitCost: amount('expected_unit_cost').notNull(),
+  },
+  (table) => [
+    unique('purchase_order_lines_item_unique').on(
+      table.purchaseOrderId,
+      table.itemId,
+    ),
+    index('purchase_order_lines_po_idx').on(
+      table.tenantId,
+      table.purchaseOrderId,
+    ),
+    check('purchase_order_lines_qty_check', sql`${table.quantity} > 0`),
+    check(
+      'purchase_order_lines_cost_check',
+      sql`${table.expectedUnitCost} >= 0`,
+    ),
+    foreignKey({
+      name: 'purchase_order_lines_po_fk',
+      columns: [table.tenantId, table.purchaseOrderId],
+      foreignColumns: [purchaseOrders.tenantId, purchaseOrders.id],
+    }),
+    foreignKey({
+      name: 'purchase_order_lines_item_fk',
+      columns: [table.tenantId, table.itemId],
+      foreignColumns: [catalogItems.tenantId, catalogItems.id],
     }),
   ],
 );

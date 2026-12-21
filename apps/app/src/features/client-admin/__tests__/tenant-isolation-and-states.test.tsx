@@ -5,9 +5,9 @@
 import { describe, it, expect, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
-import { AuthProvider } from '../../integration/AuthProvider';
-import type { AuthClient, AuthenticatedSession } from '../../integration/auth';
-import type { ApiClient } from '../../api/http';
+import { AuthProvider } from '@repo/ui/auth/AuthProvider';
+import type { AuthClient, AuthenticatedSession } from '@repo/ui/auth/auth';
+import type { ApiClient } from '@repo/ui/api/http';
 import { BusinessAdminRoutes } from '../BusinessAdminRoutes';
 import { hasClientPermission, CLIENT_PERMISSIONS } from '../permissions';
 import { getClientAdminNavGroups } from '../layout/nav-config';

@@ -21,7 +21,7 @@ import { PlatformSettingsPage } from './settings/PlatformSettingsPage';
 import { NotFound } from '../../pages/NotFound';
 import { PLATFORM_PERMISSIONS, hasPlatformPermission } from './permissions';
 import type { AuthenticatedActor } from '../../components/layout/types';
-import { useAuth } from '../integration/auth';
+import { useAuth } from '@repo/ui/auth/auth';
 import { RouteSkeleton } from '../../components/loading/RouteSkeleton';
 import { ErrorState } from '../../components/shared/ErrorState';
 

@@ -42,6 +42,8 @@ import type {
   CreateReceiptDto,
   ListReceiptsQueryDto,
 } from './procurement.dto.js';
+import { PurchaseOrdersService } from './purchase-orders.service.js';
+import { liveShiftId } from '../shifts/live-shift.js';
 
 const SOURCE = 'procurement_receipt';
 type ReceiptRow = typeof schema.procurementReceipts.$inferSelect;
@@ -65,6 +67,7 @@ function toDto(receipt: ReceiptRow, lines: LineRow[]): ProcurementReceiptDto {
     notes: receipt.notes,
     reversesReceiptId: receipt.reversesReceiptId,
     reversalReason: receipt.reversalReason,
+    purchaseOrderId: receipt.purchaseOrderId,
     shiftId: receipt.shiftId,
     createdByMembershipId: receipt.createdByMembershipId,
     createdAt: receipt.createdAt.toISOString(),
@@ -88,6 +91,7 @@ export class ProcurementService {
     private readonly locations: LocationService,
     private readonly numbers: DocumentNumberService,
     private readonly audit: AuditService,
+    private readonly purchaseOrders: PurchaseOrdersService,
   ) {}
 
   create(
@@ -124,6 +128,17 @@ export class ProcurementService {
           );
         if (supplier?.status !== 'ACTIVE')
           throw invalid('Choose an active supplier.');
+
+        if (dto.purchaseOrderId) {
+          await this.purchaseOrders.assertReceivable(
+            tx,
+            actor,
+            dto.purchaseOrderId,
+            dto.supplierId,
+            dto.departmentId,
+            dto.lines,
+          );
+        }
 
         const items = await tx
           .select()
@@ -179,6 +194,8 @@ export class ProcurementService {
               actor.tenantId,
             ),
             notes: dto.notes || null,
+            purchaseOrderId: dto.purchaseOrderId ?? null,
+            shiftId: await liveShiftId(tx, actor.tenantId, location.departmentId),
             createdByMembershipId: actor.membershipId,
           })
           .returning();
@@ -211,6 +228,13 @@ export class ProcurementService {
             sourceLineId: line.id,
           })),
         });
+        if (dto.purchaseOrderId) {
+          await this.purchaseOrders.recalculateStatus(
+            tx,
+            actor.tenantId,
+            dto.purchaseOrderId,
+          );
+        }
         await this.log(actor, 'procurement_receipt:create', receipt!.id, {
           number: receipt!.number,
           lineCount: saved.length,
@@ -307,6 +331,13 @@ export class ProcurementService {
           .update(schema.procurementReceipts)
           .set({ status: 'REVERSED' })
           .where(eq(schema.procurementReceipts.id, id));
+        if (original.purchaseOrderId) {
+          await this.purchaseOrders.recalculateStatus(
+            tx,
+            actor.tenantId,
+            original.purchaseOrderId,
+          );
+        }
         await this.log(actor, 'procurement_receipt:reverse', reversal!.id, {
           number: reversal!.number,
           reversedNumber: original.number,

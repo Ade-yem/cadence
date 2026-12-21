@@ -12,6 +12,7 @@ import {
   type OffsetPage,
 } from '@repo/shared';
 import { and, count, desc, eq } from 'drizzle-orm';
+import { liveShiftId } from '../shifts/live-shift.js';
 import { AuditService } from '../audit/audit.service.js';
 import type { ActorContext } from '../auth/actor-context.js';
 import { tenantCurrency } from '../common/currency.js';
@@ -122,6 +123,7 @@ export class ExpensesService {
             payee: dto.payee || null,
             reference: dto.reference || null,
             status,
+            shiftId: await liveShiftId(tx, actor.tenantId, location.departmentId),
             createdByMembershipId: actor.membershipId,
           })
           .returning();

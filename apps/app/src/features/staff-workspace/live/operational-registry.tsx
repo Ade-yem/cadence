@@ -5,8 +5,13 @@ import React from 'react';
 import type { DepartmentType } from '@repo/shared';
 import type { ReferenceData } from '../../api/reference-data';
 import type { LiveContext } from './kit-hooks';
-import { ExpensesPage } from './ExpensesLive';
-import { ReceiptForm, ReceiptLedger } from './ProcurementLive';
+import { CashPage } from './CashLive';
+import { ReceiptForm, ReceiptLedger } from './DeliveriesLive';
+import { PurchaseOrdersPage } from './PurchaseOrdersLive';
+import { StockPage } from './StockLive';
+import { IncidentsPage } from './IncidentsLive';
+import { ActivityPage } from './ActivityLive';
+import { ShiftPage } from './ShiftLive';
 import { BatchForm, BatchHistory } from './ProductionLive';
 import { TransferIntake } from './TransfersLive';
 import { FulfilmentBoard, StockCountPage } from './FulfilmentLive';
@@ -23,9 +28,9 @@ export interface OperationalPage {
 
 const EXPENSES: OperationalPage = {
   path: '/expenses',
-  label: 'Petty cash',
+  label: 'Cash',
   permissions: ['expenses:create', 'expenses:read'],
-  render: (context) => <ExpensesPage context={context} />,
+  render: (context) => <CashPage context={context} />,
 };
 
 export const OPERATIONAL_PAGES: Record<DepartmentType, OperationalPage[]> = {
@@ -49,6 +54,42 @@ export const OPERATIONAL_PAGES: Record<DepartmentType, OperationalPage[]> = {
           suppliers={data.suppliers ?? []}
         />
       ),
+    },
+    {
+      path: '/purchase-orders',
+      label: 'Purchase orders',
+      permissions: ['procurement:read'],
+      render: (context, data) => (
+        <PurchaseOrdersPage
+          context={context}
+          items={data.items ?? []}
+          suppliers={data.suppliers ?? []}
+        />
+      ),
+    },
+    {
+      path: '/stock',
+      label: 'Stock',
+      permissions: ['inventory:raw:read'],
+      render: (context) => <StockPage context={context} />,
+    },
+    {
+      path: '/incidents',
+      label: 'Incidents',
+      permissions: ['incidents:read'],
+      render: (context) => <IncidentsPage context={context} />,
+    },
+    {
+      path: '/history',
+      label: 'Activity',
+      permissions: ['procurement:read', 'expenses:read', 'inventory:count', 'inventory:adjust', 'shifts:read'],
+      render: (context) => <ActivityPage context={context} />,
+    },
+    {
+      path: '/shift',
+      label: 'Shift',
+      permissions: ['shifts:read'],
+      render: (context, data) => <ShiftPage context={context} items={data.items ?? []} />,
     },
     EXPENSES,
   ],

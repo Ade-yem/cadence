@@ -6,10 +6,10 @@ import {
   resolvePostLoginPath,
   type AuthenticatedSession,
   type AuthState,
-} from '../../../features/integration/auth';
-import { LoginForm } from '../LoginForm';
-import { RegisterForm } from '../RegisterForm';
-import { ForgotPasswordForm } from '../ForgotPasswordForm';
+} from '@repo/ui/auth/auth';
+import { LoginForm } from '@repo/ui/component/LoginForm';
+import { RegisterForm } from '@repo/ui/component/RegisterForm';
+import { ForgotPasswordForm } from '@repo/ui/component/ForgotPasswordForm';
 
 function makeAuthState(overrides: Partial<AuthState> = {}): AuthState {
   return {

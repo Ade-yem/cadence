@@ -6,9 +6,9 @@ import { render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import type { ReactNode } from 'react';
 import fixtures from '../../../test-fixtures/api-responses.json';
-import { AuthProvider } from '../../integration/AuthProvider';
-import type { AuthClient, AuthenticatedSession } from '../../integration/auth';
-import type { ApiClient, RequestOptions } from '../../api/http';
+import { AuthProvider } from '@repo/ui/auth/AuthProvider';
+import type { AuthClient, AuthenticatedSession } from '@repo/ui/auth/auth';
+import type { ApiClient, RequestOptions } from '@repo/ui/api/http';
 import { TenantProvider } from '../context/TenantContext';
 
 export const TENANT_ID = fixtures.me.activeContext.tenantId;

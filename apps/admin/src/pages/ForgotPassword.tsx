@@ -4,7 +4,7 @@
 
 import React from 'react';
 import { Logo } from '@repo/ui/component/Logo';
-import { ForgotPasswordForm } from '../components/auth/ForgotPasswordForm';
+import { ForgotPasswordForm } from '@repo/ui/component/ForgotPasswordForm';
 
 /**
  * @description Forgot Password view featuring looping video background and card layout matching Login/Register.

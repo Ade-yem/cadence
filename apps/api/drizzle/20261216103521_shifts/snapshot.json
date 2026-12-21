@@ -1,0 +1,1161 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "45de1444-2f24-4277-9a9e-828dbc2eebc6",
+  "prevIds": [
+    "8de5a12e-d9c6-41c8-98f8-7ade0fe397e2"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "handover_signatures"
+      ],
+      "writes": [
+        "s|tbl|public.handover_signatures",
+        "n|tbl|public.handover_signatures",
+        "e|tbl|public.handover_signatures",
+        "n|rel|public.handover_signatures",
+        "n|type|public.handover_signatures",
+        "n|rel|public.handover_signatures_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "shift_counts"
+      ],
+      "writes": [
+        "s|tbl|public.shift_counts",
+        "n|tbl|public.shift_counts",
+        "e|tbl|public.shift_counts",
+        "n|rel|public.shift_counts",
+        "n|type|public.shift_counts",
+        "n|rel|public.shift_counts_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "shifts"
+      ],
+      "writes": [
+        "s|tbl|public.shifts",
+        "n|tbl|public.shifts",
+        "e|tbl|public.shifts",
+        "n|rel|public.shifts",
+        "n|type|public.shifts",
+        "n|rel|public.shifts_pkey",
+        "n|rel|public.shifts_tenant_id_id_unique"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "handover_signatures",
+        "handover_signatures_shift_idx"
+      ],
+      "writes": [
+        "s|idx|public.handover_signatures_shift_idx",
+        "n|idx|public.handover_signatures_shift_idx",
+        "e|idx|public.handover_signatures_shift_idx",
+        "n|rel|public.handover_signatures_shift_idx"
+      ],
+      "reads": [
+        "n|tbl|public.handover_signatures",
+        "n|sch|public",
+        "n|col|public.handover_signatures.tenant_id",
+        "n|col|public.handover_signatures.shift_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "shift_counts",
+        "shift_counts_shift_idx"
+      ],
+      "writes": [
+        "s|idx|public.shift_counts_shift_idx",
+        "n|idx|public.shift_counts_shift_idx",
+        "e|idx|public.shift_counts_shift_idx",
+        "n|rel|public.shift_counts_shift_idx"
+      ],
+      "reads": [
+        "n|tbl|public.shift_counts",
+        "n|sch|public",
+        "n|col|public.shift_counts.tenant_id",
+        "n|col|public.shift_counts.shift_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "shifts",
+        "shifts_one_live_idx"
+      ],
+      "writes": [
+        "s|idx|public.shifts_one_live_idx",
+        "n|idx|public.shifts_one_live_idx",
+        "e|idx|public.shifts_one_live_idx",
+        "n|rel|public.shifts_one_live_idx"
+      ],
+      "reads": [
+        "n|tbl|public.shifts",
+        "n|sch|public",
+        "n|col|public.shifts.tenant_id",
+        "n|col|public.shifts.department_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "shifts",
+        "shifts_dept_idx"
+      ],
+      "writes": [
+        "s|idx|public.shifts_dept_idx",
+        "n|idx|public.shifts_dept_idx",
+        "e|idx|public.shifts_dept_idx",
+        "n|rel|public.shifts_dept_idx"
+      ],
+      "reads": [
+        "n|tbl|public.shifts",
+        "n|sch|public",
+        "n|col|public.shifts.tenant_id",
+        "n|col|public.shifts.department_id",
+        "n|col|public.shifts.opened_at"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "handover_signatures"
+      ],
+      "writes": [
+        "s|fk|public.handover_signatures.handover_signatures_tenant_id_tenants_id_fkey",
+        "n|fk|public.handover_signatures.handover_signatures_tenant_id_tenants_id_fkey",
+        "e|fk|public.handover_signatures.handover_signatures_tenant_id_tenants_id_fkey",
+        "n|con|public.handover_signatures.handover_signatures_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.handover_signatures",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.handover_signatures.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "handover_signatures"
+      ],
+      "writes": [
+        "s|fk|public.handover_signatures.handover_signatures_shift_fk",
+        "n|fk|public.handover_signatures.handover_signatures_shift_fk",
+        "e|fk|public.handover_signatures.handover_signatures_shift_fk",
+        "n|con|public.handover_signatures.handover_signatures_shift_fk"
+      ],
+      "reads": [
+        "n|tbl|public.handover_signatures",
+        "n|sch|public",
+        "n|tbl|public.shifts",
+        "n|sch|public",
+        "n|col|public.handover_signatures.tenant_id",
+        "n|col|public.handover_signatures.shift_id",
+        "n|col|public.shifts.tenant_id",
+        "n|col|public.shifts.id",
+        "e|uniqueness|public.shifts.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "shift_counts"
+      ],
+      "writes": [
+        "s|fk|public.shift_counts.shift_counts_tenant_id_tenants_id_fkey",
+        "n|fk|public.shift_counts.shift_counts_tenant_id_tenants_id_fkey",
+        "e|fk|public.shift_counts.shift_counts_tenant_id_tenants_id_fkey",
+        "n|con|public.shift_counts.shift_counts_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.shift_counts",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.shift_counts.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "shift_counts"
+      ],
+      "writes": [
+        "s|fk|public.shift_counts.shift_counts_shift_fk",
+        "n|fk|public.shift_counts.shift_counts_shift_fk",
+        "e|fk|public.shift_counts.shift_counts_shift_fk",
+        "n|con|public.shift_counts.shift_counts_shift_fk"
+      ],
+      "reads": [
+        "n|tbl|public.shift_counts",
+        "n|sch|public",
+        "n|tbl|public.shifts",
+        "n|sch|public",
+        "n|col|public.shift_counts.tenant_id",
+        "n|col|public.shift_counts.shift_id",
+        "n|col|public.shifts.tenant_id",
+        "n|col|public.shifts.id",
+        "e|uniqueness|public.shifts.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "shift_counts"
+      ],
+      "writes": [
+        "s|fk|public.shift_counts.shift_counts_item_fk",
+        "n|fk|public.shift_counts.shift_counts_item_fk",
+        "e|fk|public.shift_counts.shift_counts_item_fk",
+        "n|con|public.shift_counts.shift_counts_item_fk"
+      ],
+      "reads": [
+        "n|tbl|public.shift_counts",
+        "n|sch|public",
+        "n|tbl|public.catalog_items",
+        "n|sch|public",
+        "n|col|public.shift_counts.tenant_id",
+        "n|col|public.shift_counts.item_id",
+        "n|col|public.catalog_items.tenant_id",
+        "n|col|public.catalog_items.id",
+        "e|uniqueness|public.catalog_items.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "shifts"
+      ],
+      "writes": [
+        "s|fk|public.shifts.shifts_tenant_id_tenants_id_fkey",
+        "n|fk|public.shifts.shifts_tenant_id_tenants_id_fkey",
+        "e|fk|public.shifts.shifts_tenant_id_tenants_id_fkey",
+        "n|con|public.shifts.shifts_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.shifts",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.shifts.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "shifts"
+      ],
+      "writes": [
+        "s|fk|public.shifts.shifts_department_fk",
+        "n|fk|public.shifts.shifts_department_fk",
+        "e|fk|public.shifts.shifts_department_fk",
+        "n|con|public.shifts.shifts_department_fk"
+      ],
+      "reads": [
+        "n|tbl|public.shifts",
+        "n|sch|public",
+        "n|tbl|public.departments",
+        "n|sch|public",
+        "n|col|public.shifts.tenant_id",
+        "n|col|public.shifts.department_id",
+        "n|col|public.departments.tenant_id",
+        "n|col|public.departments.id",
+        "e|uniqueness|public.departments.id.tenant_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "handover_signatures",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "shift_counts",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "shifts",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "handover_signatures",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "handover_signatures",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "handover_signatures",
+        "name": "shift_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "handover_signatures",
+        "name": "membership_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "handover_signatures",
+        "name": "role",
+        "type": "varchar(16)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "handover_signatures",
+        "name": "decision",
+        "type": "varchar(20)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "handover_signatures",
+        "name": "comment",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "handover_signatures",
+        "name": "signed_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shift_counts",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shift_counts",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shift_counts",
+        "name": "shift_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shift_counts",
+        "name": "phase",
+        "type": "varchar(16)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shift_counts",
+        "name": "kind",
+        "type": "varchar(16)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shift_counts",
+        "name": "item_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shift_counts",
+        "name": "counted",
+        "type": "numeric(19,4)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shift_counts",
+        "name": "currency",
+        "type": "varchar(3)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shift_counts",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shifts",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shifts",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shifts",
+        "name": "branch_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shifts",
+        "name": "department_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shifts",
+        "name": "status",
+        "type": "varchar(30)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'OPEN'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shifts",
+        "name": "opened_by_membership_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shifts",
+        "name": "opened_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shifts",
+        "name": "sealed_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shifts",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "handover_signatures",
+        "name": "handover_signatures_shift_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "shift_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shift_counts",
+        "name": "shift_counts_shift_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "shift_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shifts",
+        "name": "shifts_one_live_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "department_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"status\" <> 'SEALED'",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shifts",
+        "name": "shifts_dept_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "department_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "opened_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "handover_signatures",
+        "name": "handover_signatures_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "handover_signatures",
+        "name": "handover_signatures_shift_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "shift_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "shifts",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shift_counts",
+        "name": "shift_counts_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shift_counts",
+        "name": "shift_counts_shift_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "shift_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "shifts",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shift_counts",
+        "name": "shift_counts_item_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "item_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "catalog_items",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shifts",
+        "name": "shifts_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shifts",
+        "name": "shifts_department_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "department_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "departments",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "handover_signatures",
+        "name": "handover_signatures_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shift_counts",
+        "name": "shift_counts_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shifts",
+        "name": "shifts_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shifts",
+        "name": "shifts_tenant_id_id_unique",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "handover_signatures",
+        "name": "handover_signatures_role_check",
+        "value": "\"role\" IN ('OUTGOING', 'INCOMING')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "handover_signatures",
+        "name": "handover_signatures_decision_check",
+        "value": "\"decision\" IN ('SUBMITTED', 'CO_SIGNED', 'DISPUTED')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shift_counts",
+        "name": "shift_counts_phase_check",
+        "value": "\"phase\" IN ('OPENING', 'CLOSING')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shift_counts",
+        "name": "shift_counts_kind_check",
+        "value": "\"kind\" IN ('CASH', 'ITEM')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shift_counts",
+        "name": "shift_counts_non_neg_check",
+        "value": "\"counted\" >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shifts",
+        "name": "shifts_status_check",
+        "value": "\"status\" IN ('OPEN', 'DRAFT_HANDOVER', 'AWAITING_INCOMING_SIGNOFF', 'SEALED', 'DISPUTED')",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

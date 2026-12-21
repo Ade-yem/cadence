@@ -35,6 +35,7 @@ import {
 } from 'drizzle-orm';
 import { PERMISSION_KEYS } from '../access-control/permissions.js';
 import { AuditService } from '../audit/audit.service.js';
+import { liveShiftId } from '../shifts/live-shift.js';
 import type { ActorContext } from '../auth/actor-context.js';
 import {
   decodeKeysetCursor,
@@ -344,6 +345,7 @@ export class InventoryService {
               'CNT',
             ),
             note: dto.note || null,
+            shiftId: await liveShiftId(tx, actor.tenantId, location.departmentId),
             createdByMembershipId: actor.membershipId,
           })
           .returning();

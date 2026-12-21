@@ -11,7 +11,7 @@ import { AdminPageHeader } from '../components/AdminPageHeader';
 import { SkeletonCard } from '../../../components/loading/Skeleton';
 import { ErrorState } from '../../../components/shared/ErrorState';
 import { Button } from '../../../components/shared/Button';
-import { ApiError } from '../../api/http';
+import { ApiError } from '@repo/ui/api/http';
 import { FormMessage, TextField } from '../components/FormControls';
 import { useRecord } from '../components/useRecord';
 import {

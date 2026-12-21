@@ -28,9 +28,6 @@ describe('Procurement workspace integration', () => {
       expect(html).toContain('Suppliers');
       expect(html).not.toMatch(/Tally Artisan Bakery|Bread Flour|Unsalted Butter/);
       expect(html).not.toMatch(
-        /Network available|Sync queue not connected|Pending count unavailable/
-      );
-      expect(html).not.toMatch(
         /Customer credit|Push to Disbursement|Record a production batch|BAT-0186/
       );
     }

@@ -1,5 +1,4 @@
-import type { ApiClient } from '../api/http';
-import { WorkspaceSetup } from '../api/WorkspaceSetup';
+import type { ApiClient } from '@repo/ui/api/http';
 import { LiveWorkspace } from '../api/LiveWorkspace';
 import { JournalPage } from './journal/JournalPage';
 import { StaffShell } from './StaffShell';
@@ -13,7 +12,7 @@ import { DisbursementWorkspace } from './disbursement/DisbursementWorkspace';
 import { ProcurementWorkspace } from './procurement/ProcurementWorkspace';
 import type { WorkspaceAdapter } from '../integration/workspace';
 import { WorkspaceProvider } from '../integration/WorkspaceProvider';
-import { useAuth } from '../integration/auth';
+import { useAuth } from '@repo/ui/auth/auth';
 
 /** Staff route boundary. Requires a verified session and explicit backend-resolved assignments. */
 export function WorkspaceRoute({
@@ -74,7 +73,17 @@ export function WorkspaceRoute({
         description="Your business administrator must restore the subscription before operational access can continue. Your saved work has been retained."
       />
     );
-  if (!session.department) return <WorkspaceSetup />;
+  if (!session.department)
+    return (
+      <StaffState
+        title="Workspace unavailable"
+        description={
+          session.tenantId
+            ? 'No active department is assigned to your account. Contact your business administrator.'
+            : 'No active business membership is assigned to your account. Contact your business administrator.'
+        }
+      />
+    );
   if (api)
     return (
       <AssignedAccess.Provider value={session}>

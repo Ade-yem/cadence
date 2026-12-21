@@ -1,13 +1,20 @@
 /**
  * @file Runtime parsers for the operational API responses.
  */
-import { ORDER_STATUSES } from '@repo/shared';
+import { ACTIVITY_TYPES, ORDER_STATUSES, PURCHASE_ORDER_STATUSES, SHIFT_STATUSES } from '@repo/shared';
 import type {
   AcceptedTransferDto,
+  ActivityItemDto,
   CashExpenseDto,
   CustomerLedgerDto,
   AvailabilityDto,
   FulfillmentOrderDto,
+  IncidentDto,
+  InventoryBalanceDto,
+  InventoryMovementDto,
+  PurchaseOrderDto,
+  ShiftDto,
+  ShiftReconciliationDto,
   StockCountDto,
   OrderDto,
   RepaymentDto,
@@ -16,7 +23,7 @@ import type {
   ProductionOptionsDto,
   TransferForDispatchDto,
 } from '@repo/shared';
-import { invalid, optionalText, record, rows, text } from './contracts';
+import { invalid, optionalText, record, rows, text } from '@repo/ui/api/contracts';
 
 const oneOf = <T extends string>(value: unknown, allowed: readonly T[]): T => {
   const found = allowed.find((a) => a === value);
@@ -40,6 +47,7 @@ export function parseReceipt(value: unknown): ProcurementReceiptDto {
     notes: optionalText(v.notes),
     reversesReceiptId: optionalText(v.reversesReceiptId),
     reversalReason: optionalText(v.reversalReason),
+    purchaseOrderId: optionalText(v.purchaseOrderId),
     shiftId: optionalText(v.shiftId),
     createdByMembershipId: text(v.createdByMembershipId),
     createdAt: text(v.createdAt),
@@ -297,3 +305,173 @@ export function parseAvailability(value: unknown): AvailabilityDto {
 }
 
 export const parseDepartmentChoices = (value: unknown) => pairs(value, ['id', 'name']);
+
+export function parseInventoryBalance(value: unknown): InventoryBalanceDto {
+  const v = record(value);
+  return {
+    departmentId: text(v.departmentId),
+    departmentName: text(v.departmentName),
+    itemId: text(v.itemId),
+    itemName: text(v.itemName),
+    itemType: text(v.itemType),
+    uom: text(v.uom),
+    quantity: text(v.quantity),
+  };
+}
+
+export function parseInventoryMovement(value: unknown): InventoryMovementDto {
+  const v = record(value);
+  return {
+    id: text(v.id),
+    departmentId: text(v.departmentId),
+    itemId: text(v.itemId),
+    uom: text(v.uom),
+    quantityDelta: text(v.quantityDelta),
+    movementType: text(v.movementType) as InventoryMovementDto['movementType'],
+    sourceType: text(v.sourceType),
+    sourceId: text(v.sourceId),
+    createdByMembershipId: text(v.createdByMembershipId),
+    createdAt: text(v.createdAt),
+  };
+}
+
+export function parseIncident(value: unknown): IncidentDto {
+  const v = record(value);
+  return {
+    id: text(v.id),
+    type: oneOf(v.type, ['TRANSFER_DISCREPANCY', 'DEBT_CEILING_BREACH']),
+    severity: oneOf(v.severity, ['LOW', 'MEDIUM', 'HIGH']),
+    branchId: text(v.branchId),
+    departmentId: text(v.departmentId),
+    subjectType: text(v.subjectType),
+    subjectId: text(v.subjectId),
+    summary: record(v.summary),
+    status: oneOf(v.status, ['OPEN']),
+    createdAt: text(v.createdAt),
+  };
+}
+
+export function parsePurchaseOrder(value: unknown): PurchaseOrderDto {
+  const v = record(value);
+  if (typeof v.version !== 'number') throw invalid();
+  return {
+    id: text(v.id),
+    number: text(v.number),
+    branchId: text(v.branchId),
+    departmentId: text(v.departmentId),
+    supplierId: text(v.supplierId),
+    status: oneOf(v.status, PURCHASE_ORDER_STATUSES),
+    expectedOn: optionalText(v.expectedOn),
+    notes: optionalText(v.notes),
+    currency: text(v.currency),
+    cancelReason: optionalText(v.cancelReason),
+    cancelledAt: optionalText(v.cancelledAt),
+    cancelledByMembershipId: optionalText(v.cancelledByMembershipId),
+    version: v.version,
+    createdByMembershipId: text(v.createdByMembershipId),
+    createdAt: text(v.createdAt),
+    lines: rows(v.lines, (row) => {
+      const l = record(row);
+      return {
+        id: text(l.id),
+        itemId: text(l.itemId),
+        orderedQuantity: text(l.orderedQuantity),
+        receivedQuantity: text(l.receivedQuantity),
+        expectedUnitCost: text(l.expectedUnitCost),
+      };
+    }),
+    ...(Array.isArray(v.receipts)
+      ? {
+          receipts: rows(v.receipts, (row) => {
+            const r = record(row);
+            return {
+              id: text(r.id),
+              number: text(r.number),
+              receivedOn: text(r.receivedOn),
+              status: oneOf(r.status, ['POSTED', 'REVERSED']),
+              totalAmount: text(r.totalAmount),
+              currency: text(r.currency),
+            };
+          }),
+        }
+      : {}),
+  };
+}
+
+export function parseActivityItem(value: unknown): ActivityItemDto {
+  const v = record(value);
+  const target = record(v.target);
+  const amount = optionalText(v.amount);
+  const currency = optionalText(v.currency);
+  return {
+    id: text(v.id),
+    type: oneOf(v.type, ACTIVITY_TYPES),
+    occurredAt: text(v.occurredAt),
+    title: text(v.title),
+    actorName: text(v.actorName),
+    ...(amount !== null ? { amount } : {}),
+    ...(currency !== null ? { currency } : {}),
+    status: text(v.status),
+    target: { kind: text(target.kind), id: text(target.id) },
+  };
+}
+
+export function parseShift(value: unknown): ShiftDto {
+  const v = record(value);
+  if (typeof v.version !== 'number') throw invalid();
+  return {
+    id: text(v.id),
+    branchId: text(v.branchId),
+    departmentId: text(v.departmentId),
+    status: oneOf(v.status, SHIFT_STATUSES),
+    openedByMembershipId: text(v.openedByMembershipId),
+    openedByName: text(v.openedByName),
+    openedAt: text(v.openedAt),
+    sealedAt: optionalText(v.sealedAt),
+    version: v.version,
+    counts: rows(v.counts, (row) => {
+      const c = record(row);
+      return {
+        id: text(c.id),
+        phase: oneOf(c.phase, ['OPENING', 'CLOSING']),
+        kind: oneOf(c.kind, ['CASH', 'ITEM']),
+        itemId: optionalText(c.itemId),
+        counted: text(c.counted),
+        currency: optionalText(c.currency),
+      };
+    }),
+    signatures: rows(v.signatures, (row) => {
+      const s = record(row);
+      return {
+        id: text(s.id),
+        membershipId: text(s.membershipId),
+        role: oneOf(s.role, ['OUTGOING', 'INCOMING']),
+        decision: oneOf(s.decision, ['SUBMITTED', 'CO_SIGNED', 'DISPUTED']),
+        comment: optionalText(s.comment),
+        signedAt: text(s.signedAt),
+      };
+    }),
+  };
+}
+
+export function parseReconciliation(value: unknown): ShiftReconciliationDto {
+  const v = record(value);
+  if (typeof v.hasVariance !== 'boolean') throw invalid();
+  return {
+    shiftId: text(v.shiftId),
+    status: oneOf(v.status, SHIFT_STATUSES),
+    hasVariance: v.hasVariance,
+    lines: rows(v.lines, (row) => {
+      const l = record(row);
+      return {
+        kind: oneOf(l.kind, ['CASH', 'ITEM']),
+        itemId: optionalText(l.itemId),
+        label: text(l.label),
+        currency: optionalText(l.currency),
+        expected: text(l.expected),
+        counted: text(l.counted),
+        variance: text(l.variance),
+      };
+    }),
+  };
+}

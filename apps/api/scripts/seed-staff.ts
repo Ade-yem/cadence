@@ -105,8 +105,15 @@ async function main() {
           id: userId,
           name: staff.name,
           email: staff.email,
+          username: staff.name.toLowerCase(),
           emailVerified: true,
         })
+        .returning();
+    } else if (existingUser.username !== staff.name.toLowerCase()) {
+      [existingUser] = await db
+        .update(schema.user)
+        .set({ username: staff.name.toLowerCase() })
+        .where(eq(schema.user.id, existingUser.id))
         .returning();
     }
 

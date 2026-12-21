@@ -12,7 +12,7 @@ import { useRecord } from '../components/useRecord';
 import { ErrorState } from '../../../components/shared/ErrorState';
 import { Button } from '../../../components/shared/Button';
 import { SkeletonCard } from '../../../components/loading/Skeleton';
-import { ApiError } from '../../api/http';
+import { ApiError } from '@repo/ui/api/http';
 import {
   fetchTenantSettings,
   updateTenantSettings,

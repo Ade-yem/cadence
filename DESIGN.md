@@ -105,6 +105,19 @@ Patterns (match when building new components):
 - **Card:** `bg-surface-container-lowest border border-outline-variant rounded-xl p-gutter-lg sm:p-gutter-xl`; headings in `font-display`, with a 48×4px `copper-accent` underline for page titles.
 - **Feedback banner:** `rounded-md`, tone from `error-container`, `sage-tint`/`sage-ink`, or `secondary-container`.
 
+### Workspace overview (dashboard) patterns
+
+The department overview (`apps/app/src/features/staff-workspace/live/WorkspaceOverview.tsx`, styles in `overview.css`) is exception-first: what needs the person comes before figures and history.
+
+- **Hero:** mono kicker (date · department · branch), `display-lg` greeting with the copper underline, one primary action and at most one quiet action on the right.
+- **KPI strip:** one `rounded-xl` bordered row of 3–4 tiles. Label `label-md` with a `primary` icon, value in Space Grotesk 28/34 `tabular-nums`, context line in Geist Mono. Every figure comes from permitted records; show `Unavailable` rather than a guess.
+- **Needs your attention:** stacked `rounded-lg` rows on `surface-container-low`. Rows that need a decision use `tertiary-container` with a `tertiary` icon; informational rows use `secondary-container` icons. When the list is empty, show a `sage-tint` all-clear.
+- **Status chips:** pill with a 6px dot plus text (never colour alone): `sage-tint`/`sage-ink` = posted/approved, `tertiary-container` = pending, `surface-container` = reversed/rejected.
+- **Activity feed:** rows with a mono timestamp, title + truncated detail, a status chip and a right-aligned mono amount.
+- **Sidebar groups:** links are grouped under uppercase captions (Operations, Directory, You), and each destination has its own icon.
+- **Detail panel (drawer / sheet):** record details open in a right-hand `520px` drawer on `>= 800px` and a full-screen sheet below `800px` (`surface-container-lowest` with `outline-variant` hairline border), trapping keyboard focus, closing on `Escape`, and returning focus to the triggering row.
+- **Filter bar:** status pill tabs (`secondary-container` active state with mono counts), search input, optional dropdown/date filters, and a right-aligned mono total count.
+
 ## Assets
 
 - Logos: `packages/ui/src/assets/`. Wordmark text is outlined in Space Grotesk so it renders identically inside `<img>`.

@@ -7,7 +7,7 @@ import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router';
 import { Menu, Bell } from 'lucide-react';
 import { UserAccountDropdown } from '../../../components/layout/UserAccountDropdown';
-import { useAuth } from '../../integration/auth';
+import { useAuth } from '@repo/ui/auth/auth';
 import { useTenant } from '../context/tenant-context';
 import { formatRoleLabel } from '../business-identity';
 

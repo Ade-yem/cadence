@@ -7,13 +7,13 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import fixtures from '../../test-fixtures/api-responses.json';
-import { AuthProvider } from '../../features/integration/AuthProvider';
+import { AuthProvider } from '@repo/ui/auth/AuthProvider';
 import {
   safeReturnTo,
   type AuthClient,
   type AuthenticatedSession,
-} from '../../features/integration/auth';
-import { ApiError, type ApiClient, type RequestOptions } from '../../features/api/http';
+} from '@repo/ui/auth/auth';
+import { ApiError, type ApiClient, type RequestOptions } from '@repo/ui/api/http';
 import { InvitationAccept } from '../InvitationAccept';
 
 afterEach(cleanup);

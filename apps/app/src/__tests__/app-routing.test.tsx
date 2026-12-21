@@ -7,7 +7,7 @@ import { describe, it, expect } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
 import { AppRoutes } from '../AppRoutes';
-import { AuthProvider } from '../features/integration/AuthProvider';
+import { AuthProvider } from '@repo/ui/auth/AuthProvider';
 
 describe('4. Application Routing Integration', () => {
   it('displays route skeleton fallback when resolving lazy-loaded routes (/login, /register)', () => {

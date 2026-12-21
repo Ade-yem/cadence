@@ -6,8 +6,8 @@
 import { describe, it, expect, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter, Routes, Route } from 'react-router';
-import { AuthProvider } from '../../integration/AuthProvider';
-import type { AuthClient, AuthenticatedSession } from '../../integration/auth';
+import { AuthProvider } from '@repo/ui/auth/AuthProvider';
+import type { AuthClient, AuthenticatedSession } from '@repo/ui/auth/auth';
 import { BusinessAdminRoutes } from '../BusinessAdminRoutes';
 import { getClientAdminNavGroups } from '../layout/nav-config';
 import {

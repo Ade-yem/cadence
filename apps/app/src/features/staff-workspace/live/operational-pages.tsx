@@ -2,9 +2,9 @@
  * @file Renders an API-backed workspace page once the caller's permissions allow it.
  */
 import React, { useMemo } from 'react';
-import type { ApiClient } from '../../api/http';
+import type { ApiClient } from '@repo/ui/api/http';
 import { scopeFor, type ReferenceData } from '../../api/reference-data';
-import type { StaffSession } from '../../integration/auth';
+import type { StaffSession } from '@repo/ui/auth/auth';
 import { StaffHeading } from '../StaffPages';
 import { can } from './kit-hooks';
 import type { OperationalPage } from './operational-registry';

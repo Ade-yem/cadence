@@ -5,7 +5,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, screen, waitFor, within, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { ApiError } from '../../../api/http';
+import { ApiError } from '@repo/ui/api/http';
 import { open, page, setOnline } from './harness';
 
 beforeEach(() => {

@@ -4,7 +4,7 @@
 
 import { describe, it, expect, vi } from 'vitest';
 import fixtures from '../../../test-fixtures/api-responses.json';
-import { ApiError, type ApiClient } from '../../api/http';
+import { ApiError, type ApiClient } from '@repo/ui/api/http';
 import {
   fetchBranches,
   createBranch,

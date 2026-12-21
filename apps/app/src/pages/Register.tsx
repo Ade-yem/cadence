@@ -5,7 +5,7 @@
 import React from 'react';
 import { Link } from 'react-router';
 import { AuthSplitLayout } from '@repo/ui/component/AuthSplitLayout';
-import { RegisterForm } from '../components/auth/RegisterForm';
+import { RegisterForm } from '@repo/ui/component/RegisterForm';
 
 /**
  * @description Business onboarding view: editorial hero beside an elevated registration card.

@@ -5,7 +5,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { UserAccountDropdownProps } from '../../../components/layout/types';
-import { AuthContext, type AuthState } from '../../integration/auth';
+import { AuthContext, type AuthState } from '@repo/ui/auth/auth';
 
 const mockNavigate = vi.fn();
 let capturedDropdownProps: UserAccountDropdownProps | undefined;

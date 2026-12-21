@@ -35,6 +35,14 @@ export const ERROR_CODES = {
   REPAYMENT_EXCEEDS_BALANCE: 'REPAYMENT_EXCEEDS_BALANCE',
   IDEMPOTENCY_KEY_REQUIRED: 'IDEMPOTENCY_KEY_REQUIRED',
   DISCREPANCY_REASON_REQUIRED: 'DISCREPANCY_REASON_REQUIRED',
+  // Purchase orders & shifts
+  PO_LINE_MISMATCH: 'PO_LINE_MISMATCH',
+  PO_OVER_RECEIPT: 'PO_OVER_RECEIPT',
+  PO_CLOSED: 'PO_CLOSED',
+  PO_HAS_RECEIPTS: 'PO_HAS_RECEIPTS',
+  STALE_VERSION: 'STALE_VERSION',
+  SHIFT_ALREADY_OPEN: 'SHIFT_ALREADY_OPEN',
+  SHIFT_VARIANCE_REASON_REQUIRED: 'SHIFT_VARIANCE_REASON_REQUIRED',
 } as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[keyof typeof ERROR_CODES];
@@ -148,6 +156,7 @@ export const PERMISSION_KEYS = {
   // Procurement / Store
   PROCUREMENT_READ: 'procurement:read',
   PROCUREMENT_CREATE: 'procurement:create',
+  PROCUREMENT_PO_CANCEL: 'procurement:po:cancel',
   INVENTORY_RAW_READ: 'inventory:raw:read',
   // Production
   PRODUCTION_READ: 'production:read',
@@ -395,7 +404,11 @@ export const MODULE_PERMISSIONS: Record<ModuleKey, readonly PermissionKey[]> = {
     PERMISSION_KEYS.ORDERS_PUSH,
     PERMISSION_KEYS.ORDERS_CANCEL,
   ],
-  procurement: [PERMISSION_KEYS.PROCUREMENT_READ, PERMISSION_KEYS.PROCUREMENT_CREATE],
+  procurement: [
+    PERMISSION_KEYS.PROCUREMENT_READ,
+    PERMISSION_KEYS.PROCUREMENT_CREATE,
+    PERMISSION_KEYS.PROCUREMENT_PO_CANCEL,
+  ],
   production: [
     PERMISSION_KEYS.PRODUCTION_READ,
     PERMISSION_KEYS.PRODUCTION_CREATE,
@@ -695,10 +708,180 @@ export interface ProcurementReceiptDto {
   notes: string | null;
   reversesReceiptId: string | null;
   reversalReason: string | null;
+  purchaseOrderId: string | null;
   shiftId: string | null;
   createdByMembershipId: string;
   createdAt: string;
   lines: { id: string; itemId: string; quantity: string; unitCost: string; lineTotal: string }[];
+}
+
+export const PURCHASE_ORDER_STATUSES = [
+  'OPEN',
+  'PARTIALLY_RECEIVED',
+  'RECEIVED',
+  'CANCELLED',
+] as const;
+export type PurchaseOrderStatus = (typeof PURCHASE_ORDER_STATUSES)[number];
+
+export interface PurchaseOrderLineDto {
+  id: string;
+  itemId: string;
+  orderedQuantity: string;
+  receivedQuantity: string;
+  expectedUnitCost: string;
+}
+
+export interface PurchaseOrderReceiptSummaryDto {
+  id: string;
+  number: string;
+  receivedOn: string;
+  status: ReceiptStatus;
+  totalAmount: string;
+  currency: string;
+}
+
+export interface PurchaseOrderDto {
+  id: string;
+  number: string;
+  branchId: string;
+  departmentId: string;
+  supplierId: string;
+  status: PurchaseOrderStatus;
+  expectedOn: string | null;
+  notes: string | null;
+  currency: string;
+  cancelReason: string | null;
+  cancelledAt: string | null;
+  cancelledByMembershipId: string | null;
+  version: number;
+  createdByMembershipId: string;
+  createdAt: string;
+  lines: PurchaseOrderLineDto[];
+  receipts?: PurchaseOrderReceiptSummaryDto[];
+}
+
+export interface CreatePurchaseOrderRequest {
+  supplierId: string;
+  departmentId: string;
+  expectedOn?: string;
+  notes?: string;
+  lines: { itemId: string; quantity: string; expectedUnitCost: string }[];
+}
+
+export interface CancelPurchaseOrderRequest {
+  reason: string;
+  expectedVersion: number;
+}
+
+export const ACTIVITY_TYPES = [
+  'RECEIPT_POSTED',
+  'RECEIPT_REVERSED',
+  'CASH_RECORDED',
+  'CASH_APPROVED',
+  'CASH_REJECTED',
+  'CASH_REVERSED',
+  'PO_RAISED',
+  'PO_CANCELLED',
+  'COUNT_RECORDED',
+  'STOCK_ADJUSTED',
+  'SHIFT_OPENED',
+  'HANDOVER_SUBMITTED',
+  'SHIFT_SEALED',
+] as const;
+export type ActivityType = (typeof ACTIVITY_TYPES)[number];
+
+export interface ActivityItemDto {
+  id: string;
+  type: ActivityType;
+  occurredAt: string;
+  title: string;
+  actorName: string;
+  amount?: string;
+  currency?: string;
+  status: string;
+  target: { kind: string; id: string };
+}
+
+export const SHIFT_STATUSES = [
+  'OPEN',
+  'DRAFT_HANDOVER',
+  'AWAITING_INCOMING_SIGNOFF',
+  'SEALED',
+  'DISPUTED',
+] as const;
+export type ShiftStatus = (typeof SHIFT_STATUSES)[number];
+
+export interface ShiftCountInput {
+  kind: 'CASH' | 'ITEM';
+  itemId?: string;
+  counted: string;
+  currency?: string;
+}
+
+export interface ShiftCountDto {
+  id: string;
+  phase: 'OPENING' | 'CLOSING';
+  kind: 'CASH' | 'ITEM';
+  itemId: string | null;
+  counted: string;
+  currency: string | null;
+}
+
+export interface HandoverSignatureDto {
+  id: string;
+  membershipId: string;
+  role: 'OUTGOING' | 'INCOMING';
+  decision: 'SUBMITTED' | 'CO_SIGNED' | 'DISPUTED';
+  comment: string | null;
+  signedAt: string;
+}
+
+export interface ShiftDto {
+  id: string;
+  branchId: string;
+  departmentId: string;
+  status: ShiftStatus;
+  openedByMembershipId: string;
+  openedByName: string;
+  openedAt: string;
+  sealedAt: string | null;
+  version: number;
+  counts: ShiftCountDto[];
+  signatures: HandoverSignatureDto[];
+}
+
+export interface OpenShiftRequest {
+  departmentId: string;
+  counts: ShiftCountInput[];
+}
+
+export interface DraftHandoverRequest {
+  counts: ShiftCountInput[];
+  explanation?: string;
+  expectedVersion: number;
+}
+
+export interface CoSignRequest {
+  decision: 'CO_SIGNED' | 'DISPUTED';
+  comment?: string;
+  expectedVersion: number;
+}
+
+export interface ReconciliationLineDto {
+  kind: 'CASH' | 'ITEM';
+  itemId: string | null;
+  label: string;
+  currency: string | null;
+  expected: string;
+  counted: string;
+  variance: string;
+}
+
+export interface ShiftReconciliationDto {
+  shiftId: string;
+  status: ShiftStatus;
+  lines: ReconciliationLineDto[];
+  hasVariance: boolean;
 }
 
 export interface CashExpenseDto {

@@ -5,7 +5,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { User, LogOut, ChevronDown, ShieldCheck, Building, MapPin } from 'lucide-react';
 import type { UserAccountDropdownProps } from './types';
-import { useAuth } from '../../features/integration/auth';
+import { useAuth } from '@repo/ui/auth/auth';
 
 /**
  * @description Accessible user dropdown menu displaying authenticated actor profile and session actions.

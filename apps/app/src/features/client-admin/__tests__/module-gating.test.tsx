@@ -8,7 +8,7 @@ import { Route, Routes } from 'react-router';
 import { mockApi, renderAdmin } from './harness';
 import { getClientAdminNavGroups } from '../layout/nav-config';
 import { BusinessOperationsPage } from '../operations/BusinessOperationsPage';
-import { createApiClient } from '../../api/http';
+import { createApiClient } from '@repo/ui/api/http';
 
 afterEach(cleanup);
 

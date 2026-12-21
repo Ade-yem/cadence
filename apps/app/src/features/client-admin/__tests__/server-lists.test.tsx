@@ -12,7 +12,7 @@ import { DepartmentBuilderPage } from '../departments/DepartmentBuilderPage';
 import { StaffManagementPage } from '../staff/StaffManagementPage';
 import { RolesPermissionsPage } from '../roles/RolesPermissionsPage';
 import { ReportsHistoryPage } from '../reports/ReportsHistoryPage';
-import { ApiError } from '../../api/http';
+import { ApiError } from '@repo/ui/api/http';
 
 afterEach(cleanup);
 

@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { X } from 'lucide-react';
-import { AuthContext, type AuthState, type StaffSession } from '../../integration/auth';
+import { AuthContext, type AuthState, type StaffSession } from '@repo/ui/auth/auth';
 import { StaffShell } from '../StaffShell';
 import {
   addSupplier,
@@ -264,7 +264,6 @@ export function ProcurementPreviewWorkspace() {
         base={base}
         department="Procurement"
         navigationLinks={navigationLinks}
-        showSyncStatus={false}
         dialog={modal}
       >
         {message && (

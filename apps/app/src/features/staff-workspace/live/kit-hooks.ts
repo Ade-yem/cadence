@@ -3,10 +3,12 @@
  * offline handling, local drafts and server lists.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ApiError, type ApiClient, type ApiScope } from '../../api/http';
+import type { OffsetPage } from '@repo/shared';
+import { parseKeysetPage, parseOffsetPage } from '@repo/ui/api/contracts';
+import { ApiError, type ApiClient, type ApiScope } from '@repo/ui/api/http';
 import { createKeyCache } from '../../api/idempotency';
-import { fetchAllPages } from '../../api/paging';
-import type { StaffSession } from '../../integration/auth';
+import { fetchAllPages } from '@repo/ui/api/paging';
+import type { StaffSession } from '@repo/ui/auth/auth';
 
 export interface LiveContext {
   api: ApiClient;
@@ -148,4 +150,163 @@ export function useList<T>(
   }, [api, scope, path, enabled, attempt]);
   const reload = useCallback(() => setAttempt((a) => a + 1), []);
   return { ...state, reload };
+}
+
+function buildQuery(params: Record<string, string | string[] | number | undefined>): string {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined || value === '') continue;
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        if (item !== '') search.append(key, item);
+      }
+    } else {
+      search.set(key, String(value));
+    }
+  }
+  return search.toString();
+}
+
+/** Server-paginated offset list with filter parameters and total count. */
+export function usePagedList<T>(
+  { api, scope }: LiveContext,
+  path: string,
+  parse: (row: unknown) => T,
+  options: {
+    page?: number;
+    pageSize?: number;
+    params?: Record<string, string | string[] | undefined>;
+    enabled?: boolean;
+  } = {}
+) {
+  const { page = 1, pageSize = 25, params, enabled = true } = options;
+  const query = buildQuery({ ...params, page, pageSize });
+  const [state, setState] = useState<{
+    rows: T[] | null;
+    pageInfo: OffsetPage<T>['page'] | null;
+    error: string | null;
+    loading: boolean;
+  }>({ rows: null, pageInfo: null, error: null, loading: enabled });
+  const [attempt, setAttempt] = useState(0);
+  const parser = useRef(parse);
+
+  useEffect(() => {
+    if (!enabled) {
+      setState({ rows: null, pageInfo: null, error: null, loading: false });
+      return;
+    }
+    const controller = new AbortController();
+    setState((prev) => ({ ...prev, loading: true, error: null }));
+    api
+      .request(`${path}?${query}`, { scope, signal: controller.signal })
+      .then((response) => {
+        if (controller.signal.aborted) return;
+        const parsed = parseOffsetPage(response, parser.current);
+        setState({ rows: parsed.data, pageInfo: parsed.page, error: null, loading: false });
+      })
+      .catch((err: unknown) => {
+        if (controller.signal.aborted) return;
+        setState({
+          rows: null,
+          pageInfo: null,
+          error: err instanceof Error ? err.message : 'Could not load records.',
+          loading: false,
+        });
+      });
+    return () => controller.abort();
+  }, [api, scope, path, query, enabled, attempt]);
+
+  const reload = useCallback(() => setAttempt((a) => a + 1), []);
+  return { ...state, reload };
+}
+
+/** Keyset-paginated list with incremental "Load more" support. */
+export function useKeysetList<T>(
+  { api, scope }: LiveContext,
+  path: string,
+  parse: (row: unknown) => T,
+  options: {
+    limit?: number;
+    params?: Record<string, string | string[] | undefined>;
+    enabled?: boolean;
+  } = {}
+) {
+  const { limit = 50, params, enabled = true } = options;
+  const baseQuery = buildQuery({ ...params, limit });
+  const [state, setState] = useState<{
+    rows: T[] | null;
+    nextCursor: string | null;
+    error: string | null;
+    loading: boolean;
+    loadingMore: boolean;
+  }>({ rows: null, nextCursor: null, error: null, loading: enabled, loadingMore: false });
+  const [attempt, setAttempt] = useState(0);
+  const parser = useRef(parse);
+
+  useEffect(() => {
+    if (!enabled) {
+      setState({ rows: null, nextCursor: null, error: null, loading: false, loadingMore: false });
+      return;
+    }
+    const controller = new AbortController();
+    setState((prev) => ({ ...prev, loading: true, error: null }));
+    api
+      .request(`${path}?${baseQuery}`, { scope, signal: controller.signal })
+      .then((response) => {
+        if (controller.signal.aborted) return;
+        const parsed = parseKeysetPage(response, parser.current);
+        setState({
+          rows: parsed.data,
+          nextCursor: parsed.page.nextCursor,
+          error: null,
+          loading: false,
+          loadingMore: false,
+        });
+      })
+      .catch((err: unknown) => {
+        if (controller.signal.aborted) return;
+        setState({
+          rows: null,
+          nextCursor: null,
+          error: err instanceof Error ? err.message : 'Could not load records.',
+          loading: false,
+          loadingMore: false,
+        });
+      });
+    return () => controller.abort();
+  }, [api, scope, path, baseQuery, enabled, attempt]);
+
+  const loadMore = useCallback(async () => {
+    if (!state.nextCursor || state.loadingMore) return;
+    setState((prev) => ({ ...prev, loadingMore: true, error: null }));
+    try {
+      const moreQuery = buildQuery({ ...params, limit, cursor: state.nextCursor });
+      const response = await api.request(`${path}?${moreQuery}`, { scope });
+      const parsed = parseKeysetPage(response, parser.current);
+      setState((prev) => ({
+        rows: [...(prev.rows ?? []), ...parsed.data],
+        nextCursor: parsed.page.nextCursor,
+        error: null,
+        loading: false,
+        loadingMore: false,
+      }));
+    } catch (err: unknown) {
+      setState((prev) => ({
+        ...prev,
+        loadingMore: false,
+        error: err instanceof Error ? err.message : 'Could not load more records.',
+      }));
+    }
+  }, [api, scope, path, params, limit, state.nextCursor, state.loadingMore]);
+
+  const reload = useCallback(() => setAttempt((a) => a + 1), []);
+  return {
+    rows: state.rows,
+    hasMore: state.nextCursor !== null,
+    error: state.error,
+    loading: state.loading,
+    loadingMore: state.loadingMore,
+    loadMore,
+    reload,
+  };
 }

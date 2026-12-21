@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 /**
- * @file TEST-OPW-UI-001: Store receipts and petty cash against the live API.
+ * @file TEST-OPW-UI-001: Store receipts and cash against the live API.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, screen, waitFor, within, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { ApiError } from '../../../api/http';
+import { ApiError } from '@repo/ui/api/http';
 import { open, page, setOnline } from './harness';
 
 beforeEach(() => {
@@ -298,7 +298,7 @@ describe('TEST-OPW-UI-001 receiving ledger', () => {
   });
 });
 
-describe('petty cash', () => {
+describe('cash', () => {
   const expense = (patch: object = {}) => ({
     id: 'ex1',
     number: 'EXP-000001',
@@ -328,7 +328,7 @@ describe('petty cash', () => {
       permissions,
       routes: { ...base, ...routes },
     });
-    await screen.findByRole('heading', { name: /petty cash/i });
+    await screen.findByRole('heading', { name: /^cash$/i });
     return view;
   };
 

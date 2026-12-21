@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createAuthClient } from './auth-client';
-import * as contracts from './contracts';
-import type { ApiClient } from './http';
+import { createAuthClient } from '@repo/ui/api/auth-client';
+import * as contracts from '@repo/ui/api/contracts';
+import type { ApiClient } from '@repo/ui/api/http';
 
 const user = { id: 'adm-user', email: 'staff@cadence.test', name: 'Readiness Staff' };
 const scope = { tenantId: 'adm-tenant', branchId: 'adm-branch', departmentId: 'adm-department' };

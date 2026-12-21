@@ -5,7 +5,7 @@
 import React from 'react';
 import { Link } from 'react-router';
 import { AuthSplitLayout } from '@repo/ui/component/AuthSplitLayout';
-import { LoginForm } from '../components/auth/LoginForm';
+import { LoginForm } from '@repo/ui/component/LoginForm';
 
 const LINK_CLASS =
   'font-sans text-label-lg text-primary hover:underline underline-offset-4 transition-colors duration-150';

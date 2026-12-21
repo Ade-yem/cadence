@@ -3,7 +3,7 @@
  */
 import React, { useCallback, useState } from 'react';
 import type { FulfillmentOrderDto } from '@repo/shared';
-import type { CatalogItem } from '../../api/contracts';
+import type { CatalogItem } from '@repo/ui/api/contracts';
 import { formatQuantity, isQuantity, scaled } from '../../api/decimal';
 import { parseFulfillmentOrder, parseStockCount } from '../../api/operations';
 import { StaffHeading } from '../StaffPages';

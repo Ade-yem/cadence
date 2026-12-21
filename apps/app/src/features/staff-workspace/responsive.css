@@ -21,10 +21,10 @@
     padding: 20px;
   }
   .sw-sidebar {
-    width: 248px;
+    width: 280px;
   }
   .sw-main {
-    margin-left: 248px;
+    margin-left: 280px;
   }
   .sw-brand {
     font-size: 21px;
@@ -34,7 +34,7 @@
   .sw-sidebar {
     visibility: hidden;
     transform: translateX(-100%);
-    width: 248px;
+    width: 280px;
   }
   .sw-sidebar.is-open {
     visibility: visible;

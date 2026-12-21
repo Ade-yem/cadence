@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createAuthClient, resolveFrontendUrl } from './auth-client';
-import { ApiError, createApiClient, type ApiClient } from './http';
-import { resolvePostLoginPath, type AuthenticatedSession } from '../integration/auth';
+import { createAuthClient, resolveFrontendUrl } from '@repo/ui/api/auth-client';
+import { ApiError, createApiClient, type ApiClient } from '@repo/ui/api/http';
+import { resolvePostLoginPath, type AuthenticatedSession } from '@repo/ui/auth/auth';
 const user = { id: 'user', email: 'staff@example.test', name: 'Assigned staff' };
 function pageOf(data: unknown[], page = 1, totalPages = 1) {
   return { data, page: { page, pageSize: 100, totalPages, totalRecords: data.length } };
@@ -457,5 +457,108 @@ describe('TEST-OPW-CA-006 workspace choices fallback', () => {
     await expect(client.selectWorkspace!('branch', 'department')).rejects.toMatchObject({
       code: 'INVALID_RESPONSE',
     });
+  });
+});
+
+describe('auto-resolving staff department from /me activeContext', () => {
+  it('populates branch and department in session when /me includes active assignments for staff', async () => {
+    const { client, context } = setup();
+    Object.assign(context, {
+      permissions: ['items:read'],
+      branches: [
+        {
+          id: 'branch-1',
+          name: 'Main Branch',
+          code: 'MAIN',
+          status: 'ACTIVE',
+          timezone: 'Africa/Lagos',
+        },
+      ],
+      departments: [
+        {
+          id: 'dept-1',
+          branchId: 'branch-1',
+          name: 'Main Store',
+          code: 'STORE',
+          type: 'STORE',
+          status: 'ACTIVE',
+        },
+      ],
+    });
+    const session = await client.getSession();
+    expect(session).toMatchObject({
+      branchId: 'branch-1',
+      branchName: 'Main Branch',
+      department: 'procurement',
+      departmentId: 'dept-1',
+      departmentName: 'Main Store',
+      departmentType: 'STORE',
+    });
+  });
+
+  it('does not auto-select an inactive department or a department in an inactive branch', async () => {
+    const { client, context } = setup();
+    Object.assign(context, {
+      branches: [
+        {
+          id: 'branch-1',
+          name: 'Main Branch',
+          code: 'MAIN',
+          status: 'INACTIVE',
+          timezone: 'Africa/Lagos',
+        },
+      ],
+      departments: [
+        {
+          id: 'dept-1',
+          branchId: 'branch-1',
+          name: 'Main Store',
+          code: 'STORE',
+          type: 'STORE',
+          status: 'ACTIVE',
+        },
+      ],
+    });
+    const session = await client.getSession();
+    expect(session).toMatchObject({ department: null });
+  });
+
+  it('does not auto-select a department for OWNER sessions', async () => {
+    const { client, request, context } = setup();
+    const base = request.getMockImplementation()!;
+    Object.assign(context, {
+      role: 'OWNER',
+      branches: [
+        {
+          id: 'branch-1',
+          name: 'Main Branch',
+          code: 'MAIN',
+          status: 'ACTIVE',
+          timezone: 'Africa/Lagos',
+        },
+      ],
+      departments: [
+        {
+          id: 'dept-1',
+          branchId: 'branch-1',
+          name: 'Main Store',
+          code: 'STORE',
+          type: 'STORE',
+          status: 'ACTIVE',
+        },
+      ],
+    });
+    request.mockImplementation(async (path, options) => {
+      if (path === '/api/v1/me') {
+        return {
+          user,
+          memberships: [{ id: 'member', tenantId: 'tenant', role: 'OWNER', status: 'ACTIVE' }],
+          activeContext: context,
+        };
+      }
+      return base(path, options);
+    });
+    const session = await client.getSession();
+    expect(session).toMatchObject({ role: 'OWNER', department: null });
   });
 });

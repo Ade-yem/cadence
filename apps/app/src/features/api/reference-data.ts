@@ -1,6 +1,6 @@
-import { fetchAllPages } from './paging';
-import type { StaffSession } from '../integration/auth';
-import { ApiError, type ApiClient, type ApiScope } from './http';
+import { fetchAllPages } from '@repo/ui/api/paging';
+import type { StaffSession } from '@repo/ui/auth/auth';
+import { ApiError, type ApiClient, type ApiScope } from '@repo/ui/api/http';
 import {
   parseItem,
   parseSupplier,
@@ -9,7 +9,7 @@ import {
   type CatalogItem,
   type ApiSupplier,
   type ApiCustomer,
-} from './contracts';
+} from '@repo/ui/api/contracts';
 export interface ReferenceData {
   items: CatalogItem[] | null;
   suppliers: ApiSupplier[] | null;

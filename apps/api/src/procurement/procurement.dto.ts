@@ -24,6 +24,10 @@ export class CreateReceiptDto {
   @ApiProperty({ description: 'A STORE department' })
   @IsUUID('4')
   departmentId!: string;
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsUUID('4')
+  purchaseOrderId?: string;
   @ApiProperty() @RequiredText(100) supplierReference!: string;
   @ApiProperty({ example: '2026-12-10' }) @IsCalendarDate() receivedOn!: string;
   @ApiProperty({ required: false })

@@ -4,8 +4,8 @@
 
 import React from 'react';
 import { BrowserRouter } from 'react-router';
-import type { AuthClient } from './features/integration/auth';
-import { AuthProvider } from './features/integration/AuthProvider';
+import type { AuthClient } from '@repo/ui/auth/auth';
+import { AuthProvider } from '@repo/ui/auth/AuthProvider';
 import { AppRoutes } from './AppRoutes';
 
 /**

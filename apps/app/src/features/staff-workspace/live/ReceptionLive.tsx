@@ -3,7 +3,7 @@
  */
 import React, { useCallback, useEffect, useState } from 'react';
 import type { CustomerLedgerDto, OrderDto } from '@repo/shared';
-import type { ApiCustomer, CatalogItem } from '../../api/contracts';
+import type { ApiCustomer, CatalogItem } from '@repo/ui/api/contracts';
 import {
   formatMoney,
   formatQuantity,

@@ -26,7 +26,7 @@ export interface Operating {
     dispatch: string;
     reception: string;
   };
-  items: { flour: string; sugar: string; loaf: string };
+  items: { flour: string; sugar: string; eggs: string; loaf: string };
   supplierId: string;
   customerId: string;
 }
@@ -62,6 +62,12 @@ export function operatingApp() {
       itemType: 'RAW_MATERIAL',
       uom: 'KILOGRAM',
     });
+    const eggs = await create(owner, '/items', {
+      sku: 'EGGS',
+      name: 'Eggs',
+      itemType: 'RAW_MATERIAL',
+      uom: 'EACH',
+    });
     const loaf = await create(owner, '/items', {
       sku: 'LOAF',
       name: 'Family Loaf',
@@ -88,7 +94,7 @@ export function operatingApp() {
         dispatch: dept('DISP'),
         reception: dept('REC'),
       },
-      items: { flour: flour.id, sugar: sugar.id, loaf: loaf.id },
+      items: { flour: flour.id, sugar: sugar.id, eggs: eggs.id, loaf: loaf.id },
       supplierId: supplier.id,
       customerId: customer.id,
     };
@@ -178,11 +184,25 @@ export function operatingApp() {
       .send(body);
   }
 
+  /**
+   * Provisions a second Store department in the same branch plus a primary
+   * Manager, a second Store member in the primary Store, and a Manager in the
+   * second Store for cross-department isolation and co-sign tests.
+   */
+  async function storeTeam(op: Operating) {
+    const storeB = await addDepartment(op, 'STORE', 'STORE_B');
+    const manager = await actor(op, 'MANAGER', [op.departments.store]);
+    const secondMember = await actor(op, 'MANAGER', [op.departments.store]);
+    const storeBManager = await actor(op, 'MANAGER', [storeB]);
+    return { storeB, manager, secondMember, storeBManager };
+  }
+
   return {
     ...harness,
     setup,
     actor,
     addDepartment,
+    storeTeam,
     balance,
     ledgerMismatches,
     post,

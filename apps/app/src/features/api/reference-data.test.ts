@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { loadReferenceData, createSupplier, createCustomer } from './reference-data';
 import { sessionFor } from '../staff-workspace/__tests__/fixtures/data';
-import type { ApiClient } from './http';
+import type { ApiClient } from '@repo/ui/api/http';
 const item = {
   id: 'item',
   tenantId: 'test-tenant',

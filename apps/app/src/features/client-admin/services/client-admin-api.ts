@@ -3,7 +3,7 @@
  */
 
 import { DEPARTMENT_TYPES, type DepartmentType } from '@repo/shared';
-import { ApiError, type ApiClient } from '../../api/http';
+import { ApiError, type ApiClient } from '@repo/ui/api/http';
 import {
   record,
   text,
@@ -15,8 +15,8 @@ import {
   parseOffsetPage,
   parseKeysetPage,
   parseEntitlements,
-} from '../../api/contracts';
-import { fetchAllPages } from '../../api/paging';
+} from '@repo/ui/api/contracts';
+import { fetchAllPages } from '@repo/ui/api/paging';
 import type {
   OffsetPage,
   TenantProfileDto,
