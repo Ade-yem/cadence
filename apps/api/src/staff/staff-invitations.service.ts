@@ -408,24 +408,27 @@ export class StaffInvitationsService {
 
         let inserted: typeof schema.staffInvitations.$inferSelect;
         try {
-          const [row] = await client
-            .insert(schema.staffInvitations)
-            .values({
-              tenantId: actor.tenantId,
-              email,
-              displayName: dto.displayName.trim(),
-              username: dto.username ?? null,
-              roleKey: dto.roleKey,
-              branchIds: scopes.branchIds,
-              departmentIds: scopes.departmentIds,
-              tokenHash,
-              status: 'PENDING',
-              expiresAt,
-              resendCount: 0,
-              lastSentAt: now,
-              invitedByMembershipId: actor.membershipId,
-            })
-            .returning();
+          // A unique conflict rolls back only this insert so the winner can be read.
+          const [row] = await tx.transaction((savepoint) =>
+            savepoint
+              .insert(schema.staffInvitations)
+              .values({
+                tenantId: actor.tenantId,
+                email,
+                displayName: dto.displayName.trim(),
+                username: dto.username ?? null,
+                roleKey: dto.roleKey,
+                branchIds: scopes.branchIds,
+                departmentIds: scopes.departmentIds,
+                tokenHash,
+                status: 'PENDING',
+                expiresAt,
+                resendCount: 0,
+                lastSentAt: now,
+                invitedByMembershipId: actor.membershipId,
+              })
+              .returning(),
+          );
           inserted = row!;
         } catch (err: unknown) {
           const pgError = ((err as { cause?: unknown })?.cause ?? err) as {

@@ -11,7 +11,7 @@ This document tracks the phased implementation of TallyBakery across all modules
 | Phase / Week | Focus Area                                                       | Status                       | Key Deliverables                                                                                          |
 | :----------- | :--------------------------------------------------------------- | :--------------------------- | :-------------------------------------------------------------------------------------------------------- |
 | **Week 1**   | Foundation, Auth, Tenancy & Operational Skeleton                 | **Completed (Backend Core)** | Multi-tenancy, Better-Auth, Dynamic Departments & Roles, Master Data, Audit, E2E Scenarios                |
-| **Week 2**   | Operational Workflows & Double-Entry Ledgers                     | **Completed**                | Procurement, Production Yield, Transfer Acceptance, Order/Payment/Debt Ledgers, Automated Operational E2E |
+| **Week 2**   | Operational Workflows & Double-Entry Ledgers                     | **Verification in progress** | Procurement, Production Yield, Transfer Acceptance, Order/Payment/Debt Ledgers, Automated Operational E2E |
 | **Week 3**   | Shift Seals, Reconciliation Engine, Offline Sync & Incidents     | **Pending**                  | Shift Handover State Machine, Reconciliation, Offline Outbox & Sync, Incident Inbox, E2E Sync Replay      |
 | **Week 4**   | Owner Analytics, Subscription Billing, Hardening & Pilot Release | **Pending**                  | Operational Analytics, Rule-Based Insights, Flutterwave Subscription Billing, Attendance & Pilot Runbook  |
 
@@ -66,6 +66,9 @@ This document tracks the phased implementation of TallyBakery across all modules
 ---
 
 ## Week 2: End-to-End Operating Workflows
+
+- [Week 2 completion spec](../.specs/week-2-completion/tasks.md)
+- [Week 2 manual test checklist](./week-2-manual-test-checklist.md)
 
 **Goal:** Implement real material and financial movements from procurement through production, transfer acceptance, order billing, and dispatch fulfillment using transactional ledgers and automated E2E tests.
 

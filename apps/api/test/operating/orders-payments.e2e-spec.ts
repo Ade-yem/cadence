@@ -87,6 +87,115 @@ describe('Orders, payments and customer credit', () => {
     ledger: await count('customer_ledger_entries'),
   });
 
+  describe('Order status filter', () => {
+    let local: Operating;
+    let remote: Operating;
+    let fulfilled: string[];
+    let pushed: string;
+    let remoteFulfilled: string;
+
+    beforeAll(async () => {
+      local = await setup();
+      remote = await setup();
+      const create = async (target: Operating, status: string) => {
+        const order = assertStatus(
+          await post('/orders', target.owner, {
+            departmentId: target.departments.reception,
+            lines: [{ itemId: target.items.loaf, quantity: '1' }],
+          }),
+          201,
+        );
+        // Set the read-fixture status directly; fulfillment transitions have their own suite.
+        await db.query('UPDATE orders SET status = $2 WHERE id = $1', [
+          order.id,
+          status,
+        ]);
+        return order.id as string;
+      };
+      fulfilled = [
+        await create(local, 'FULFILLED'),
+        await create(local, 'FULFILLED'),
+      ];
+      pushed = await create(local, 'PUSHED');
+      await create(local, 'PAID_PENDING_DISPATCH');
+      await create(local, 'PENDING_SETTLEMENT');
+      remoteFulfilled = await create(remote, 'FULFILLED');
+    });
+
+    it('TEST-W2C-ORD-001 filters rows and totals before paging', async () => {
+      const first = assertStatus(
+        await api('get', '/orders?status=FULFILLED&pageSize=1', local.owner),
+        200,
+      );
+      const second = assertStatus(
+        await api(
+          'get',
+          '/orders?status=FULFILLED&pageSize=1&page=2',
+          local.owner,
+        ),
+        200,
+      );
+      expect(first.page).toMatchObject({ totalRecords: 2, totalPages: 2 });
+      expect(second.page.totalRecords).toBe(2);
+      expect([first.data[0].id, second.data[0].id]).toEqual(
+        expect.arrayContaining(fulfilled),
+      );
+    });
+
+    it.each(['status=PUSHED,FULFILLED', 'status=PUSHED&status=FULFILLED'])(
+      'TEST-W2C-ORD-002 accepts multiple statuses via %s',
+      async (query) => {
+        const result = assertStatus(
+          await api('get', `/orders?${query}`, local.owner),
+          200,
+        );
+        expect(result.page.totalRecords).toBe(3);
+        expect(result.data.map((row: { id: string }) => row.id)).toEqual(
+          expect.arrayContaining([pushed, ...fulfilled]),
+        );
+      },
+    );
+
+    it('TEST-W2C-ORD-003 rejects an unknown status', async () => {
+      assertStatus(
+        await api('get', '/orders?status=NOPE', local.owner),
+        400,
+        'VALIDATION_FAILED',
+      );
+    });
+
+    it('TEST-W2C-ORD-004 preserves unfiltered totals', async () => {
+      const result = assertStatus(
+        await api('get', '/orders', local.owner),
+        200,
+      );
+      expect(result.data).toHaveLength(5);
+      expect(result.page.totalRecords).toBe(5);
+    });
+
+    it('TEST-W2C-ORD-005 preserves the Dispatch read boundary', async () => {
+      assertStatus(await api('get', '/orders?status=PUSHED', dispatcher), 403);
+    });
+
+    it('TEST-W2C-ORD-006 excludes matching orders from other tenants', async () => {
+      const result = assertStatus(
+        await api('get', '/orders?status=FULFILLED', local.owner),
+        200,
+      );
+      expect(result.data).toHaveLength(2);
+      expect(result.data.map((row: { id: string }) => row.id)).not.toContain(
+        remoteFulfilled,
+      );
+      assertStatus(
+        await api('get', '/orders?status=FULFILLED', {
+          ...local.owner,
+          tenantId: remote.owner.tenantId,
+        }),
+        403,
+      );
+    });
+  });
+
   describe('TEST-OPW-ORD-001 server pricing', () => {
     it('prices lines from the catalogue and numbers the order', async () => {
       const order = await ordered();

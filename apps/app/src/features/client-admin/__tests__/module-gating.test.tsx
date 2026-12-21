@@ -5,7 +5,7 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { cleanup, screen } from '@testing-library/react';
 import { Route, Routes } from 'react-router';
-import { mockApi, renderAdmin } from './harness';
+import { mockApi, pageOf, renderAdmin } from './harness';
 import { getClientAdminNavGroups } from '../layout/nav-config';
 import { BusinessOperationsPage } from '../operations/BusinessOperationsPage';
 import { createApiClient } from '@repo/ui/api/http';
@@ -39,7 +39,7 @@ describe('TEST-OPW-CA-012 module gating', () => {
   });
 
   const visit = (module: string, enabledModules: string[]) => {
-    const { api } = mockApi();
+    const { api } = mockApi({ 'GET /api/v1/orders': pageOf([]) });
     renderAdmin(
       <Routes>
         <Route path="/business/operations/:moduleKey" element={<BusinessOperationsPage />} />
@@ -62,7 +62,7 @@ describe('TEST-OPW-CA-012 module gating', () => {
 
   it('renders an enabled module route', async () => {
     visit('orders', ['orders']);
-    expect(await screen.findByText(/awaiting backend/i)).toBeTruthy();
+    expect(await screen.findByText('No orders')).toBeTruthy();
   });
 });
 

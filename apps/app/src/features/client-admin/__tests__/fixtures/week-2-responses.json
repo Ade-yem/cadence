@@ -1,0 +1,604 @@
+{
+  "balances": {
+    "data": [
+      {
+        "departmentId": "e1002f79-5bb8-4c93-bcc4-2d6080f1405e",
+        "departmentName": "Dispatch",
+        "itemId": "c6c9a502-7840-467c-a5b5-0cc09a6d6072",
+        "itemName": "Family Loaf",
+        "itemType": "FINISHED_GOOD",
+        "uom": "EACH",
+        "quantity": "47.0000"
+      },
+      {
+        "departmentId": "c2d0f8e8-fe71-4428-be1d-8ad0b94c3eca",
+        "departmentName": "Store",
+        "itemId": "e142ab7a-cf69-4ee0-a573-5d1209cc9cd7",
+        "itemName": "Flour",
+        "itemType": "RAW_MATERIAL",
+        "uom": "KILOGRAM",
+        "quantity": "0.0000"
+      }
+    ],
+    "page": {
+      "page": 1,
+      "pageSize": 25,
+      "totalRecords": 2,
+      "totalPages": 1
+    }
+  },
+  "movements": {
+    "data": [
+      {
+        "id": "3a6c19dd-aaad-4965-bd08-780fb236e206",
+        "departmentId": "e1002f79-5bb8-4c93-bcc4-2d6080f1405e",
+        "itemId": "c6c9a502-7840-467c-a5b5-0cc09a6d6072",
+        "uom": "EACH",
+        "quantityDelta": "47.0000",
+        "movementType": "TRANSFER_ACCEPTED",
+        "sourceType": "stock_transfer",
+        "sourceId": "2b14fb63-2275-4a67-8fa9-38cf7639bed3",
+        "createdByMembershipId": "88d9807a-cafc-40cc-b1b7-c8f166e453f4",
+        "createdAt": "2026-12-21T13:28:42.888Z"
+      },
+      {
+        "id": "c3b2b0a1-4675-4da0-b270-d89ffc7d441f",
+        "departmentId": "c2d0f8e8-fe71-4428-be1d-8ad0b94c3eca",
+        "itemId": "e142ab7a-cf69-4ee0-a573-5d1209cc9cd7",
+        "uom": "KILOGRAM",
+        "quantityDelta": "-9.0000",
+        "movementType": "PRODUCTION_CONSUMPTION",
+        "sourceType": "production_batch",
+        "sourceId": "1ce9b178-bba8-4057-b220-891383a746d0",
+        "createdByMembershipId": "88d9807a-cafc-40cc-b1b7-c8f166e453f4",
+        "createdAt": "2026-12-21T13:28:42.834Z"
+      },
+      {
+        "id": "7edb02c9-bc17-4219-a208-0e3e2bc9b398",
+        "departmentId": "c2d0f8e8-fe71-4428-be1d-8ad0b94c3eca",
+        "itemId": "e142ab7a-cf69-4ee0-a573-5d1209cc9cd7",
+        "uom": "KILOGRAM",
+        "quantityDelta": "-1.0000",
+        "movementType": "PRODUCTION_WASTE",
+        "sourceType": "production_batch",
+        "sourceId": "1ce9b178-bba8-4057-b220-891383a746d0",
+        "createdByMembershipId": "88d9807a-cafc-40cc-b1b7-c8f166e453f4",
+        "createdAt": "2026-12-21T13:28:42.834Z"
+      },
+      {
+        "id": "4479a3bd-ed5d-4b77-a683-86e7e334a6ef",
+        "departmentId": "c2d0f8e8-fe71-4428-be1d-8ad0b94c3eca",
+        "itemId": "e142ab7a-cf69-4ee0-a573-5d1209cc9cd7",
+        "uom": "KILOGRAM",
+        "quantityDelta": "10.0000",
+        "movementType": "PROCUREMENT_RECEIPT",
+        "sourceType": "procurement_receipt",
+        "sourceId": "380322cc-c4a8-4c96-8ab2-070f487e8dea",
+        "createdByMembershipId": "88d9807a-cafc-40cc-b1b7-c8f166e453f4",
+        "createdAt": "2026-12-21T13:28:42.800Z"
+      }
+    ],
+    "page": {
+      "limit": 50,
+      "nextCursor": null
+    }
+  },
+  "receipts": {
+    "page": {
+      "page": 1,
+      "pageSize": 25,
+      "totalRecords": 1,
+      "totalPages": 1
+    },
+    "data": [
+      {
+        "id": "380322cc-c4a8-4c96-8ab2-070f487e8dea",
+        "number": "RCV-000001",
+        "branchId": "bb62b5f5-4e9f-49b1-ac88-a9e72200f566",
+        "departmentId": "c2d0f8e8-fe71-4428-be1d-8ad0b94c3eca",
+        "supplierId": "b93661ff-53fa-4442-80b8-a74be36481ac",
+        "supplierReference": "W2C-RCV-1",
+        "receivedOn": "2026-12-10",
+        "status": "POSTED",
+        "totalAmount": "8500.0000",
+        "currency": "NGN",
+        "notes": null,
+        "reversesReceiptId": null,
+        "reversalReason": null,
+        "purchaseOrderId": null,
+        "shiftId": null,
+        "createdByMembershipId": "88d9807a-cafc-40cc-b1b7-c8f166e453f4",
+        "createdAt": "2026-12-21T13:28:42.800Z",
+        "lines": [
+          {
+            "id": "7c8a194e-51ce-4701-bf01-b9b8554e8ab7",
+            "itemId": "e142ab7a-cf69-4ee0-a573-5d1209cc9cd7",
+            "quantity": "10.0000",
+            "unitCost": "850.0000",
+            "lineTotal": "8500.0000"
+          }
+        ]
+      }
+    ]
+  },
+  "purchaseOrders": {
+    "page": {
+      "page": 1,
+      "pageSize": 25,
+      "totalRecords": 1,
+      "totalPages": 1
+    },
+    "data": [
+      {
+        "id": "eb19192b-19d0-45b8-b394-a4353785490d",
+        "number": "PO-000001",
+        "branchId": "bb62b5f5-4e9f-49b1-ac88-a9e72200f566",
+        "departmentId": "c2d0f8e8-fe71-4428-be1d-8ad0b94c3eca",
+        "supplierId": "b93661ff-53fa-4442-80b8-a74be36481ac",
+        "status": "OPEN",
+        "expectedOn": "2026-12-01",
+        "notes": null,
+        "currency": "NGN",
+        "cancelReason": null,
+        "cancelledAt": null,
+        "cancelledByMembershipId": null,
+        "version": 1,
+        "createdByMembershipId": "88d9807a-cafc-40cc-b1b7-c8f166e453f4",
+        "createdAt": "2026-12-21T13:28:42.771Z",
+        "lines": [
+          {
+            "id": "59ba16ab-76be-4355-8e27-448846a54d2d",
+            "itemId": "e142ab7a-cf69-4ee0-a573-5d1209cc9cd7",
+            "orderedQuantity": "30.0000",
+            "receivedQuantity": "0.0000",
+            "expectedUnitCost": "850.0000"
+          }
+        ]
+      }
+    ]
+  },
+  "batches": {
+    "page": {
+      "page": 1,
+      "pageSize": 25,
+      "totalRecords": 1,
+      "totalPages": 1
+    },
+    "data": [
+      {
+        "id": "1ce9b178-bba8-4057-b220-891383a746d0",
+        "branchId": "bb62b5f5-4e9f-49b1-ac88-a9e72200f566",
+        "departmentId": "688c1d4b-8617-4b30-a02e-59ada7204a6d",
+        "sourceDepartmentId": "c2d0f8e8-fe71-4428-be1d-8ad0b94c3eca",
+        "destinationDepartmentId": "e1002f79-5bb8-4c93-bcc4-2d6080f1405e",
+        "number": "BAT-000001",
+        "status": "POSTED",
+        "notes": null,
+        "reversalReason": null,
+        "shiftId": null,
+        "createdByMembershipId": "88d9807a-cafc-40cc-b1b7-c8f166e453f4",
+        "createdAt": "2026-12-21T13:28:42.834Z",
+        "transfer": {
+          "id": "2b14fb63-2275-4a67-8fa9-38cf7639bed3",
+          "number": "TRF-000001",
+          "status": "ACCEPTED_WITH_DISCREPANCY"
+        },
+        "materials": [
+          {
+            "itemId": "e142ab7a-cf69-4ee0-a573-5d1209cc9cd7",
+            "quantity": "9.0000"
+          }
+        ],
+        "outputs": [
+          {
+            "itemId": "c6c9a502-7840-467c-a5b5-0cc09a6d6072",
+            "quantity": "48.0000",
+            "expectedQuantity": "50.0000",
+            "yieldVariance": "-2.0000",
+            "yieldVariancePercent": "-4.0000"
+          }
+        ],
+        "waste": [
+          {
+            "itemId": "e142ab7a-cf69-4ee0-a573-5d1209cc9cd7",
+            "quantity": "1.0000",
+            "reason": "SPOILED",
+            "note": null
+          }
+        ]
+      }
+    ]
+  },
+  "batch": {
+    "id": "1ce9b178-bba8-4057-b220-891383a746d0",
+    "branchId": "bb62b5f5-4e9f-49b1-ac88-a9e72200f566",
+    "departmentId": "688c1d4b-8617-4b30-a02e-59ada7204a6d",
+    "sourceDepartmentId": "c2d0f8e8-fe71-4428-be1d-8ad0b94c3eca",
+    "destinationDepartmentId": "e1002f79-5bb8-4c93-bcc4-2d6080f1405e",
+    "number": "BAT-000001",
+    "status": "POSTED",
+    "notes": null,
+    "reversalReason": null,
+    "shiftId": null,
+    "createdByMembershipId": "88d9807a-cafc-40cc-b1b7-c8f166e453f4",
+    "createdAt": "2026-12-21T13:28:42.834Z",
+    "transfer": {
+      "id": "2b14fb63-2275-4a67-8fa9-38cf7639bed3",
+      "number": "TRF-000001",
+      "status": "ACCEPTED_WITH_DISCREPANCY"
+    },
+    "materials": [
+      {
+        "itemId": "e142ab7a-cf69-4ee0-a573-5d1209cc9cd7",
+        "quantity": "9.0000"
+      }
+    ],
+    "outputs": [
+      {
+        "itemId": "c6c9a502-7840-467c-a5b5-0cc09a6d6072",
+        "quantity": "48.0000",
+        "expectedQuantity": "50.0000",
+        "yieldVariance": "-2.0000",
+        "yieldVariancePercent": "-4.0000"
+      }
+    ],
+    "waste": [
+      {
+        "itemId": "e142ab7a-cf69-4ee0-a573-5d1209cc9cd7",
+        "quantity": "1.0000",
+        "reason": "SPOILED",
+        "note": null
+      }
+    ]
+  },
+  "orders": {
+    "page": {
+      "page": 1,
+      "pageSize": 25,
+      "totalRecords": 1,
+      "totalPages": 1
+    },
+    "data": [
+      {
+        "id": "14fb2ec5-3446-4105-a979-d60cb1fa2aaa",
+        "number": "ORD-000001",
+        "branchId": "bb62b5f5-4e9f-49b1-ac88-a9e72200f566",
+        "departmentId": "7ea9da1c-2a11-46f0-9775-0e5dde18a0d0",
+        "customerId": "2d1254e2-51f0-4259-bdc5-3645f6c7c066",
+        "customerName": "Ade Stores",
+        "status": "CREDIT_APPROVED_PENDING_DISPATCH",
+        "paymentStatus": "CREDIT_OUTSTANDING",
+        "currency": "NGN",
+        "totalAmount": "3600.0000",
+        "paidAmount": "3600.0000",
+        "items": [
+          {
+            "itemId": "c6c9a502-7840-467c-a5b5-0cc09a6d6072",
+            "name": "Family Loaf",
+            "quantity": "3.0000",
+            "unitPrice": "1200.0000",
+            "lineTotal": "3600.0000"
+          }
+        ],
+        "payments": [
+          {
+            "id": "395d7f61-0ec5-421b-8f10-bde8b27e0ada",
+            "tenderType": "CASH",
+            "amount": "2600.0000",
+            "bankReference": null,
+            "reversesPaymentId": null,
+            "createdAt": "2026-12-21T13:28:42.911Z"
+          },
+          {
+            "id": "c10be706-8914-4108-a636-cd1a3d7a9be4",
+            "tenderType": "DEBT",
+            "amount": "1000.0000",
+            "bankReference": null,
+            "reversesPaymentId": null,
+            "createdAt": "2026-12-21T13:28:42.911Z"
+          }
+        ],
+        "dispatchDepartmentId": null,
+        "pushedAt": null,
+        "fulfilledAt": null,
+        "cancelledAt": null,
+        "cancelReason": null,
+        "shiftId": null,
+        "createdByMembershipId": "88d9807a-cafc-40cc-b1b7-c8f166e453f4",
+        "createdAt": "2026-12-21T13:28:42.911Z"
+      }
+    ]
+  },
+  "order": {
+    "id": "14fb2ec5-3446-4105-a979-d60cb1fa2aaa",
+    "number": "ORD-000001",
+    "branchId": "bb62b5f5-4e9f-49b1-ac88-a9e72200f566",
+    "departmentId": "7ea9da1c-2a11-46f0-9775-0e5dde18a0d0",
+    "customerId": "2d1254e2-51f0-4259-bdc5-3645f6c7c066",
+    "customerName": "Ade Stores",
+    "status": "CREDIT_APPROVED_PENDING_DISPATCH",
+    "paymentStatus": "CREDIT_OUTSTANDING",
+    "currency": "NGN",
+    "totalAmount": "3600.0000",
+    "paidAmount": "3600.0000",
+    "items": [
+      {
+        "itemId": "c6c9a502-7840-467c-a5b5-0cc09a6d6072",
+        "name": "Family Loaf",
+        "quantity": "3.0000",
+        "unitPrice": "1200.0000",
+        "lineTotal": "3600.0000"
+      }
+    ],
+    "payments": [
+      {
+        "id": "395d7f61-0ec5-421b-8f10-bde8b27e0ada",
+        "tenderType": "CASH",
+        "amount": "2600.0000",
+        "bankReference": null,
+        "reversesPaymentId": null,
+        "createdAt": "2026-12-21T13:28:42.911Z"
+      },
+      {
+        "id": "c10be706-8914-4108-a636-cd1a3d7a9be4",
+        "tenderType": "DEBT",
+        "amount": "1000.0000",
+        "bankReference": null,
+        "reversesPaymentId": null,
+        "createdAt": "2026-12-21T13:28:42.911Z"
+      }
+    ],
+    "dispatchDepartmentId": null,
+    "pushedAt": null,
+    "fulfilledAt": null,
+    "cancelledAt": null,
+    "cancelReason": null,
+    "shiftId": null,
+    "createdByMembershipId": "88d9807a-cafc-40cc-b1b7-c8f166e453f4",
+    "createdAt": "2026-12-21T13:28:42.911Z"
+  },
+  "expenses": {
+    "page": {
+      "page": 1,
+      "pageSize": 25,
+      "totalRecords": 1,
+      "totalPages": 1
+    },
+    "data": [
+      {
+        "id": "43aceda5-d771-4e80-a832-f87791360d8a",
+        "branchId": "bb62b5f5-4e9f-49b1-ac88-a9e72200f566",
+        "departmentId": "c2d0f8e8-fe71-4428-be1d-8ad0b94c3eca",
+        "number": "EXP-000001",
+        "category": "FUEL",
+        "amount": "1500.0000",
+        "currency": "NGN",
+        "reason": "Van diesel",
+        "payee": null,
+        "reference": null,
+        "status": "PENDING_APPROVAL",
+        "decidedByMembershipId": null,
+        "decidedAt": null,
+        "decisionNote": null,
+        "reversesExpenseId": null,
+        "shiftId": null,
+        "version": 1,
+        "createdByMembershipId": "88d9807a-cafc-40cc-b1b7-c8f166e453f4",
+        "createdAt": "2026-12-21T13:28:42.944Z"
+      }
+    ]
+  },
+  "customers": {
+    "data": [
+      {
+        "id": "2d1254e2-51f0-4259-bdc5-3645f6c7c066",
+        "tenantId": "e3c91b00-8554-4c54-a1ab-4d901b2ccdce",
+        "displayName": "Ade Stores",
+        "normalizedName": "ade stores",
+        "externalReference": null,
+        "phone": null,
+        "email": null,
+        "creditCeiling": "5000.0000",
+        "currency": "NGN",
+        "status": "ACTIVE",
+        "createdAt": "2026-12-21T13:28:42.746Z",
+        "updatedAt": "2026-12-21T13:28:42.746Z"
+      }
+    ],
+    "page": {
+      "page": 1,
+      "pageSize": 25,
+      "totalRecords": 1,
+      "totalPages": 1
+    }
+  },
+  "ledger": {
+    "balance": "1000.0000",
+    "aging": {
+      "days0to7": "1000.0000",
+      "days8to14": "0.0000",
+      "days15to30": "0.0000",
+      "over30": "0.0000"
+    },
+    "data": [
+      {
+        "id": "e6ff80d3-7d94-4f49-9ef4-a6482472f7d6",
+        "entryType": "DEBT_CHARGE",
+        "amount": "1000.0000",
+        "currency": "NGN",
+        "orderId": "14fb2ec5-3446-4105-a979-d60cb1fa2aaa",
+        "paymentId": "c10be706-8914-4108-a636-cd1a3d7a9be4",
+        "runningBalance": "1000.0000",
+        "createdAt": "2026-12-21T13:28:42.911Z"
+      }
+    ],
+    "page": {
+      "limit": 50,
+      "nextCursor": null
+    }
+  },
+  "incidents": {
+    "page": {
+      "page": 1,
+      "pageSize": 25,
+      "totalRecords": 1,
+      "totalPages": 1
+    },
+    "data": [
+      {
+        "id": "3eb511d7-3acd-4540-9948-3025828750e2",
+        "branchId": "bb62b5f5-4e9f-49b1-ac88-a9e72200f566",
+        "departmentId": "e1002f79-5bb8-4c93-bcc4-2d6080f1405e",
+        "type": "TRANSFER_DISCREPANCY",
+        "severity": "MEDIUM",
+        "subjectType": "stock_transfer",
+        "subjectId": "2b14fb63-2275-4a67-8fa9-38cf7639bed3",
+        "summary": {
+          "lines": [
+            {
+              "itemId": "c6c9a502-7840-467c-a5b5-0cc09a6d6072",
+              "accepted": "47.0000",
+              "submitted": "48.0000"
+            }
+          ],
+          "number": "TRF-000001",
+          "reason": "One crushed"
+        },
+        "status": "OPEN",
+        "createdAt": "2026-12-21T13:28:42.888Z"
+      }
+    ]
+  },
+  "items": {
+    "data": [
+      {
+        "id": "c6c9a502-7840-467c-a5b5-0cc09a6d6072",
+        "tenantId": "e3c91b00-8554-4c54-a1ab-4d901b2ccdce",
+        "itemType": "FINISHED_GOOD",
+        "sku": "LOAF",
+        "name": "Family Loaf",
+        "normalizedName": "family loaf",
+        "category": null,
+        "uom": "EACH",
+        "sellingPrice": "1200.0000",
+        "currency": "NGN",
+        "status": "ACTIVE",
+        "createdAt": "2026-12-21T13:28:42.708Z",
+        "updatedAt": "2026-12-21T13:28:42.708Z"
+      },
+      {
+        "id": "b1d969cc-fe37-4f15-8e22-f353ee18068c",
+        "tenantId": "e3c91b00-8554-4c54-a1ab-4d901b2ccdce",
+        "itemType": "RAW_MATERIAL",
+        "sku": "EGGS",
+        "name": "Eggs",
+        "normalizedName": "eggs",
+        "category": null,
+        "uom": "EACH",
+        "sellingPrice": null,
+        "currency": "NGN",
+        "status": "ACTIVE",
+        "createdAt": "2026-12-21T13:28:42.690Z",
+        "updatedAt": "2026-12-21T13:28:42.690Z"
+      },
+      {
+        "id": "060b8ffd-5d74-4c2b-94d2-a15988d71d34",
+        "tenantId": "e3c91b00-8554-4c54-a1ab-4d901b2ccdce",
+        "itemType": "RAW_MATERIAL",
+        "sku": "SUGAR",
+        "name": "Sugar",
+        "normalizedName": "sugar",
+        "category": null,
+        "uom": "KILOGRAM",
+        "sellingPrice": null,
+        "currency": "NGN",
+        "status": "ACTIVE",
+        "createdAt": "2026-12-21T13:28:42.673Z",
+        "updatedAt": "2026-12-21T13:28:42.673Z"
+      },
+      {
+        "id": "e142ab7a-cf69-4ee0-a573-5d1209cc9cd7",
+        "tenantId": "e3c91b00-8554-4c54-a1ab-4d901b2ccdce",
+        "itemType": "RAW_MATERIAL",
+        "sku": "FLOUR",
+        "name": "Flour",
+        "normalizedName": "flour",
+        "category": null,
+        "uom": "KILOGRAM",
+        "sellingPrice": null,
+        "currency": "NGN",
+        "status": "ACTIVE",
+        "createdAt": "2026-12-21T13:28:42.651Z",
+        "updatedAt": "2026-12-21T13:28:42.651Z"
+      }
+    ],
+    "page": {
+      "page": 1,
+      "pageSize": 25,
+      "totalRecords": 4,
+      "totalPages": 1
+    }
+  },
+  "departments": {
+    "data": [
+      {
+        "id": "e1002f79-5bb8-4c93-bcc4-2d6080f1405e",
+        "tenantId": "e3c91b00-8554-4c54-a1ab-4d901b2ccdce",
+        "branchId": "bb62b5f5-4e9f-49b1-ac88-a9e72200f566",
+        "slug": "dispatch",
+        "name": "Dispatch",
+        "code": "DISP",
+        "type": "DISPATCH",
+        "description": "Finished goods fulfillment & staging",
+        "status": "ACTIVE",
+        "createdAt": "2026-12-21T13:28:42.531Z",
+        "updatedAt": "2026-12-21T13:28:42.531Z"
+      },
+      {
+        "id": "c2d0f8e8-fe71-4428-be1d-8ad0b94c3eca",
+        "tenantId": "e3c91b00-8554-4c54-a1ab-4d901b2ccdce",
+        "branchId": "bb62b5f5-4e9f-49b1-ac88-a9e72200f566",
+        "slug": "store",
+        "name": "Store",
+        "code": "STORE",
+        "type": "STORE",
+        "description": "Raw materials & packaging warehouse",
+        "status": "ACTIVE",
+        "createdAt": "2026-12-21T13:28:42.531Z",
+        "updatedAt": "2026-12-21T13:28:42.531Z"
+      },
+      {
+        "id": "7ea9da1c-2a11-46f0-9775-0e5dde18a0d0",
+        "tenantId": "e3c91b00-8554-4c54-a1ab-4d901b2ccdce",
+        "branchId": "bb62b5f5-4e9f-49b1-ac88-a9e72200f566",
+        "slug": "reception",
+        "name": "Reception",
+        "code": "REC",
+        "type": "RECEPTION",
+        "description": "Customer order entry & cash collection",
+        "status": "ACTIVE",
+        "createdAt": "2026-12-21T13:28:42.531Z",
+        "updatedAt": "2026-12-21T13:28:42.531Z"
+      },
+      {
+        "id": "688c1d4b-8617-4b30-a02e-59ada7204a6d",
+        "tenantId": "e3c91b00-8554-4c54-a1ab-4d901b2ccdce",
+        "branchId": "bb62b5f5-4e9f-49b1-ac88-a9e72200f566",
+        "slug": "production",
+        "name": "Production",
+        "code": "PROD",
+        "type": "PRODUCTION",
+        "description": "Production floor",
+        "status": "ACTIVE",
+        "createdAt": "2026-12-21T13:28:42.531Z",
+        "updatedAt": "2026-12-21T13:28:42.531Z"
+      }
+    ],
+    "page": {
+      "page": 1,
+      "pageSize": 25,
+      "totalRecords": 4,
+      "totalPages": 1
+    }
+  }
+}

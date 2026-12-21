@@ -210,10 +210,6 @@ export function StaffShell({
             ))}
         </nav>
         <div className="sw-sidebar-bottom">
-          <div className="sw-scope-note">
-            <ShieldCheck size={17} />
-            <span>{department} access only</span>
-          </div>
           <div className="sw-person">
             <span className="sw-avatar">{initials}</span>
             <div>
@@ -257,10 +253,6 @@ export function StaffShell({
         </header>
         <div className="sw-content" id="staff-content" tabIndex={-1}>
           {children}
-          <footer className="sw-footer">
-            <span>Cadence · Staff workspace</span>
-            <span>Every shift, accounted for.</span>
-          </footer>
         </div>
       </div>
       {dialog}

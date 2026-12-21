@@ -120,9 +120,9 @@ export function configureApp(app: INestApplication): void {
   );
 
   const swaggerConfig = new DocumentBuilder()
-    .setTitle('TallyBakery API')
+    .setTitle('Cadence API')
     .setDescription(
-      'Multi-tenant operations and reconciliation API for TallyBakery shift-based bakeries.',
+      'Multi-tenant operations and reconciliation API for Cadence shift-based businesses.',
     )
     .setVersion('1.0')
     .addCookieAuth('better-auth.session_token')

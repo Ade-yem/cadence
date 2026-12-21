@@ -2,6 +2,7 @@
  * @file Loads one tenant record with loading, error and retry state.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { ApiError } from '@repo/ui/api/http';
 import { getSafeClientAdminErrorMessage } from '../services/client-admin-api';
 
 export function useRecord<T>(
@@ -11,10 +12,12 @@ export function useRecord<T>(
   /** Reloads when this changes, keeping the current data on screen. */
   revision = 0
 ) {
-  const [state, setState] = useState<{ data: T | null; error: string | null }>({
-    data: null,
-    error: null,
-  });
+  const [state, setState] = useState<{ data: T | null; error: string | null; forbidden?: boolean }>(
+    {
+      data: null,
+      error: null,
+    }
+  );
   const request = useRef(0);
   const loadRef = useRef(load);
   useEffect(() => {
@@ -29,14 +32,18 @@ export function useRecord<T>(
       return data;
     } catch (err) {
       if (current === request.current)
-        setState({ data: null, error: getSafeClientAdminErrorMessage(err, fallback) });
+        setState({
+          data: null,
+          error: getSafeClientAdminErrorMessage(err, fallback),
+          forbidden: err instanceof ApiError && err.status === 403,
+        });
       return null;
     }
   }, [fallback]);
 
   /** Retry from the UI: clears a shown error straight away, then loads again. */
   const reload = useCallback(() => {
-    setState((s) => ({ data: s.data, error: null }));
+    setState((s) => ({ data: s.data, error: null, forbidden: false }));
     return run();
   }, [run]);
 

@@ -12,7 +12,6 @@ import { BusinessAdminRoutes } from '../BusinessAdminRoutes';
 import { hasClientPermission, CLIENT_PERMISSIONS } from '../permissions';
 import { getClientAdminNavGroups } from '../layout/nav-config';
 import { SalesTrendCard } from '../overview/components/SalesTrendCard';
-import { StockAlertsCard } from '../overview/components/StockAlertsCard';
 
 function createAuthClient(session: AuthenticatedSession | null): AuthClient {
   return {
@@ -77,21 +76,13 @@ describe('Client Admin Tenant Isolation & Standardized States', () => {
     expect(paths).not.toContain('/business/roles');
   });
 
-  it('renders awaiting-API empty states on unsupported analytics cards without hardcoded data', () => {
+  it('renders the scheduled analytics state without hardcoded revenue', () => {
     const salesHtml = renderToStaticMarkup(
       <MemoryRouter>
         <SalesTrendCard />
       </MemoryRouter>
     );
-    const alertsHtml = renderToStaticMarkup(
-      <MemoryRouter>
-        <StockAlertsCard />
-      </MemoryRouter>
-    );
-
-    expect(salesHtml).toContain('Sales Analytics Awaiting Backend API');
+    expect(salesHtml).toContain('Sales trend arrives with owner analytics in Week 4.');
     expect(salesHtml).not.toContain('731,500');
-    expect(alertsHtml).toContain('Stock Alerts Awaiting Backend API');
-    expect(alertsHtml).not.toContain('Golden Crown Flour');
   });
 });

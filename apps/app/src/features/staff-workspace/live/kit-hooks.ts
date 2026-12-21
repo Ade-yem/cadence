@@ -2,7 +2,7 @@
  * @file Hooks and helpers shared by the API-backed workspace pages: exactly-once submission,
  * offline handling, local drafts and server lists.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { OffsetPage } from '@repo/shared';
 import { parseKeysetPage, parseOffsetPage } from '@repo/ui/api/contracts';
 import { ApiError, type ApiClient, type ApiScope } from '@repo/ui/api/http';
@@ -19,18 +19,21 @@ export interface LiveContext {
 export const can = (session: StaffSession, permission: string) =>
   session.permissions.includes(permission);
 
+function subscribeOnline(onChange: () => void) {
+  window.addEventListener('online', onChange);
+  window.addEventListener('offline', onChange);
+  return () => {
+    window.removeEventListener('online', onChange);
+    window.removeEventListener('offline', onChange);
+  };
+}
+
 export function useOnline(): boolean {
-  const [online, setOnline] = useState(() => navigator.onLine);
-  useEffect(() => {
-    const update = () => setOnline(navigator.onLine);
-    window.addEventListener('online', update);
-    window.addEventListener('offline', update);
-    return () => {
-      window.removeEventListener('online', update);
-      window.removeEventListener('offline', update);
-    };
-  }, []);
-  return online;
+  return useSyncExternalStore(
+    subscribeOnline,
+    () => navigator.onLine,
+    () => true
+  );
 }
 
 /** Form state kept on this device until the server confirms it. */
@@ -121,7 +124,7 @@ export function useSubmit({ api, scope }: LiveContext) {
 
 /** Every row of a list endpoint, with reload. */
 export function useList<T>(
-  { api, scope }: LiveContext,
+  { api, scope }: Pick<LiveContext, 'api' | 'scope'>,
   path: string,
   parse: (row: unknown) => T,
   enabled = true
@@ -169,7 +172,7 @@ function buildQuery(params: Record<string, string | string[] | number | undefine
 
 /** Server-paginated offset list with filter parameters and total count. */
 export function usePagedList<T>(
-  { api, scope }: LiveContext,
+  { api, scope }: Pick<LiveContext, 'api' | 'scope'>,
   path: string,
   parse: (row: unknown) => T,
   options: {
@@ -185,6 +188,7 @@ export function usePagedList<T>(
     rows: T[] | null;
     pageInfo: OffsetPage<T>['page'] | null;
     error: string | null;
+    forbidden?: boolean;
     loading: boolean;
   }>({ rows: null, pageInfo: null, error: null, loading: enabled });
   const [attempt, setAttempt] = useState(0);
@@ -196,7 +200,7 @@ export function usePagedList<T>(
       return;
     }
     const controller = new AbortController();
-    setState((prev) => ({ ...prev, loading: true, error: null }));
+    setState((prev) => ({ ...prev, loading: true, error: null, forbidden: false }));
     api
       .request(`${path}?${query}`, { scope, signal: controller.signal })
       .then((response) => {
@@ -210,6 +214,7 @@ export function usePagedList<T>(
           rows: null,
           pageInfo: null,
           error: err instanceof Error ? err.message : 'Could not load records.',
+          forbidden: err instanceof ApiError && err.status === 403,
           loading: false,
         });
       });
@@ -222,7 +227,7 @@ export function usePagedList<T>(
 
 /** Keyset-paginated list with incremental "Load more" support. */
 export function useKeysetList<T>(
-  { api, scope }: LiveContext,
+  { api, scope }: Pick<LiveContext, 'api' | 'scope'>,
   path: string,
   parse: (row: unknown) => T,
   options: {
@@ -237,6 +242,7 @@ export function useKeysetList<T>(
     rows: T[] | null;
     nextCursor: string | null;
     error: string | null;
+    forbidden?: boolean;
     loading: boolean;
     loadingMore: boolean;
   }>({ rows: null, nextCursor: null, error: null, loading: enabled, loadingMore: false });
@@ -249,7 +255,7 @@ export function useKeysetList<T>(
       return;
     }
     const controller = new AbortController();
-    setState((prev) => ({ ...prev, loading: true, error: null }));
+    setState((prev) => ({ ...prev, loading: true, error: null, forbidden: false }));
     api
       .request(`${path}?${baseQuery}`, { scope, signal: controller.signal })
       .then((response) => {
@@ -269,6 +275,7 @@ export function useKeysetList<T>(
           rows: null,
           nextCursor: null,
           error: err instanceof Error ? err.message : 'Could not load records.',
+          forbidden: err instanceof ApiError && err.status === 403,
           loading: false,
           loadingMore: false,
         });
@@ -278,7 +285,7 @@ export function useKeysetList<T>(
 
   const loadMore = useCallback(async () => {
     if (!state.nextCursor || state.loadingMore) return;
-    setState((prev) => ({ ...prev, loadingMore: true, error: null }));
+    setState((prev) => ({ ...prev, loadingMore: true, error: null, forbidden: false }));
     try {
       const moreQuery = buildQuery({ ...params, limit, cursor: state.nextCursor });
       const response = await api.request(`${path}?${moreQuery}`, { scope });
@@ -295,6 +302,7 @@ export function useKeysetList<T>(
         ...prev,
         loadingMore: false,
         error: err instanceof Error ? err.message : 'Could not load more records.',
+        forbidden: err instanceof ApiError && err.status === 403,
       }));
     }
   }, [api, scope, path, params, limit, state.nextCursor, state.loadingMore]);
@@ -304,6 +312,7 @@ export function useKeysetList<T>(
     rows: state.rows,
     hasMore: state.nextCursor !== null,
     error: state.error,
+    forbidden: state.forbidden,
     loading: state.loading,
     loadingMore: state.loadingMore,
     loadMore,

@@ -1,6 +1,6 @@
-# TallyBakery Endpoints Reference
+# Cadence Endpoints Reference
 
-This document provides complete request and response specifications with realistic examples for every endpoint exposed by the TallyBakery REST API.
+This document provides complete request and response specifications with realistic examples for every endpoint exposed by the Cadence REST API.
 
 ---
 
@@ -8,15 +8,11 @@ This document provides complete request and response specifications with realist
 
 ### `GET /api/v1`
 
-Returns root service welcome message and confirmation that the API process is running.
+Returns the Cadence welcome page, including the logo and a link to the API documentation.
 
 - **Authentication**: None
 - **Permission**: None
-- **Response (200 OK)**:
-
-```text
-Hello there 🤗, This is TalleyBakery API service. Welcome 🫡
-```
+- **Response**: `200 OK` with `Content-Type: text/html; charset=utf-8`
 
 ---
 
@@ -1022,6 +1018,16 @@ Queries chronological immutable audit log events.
 
 ## Operating workflows
 
+### Purchase orders and department activity
+
+| Route                                          | Permission                  | Notes                                                                                                                                     |
+| ---------------------------------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /procurement/purchase-orders`            | `procurement:create`        | Creates a purchase order. Requires an idempotency key.                                                                                    |
+| `GET /procurement/purchase-orders`             | `procurement:read`          | Offset-paginated, scoped purchase orders.                                                                                                 |
+| `GET /procurement/purchase-orders/:id`         | `procurement:read`          | Returns the purchase order and its receipts.                                                                                              |
+| `POST /procurement/purchase-orders/:id/cancel` | `procurement:po:cancel`     | Cancels a purchase order without posted receipts. Requires an idempotency key.                                                            |
+| `GET /activity`                                | Authenticated tenant member | Keyset-paginated department activity. Each event type requires its corresponding read permission. Supports `types`, `cursor` and `limit`. |
+
 All routes are under `/api/v1` and need a session. **Every `POST` below needs an `Idempotency-Key` header** (`400 IDEMPOTENCY_KEY_REQUIRED` without one); resending the same key and body returns the first result and posts nothing. Money and quantities are decimal strings with four places. Lists use the pagination envelope above.
 
 A `departmentId` in a body is checked against the caller's scope: owners may use any department, managers any in their branches, others only their assigned ones. Out of scope is `403 SCOPE_FORBIDDEN`; an unknown, inactive or wrong-type department is `422 LOCATION_INVALID`.
@@ -1051,18 +1057,24 @@ A `departmentId` in a body is checked against the caller's scope: owners may use
 
 ### Orders, payments and credit
 
-| Endpoint                           | Permission                                         | Notes                                                                                                                                                           |
-| ---------------------------------- | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST /orders`                     | `orders:create` (+ `payments:create` with tenders) | `departmentId` (RECEPTION), `lines[{itemId, quantity}]`, `customerId?`, `tenders[]?` of `CASH`, `TRANSFER` (`bankReference`) or `DEBT`. Prices are the server's |
-| `GET /orders`, `GET /orders/:id`   | `orders:read`                                      | Carries money; scoped to Reception                                                                                                                              |
-| `POST /orders/:id/payments`        | `payments:create`                                  | Unpushed orders only                                                                                                                                            |
-| `POST /orders/:id/cancel`          | `orders:cancel`                                    | `reason`; writes reversing payments and debt                                                                                                                    |
-| `GET /orders/dispatch-departments` | `orders:push`                                      |                                                                                                                                                                 |
-| `POST /orders/:id/push`            | `orders:push`                                      | `dispatchDepartmentId`, needed when the branch has several                                                                                                      |
-| `GET /fulfillment/queue`           | `fulfillment:read`                                 | Pushed orders only; no money or contacts                                                                                                                        |
-| `POST /orders/:id/fulfill`         | `fulfillment:complete`                             | `deviceId?`; all or nothing                                                                                                                                     |
-| `GET /customers/:id/ledger`        | `customers:ledger:read`                            | `limit`, `cursor`; balance and aging                                                                                                                            |
-| `POST /customers/:id/repayments`   | `repayments:create`                                | `departmentId`, `amount`, `tenderType` (`CASH`/`TRANSFER`), `bankReference?`                                                                                    |
+| Endpoint                                          | Permission                                         | Notes                                                                                                                                                           |
+| ------------------------------------------------- | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /orders`                                    | `orders:create` (+ `payments:create` with tenders) | `departmentId` (RECEPTION), `lines[{itemId, quantity}]`, `customerId?`, `tenders[]?` of `CASH`, `TRANSFER` (`bankReference`) or `DEBT`. Prices are the server's |
+| `GET /orders`, `GET /orders/:id`                  | `orders:read`                                      | Carries money; scoped to Reception                                                                                                                              |
+| `GET /orders?status=PAID_PENDING_DISPATCH,PUSHED` | `orders:read`                                      | Optional filter applied before paging and totals. Dispatch uses the fulfillment queue.                                                                          |
+| `POST /orders/:id/payments`                       | `payments:create`                                  | Unpushed orders only                                                                                                                                            |
+| `POST /orders/:id/cancel`                         | `orders:cancel`                                    | `reason`; writes reversing payments and debt                                                                                                                    |
+| `GET /orders/dispatch-departments`                | `orders:push`                                      |                                                                                                                                                                 |
+| `POST /orders/:id/push`                           | `orders:push`                                      | `dispatchDepartmentId`, needed when the branch has several                                                                                                      |
+| `GET /fulfillment/queue`                          | `fulfillment:read`                                 | Pushed orders only; no money or contacts                                                                                                                        |
+| `POST /orders/:id/fulfill`                        | `fulfillment:complete`                             | `deviceId?`; all or nothing                                                                                                                                     |
+| `GET /customers/:id/ledger`                       | `customers:ledger:read`                            | `limit`, `cursor`; balance and aging                                                                                                                            |
+| `POST /customers/:id/repayments`                  | `repayments:create`                                | `departmentId`, `amount`, `tenderType` (`CASH`/`TRANSFER`), `bankReference?`                                                                                    |
+
+The orders list accepts a single status, comma-separated statuses or repeated `status` parameters.
+Allowed values are `PENDING_SETTLEMENT`, `PAID_PENDING_DISPATCH`, `CREDIT_APPROVED_PENDING_DISPATCH`,
+`PUSHED`, `FULFILLED` and `CANCELLED`. Unknown or empty values return `400 VALIDATION_FAILED`.
+Omitting `status` preserves the existing list behavior.
 
 ### Stock and incidents
 

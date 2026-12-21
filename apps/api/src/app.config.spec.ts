@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { INestApplication } from '@nestjs/common';
+import { SwaggerModule } from '@nestjs/swagger';
 
 vi.mock('@nestjs/swagger', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@nestjs/swagger')>();
@@ -20,7 +21,8 @@ describe('API root / logo endpoint', () => {
 
     expect(html).toContain('<!doctype html>');
     expect(html).toContain('M44 24L37 17H28L15 30V34L28 47H31L41 37');
-    expect(html).toContain('cadence');
+    expect(html).toContain('<svg');
+    expect(html).toMatch(/cadence/i);
     expect(html).toContain('rel="icon"');
   });
 
@@ -55,6 +57,12 @@ describe('API root / logo endpoint', () => {
 
     configureApp(mockApp);
 
+    expect(SwaggerModule.createDocument).toHaveBeenCalledWith(
+      mockApp,
+      expect.objectContaining({
+        info: expect.objectContaining({ title: 'Cadence API' }),
+      }),
+    );
     expect(mockHttpAdapter.get).toHaveBeenCalledWith('/', expect.any(Function));
 
     const send = vi.fn();

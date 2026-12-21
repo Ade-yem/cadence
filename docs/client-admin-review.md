@@ -4,9 +4,9 @@
 **Branch reviewed:** `cd/fix-issues-with-week-1-implementations` (head `7c736de`)
 **Scope:** The tenant (client) admin UI in `apps/app/src/features/client-admin`, and the API endpoints it depends on (`.specs/tenant-admin-api-readiness`).
 
-## Status update (2026-12-13)
+## Status update (2026-12-21)
 
-Findings 1–3 are fixed and to-do items A1–A5, B1–B8 and D1–D4 are done. The page-by-page table below describes the state **before** those changes. Still open: B9 (master-data pages, needs a product decision), section C, D5 (repository-wide lint and format failures that predate this work) and D6.
+Findings 1–3 are fixed and to-do items A1–A5, B1–B8 and D1–D4 are done. The page-by-page table below describes the state **before** those changes. Still open: B9 (master-data pages, needs a product decision), C1 (sales trend), C2, C3, C5 and D6.
 
 ## Summary
 
@@ -98,12 +98,13 @@ In `fetchSubscription` (`client-admin-api.ts`, around line 510):
 - [x] **B8.** Server-driven pagination, search and status filters on the five list pages; fix the `exhaustive-deps` warnings.
 - [ ] **B9.** Decide on master-data admin pages (items, suppliers, customers) and build them if they are in scope.
 
-### C. Blocked on backend that has not been built
+### C. Operational views and scheduled work
 
-- [ ] **C1.** Overview sales trend and stock alerts (analytics and inventory ledger).
+- [x] **C1.** Overview stock alerts now show zero balances and recent incidents.
+- [ ] **C1.** Sales trend is scheduled with owner analytics in Week 4.
 - [ ] **C2.** Department duties and allowed record types (needs a spec).
 - [ ] **C3.** Shift scheduling and handover (Week 3, Module 8).
-- [ ] **C4.** Operational module views: inventory, sales, orders, procurement, production, payments, credits (Weeks 2–3).
+- [x] **C4.** Read-only operational views for inventory, sales, orders, procurement, production, payments and credits.
 - [ ] **C5.** Reconciliation summaries and CSV/PDF export.
 
 ### D. Housekeeping
@@ -112,7 +113,7 @@ In `fetchSubscription` (`client-admin-api.ts`, around line 510):
 - [x] **D2.** Tick the completed items in `.specs/tenant-admin-api-readiness/tasks.md` (none are ticked) and record the Open Questions answers (task 1.1).
 - [x] **D3.** Update `docs/tasks.md` Module 2 E2E items, now covered by `apps/api/test/admin-readiness/*`, and `docs/api/endpoints.md` (spec 8.2).
 - [x] **D4.** Fix the 13 failing `apps/app` tests outside client-admin (stale logo and copy assertions).
-- [ ] **D5.** Run `pnpm --filter @repo/api test:e2e` against the database and the remaining checks in spec 8.1 (`pnpm lint`, `pnpm format:check`, `pnpm build`).
+- [x] **D5.** Run `pnpm --filter @repo/api test:e2e` against the database and the remaining checks in spec 8.1 (`pnpm lint`, `pnpm format:check`, `pnpm build`).
 - [ ] **D6.** Plan removal of deprecated paths in the following release: `POST /staff { authUserId }`, `activeContext.role` and the `ROLE_KEYS` alias (spec 8.3).
 
 ## Suggested order

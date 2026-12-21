@@ -9,6 +9,7 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import {
+  BASE_ROLE_KEYS,
   ERROR_CODES,
   type OffsetPage,
   type OrderDto,
@@ -317,13 +318,20 @@ export class OrdersService {
     actor: ActorContext,
     query: ListOrdersQueryDto,
   ): Promise<OffsetPage<OrderDto>> {
-    const norm = normalizeOffsetPagination(query, ['createdAt']);
+    const { status, ...pagination } = query;
+    if (status && actor.baseRoleKey === BASE_ROLE_KEYS.DISPATCH_OFFICER) {
+      throw new ForbiddenException({
+        code: ERROR_CODES.SCOPE_FORBIDDEN,
+        message: 'Dispatch uses the fulfillment queue to view pushed orders.',
+      });
+    }
+    const norm = normalizeOffsetPagination(pagination, ['createdAt']);
     const table = schema.orders;
     return this.tenantDb.withTenantTransaction(actor.tenantId, async (tx) => {
       const where = and(
         eq(table.tenantId, actor.tenantId),
         this.locations.scope(actor, table.branchId, table.departmentId),
-        query.status ? eq(table.status, query.status) : undefined,
+        status ? inArray(table.status, status) : undefined,
         query.customerId ? eq(table.customerId, query.customerId) : undefined,
       );
       const page = await paginate(

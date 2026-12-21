@@ -11,14 +11,12 @@ describe('Purchase orders (MWP-05)', () => {
     operatingApp();
 
   let op: Operating;
-  let storeB: string;
   let manager: Actor;
   let storeBManager: Actor;
 
   beforeAll(async () => {
     op = await setup();
     const team = await storeTeam(op);
-    storeB = team.storeB;
     manager = team.manager;
     storeBManager = team.storeBManager;
   });

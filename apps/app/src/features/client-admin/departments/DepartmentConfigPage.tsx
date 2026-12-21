@@ -28,12 +28,12 @@ export function DepartmentConfigPage(): React.ReactElement {
         description="Configure department operational duties, SOP checklists, and permitted ledger record types."
       />
 
-      <div className="bg-white rounded-2xl border border-rule shadow-2xs p-6">
+      <div className="bg-surface-container-lowest rounded-xl border border-outline-variant p-gutter-lg">
         <EmptyState
           variant="no-data"
           icon={<Sliders className="w-6 h-6" />}
-          title="Department Duties & Configuration Awaiting Backend API"
-          description="Department duty definitions and record-type bindings are not yet exposed by the backend API. Standard department metadata and active/inactive status can be managed under Department Builder."
+          title="Department duty configuration is planned"
+          description="Manage department details and active status in Department Builder."
         />
       </div>
     </div>

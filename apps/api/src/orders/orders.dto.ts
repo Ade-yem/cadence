@@ -1,6 +1,11 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { TENDER_TYPES, type TenderType } from '@repo/shared';
-import { Type } from 'class-transformer';
+import { ApiProperty, ApiPropertyOptional, OmitType } from '@nestjs/swagger';
+import {
+  ORDER_STATUSES,
+  TENDER_TYPES,
+  type OrderStatus,
+  type TenderType,
+} from '@repo/shared';
+import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   ArrayMinSize,
@@ -70,8 +75,26 @@ export class AddPaymentsDto {
   tenders!: TenderDto[];
 }
 
-export class ListOrdersQueryDto extends OffsetPaginationQueryDto {
+export class ListOrdersQueryDto extends OmitType(OffsetPaginationQueryDto, [
+  'status',
+]) {
   @IsOptional() @IsUUID('4') customerId?: string;
+
+  @ApiPropertyOptional({
+    enum: [...ORDER_STATUSES],
+    isArray: true,
+    description:
+      'Filter by one or more statuses. Use comma-separated values or repeat the parameter.',
+  })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) => {
+    if (typeof value === 'string') return value.split(',');
+    return value;
+  })
+  @IsArray()
+  @ArrayMinSize(1)
+  @IsIn(ORDER_STATUSES, { each: true })
+  status?: OrderStatus[];
 }
 
 export class PushDto {

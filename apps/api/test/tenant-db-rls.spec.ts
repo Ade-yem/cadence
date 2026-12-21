@@ -50,6 +50,11 @@ const PROTECTED_TABLES = [
   'stock_counts',
   'stock_count_lines',
   'inventory_adjustments',
+  'purchase_orders',
+  'purchase_order_lines',
+  'shifts',
+  'shift_counts',
+  'handover_signatures',
 ] as const;
 
 const EXEMPT_TABLES = new Set([
@@ -343,7 +348,7 @@ describe('Phase 4 Database RLS, SECURITY DEFINER & Audit Immutability (TEST-SEC-
     }
   });
 
-  it('TEST-SEC-DB-005: Catalog completeness — every public table is either RLS-enabled (16 protected) or in the explicit exempt list', async () => {
+  it('TEST-SEC-DB-005: Catalog completeness — every public table is either RLS-enabled or in the explicit exempt list', async () => {
     const res = await ownerPool.query<{
       tablename: string;
       rowsecurity: boolean;
@@ -358,9 +363,9 @@ describe('Phase 4 Database RLS, SECURITY DEFINER & Audit Immutability (TEST-SEC-
     const protectedSet = new Set<string>(PROTECTED_TABLES);
     for (const row of res.rows) {
       if (protectedSet.has(row.tablename)) {
-        expect(row.rowsecurity).toBe(true);
+        expect(row.rowsecurity, row.tablename).toBe(true);
       } else {
-        expect(EXEMPT_TABLES.has(row.tablename)).toBe(true);
+        expect(EXEMPT_TABLES.has(row.tablename), row.tablename).toBe(true);
       }
     }
     for (const expected of PROTECTED_TABLES) {

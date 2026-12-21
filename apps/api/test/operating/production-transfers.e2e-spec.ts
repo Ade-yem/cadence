@@ -349,7 +349,7 @@ describe('Production and transfer acceptance', () => {
       assertAbsentKeys(options, /amount|price|cost|currency/i);
       expect(
         options.materials.map((i: { name: string }) => i.name).sort(),
-      ).toEqual(['Flour', 'Sugar']);
+      ).toEqual(['Eggs', 'Flour', 'Sugar']);
       expect(options.products.map((i: { name: string }) => i.name)).toEqual([
         'Family Loaf',
       ]);

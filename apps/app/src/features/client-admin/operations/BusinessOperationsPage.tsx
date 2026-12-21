@@ -1,17 +1,20 @@
-/**
- * @file Dynamic operational module view awaiting backend operational ledger endpoints.
- */
-
-import React from 'react';
+import { lazy, Suspense } from 'react';
 import { useParams } from 'react-router';
-import { Package } from 'lucide-react';
 import { useTenant } from '../context/tenant-context';
 import type { OperationalModuleKey } from '../types';
 import { MODULE_VIEW_PERMISSIONS, hasClientPermission } from '../permissions';
 import { PermissionGate } from '../components/PermissionGate';
 import { SubscriptionGate } from '../components/SubscriptionGate';
 import { AdminPageHeader } from '../components/AdminPageHeader';
-import { EmptyState } from '../../../components/shared';
+const MODULE_VIEWS = {
+  inventory: lazy(() => import('./views/InventoryView')),
+  procurement: lazy(() => import('./views/ProcurementView')),
+  production: lazy(() => import('./views/ProductionView')),
+  orders: lazy(() => import('./views/OrdersView')),
+  sales: lazy(() => import('./views/SalesView')),
+  payments: lazy(() => import('./views/PaymentsView')),
+  credits: lazy(() => import('./views/CreditsView')),
+} satisfies Record<OperationalModuleKey, React.LazyExoticComponent<React.FC>>;
 
 const MODULE_TITLES: Record<OperationalModuleKey, string> = {
   inventory: 'Central Inventory & Stock',
@@ -23,14 +26,10 @@ const MODULE_TITLES: Record<OperationalModuleKey, string> = {
   credits: 'Customer Credits',
 };
 
-/**
- * @description Renders operational module view gated by permission & subscription, showing explicit awaiting-API state.
- * @returns {React.ReactElement} Operational module page.
- */
 export function BusinessOperationsPage(): React.ReactElement {
   const { moduleKey } = useParams<{ moduleKey: string }>();
   const key = (moduleKey as OperationalModuleKey) || 'inventory';
-  const { actor, enabledModules } = useTenant();
+  const { actor, businessId, enabledModules } = useTenant();
 
   const requiredPerm = MODULE_VIEW_PERMISSIONS[key];
   if (requiredPerm && !hasClientPermission(actor, requiredPerm)) {
@@ -46,21 +45,17 @@ export function BusinessOperationsPage(): React.ReactElement {
     );
   }
 
+  const ModuleView = MODULE_VIEWS[key];
   return (
-    <div className="space-y-6 font-sans">
+    <div className="space-y-gutter-lg">
       <AdminPageHeader
         title={MODULE_TITLES[key] || 'Operational Module'}
         description="Operational ledger records and real-time department activity."
       />
 
-      <div className="bg-white rounded-2xl border border-rule shadow-2xs p-6">
-        <EmptyState
-          variant="no-data"
-          icon={<Package className="w-6 h-6" />}
-          title={`${MODULE_TITLES[key] || 'Module'} Awaiting Backend API`}
-          description="Transactional ledger endpoints for stock movements, sales, orders, production batches, procurement, payments, and customer credits are not yet implemented on the backend API."
-        />
-      </div>
+      <Suspense fallback={<p role="status">Loading module…</p>}>
+        <ModuleView key={JSON.stringify([businessId, actor?.id, actor?.permissions])} />
+      </Suspense>
     </div>
   );
 }

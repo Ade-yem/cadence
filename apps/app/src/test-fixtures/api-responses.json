@@ -650,6 +650,7 @@
         "tenantId": "f5ec38ce-114b-4d71-9780-9690148acb74",
         "email": "contract-40b5cc61-9bd7-4a03-af1b-71d2d18e46ec@cadence.test",
         "displayName": "Invitee Person",
+        "username": null,
         "roleKey": "RECEPTIONIST",
         "branchIds": ["7987ac47-685c-404d-8051-22d28dd656cc"],
         "departmentIds": ["5832f25d-9c64-4522-8d04-6e39ed1a13de"],

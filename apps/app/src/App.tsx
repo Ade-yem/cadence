@@ -31,7 +31,7 @@ export function App({
     <AuthProvider client={authClient}>
       <SyncProvider adapter={syncAdapter}>
         <BrowserRouter>
-          <div className="min-h-screen flex flex-col bg-flour text-oven-black selection:bg-verdigris selection:text-flour font-sans antialiased">
+          <div className="min-h-screen flex flex-col bg-white text-oven-black selection:bg-verdigris selection:text-flour font-sans antialiased">
             <main className="flex-1">
               <AppRoutes workspaceAdapter={workspaceAdapter} api={api} />
             </main>

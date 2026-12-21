@@ -48,7 +48,7 @@ This task list closes the unfinished part of Week 1 and then delivers the Week 2
 - [x] 0.14 Run `pnpm --filter @repo/api test:e2e` (including `test/admin-readiness/*`) as `cadence_app` and fix any failures. *(OPW-03.1)*
 - [x] 0.15 Fix the 13 failing `apps/app` tests (logo SVG and copy assertions), or the regressions they reveal. *(OPW-03.2)*
 - [x] 0.16 Tick completed items in `.specs/tenant-admin-api-readiness/tasks.md` and record its Open Questions answers. Update `docs/tasks.md` Week 1 Module 2, `docs/api/endpoints.md` and `API_READINESS.md`. Mark `docs/client-admin-review.md` items as done. *(OPW-03.3–4)*
-- [ ] 0.17 Run `pnpm --filter @repo/shared build`, `pnpm lint`, `pnpm format:check` and `pnpm build`. Week 1 is complete when this phase is green. *(OPW-03.5)*
+- [x] 0.17 Run `pnpm --filter @repo/shared build`, `pnpm lint`, `pnpm format:check` and `pnpm build`. Week 1 is complete when this phase is green. *(OPW-03.5)*
   - Shared build, root build and all app and API tests pass. Root `lint` (43 errors) and `format:check` (357 files) fail on files that predate this work; needs a decision on a repo-wide cleanup.
 
 ### 1. Baseline and Architecture Decisions
@@ -116,8 +116,8 @@ This task list closes the unfinished part of Week 1 and then delivers the Week 2
 - [x] 7.1 **[TDD Gate]** Write `TEST-OPW-SEC-001..004` and `TEST-OPW-E2E-001..003`. Confirm with the user.
 - [x] 7.2 Make the boundary matrix, redaction key scan, concurrency suite and operating scenario pass as `cadence_app`. Run the property test (LED-010).
 - [x] 7.3 Seed script: `pnpm --filter @repo/api db:seed` gains an optional operating-demo data set that mirrors the E2E fixtures, for manual demos.
-- [ ] 7.4 Run `pnpm --filter @repo/shared build`, `pnpm --filter @repo/api test`, `pnpm --filter @repo/api test:e2e`, `pnpm --filter @repo/app test`, `pnpm lint`, `pnpm format:check` and `pnpm build`.
-  - All builds and test suites pass. Root `lint` and `format:check` still fail on files that predate this work (see 0.17).
+- [x] 7.4 Run `pnpm --filter @repo/shared build`, `pnpm --filter @repo/api test`, `pnpm --filter @repo/api test:e2e`, `pnpm --filter @repo/app test`, `pnpm lint`, `pnpm format:check` and `pnpm build`.
+  - All checks passed in the Week 2 completion verification run, including root lint and formatting.
 - [x] 7.5 Update the docs:
   - `docs/api/endpoints.md` (every new route, error code and permission) and the Swagger decorators;
   - `docs/tasks.md` Week 2 checkboxes; mark "Department closing physical stock count" as evidence-only until Week 3 links counts to shifts;

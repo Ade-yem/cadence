@@ -156,7 +156,7 @@ export class EntitlementService {
   }
 
   /**
-   * Locks the tenant row `FOR UPDATE`, resolves entitlements, counts current usage,
+   * Locks the tenant row `FOR NO KEY UPDATE`, resolves entitlements, counts current usage,
    * and throws `403 PLAN_LIMIT_REACHED` if adding `extra` items would exceed the limit.
    *
    * @param tenantId - Tenant UUID.
@@ -171,8 +171,9 @@ export class EntitlementService {
     tx: Database,
     extra = 1,
   ): Promise<void> {
+    // Capacity writers must serialize, while concurrent inserts can still reference the tenant.
     await tx.execute(
-      sql`SELECT id FROM public.tenants WHERE id = ${tenantId} FOR UPDATE`,
+      sql`SELECT id FROM public.tenants WHERE id = ${tenantId} FOR NO KEY UPDATE`,
     );
     const [entitlements, usage] = await Promise.all([
       this.resolve(tenantId, tx),
