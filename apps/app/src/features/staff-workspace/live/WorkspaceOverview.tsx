@@ -56,7 +56,7 @@ const ACTIONS: Record<string, { Icon: LucideIcon; hint: string }> = {
   '/receipts/new': { Icon: PackagePlus, hint: 'Log a supplier delivery' },
   '/records': { Icon: BookOpen, hint: 'Posted entries and reversals' },
   '/expenses': { Icon: Wallet, hint: 'Record and review spending' },
-  '/catalogue': { Icon: ShoppingBasket, hint: 'Items your team works with' },
+  '/catalogue': { Icon: ShoppingBasket, hint: 'Products you can sell' },
   '/suppliers': { Icon: Truck, hint: 'Who you buy from' },
   '/customers': { Icon: Users, hint: 'Accounts and contacts' },
   '/batches/new': { Icon: PackagePlus, hint: 'Record a production batch' },
@@ -342,7 +342,7 @@ export function WorkspaceOverview({
           <p className="ov-lede">
             {attention.some((a) => a.tone === 'urgent')
               ? 'A few things need you before the shift moves on.'
-              : `Here’s where ${departmentLabel.toLowerCase()} stands today.`}
+              : 'Here’s where things stand today.'}
           </p>
         </div>
         <div className="ov-hero-actions">

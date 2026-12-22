@@ -154,6 +154,34 @@ describe('TEST-OPW-UI-002 production batch', () => {
     expect((screen.getByLabelText(/produced 1/i) as HTMLInputElement).value).toBe('48');
   });
 
+  it('filters batches by transfer state and searches by number', async () => {
+    open({
+      type: 'PRODUCTION',
+      path: '/records',
+      permissions: PRODUCER,
+      routes: {
+        'GET /api/v1/production/options': options,
+        'GET /api/v1/production/batches': page([
+          batch(),
+          batch({
+            id: 'b2',
+            number: 'BAT-000002',
+            transfer: { id: 't2', number: 'TRF-000002', status: 'ACCEPTED' },
+          }),
+        ]),
+      },
+    });
+    await screen.findByText('BAT-000002');
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Accepted' }));
+    expect(screen.queryByText('BAT-000001')).toBeNull();
+    expect(screen.getByText('BAT-000002')).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'All' }));
+    await user.type(screen.getByRole('textbox', { name: 'Search batches' }), '000001');
+    expect(screen.queryByText('BAT-000002')).toBeNull();
+    expect(screen.getByText('BAT-000001')).toBeTruthy();
+  });
+
   it('lists past batches with yield and transfer state', async () => {
     open({
       type: 'PRODUCTION',

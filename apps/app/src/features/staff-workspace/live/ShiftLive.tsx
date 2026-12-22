@@ -1,5 +1,5 @@
 /**
- * @file Store shift & handover page: open shift, closing counts, variance review, and co-sign.
+ * @file Manager workspace shift & handover page: open shift, closing counts, variance review, and co-sign.
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ShiftCountInput, ShiftDto, ShiftReconciliationDto } from '@repo/shared';
@@ -159,7 +159,7 @@ export function ShiftPage({
     await loadCurrent();
   };
 
-  const kicker = `${session.departmentName ?? 'Store'} · ${session.branchName}`;
+  const kicker = `${session.departmentName ?? 'Manager workspace'} · ${session.branchName}`;
 
   return (
     <div className="pg-wrap">

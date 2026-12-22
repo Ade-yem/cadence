@@ -14,6 +14,8 @@ export interface LiveContext {
   api: ApiClient;
   session: StaffSession;
   scope: ApiScope;
+  /** Reloads the workspace's catalogue and directories in the background, e.g. after adding a customer. */
+  refreshData?: () => void;
 }
 
 export const can = (session: StaffSession, permission: string) =>

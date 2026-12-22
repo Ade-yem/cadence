@@ -15,7 +15,12 @@ import { ShiftPage } from './ShiftLive';
 import { BatchForm, BatchHistory } from './ProductionLive';
 import { TransferIntake } from './TransfersLive';
 import { FulfilmentBoard, StockCountPage } from './FulfilmentLive';
-import { CreditPage, OrderForm, OrderList } from './ReceptionLive';
+import { CustomerProfilePage, CustomersPage } from './reception/CustomersPage';
+import { OrdersPage } from './reception/OrdersPage';
+import { NewOrderPage } from './reception/NewOrderPage';
+import { OrderDetailPage } from './reception/OrderDetailPage';
+import { CreditListPage, CustomerPage } from './reception/CreditPages';
+import { ShiftPage as ReceptionShiftPage } from './reception/ShiftPage';
 
 export interface OperationalPage {
   path: string;
@@ -23,7 +28,12 @@ export interface OperationalPage {
   label?: string;
   /** Any one of these opens the page. */
   permissions: string[];
-  render: (context: LiveContext, data: ReferenceData) => React.ReactElement;
+  /** A segment such as `:id` matches any one path segment and is passed to `render` by name. */
+  render: (
+    context: LiveContext,
+    data: ReferenceData,
+    params: Record<string, string>
+  ) => React.ReactElement;
 }
 
 const EXPENSES: OperationalPage = {
@@ -136,32 +146,106 @@ export const OPERATIONAL_PAGES: Record<DepartmentType, OperationalPage[]> = {
   ],
   RECEPTION: [
     {
+      path: '/records',
+      label: 'Orders',
+      permissions: ['orders:read'],
+      render: (context) => <OrdersPage context={context} />,
+    },
+    {
       path: '/orders/new',
-      label: 'New order',
       permissions: ['orders:create'],
       render: (context, data) => (
-        <OrderForm context={context} items={data.items ?? []} customers={data.customers ?? []} />
+        <NewOrderPage context={context} items={data.items ?? []} customers={data.customers ?? []} />
       ),
     },
     {
-      path: '/records',
-      label: 'Orders & payments',
+      path: '/records/:id',
       permissions: ['orders:read'],
-      render: (context) => <OrderList context={context} />,
+      render: (context, _data, params) => <OrderDetailPage context={context} id={params.id!} />,
     },
     {
       path: '/credits',
-      label: 'Customer credit',
+      label: 'Credit',
       permissions: ['customers:ledger:read'],
-      render: (context, data) => <CreditPage context={context} customers={data.customers ?? []} />,
+      render: (context, data) => (
+        <CreditListPage context={context} customers={data.customers ?? []} />
+      ),
     },
-    EXPENSES,
+    {
+      path: '/credits/:id',
+      permissions: ['customers:ledger:read'],
+      render: (context, data, params) => (
+        <CustomerPage context={context} customers={data.customers ?? []} id={params.id!} />
+      ),
+    },
+    {
+      path: '/customers',
+      label: 'Customers',
+      permissions: ['customers:read'],
+      render: (context, data) => (
+        <CustomersPage
+          context={context}
+          customers={data.customers ?? []}
+          currency={data.items?.find((i) => i.currency)?.currency ?? null}
+        />
+      ),
+    },
+    {
+      path: '/customers/:id',
+      permissions: ['customers:read'],
+      render: (context, data, params) => (
+        <CustomerProfilePage context={context} customers={data.customers ?? []} id={params.id!} />
+      ),
+    },
+    {
+      path: '/shift',
+      label: 'Shift',
+      permissions: ['shifts:read'],
+      render: (context, data) => (
+        <ReceptionShiftPage
+          context={context}
+          currency={data.items?.find((i) => i.currency)?.currency}
+        />
+      ),
+    },
+    {
+      path: '/history',
+      label: 'Logs',
+      permissions: ['shifts:read', 'expenses:read'],
+      render: (context) => <ActivityPage context={context} />,
+    },
+    { ...EXPENSES, label: undefined },
   ],
 };
+
+/**
+ * @description Finds the page for a path and the values of its `:param` segments.
+ * @param type - The department type.
+ * @param path - Path below the workspace base, such as `/records/abc`.
+ */
+export function matchOperationalPage(
+  type: DepartmentType,
+  path: string
+): { page: OperationalPage; params: Record<string, string> } | undefined {
+  const parts = path.split('/');
+  for (const page of OPERATIONAL_PAGES[type]) {
+    const pattern = page.path.split('/');
+    if (pattern.length !== parts.length) continue;
+    const params: Record<string, string> = {};
+    const ok = pattern.every((segment, index) => {
+      if (!segment.startsWith(':')) return segment === parts[index];
+      if (!parts[index]) return false;
+      params[segment.slice(1)] = decodeURIComponent(parts[index]!);
+      return true;
+    });
+    if (ok) return { page, params };
+  }
+  return undefined;
+}
 
 export function findOperationalPage(
   type: DepartmentType,
   path: string
 ): OperationalPage | undefined {
-  return OPERATIONAL_PAGES[type].find((p) => p.path === path);
+  return matchOperationalPage(type, path)?.page;
 }

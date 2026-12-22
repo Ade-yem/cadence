@@ -1,5 +1,5 @@
 /**
- * @file Raw-material stock balances and movement history for Store.
+ * @file Raw-material stock balances and movement history for the Manager workspace.
  */
 import React, { useMemo, useState } from 'react';
 import type { InventoryBalanceDto } from '@repo/shared';
@@ -45,7 +45,7 @@ export function StockPage({ context }: { context: LiveContext }): React.ReactEle
     return rows.filter((r) => r.itemName.toLowerCase().includes(q));
   }, [rows, search]);
 
-  const kicker = `${session.departmentName ?? 'Store'} · ${session.branchName}`;
+  const kicker = `${session.departmentName ?? 'Manager workspace'} · ${session.branchName}`;
 
   return (
     <div className="pg-wrap">

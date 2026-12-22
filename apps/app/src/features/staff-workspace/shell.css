@@ -192,8 +192,18 @@
   gap: 15px;
   align-items: center;
 }
-.sw-top-divider {
-  color: #b8b6a5;
+.sw-top-context {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-ink-muted, var(--sw-muted));
+  font-size: 13px;
+}
+.sw-top-date {
+  padding-left: 16px;
+  border-left: 1px solid var(--sw-rule);
+  font: 12px var(--font-family-mono, monospace);
+  color: var(--sw-muted);
 }
 .sw-content {
   max-width: 1440px;

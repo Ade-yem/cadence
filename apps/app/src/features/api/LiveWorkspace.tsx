@@ -1,4 +1,7 @@
-import { useEffect, useState } from 'react';
+import { DispatchOverview } from '../staff-workspace/live/DispatchOverview';
+import { OverviewPage } from '../staff-workspace/live/reception/OverviewPage';
+import { CataloguePage } from '../staff-workspace/live/reception/CataloguePage';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation, Navigate } from 'react-router';
 import { PERMISSION_KEYS, type DepartmentType } from '@repo/shared';
 import { useAuth, type Department, type StaffSession } from '@repo/ui/auth/auth';
@@ -11,7 +14,7 @@ import { CustomerDirectory } from './ReferenceDirectories';
 import { CatalogueLive, ProfileLive, SuppliersLive } from '../staff-workspace/live/DirectoryLive';
 import { OperationalContent } from '../staff-workspace/live/operational-pages';
 import {
-  findOperationalPage,
+  matchOperationalPage,
   OPERATIONAL_PAGES,
 } from '../staff-workspace/live/operational-registry';
 import { WorkspaceOverview } from '../staff-workspace/live/WorkspaceOverview';
@@ -63,6 +66,8 @@ export function LiveWorkspace({ api, session }: { api: ApiClient; session: Staff
       });
     return () => controller.abort();
   }, [api, session, attempt]);
+  /** Re-fetches in the background; the page the user is on stays mounted. */
+  const refresh = useCallback(() => setAttempt((a) => a + 1), []);
   const reload = () => {
     setLoaded({ data: null, error: '' });
     setAttempt((a) => a + 1);
@@ -84,10 +89,15 @@ export function LiveWorkspace({ api, session }: { api: ApiClient; session: Staff
     PRODUCTION: 'Production',
     RECEPTION: 'Reception',
     DISPATCH: 'Dispatch',
-    STORE: 'Store',
+    STORE: 'Manager workspace',
   };
-  const departmentLabel = session.departmentName ?? labels[departmentType];
-  const operational = findOperationalPage(departmentType, page);
+  // Tenants created before the rename still carry the department name "Store".
+  const departmentLabel =
+    departmentType === 'STORE' && (!session.departmentName || session.departmentName === 'Store')
+      ? labels.STORE
+      : (session.departmentName ?? labels[departmentType]);
+  const match = matchOperationalPage(departmentType, page);
+  const operational = match?.page;
   const operationalLinks = OPERATIONAL_PAGES[departmentType]
     .filter((p) => p.label && p.permissions.some(can))
     .map((p) => ({ path: `${base}${p.path}`, label: p.label! }));
@@ -130,7 +140,14 @@ export function LiveWorkspace({ api, session }: { api: ApiClient; session: Staff
   let content;
   if (operational && loaded.data)
     content = (
-      <OperationalContent page={operational} api={api} session={session} data={loaded.data} />
+      <OperationalContent
+        page={operational}
+        api={api}
+        session={session}
+        data={loaded.data}
+        params={match?.params}
+        refreshData={refresh}
+      />
     );
   else if (page === '/profile')
     content = (
@@ -190,6 +207,15 @@ export function LiveWorkspace({ api, session }: { api: ApiClient; session: Staff
         )}
       </>
     );
+  else if (!page && session.department === 'disbursement')
+    content = <DispatchOverview context={{ api, session, scope: scopeFor(session) }} />;
+  else if (!page && session.department === 'reception')
+    content = (
+      <OverviewPage
+        context={{ api, session, scope: scopeFor(session) }}
+        currency={loaded.data.items?.find((i) => i.currency)?.currency ?? 'NGN'}
+      />
+    );
   else if (!page)
     content = (
       <WorkspaceOverview
@@ -217,6 +243,13 @@ export function LiveWorkspace({ api, session }: { api: ApiClient; session: Staff
         source={loaded.data.customers ?? []}
         permissions={session.permissions}
         onAdd={() => setDialog('customer')}
+      />
+    );
+  else if (session.department === 'reception')
+    content = (
+      <CataloguePage
+        context={{ api, session, scope: scopeFor(session) }}
+        items={loaded.data.items ?? []}
       />
     );
   else

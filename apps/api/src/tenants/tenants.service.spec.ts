@@ -40,7 +40,7 @@ describe('TenantsService - Baseline Catalog Seeding', () => {
       { id: 'dept-1', name: 'Reception', code: 'REC' },
       { id: 'dept-2', name: 'Production', code: 'PROD' },
       { id: 'dept-3', name: 'Dispatch', code: 'DISP' },
-      { id: 'dept-4', name: 'Store', code: 'STORE' },
+      { id: 'dept-4', name: 'Manager workspace', code: 'STORE' },
     ];
 
     mockSeederService = {
@@ -113,7 +113,7 @@ describe('TenantsService - Baseline Catalog Seeding', () => {
     expect(createdDeptNames).toContain('Reception');
     expect(createdDeptNames).toContain('Production');
     expect(createdDeptNames).toContain('Dispatch');
-    expect(createdDeptNames).toContain('Store');
+    expect(createdDeptNames).toContain('Manager workspace');
   });
 
   it('records an audit event for tenant onboarding', async () => {

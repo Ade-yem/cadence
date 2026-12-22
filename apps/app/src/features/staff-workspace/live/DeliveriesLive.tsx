@@ -1,5 +1,5 @@
 /**
- * @file Store workspace: record deliveries (two-column with live decimal totals) and receiving ledger.
+ * @file Manager workspace: record deliveries (two-column with live decimal totals) and receiving ledger.
  */
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
@@ -160,7 +160,7 @@ export function ReceiptForm({
     [suppliers]
   );
   const currency = rawItems[0]?.currency ?? items[0]?.currency ?? 'NGN';
-  const kicker = `${session.departmentName ?? 'Store'} · ${session.branchName}`;
+  const kicker = `${session.departmentName ?? 'Manager workspace'} · ${session.branchName}`;
 
   const set = (key: keyof Omit<Draft, 'lines'>) => (value: string) =>
     setDraft((d) => ({ ...d, [key]: value }));
@@ -226,7 +226,7 @@ export function ReceiptForm({
       <PageHeader
         kicker={kicker}
         title="Record a delivery"
-        description="Raw materials received into this store."
+        description="Raw materials received into stock."
       />
       <Confirmation message={saved} />
 
@@ -490,7 +490,7 @@ export function ReceiptLedger({
     list.reload();
   };
 
-  const kicker = `${session.departmentName ?? 'Store'} · ${session.branchName}`;
+  const kicker = `${session.departmentName ?? 'Manager workspace'} · ${session.branchName}`;
   const base = `/workspace/${session.departmentId}`;
 
   return (

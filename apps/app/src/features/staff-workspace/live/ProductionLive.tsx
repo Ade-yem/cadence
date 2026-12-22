@@ -5,7 +5,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { WASTE_REASONS, type ProductionOptionsDto, type WasteReason } from '@repo/shared';
 import { formatQuantity, isQuantity } from '../../api/decimal';
 import { parseBatch, parseProductionOptions } from '../../api/operations';
-import { StaffHeading } from '../StaffPages';
+import { Plus, Trash2 } from 'lucide-react';
+import { PageTitle, Rx, SearchField, SectionTitle, formatDate } from './reception/parts';
 import { Confirmation, Field, ListState, Problem, SubmitButton } from './kit';
 import { useDraft, useList, useOnline, useSubmit, type LiveContext } from './kit-hooks';
 
@@ -130,29 +131,24 @@ export function BatchForm({ context }: { context: LiveContext }): React.ReactEle
   const { submit, busy, error, setError } = useSubmit(context);
   const online = useOnline();
   const [saved, setSaved] = useState<string | null>(null);
-  const heading = (
-    <StaffHeading
-      title="Record a batch"
-      description="Materials used, goods produced and any waste."
-    />
-  );
+  const heading = <PageTitle title="Record a batch" />;
 
   if (options.error)
     return (
-      <>
+      <Rx>
         {heading}
         <Problem message={options.error} />
-        <button className="sw-primary" onClick={options.reload}>
+        <button className="button primary" onClick={options.reload}>
           Retry
         </button>
-      </>
+      </Rx>
     );
   if (!options.data)
     return (
-      <>
+      <Rx>
         {heading}
         <p role="status">Loading choices…</p>
-      </>
+      </Rx>
     );
   const data = options.data;
   // With only one choice there is nothing to ask.
@@ -236,179 +232,187 @@ export function BatchForm({ context }: { context: LiveContext }): React.ReactEle
     </Field>
   );
 
+  const removeButton = (key: 'materials' | 'outputs' | 'waste', i: number, label: string) => (
+    <button
+      type="button"
+      className="link-button remove-row"
+      aria-label={label}
+      onClick={() => remove(key, i)}
+    >
+      <Trash2 size={16} aria-hidden="true" />
+      Remove
+    </button>
+  );
+  const addButton = (label: string, onClick: () => void) => (
+    <button type="button" className="button outline" onClick={onClick}>
+      <Plus size={16} aria-hidden="true" />
+      {label}
+    </button>
+  );
+
   return (
-    <>
+    <Rx>
       {heading}
       <Confirmation message={saved} />
-      <form className="sw-panel sw-detail" onSubmit={onSubmit} noValidate>
-        {location('Materials from', source, data.stores, 'sourceDepartmentId')}
-        {location('Send output to', destination, data.dispatch, 'destinationDepartmentId')}
+      <form className="split" onSubmit={onSubmit} noValidate>
+        <div className="stack-lg">
+          <fieldset className="panel padded fieldset-panel">
+            <legend>
+              <SectionTitle title="Materials used" />
+            </legend>
+            {draft.materials.map((row, i) => (
+              <div className="row-fields" key={i}>
+                <Field label={`Material ${i + 1}`}>
+                  {(id) => (
+                    <select
+                      id={id}
+                      value={row.itemId}
+                      onChange={(e) => change('materials', i, { itemId: e.target.value })}
+                    >
+                      <option value="">Choose a material</option>
+                      {itemOptions(data.materials)}
+                    </select>
+                  )}
+                </Field>
+                <Field label={`Material quantity ${i + 1}`}>
+                  {(id) => (
+                    <input
+                      id={id}
+                      inputMode="decimal"
+                      value={row.quantity}
+                      onChange={(e) => change('materials', i, { quantity: e.target.value })}
+                    />
+                  )}
+                </Field>
+                {draft.materials.length > 1 &&
+                  removeButton('materials', i, `Remove material ${i + 1}`)}
+              </div>
+            ))}
+            {addButton('Add material', () => add('materials', { itemId: '', quantity: '' }))}
+          </fieldset>
 
-        <fieldset className="sw-form-fields">
-          <legend>Materials used</legend>
-          {draft.materials.map((row, i) => (
-            <div key={i}>
-              <Field label={`Material ${i + 1}`}>
-                {(id) => (
-                  <select
-                    id={id}
-                    value={row.itemId}
-                    onChange={(e) => change('materials', i, { itemId: e.target.value })}
-                  >
-                    <option value="">Choose a material</option>
-                    {itemOptions(data.materials)}
-                  </select>
-                )}
-              </Field>
-              <Field label={`Material quantity ${i + 1}`}>
-                {(id) => (
-                  <input
-                    id={id}
-                    inputMode="decimal"
-                    value={row.quantity}
-                    onChange={(e) => change('materials', i, { quantity: e.target.value })}
-                  />
-                )}
-              </Field>
-              {draft.materials.length > 1 && (
-                <button type="button" className="sw-quiet" onClick={() => remove('materials', i)}>
-                  Remove material {i + 1}
-                </button>
-              )}
-            </div>
-          ))}
-          <button
-            type="button"
-            className="sw-quiet"
-            onClick={() => add('materials', { itemId: '', quantity: '' })}
-          >
-            Add material
-          </button>
-        </fieldset>
+          <fieldset className="panel padded fieldset-panel">
+            <legend>
+              <SectionTitle title="Goods produced" />
+            </legend>
+            {draft.outputs.map((row, i) => (
+              <div className="row-fields" key={i}>
+                <Field label={`Product ${i + 1}`}>
+                  {(id) => (
+                    <select
+                      id={id}
+                      value={row.itemId}
+                      onChange={(e) => change('outputs', i, { itemId: e.target.value })}
+                    >
+                      <option value="">Choose a product</option>
+                      {itemOptions(data.products)}
+                    </select>
+                  )}
+                </Field>
+                <Field label={`Produced ${i + 1}`}>
+                  {(id) => (
+                    <input
+                      id={id}
+                      inputMode="numeric"
+                      value={row.quantity}
+                      onChange={(e) => change('outputs', i, { quantity: e.target.value })}
+                    />
+                  )}
+                </Field>
+                <Field label={`Expected ${i + 1} (optional)`}>
+                  {(id) => (
+                    <input
+                      id={id}
+                      inputMode="numeric"
+                      value={row.expectedQuantity}
+                      onChange={(e) => change('outputs', i, { expectedQuantity: e.target.value })}
+                    />
+                  )}
+                </Field>
+                {draft.outputs.length > 1 && removeButton('outputs', i, `Remove product ${i + 1}`)}
+              </div>
+            ))}
+            {addButton('Add product', () =>
+              add('outputs', { itemId: '', quantity: '', expectedQuantity: '' })
+            )}
+          </fieldset>
 
-        <fieldset className="sw-form-fields">
-          <legend>Goods produced</legend>
-          {draft.outputs.map((row, i) => (
-            <div key={i}>
-              <Field label={`Product ${i + 1}`}>
-                {(id) => (
-                  <select
-                    id={id}
-                    value={row.itemId}
-                    onChange={(e) => change('outputs', i, { itemId: e.target.value })}
-                  >
-                    <option value="">Choose a product</option>
-                    {itemOptions(data.products)}
-                  </select>
-                )}
-              </Field>
-              <Field label={`Produced ${i + 1}`}>
-                {(id) => (
-                  <input
-                    id={id}
-                    inputMode="numeric"
-                    value={row.quantity}
-                    onChange={(e) => change('outputs', i, { quantity: e.target.value })}
-                  />
-                )}
-              </Field>
-              <Field label={`Expected ${i + 1} (optional)`}>
-                {(id) => (
-                  <input
-                    id={id}
-                    inputMode="numeric"
-                    value={row.expectedQuantity}
-                    onChange={(e) => change('outputs', i, { expectedQuantity: e.target.value })}
-                  />
-                )}
-              </Field>
-              {draft.outputs.length > 1 && (
-                <button type="button" className="sw-quiet" onClick={() => remove('outputs', i)}>
-                  Remove product {i + 1}
-                </button>
-              )}
-            </div>
-          ))}
-          <button
-            type="button"
-            className="sw-quiet"
-            onClick={() => add('outputs', { itemId: '', quantity: '', expectedQuantity: '' })}
-          >
-            Add product
-          </button>
-        </fieldset>
+          <fieldset className="panel padded fieldset-panel">
+            <legend>
+              <SectionTitle title="Waste" />
+            </legend>
+            {draft.waste.length === 0 && <p className="empty left">No waste to record.</p>}
+            {draft.waste.map((row, i) => (
+              <div className="row-fields" key={i}>
+                <Field label={`Waste item ${i + 1}`}>
+                  {(id) => (
+                    <select
+                      id={id}
+                      value={row.itemId}
+                      onChange={(e) => change('waste', i, { itemId: e.target.value })}
+                    >
+                      <option value="">Choose an item</option>
+                      {itemOptions([...data.materials, ...data.products])}
+                    </select>
+                  )}
+                </Field>
+                <Field label={`Waste quantity ${i + 1}`}>
+                  {(id) => (
+                    <input
+                      id={id}
+                      inputMode="decimal"
+                      value={row.quantity}
+                      onChange={(e) => change('waste', i, { quantity: e.target.value })}
+                    />
+                  )}
+                </Field>
+                <Field label={`Waste reason ${i + 1}`}>
+                  {(id) => (
+                    <select
+                      id={id}
+                      value={row.reason}
+                      onChange={(e) =>
+                        change('waste', i, { reason: e.target.value as WasteReason })
+                      }
+                    >
+                      {WASTE_REASONS.map((r) => (
+                        <option key={r} value={r}>
+                          {r.replace('_', ' ').toLowerCase()}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </Field>
+                {removeButton('waste', i, `Remove waste ${i + 1}`)}
+              </div>
+            ))}
+            {addButton('Add waste', () =>
+              add('waste', { itemId: '', quantity: '', reason: 'BURNT' })
+            )}
+          </fieldset>
+        </div>
 
-        <fieldset className="sw-form-fields">
-          <legend>Waste</legend>
-          {draft.waste.map((row, i) => (
-            <div key={i}>
-              <Field label={`Waste item ${i + 1}`}>
-                {(id) => (
-                  <select
-                    id={id}
-                    value={row.itemId}
-                    onChange={(e) => change('waste', i, { itemId: e.target.value })}
-                  >
-                    <option value="">Choose an item</option>
-                    {itemOptions([...data.materials, ...data.products])}
-                  </select>
-                )}
-              </Field>
-              <Field label={`Waste quantity ${i + 1}`}>
-                {(id) => (
-                  <input
-                    id={id}
-                    inputMode="decimal"
-                    value={row.quantity}
-                    onChange={(e) => change('waste', i, { quantity: e.target.value })}
-                  />
-                )}
-              </Field>
-              <Field label={`Waste reason ${i + 1}`}>
-                {(id) => (
-                  <select
-                    id={id}
-                    value={row.reason}
-                    onChange={(e) => change('waste', i, { reason: e.target.value as WasteReason })}
-                  >
-                    {WASTE_REASONS.map((r) => (
-                      <option key={r} value={r}>
-                        {r.replace('_', ' ').toLowerCase()}
-                      </option>
-                    ))}
-                  </select>
-                )}
-              </Field>
-              <button type="button" className="sw-quiet" onClick={() => remove('waste', i)}>
-                Remove waste {i + 1}
-              </button>
-            </div>
-          ))}
-          <button
-            type="button"
-            className="sw-quiet"
-            onClick={() => add('waste', { itemId: '', quantity: '', reason: 'BURNT' })}
-          >
-            Add waste
-          </button>
-        </fieldset>
-
-        <Field label="Notes (optional)">
-          {(id) => (
-            <textarea
-              id={id}
-              maxLength={500}
-              value={draft.notes}
-              onChange={(e) => setDraft((d) => ({ ...d, notes: e.target.value }))}
-            />
-          )}
-        </Field>
-        <Problem message={error} />
-        <SubmitButton busy={busy} online={online}>
-          Record batch
-        </SubmitButton>
+        <aside className="panel padded sticky stack">
+          <SectionTitle title="Batch details" />
+          {location('Materials from', source, data.stores, 'sourceDepartmentId')}
+          {location('Send output to', destination, data.dispatch, 'destinationDepartmentId')}
+          <Field label="Notes (optional)">
+            {(id) => (
+              <textarea
+                id={id}
+                maxLength={500}
+                value={draft.notes}
+                onChange={(e) => setDraft((d) => ({ ...d, notes: e.target.value }))}
+              />
+            )}
+          </Field>
+          <Problem message={error} />
+          <SubmitButton busy={busy} online={online}>
+            Record batch
+          </SubmitButton>
+        </aside>
       </form>
-    </>
+    </Rx>
   );
 }
 
@@ -419,58 +423,119 @@ const TRANSFER_STATE = {
   CANCELLED: 'Cancelled',
 } as const;
 
+const TRANSFER_FILTERS = [
+  ['All', null],
+  ['Waiting', 'PENDING'],
+  ['Accepted', 'ACCEPTED'],
+  ['With a difference', 'ACCEPTED_WITH_DISCREPANCY'],
+  ['Cancelled', 'CANCELLED'],
+] as const;
+
 export function BatchHistory({ context }: { context: LiveContext }): React.ReactElement {
   const list = useList(context, '/api/v1/production/batches', parseBatch);
   const options = useOptions(context);
+  const [filter, setFilter] = useState<(typeof TRANSFER_FILTERS)[number][0]>('All');
+  const [query, setQuery] = useState('');
   const name = (itemId: string) =>
     [...(options.data?.materials ?? []), ...(options.data?.products ?? [])].find(
       (i) => i.id === itemId
     )?.name ?? 'Item';
+  const wanted = TRANSFER_FILTERS.find(([label]) => label === filter)![1];
+  const rows = (list.rows ?? []).filter(
+    (batch) =>
+      (wanted === null || batch.transfer.status === wanted) &&
+      batch.number.toLowerCase().includes(query.trim().toLowerCase())
+  );
 
   return (
-    <>
-      <StaffHeading title="Batch records" description="Posted batches and where their output is." />
+    <Rx>
+      <PageTitle title="Batch records" />
       <ListState list={list} empty="No batches have been recorded yet.">
-        <section className="sw-panel sw-table-scroll">
-          <table className="sw-table">
-            <thead>
-              <tr>
-                <th>Batch</th>
-                <th>Produced</th>
-                <th>Used</th>
-                <th>Transfer</th>
-              </tr>
-            </thead>
-            <tbody>
-              {list.rows?.map((batch) => (
-                <tr key={batch.id}>
-                  <td>
-                    {batch.number}
-                    {batch.status === 'REVERSED' && ' (reversed)'}
-                  </td>
-                  <td>
-                    {batch.outputs.map((o) => (
-                      <div key={o.itemId}>
-                        {formatQuantity(o.quantity)} {name(o.itemId)}
-                        {o.yieldVariancePercent !== null &&
-                          ` (${formatQuantity(o.yieldVariancePercent)}% against expected)`}
-                      </div>
-                    ))}
-                  </td>
-                  <td>
-                    {batch.materials.map((m) => (
-                      <div key={m.itemId}>
-                        {formatQuantity(m.quantity)} {name(m.itemId)}
-                      </div>
-                    ))}
-                  </td>
-                  <td>{TRANSFER_STATE[batch.transfer.status]}</td>
-                </tr>
+        <section className="panel order-panel" aria-label="Recorded batches">
+          <div className="table-toolbar">
+            <div className="filters" role="group" aria-label="Filter batches">
+              {TRANSFER_FILTERS.map(([label]) => (
+                <button
+                  key={label}
+                  aria-pressed={filter === label}
+                  onClick={() => setFilter(label)}
+                >
+                  {label}
+                </button>
               ))}
-            </tbody>
-          </table>
+            </div>
+            <SearchField
+              label="Search batches"
+              placeholder="Batch number"
+              value={query}
+              onChange={setQuery}
+            />
+          </div>
+          {rows.length === 0 ? (
+            <p className="empty">No matching batches.</p>
+          ) : (
+            <div className="table-scroll">
+              <table className="orders-table batch-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Batch</th>
+                    <th scope="col">Produced</th>
+                    <th scope="col">Used</th>
+                    <th scope="col">Waste</th>
+                    <th scope="col">Transfer</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((batch) => (
+                    <tr key={batch.id}>
+                      <th scope="row">
+                        <span className="mono">{batch.number}</span>
+                        {batch.status === 'REVERSED' && <small> (reversed)</small>}
+                        <small className="muted">{formatDate(batch.createdAt)}</small>
+                      </th>
+                      <td>
+                        {batch.outputs.map((o) => (
+                          <div key={o.itemId}>
+                            {formatQuantity(o.quantity)} {name(o.itemId)}
+                            {o.yieldVariancePercent !== null && (
+                              <small className="muted">
+                                {formatQuantity(o.yieldVariancePercent)}% against expected
+                              </small>
+                            )}
+                          </div>
+                        ))}
+                      </td>
+                      <td>
+                        {batch.materials.map((m) => (
+                          <div key={m.itemId}>
+                            {formatQuantity(m.quantity)} {name(m.itemId)}
+                          </div>
+                        ))}
+                      </td>
+                      <td className="muted">
+                        {batch.waste.length === 0
+                          ? '—'
+                          : batch.waste.map((w) => (
+                              <div key={`${w.itemId}-${w.reason}`}>
+                                {formatQuantity(w.quantity)} {name(w.itemId)}
+                                <small>{w.reason.replace('_', ' ').toLowerCase()}</small>
+                              </div>
+                            ))}
+                      </td>
+                      <td
+                        className={batch.transfer.status === 'PENDING' ? 'attention-text' : 'muted'}
+                      >
+                        {TRANSFER_STATE[batch.transfer.status]}
+                        <small className="mono">{batch.transfer.number}</small>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </section>
       </ListState>
-    </>
+    </Rx>
   );
 }

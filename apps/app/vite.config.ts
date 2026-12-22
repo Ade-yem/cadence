@@ -28,6 +28,8 @@ export default defineConfig(({ mode }): AppConfig => {
     server: { proxy },
     preview: { proxy },
     test: {
+      // Playwright specs under e2e/ run with `pnpm test:e2e`, not Vitest.
+      exclude: ['**/node_modules/**', '**/dist/**', 'e2e/**'],
       // Process these through Vite so they share the deduped React instance in tests.
       server: { deps: { inline: ['react-router', '@testing-library/react'] } },
     },

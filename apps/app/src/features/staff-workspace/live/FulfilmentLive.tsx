@@ -6,7 +6,8 @@ import type { FulfillmentOrderDto } from '@repo/shared';
 import type { CatalogItem } from '@repo/ui/api/contracts';
 import { formatQuantity, isQuantity, scaled } from '../../api/decimal';
 import { parseFulfillmentOrder, parseStockCount } from '../../api/operations';
-import { StaffHeading } from '../StaffPages';
+import { PackageCheck } from 'lucide-react';
+import { PageTitle, Rx, SectionTitle, formatDate, formatTime } from './reception/parts';
 import { ConfirmPanel } from './ConfirmPanel';
 import { Confirmation, Field, ListState, Problem, SubmitButton } from './kit';
 import { can, useDraft, useList, useOnline, useSubmit, type LiveContext } from './kit-hooks';
@@ -31,14 +32,11 @@ export function FulfilmentBoard({ context }: { context: LiveContext }): React.Re
   };
 
   return (
-    <>
-      <StaffHeading
-        title="Orders to fulfil"
-        description="Orders Reception has sent to you, oldest first."
-      />
+    <Rx>
+      <PageTitle title="Orders to fulfil" />
       <Confirmation message={saved} />
       <Problem message={error} />
-      {!online && <p className="sw-muted">You're offline. Reconnect to fulfil orders.</p>}
+      {!online && <p className="muted">You're offline. Reconnect to fulfil orders.</p>}
       {confirming && (
         <ConfirmPanel
           title={`Fulfil ${confirming.number}`}
@@ -50,31 +48,41 @@ export function FulfilmentBoard({ context }: { context: LiveContext }): React.Re
         </ConfirmPanel>
       )}
       <ListState list={list} empty="No orders are waiting.">
-        {list.rows?.map((order) => (
-          <section key={order.id} className="sw-panel sw-detail">
-            <h2>{order.number}</h2>
-            <p>{order.customerName ?? 'Walk-in customer'}</p>
-            <ul>
-              {order.items.map((item) => (
-                <li key={item.itemId}>
-                  {formatQuantity(item.quantity)} {item.name}
-                </li>
-              ))}
-            </ul>
-            {mayFulfil && (
-              <button
-                className="sw-primary"
-                disabled={busy || !online}
-                aria-label={`Mark ${order.number} fulfilled`}
-                onClick={() => setConfirming(order)}
-              >
-                Mark fulfilled
-              </button>
-            )}
-          </section>
-        ))}
+        <p className="muted queue-note">
+          {list.rows?.length} {list.rows?.length === 1 ? 'order' : 'orders'} waiting, oldest first.
+        </p>
+        <div className="card-grid">
+          {list.rows?.map((order) => (
+            <section key={order.id} className="panel padded fulfil-card" aria-label={order.number}>
+              <SectionTitle title={order.number}>
+                <span className="muted mono">
+                  {formatDate(order.pushedAt)} · {formatTime(order.pushedAt)}
+                </span>
+              </SectionTitle>
+              <p className="fulfil-customer">{order.customerName ?? 'Walk-in customer'}</p>
+              <ul className="fulfil-items">
+                {order.items.map((item) => (
+                  <li key={item.itemId}>
+                    {formatQuantity(item.quantity)} {item.name}
+                  </li>
+                ))}
+              </ul>
+              {mayFulfil && (
+                <button
+                  className="button primary wide"
+                  disabled={busy || !online}
+                  aria-label={`Mark ${order.number} fulfilled`}
+                  onClick={() => setConfirming(order)}
+                >
+                  <PackageCheck size={18} aria-hidden="true" />
+                  Mark fulfilled
+                </button>
+              )}
+            </section>
+          ))}
+        </div>
       </ListState>
-    </>
+    </Rx>
   );
 }
 
@@ -125,32 +133,47 @@ export function StockCountPage({
     );
   };
 
+  const counted = Object.entries(counts).filter(
+    ([id, value]) => value.trim() && items.some((i) => i.id === id)
+  ).length;
+
   return (
-    <>
-      <StaffHeading
-        title="Stock count"
-        description="Count what is on the shelf. Leave items you did not count blank."
-      />
+    <Rx>
+      <PageTitle title="Stock count" />
       <Confirmation message={saved} />
-      <form className="sw-panel sw-detail" onSubmit={onSubmit} noValidate>
-        {items.length === 0 && <p>No products are available to count.</p>}
-        {items.map((item) => (
-          <Field key={item.id} label={`${item.name} (${item.uom})`}>
-            {(id) => (
-              <input
-                id={id}
-                inputMode={item.uom === 'EACH' ? 'numeric' : 'decimal'}
-                value={counts[item.id] ?? ''}
-                onChange={(e) => setCounts((c) => ({ ...c, [item.id]: e.target.value }))}
-              />
-            )}
-          </Field>
-        ))}
-        <Problem message={error} />
-        <SubmitButton busy={busy} online={online}>
-          Record count
-        </SubmitButton>
+      <form className="split" onSubmit={onSubmit} noValidate>
+        <section className="panel padded" aria-label="Items to count">
+          <SectionTitle title="Count what is on the shelf" />
+          <p className="muted">Leave items you did not count blank.</p>
+          {items.length === 0 && <p className="empty left">No products are available to count.</p>}
+          <div className="count-list">
+            {items.map((item) => (
+              <div className="count-row" key={item.id}>
+                <Field label={`${item.name} (${item.uom})`}>
+                  {(id) => (
+                    <input
+                      id={id}
+                      inputMode={item.uom === 'EACH' ? 'numeric' : 'decimal'}
+                      value={counts[item.id] ?? ''}
+                      onChange={(e) => setCounts((c) => ({ ...c, [item.id]: e.target.value }))}
+                    />
+                  )}
+                </Field>
+              </div>
+            ))}
+          </div>
+        </section>
+        <aside className="panel padded sticky stack">
+          <SectionTitle title="Summary" />
+          <p>
+            <strong className="mono">{counted}</strong> of {items.length} items counted
+          </p>
+          <Problem message={error} />
+          <SubmitButton busy={busy} online={online}>
+            Record count
+          </SubmitButton>
+        </aside>
       </form>
-    </>
+    </Rx>
   );
 }

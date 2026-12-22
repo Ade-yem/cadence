@@ -25,6 +25,7 @@ import {
   ClipboardCheck,
   AlertTriangle,
   Clock3,
+  MapPin,
   type LucideIcon,
 } from 'lucide-react';
 import { Logo } from '@repo/ui/component/Logo';
@@ -245,11 +246,24 @@ export function StaffShell({
             >
               {menuOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
-            <span>{auth.session?.branchName}</span>
-            <span className="sw-top-divider">/</span>
-            <span className="sw-muted">Staff workspace</span>
+            <span className="sw-top-context">
+              <MapPin size={16} aria-hidden="true" />
+              {auth.session?.branchName}
+            </span>
           </div>
-          <span className="sw-muted">{department}</span>
+          <div>
+            <span className="sw-top-context">
+              <Clock3 size={16} aria-hidden="true" />
+              {department}
+            </span>
+            <time className="sw-top-date" dateTime={new Date().toISOString().slice(0, 10)}>
+              {new Date().toLocaleDateString('en-GB', {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric',
+              })}
+            </time>
+          </div>
         </header>
         <div className="sw-content" id="staff-content" tabIndex={-1}>
           {children}

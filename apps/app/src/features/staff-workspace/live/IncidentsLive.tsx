@@ -38,7 +38,7 @@ export function IncidentsPage({ context }: { context: LiveContext }): React.Reac
     );
   }, [rows, search]);
 
-  const kicker = `${session.departmentName ?? 'Store'} · ${session.branchName}`;
+  const kicker = `${session.departmentName ?? 'Manager workspace'} · ${session.branchName}`;
 
   return (
     <div className="pg-wrap">

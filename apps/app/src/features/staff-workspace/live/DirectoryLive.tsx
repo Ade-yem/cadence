@@ -4,11 +4,12 @@
 import React, { useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
 import type { InventoryBalanceDto, ProcurementReceiptDto } from '@repo/shared';
-import { formatMoney, formatQuantity } from '../../api/decimal';
+import { formatMoney, formatQuantity, scaled } from '../../api/decimal';
 import { parseInventoryBalance, parseReceipt } from '../../api/operations';
 import type { ApiSupplier, CatalogItem } from '@repo/ui/api/contracts';
 import type { Department } from '@repo/ui/auth/auth';
 import { DetailPanel, FilterBar, ListState, PageHeader, StatusChip } from './kit';
+import { PageTitle, Rx, SearchField } from './reception/parts';
 import { can, useList, usePagedList, type LiveContext } from './kit-hooks';
 
 export function CatalogueLive({
@@ -50,74 +51,106 @@ export function CatalogueLive({
   }, [source, search]);
 
   const isMaterial = department === 'production' || department === 'procurement';
-  const kicker = `${session.departmentName ?? 'Workspace'} · ${session.branchName}`;
+  const showStock = canRawStock && isMaterial;
+  const [filter, setFilter] = useState<'All' | 'In stock' | 'Out of stock'>('All');
+  const quantityOf = (item: CatalogItem): bigint | null =>
+    balances.rows ? scaled(balanceByItem.get(item.id)?.quantity ?? '0') : null;
+  const visible = items.filter((item) => {
+    if (!showStock || filter === 'All') return true;
+    const qty = quantityOf(item);
+    if (qty === null) return true;
+    return filter === 'In stock' ? qty > 0n : qty <= 0n;
+  });
+  const noun = isMaterial ? 'materials' : 'products';
 
   return (
-    <div className="pg-wrap">
-      <PageHeader
-        kicker={kicker}
-        title={isMaterial ? 'Material catalogue' : 'Product catalogue'}
-        description={
-          canRawStock
-            ? 'Items your department works with and current on-hand stock.'
-            : 'Catalogue information for your department.'
-        }
-      />
+    <Rx>
+      <PageTitle title={isMaterial ? 'Material catalogue' : 'Product catalogue'} />
+      <section className="panel order-panel" aria-label={`Catalogue of ${noun}`}>
+        <div className="table-toolbar">
+          {showStock ? (
+            <div className="filters" role="group" aria-label="Filter by stock">
+              {(['All', 'In stock', 'Out of stock'] as const).map((label) => (
+                <button
+                  key={label}
+                  aria-pressed={filter === label}
+                  onClick={() => setFilter(label)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <span className="muted mono">
+              {visible.length} {visible.length === 1 ? 'record' : 'records'}
+            </span>
+          )}
+          <SearchField
+            label="Search catalogue"
+            placeholder="Search name or SKU"
+            value={search}
+            onChange={setSearch}
+          />
+        </div>
 
-      <section className="pg-card">
-        <FilterBar
-          search={search}
-          onSearchChange={setSearch}
-          searchPlaceholder="Search name or SKU"
-          searchLabel="Search catalogue"
-          totalCount={items.length}
-        />
-
-        {items.length === 0 ? (
-          <div className="pg-empty" style={{ marginTop: '16px' }}>
-            No matching items in the catalogue.
-          </div>
+        {visible.length === 0 ? (
+          <p className="empty">No matching items in the catalogue.</p>
         ) : (
-          <table className="pg-table" style={{ marginTop: '16px' }}>
-            <thead>
-              <tr>
-                <th>Item</th>
-                <th>SKU</th>
-                <th>Unit</th>
-                {canRawStock && isMaterial ? <th className="is-num">On hand</th> : null}
-                {department === 'reception' && canPrice ? (
-                  <th className="is-num">Unit price</th>
-                ) : null}
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((item) => {
-                const bal = balanceByItem.get(item.id);
-                return (
-                  <tr key={item.id}>
-                    <td>{item.name}</td>
-                    <td className="pg-mono">{item.sku ?? '—'}</td>
-                    <td className="pg-mono">{item.uom}</td>
-                    {canRawStock && isMaterial ? (
-                      <td className="is-num">
-                        {bal ? formatQuantity(bal.quantity) : balances.rows ? '0' : '—'}
-                      </td>
-                    ) : null}
-                    {department === 'reception' && canPrice ? (
-                      <td className="is-num">
-                        {item.sellingPrice !== null && item.currency !== null
-                          ? formatMoney(item.sellingPrice, item.currency)
-                          : 'Unavailable'}
-                      </td>
-                    ) : null}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+          <div className="table-scroll">
+            <table className="orders-table">
+              <thead>
+                <tr>
+                  <th scope="col">Item</th>
+                  <th scope="col">SKU</th>
+                  <th scope="col">Unit</th>
+                  {showStock ? (
+                    <th scope="col" className="number">
+                      On hand
+                    </th>
+                  ) : null}
+                  {department === 'reception' && canPrice ? (
+                    <th scope="col" className="number">
+                      Unit price
+                    </th>
+                  ) : null}
+                </tr>
+              </thead>
+              <tbody>
+                {visible.map((item) => {
+                  const bal = balanceByItem.get(item.id);
+                  const qty = quantityOf(item);
+                  return (
+                    <tr key={item.id}>
+                      <th scope="row">{item.name}</th>
+                      <td className="mono muted">{item.sku ?? '—'}</td>
+                      <td className="mono muted">{item.uom}</td>
+                      {showStock ? (
+                        <td className="number">
+                          {qty === null ? (
+                            <span className="muted">—</span>
+                          ) : (
+                            <span className={qty > 0n ? 'stock-in mono' : 'stock-out mono'}>
+                              {bal ? formatQuantity(bal.quantity) : '0'}
+                            </span>
+                          )}
+                        </td>
+                      ) : null}
+                      {department === 'reception' && canPrice ? (
+                        <td className="mono number">
+                          {item.sellingPrice !== null && item.currency !== null
+                            ? formatMoney(item.sellingPrice, item.currency)
+                            : 'Unavailable'}
+                        </td>
+                      ) : null}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
       </section>
-    </div>
+    </Rx>
   );
 }
 
@@ -161,7 +194,7 @@ export function SuppliersLive({
       .slice(0, 5);
   }, [selected, receipts.rows]);
 
-  const kicker = `${session.departmentName ?? 'Store'} · ${session.branchName}`;
+  const kicker = `${session.departmentName ?? 'Manager workspace'} · ${session.branchName}`;
 
   return (
     <div className="pg-wrap">

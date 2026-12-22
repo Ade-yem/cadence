@@ -271,7 +271,7 @@ export function CashPage({ context }: { context: LiveContext }): React.ReactElem
     </form>
   );
 
-  const kicker = `${session.departmentName ?? 'Store'} · ${session.branchName}`;
+  const kicker = `${session.departmentName ?? 'Manager workspace'} · ${session.branchName}`;
 
   return (
     <div className="pg-wrap">

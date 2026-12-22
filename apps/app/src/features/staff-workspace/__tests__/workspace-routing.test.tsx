@@ -101,7 +101,7 @@ describe('ID-Based Staff Workspace Routing & Type-Driven Capabilities (DOF-03 & 
       createMockApi()
     );
     expect(frontHtml).toContain('Front Counter');
-    expect(frontHtml).toContain('Orders &amp; payments');
+    expect(frontHtml).toContain('<span>Orders</span>');
     expect(frontHtml).toContain('Customers');
 
     const packHtml = renderWorkspace(
@@ -110,7 +110,7 @@ describe('ID-Based Staff Workspace Routing & Type-Driven Capabilities (DOF-03 & 
       createMockApi()
     );
     expect(packHtml).toContain('Packaging');
-    expect(packHtml).not.toContain('Orders &amp; payments');
+    expect(packHtml).not.toContain('<span>Orders</span>');
     expect(packHtml).not.toContain('Customers');
   });
 });

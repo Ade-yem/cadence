@@ -14,13 +14,20 @@ export function OperationalContent({
   api,
   session,
   data,
+  params = {},
+  refreshData,
 }: {
   page: OperationalPage;
   api: ApiClient;
   session: StaffSession;
   data: ReferenceData;
+  params?: Record<string, string>;
+  refreshData?: () => void;
 }): React.ReactElement {
-  const context = useMemo(() => ({ api, session, scope: scopeFor(session) }), [api, session]);
+  const context = useMemo(
+    () => ({ api, session, scope: scopeFor(session), refreshData }),
+    [api, session, refreshData]
+  );
   if (!page.permissions.some((permission) => can(session, permission)))
     return (
       <StaffHeading
@@ -28,5 +35,5 @@ export function OperationalContent({
         description="Your assigned permissions do not allow this page."
       />
     );
-  return page.render(context, data);
+  return page.render(context, data, params);
 }

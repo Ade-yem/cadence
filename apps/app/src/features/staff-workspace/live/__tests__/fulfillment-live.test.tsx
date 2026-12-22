@@ -232,42 +232,41 @@ const CASHIER = [
 ];
 
 describe('Reception push to Dispatch', () => {
-  const list = async (
-    orders: object[],
+  const detail = async (
+    orderPatch: object,
     departments: object[],
     routes: Record<string, unknown> = {}
   ) => {
     const view = open({
       type: 'RECEPTION',
-      path: '/records',
+      path: '/records/o1',
       permissions: CASHIER,
       routes: {
-        'GET /api/v1/orders': page(orders),
+        'GET /api/v1/orders/o1': order(orderPatch),
         'GET /api/v1/orders/dispatch-departments': departments,
         'POST /api/v1/orders/o1/push': order({ status: 'PUSHED' }),
         ...routes,
       },
     });
-    await screen.findByText('ORD-000001');
+    await screen.findByText('Order ORD-000001');
     return view;
   };
   const one = [{ id: 'd1', name: 'Bay A' }];
   const two = [...one, { id: 'd2', name: 'Bay B' }];
 
   it('confirms before pushing to the only dispatch department', async () => {
-    const { posts } = await list([order()], one);
-    await userEvent.click(screen.getByRole('button', { name: 'Push ORD-000001 to Dispatch' }));
+    const { posts } = await detail({}, one);
+    await userEvent.click(screen.getByRole('button', { name: /^push to dispatch$/i }));
+    const dialog = await screen.findByRole('dialog');
     expect(posts()).toHaveLength(0);
-    await userEvent.click(
-      within(screen.getByRole('dialog')).getByRole('button', { name: /push to dispatch/i })
-    );
+    await userEvent.click(within(dialog).getByRole('button', { name: /push to dispatch/i }));
     await waitFor(() => expect(posts()[0]!.options.body).toEqual({ dispatchDepartmentId: 'd1' }));
   });
 
   it('makes the cashier choose between two', async () => {
-    const { posts } = await list([order()], two);
-    await userEvent.click(screen.getByRole('button', { name: 'Push ORD-000001 to Dispatch' }));
-    const dialog = screen.getByRole('dialog');
+    const { posts } = await detail({}, two);
+    await userEvent.click(screen.getByRole('button', { name: /^push to dispatch$/i }));
+    const dialog = await screen.findByRole('dialog');
     await userEvent.click(within(dialog).getByRole('button', { name: /push to dispatch/i }));
     expect(posts()).toHaveLength(0);
     fireEvent.change(within(dialog).getByLabelText(/dispatch department/i), {
@@ -280,14 +279,14 @@ describe('Reception push to Dispatch', () => {
   it.each([['PENDING_SETTLEMENT'], ['PUSHED'], ['FULFILLED'], ['CANCELLED']])(
     'offers no push for a %s order',
     async (status) => {
-      await list([order({ status })], one);
+      await detail({ status }, one);
       expect(screen.queryByRole('button', { name: /push/i })).toBeNull();
     }
   );
 });
 
 describe('Reception stock availability', () => {
-  it('shows what Dispatch has on hand beside each product', async () => {
+  it('warns when an order asks for more than Dispatch has on hand', async () => {
     open({
       type: 'RECEPTION',
       path: '/orders/new',
@@ -317,23 +316,23 @@ describe('Reception stock availability', () => {
               itemId: 'loaf',
               name: 'Family Loaf',
               uom: 'EACH',
-              quantity: '40.0000',
+              quantity: '2.0000',
             },
             {
               departmentId: 'd2',
               itemId: 'loaf',
               name: 'Family Loaf',
               uom: 'EACH',
-              quantity: '4.0000',
+              quantity: '1.0000',
             },
           ],
         },
       },
     });
-    await screen.findByLabelText('Product 1');
-    fireEvent.change(screen.getByLabelText('Product 1'), { target: { value: 'loaf' } });
-    expect(await screen.findByText(/44 available in Dispatch/i)).toBeTruthy();
-    fireEvent.change(screen.getByLabelText(/quantity 1/i), { target: { value: '45' } });
-    expect(screen.getByText(/more than is available/i)).toBeTruthy();
+    const add = await screen.findByRole('button', { name: 'Add Family Loaf' });
+    for (let i = 0; i < 3; i += 1) await userEvent.click(add);
+    expect(screen.queryByText(/available in Dispatch/i)).toBeNull();
+    await userEvent.click(add);
+    expect(await screen.findByText(/more than the 3 available in dispatch/i)).toBeTruthy();
   });
 });

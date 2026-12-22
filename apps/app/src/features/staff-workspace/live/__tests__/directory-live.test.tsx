@@ -142,3 +142,24 @@ describe('MWP-08 Directory, Profile, and Incidents', () => {
     expect(within(drawer).getByText(/expected: 10/i)).toBeTruthy();
   });
 });
+
+describe('Material catalogue stock filter', () => {
+  it('filters materials by what is on hand', async () => {
+    open({
+      type: 'STORE',
+      path: '/catalogue',
+      permissions: ['items:read', 'inventory:raw:read'],
+      routes: {
+        'GET /api/v1/items': items,
+        'GET /api/v1/suppliers': suppliers,
+        'GET /api/v1/inventory/balances': page([]),
+      },
+    });
+    await screen.findByText('FLR-01');
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'In stock' }));
+    expect(screen.queryByText('FLR-01')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Out of stock' }));
+    expect(screen.getByText('FLR-01')).toBeTruthy();
+  });
+});

@@ -61,8 +61,7 @@
   .sw-topbar > div {
     gap: 8px;
   }
-  .sw-topbar .sw-muted,
-  .sw-top-divider {
+  .sw-top-date {
     display: none;
   }
   .sw-content {

@@ -1,5 +1,5 @@
 /**
- * @file Store Purchase Orders: list, raise PO, detail panel, receive delivery link, and cancel.
+ * @file Manager workspace Purchase Orders: list, raise PO, detail panel, receive delivery link, and cancel.
  */
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router';
@@ -185,7 +185,7 @@ export function PurchaseOrdersPage({
     list.reload();
   };
 
-  const kicker = `${session.departmentName ?? 'Store'} · ${session.branchName}`;
+  const kicker = `${session.departmentName ?? 'Manager workspace'} · ${session.branchName}`;
   const base = `/workspace/${session.departmentId}`;
   const rows = list.rows ?? [];
   const active = detail ?? rows.find((r) => r.id === selectedId) ?? null;

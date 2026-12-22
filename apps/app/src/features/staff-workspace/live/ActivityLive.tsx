@@ -89,7 +89,7 @@ export function ActivityPage({ context }: { context: LiveContext }): React.React
     return groups;
   }, [filtered]);
 
-  const kicker = `${session.departmentName ?? 'Store'} · ${session.branchName}`;
+  const kicker = `${session.departmentName ?? 'Manager workspace'} · ${session.branchName}`;
   const base = `/workspace/${session.departmentId}`;
 
   return (
