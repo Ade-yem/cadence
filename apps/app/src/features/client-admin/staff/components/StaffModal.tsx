@@ -2,8 +2,9 @@
  * @file Modal for inviting staff by email and updating an existing member's role and scope.
  */
 
+import { Modal } from '@repo/ui/component/Modal';
 import React, { useState, useRef } from 'react';
-import { X, UserPlus, AlertCircle } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import type { ClientStaffMember } from '../../types';
 import { useTenant, type MutationResult } from '../../context/tenant-context';
 import { createKeyCache } from '../../../api/idempotency';
@@ -146,146 +147,124 @@ function StaffModalForm({ staffMember, onClose, onSave }: StaffModalProps): Reac
   );
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="staff-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs font-sans animate-in fade-in duration-150"
+    <Modal
+      open
+      onClose={onClose}
+      title={staffMember ? 'Update Staff Access' : 'Invite Staff'}
+      description={
+        staffMember
+          ? `Update role and branch/department scope for ${staffMember.fullName}`
+          : 'We email them a link to join your business'
+      }
+      size="md"
+      busy={isSubmitting}
     >
-      <div className="bg-white rounded-3xl border border-rule max-w-lg w-full p-6 sm:p-8 shadow-xl space-y-6 max-h-full overflow-y-auto">
-        <div className="flex items-center justify-between pb-4 border-b border-rule/60">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-verdigris/10 text-verdigris flex items-center justify-center">
-              <UserPlus size={20} />
+      {error && (
+        <div
+          role="alert"
+          className="p-3.5 rounded-2xl bg-[#8C1D18]/10 text-[#8C1D18] border border-[#8C1D18]/20 text-xs flex items-center gap-2"
+        >
+          <AlertCircle size={16} className="shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        {!staffMember && (
+          <>
+            <div>
+              <label htmlFor="staff-email" className={LABEL}>
+                Email *
+              </label>
+              <input
+                id="staff-email"
+                type="email"
+                autoComplete="off"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className={FIELD}
+              />
             </div>
             <div>
-              <h3 id="staff-modal-title" className="text-lg font-black text-oven-black">
-                {staffMember ? 'Update Staff Access' : 'Invite Staff'}
-              </h3>
-              <p className="text-2xs text-oven-black/60">
-                {staffMember
-                  ? `Update role and branch/department scope for ${staffMember.fullName}`
-                  : 'We email them a link to join your business'}
+              <label htmlFor="staff-name" className={LABEL}>
+                Full name *
+              </label>
+              <input
+                id="staff-name"
+                type="text"
+                maxLength={160}
+                value={displayName}
+                onChange={(e) => setDisplayName(e.target.value)}
+                className={FIELD}
+              />
+            </div>
+            <div>
+              <label htmlFor="staff-username" className={LABEL}>
+                Username (optional)
+              </label>
+              <input
+                id="staff-username"
+                type="text"
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                maxLength={30}
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                aria-describedby="staff-username-help"
+                className={FIELD}
+              />
+              <p id="staff-username-help" className="mt-1 text-2xs text-oven-black/60">
+                Lets them sign in with this instead of their email. 3-30 letters, numbers,
+                underscores or dots.
               </p>
             </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close staff modal"
-            className="p-1 rounded-xl text-oven-black/50 hover:text-oven-black hover:bg-flour"
-          >
-            <X size={20} />
-          </button>
-        </div>
-
-        {error && (
-          <div
-            role="alert"
-            className="p-3.5 rounded-2xl bg-[#8C1D18]/10 text-[#8C1D18] border border-[#8C1D18]/20 text-xs flex items-center gap-2"
-          >
-            <AlertCircle size={16} className="shrink-0" />
-            <span>{error}</span>
-          </div>
+          </>
         )}
 
-        <form onSubmit={handleSubmit} noValidate className="space-y-4">
-          {!staffMember && (
-            <>
-              <div>
-                <label htmlFor="staff-email" className={LABEL}>
-                  Email *
-                </label>
-                <input
-                  id="staff-email"
-                  type="email"
-                  autoComplete="off"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className={FIELD}
-                />
-              </div>
-              <div>
-                <label htmlFor="staff-name" className={LABEL}>
-                  Full name *
-                </label>
-                <input
-                  id="staff-name"
-                  type="text"
-                  maxLength={160}
-                  value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
-                  className={FIELD}
-                />
-              </div>
-              <div>
-                <label htmlFor="staff-username" className={LABEL}>
-                  Username (optional)
-                </label>
-                <input
-                  id="staff-username"
-                  type="text"
-                  autoComplete="off"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  maxLength={30}
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  aria-describedby="staff-username-help"
-                  className={FIELD}
-                />
-                <p id="staff-username-help" className="mt-1 text-2xs text-oven-black/60">
-                  Lets them sign in with this instead of their email. 3-30 letters, numbers,
-                  underscores or dots.
-                </p>
-              </div>
-            </>
-          )}
+        <div>
+          <label htmlFor="staff-role" className={LABEL}>
+            Role *
+          </label>
+          <select
+            id="staff-role"
+            value={role}
+            onChange={(e) => setRoleKey(e.target.value)}
+            className={FIELD}
+          >
+            <option value="">Select role...</option>
+            {roles.map((r) => (
+              <option key={r.id} value={r.code}>
+                {r.name} ({r.code})
+              </option>
+            ))}
+          </select>
+        </div>
 
-          <div>
-            <label htmlFor="staff-role" className={LABEL}>
-              Role *
-            </label>
-            <select
-              id="staff-role"
-              value={role}
-              onChange={(e) => setRoleKey(e.target.value)}
-              className={FIELD}
-            >
-              <option value="">Select role...</option>
-              {roles.map((r) => (
-                <option key={r.id} value={r.code}>
-                  {r.name} ({r.code})
-                </option>
-              ))}
-            </select>
-          </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <ScopeChecklist
+            legend="Branches"
+            options={branches}
+            selected={branchIds}
+            onToggle={toggleBranch}
+          />
+          <ScopeChecklist
+            legend="Departments"
+            options={departmentOptions}
+            selected={departmentIds}
+            onToggle={(id) => setDepartmentIds((current) => toggle(current, id))}
+          />
+        </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <ScopeChecklist
-              legend="Branches"
-              options={branches}
-              selected={branchIds}
-              onToggle={toggleBranch}
-            />
-            <ScopeChecklist
-              legend="Departments"
-              options={departmentOptions}
-              selected={departmentIds}
-              onToggle={(id) => setDepartmentIds((current) => toggle(current, id))}
-            />
-          </div>
-
-          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-rule/60">
-            <Button variant="ghost" size="sm" onClick={onClose} disabled={isSubmitting}>
-              Cancel
-            </Button>
-            <Button variant="primary" size="sm" type="submit" loading={isSubmitting}>
-              {staffMember ? 'Update Access' : 'Send Invitation'}
-            </Button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-rule/60">
+          <Button variant="ghost" size="sm" onClick={onClose} disabled={isSubmitting}>
+            Cancel
+          </Button>
+          <Button variant="primary" size="sm" type="submit" loading={isSubmitting}>
+            {staffMember ? 'Update Access' : 'Send Invitation'}
+          </Button>
+        </div>
+      </form>
+    </Modal>
   );
 }

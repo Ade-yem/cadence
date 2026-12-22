@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * @file Unit and integration tests for Cadence Platform Admin Audit and Activity module.
  * Covers:
@@ -10,14 +11,23 @@
  * - Permission gates (platform.audit.view)
  */
 
-import { describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { cleanup, render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { AuditOverviewPage } from '../audit/AuditOverviewPage';
 import { AuditDetailsModal } from '../audit/components/AuditDetailsModal';
 import { PLATFORM_PERMISSIONS } from '../permissions';
 import { MOCK_AUDIT_RECORDS } from '../mock-audit';
 import type { AuthenticatedActor } from '../../../components/layout/types';
+
+afterEach(cleanup);
+
+/** The modal renders in a portal on document.body, so read its markup from there. */
+const modalHtml = (element: React.ReactElement) => {
+  render(element);
+  return document.body.innerHTML;
+};
 
 describe('Platform Admin - Audit and Activity Module', () => {
   const fullAdminActor: AuthenticatedActor = {
@@ -119,7 +129,7 @@ describe('Platform Admin - Audit and Activity Module', () => {
   describe('2. Activity Details View & Diffs', () => {
     it('renders complete activity information, diffs, IP address, and related entity', () => {
       const log = MOCK_AUDIT_RECORDS[0];
-      const html = renderToStaticMarkup(<AuditDetailsModal record={log} onClose={() => {}} />);
+      const html = modalHtml(<AuditDetailsModal record={log} onClose={() => {}} />);
 
       expect(html).toContain(log.id);
       expect(html).toContain(log.adminName);
@@ -136,9 +146,7 @@ describe('Platform Admin - Audit and Activity Module', () => {
 
     it('renders gracefully when diff or IP address is not recorded', () => {
       const logWithoutDiff = MOCK_AUDIT_RECORDS[2];
-      const html = renderToStaticMarkup(
-        <AuditDetailsModal record={logWithoutDiff} onClose={() => {}} />
-      );
+      const html = modalHtml(<AuditDetailsModal record={logWithoutDiff} onClose={() => {}} />);
 
       expect(html).toContain(logWithoutDiff.id);
       expect(html).not.toContain('Configuration Changes (Diff)');

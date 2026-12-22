@@ -8,6 +8,7 @@ import {
   Inject,
   Logger,
   Optional,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import { getDrizzleToken } from '@nestjs/drizzle';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
@@ -20,7 +21,7 @@ import { SubscriptionsService } from '../subscriptions/subscriptions.service.js'
 
 /**
  * @description Controller responsible for receiving and processing asynchronous Flutterwave webhooks.
- * Validates requests via FlutterwaveSignatureGuard (verif-hash) and returns HTTP 200 within 5 seconds.
+ * Authenticates events and acknowledges them after any subscription update has committed.
  */
 @ApiTags('Webhooks')
 @Controller('webhooks')
@@ -37,9 +38,9 @@ export class FlutterwaveWebhookController {
 
   /**
    * @description Ingests Flutterwave webhook events (e.g. charge.completed, subscription.cancelled).
-   * Stores the raw event in payment_webhook_events, acknowledges with HTTP 200, and asynchronously handles state transitions.
+   * Stores the raw event in payment_webhook_events and allows failed deliveries to be retried.
    * @param payload Raw JSON event payload from Flutterwave.
-   * @returns Fast acknowledgment object.
+   * @returns Acknowledgment after processing.
    */
   @Post('flutterwave')
   @UseGuards(FlutterwaveSignatureGuard)
@@ -69,6 +70,7 @@ export class FlutterwaveWebhookController {
       .where(
         and(
           eq(schema.paymentWebhookEvents.eventId, eventId),
+          eq(schema.paymentWebhookEvents.eventType, eventType),
           eq(schema.paymentWebhookEvents.status, 'PROCESSED'),
         ),
       )
@@ -92,24 +94,21 @@ export class FlutterwaveWebhookController {
       })
       .returning();
 
-    // 3. Asynchronous processing (or background execution)
-    this.processEventAsync(recordedEvent.id, eventId, eventType, payload).catch(
-      (err) => {
-        this.logger.error(`Error processing webhook event ${eventId}`, err);
-      },
-    );
+    // Wait for the transaction to commit before acknowledging. A failed provider
+    // request can then be retried by Flutterwave, including on serverless hosts.
+    await this.processEvent(recordedEvent.id, eventId, eventType, payload);
 
     return { status: 'acknowledged' };
   }
 
   /**
-   * @description Background processor updating invoices and subscription records for verified webhook events.
+   * @description Updates invoices and subscription records for verified webhook events.
    * @param recordId Webhook event record primary key.
    * @param eventId Provider event ID.
    * @param eventType Event type string.
    * @param payload Full webhook body.
    */
-  private async processEventAsync(
+  private async processEvent(
     recordId: string,
     eventId: string,
     eventType: string,
@@ -117,70 +116,80 @@ export class FlutterwaveWebhookController {
   ): Promise<void> {
     try {
       const data = payload['data'] as Record<string, unknown> | undefined;
-      if (eventType === 'charge.completed' && data?.status === 'successful') {
-        const txRef = data.tx_ref as string | undefined;
-        if (txRef) {
-          let resolvedTenantId: string | undefined;
-          if (this.tenantDb) {
-            const tenantRes = await this.db.execute(
-              sql`SELECT public.webhook_resolve_tenant_by_tx_ref(${txRef}) AS tenant_id`,
-            );
-            resolvedTenantId =
-              extractRows<{ tenant_id: string | null }>(tenantRes)[0]
-                ?.tenant_id ?? undefined;
-          }
+      const txRef = data?.tx_ref;
+      const providerId = data?.id;
+      const transactionId =
+        typeof providerId === 'number' || typeof providerId === 'string'
+          ? String(providerId)
+          : '';
+      const successfulCharge =
+        eventType === 'charge.completed' &&
+        data?.status === 'successful' &&
+        typeof txRef === 'string' &&
+        /^[A-Za-z0-9_-]{1,100}$/.test(txRef) &&
+        /^\d{1,30}$/.test(transactionId);
 
-          const lookupInvoice = async (client: Database) => {
-            const [invoice] = await client
-              .select({
-                tenantId: schema.subscriptionInvoices.tenantId,
-                status: schema.subscriptionInvoices.status,
-              })
-              .from(schema.subscriptionInvoices)
-              .where(eq(schema.subscriptionInvoices.txRef, txRef))
-              .limit(1);
-            return invoice;
-          };
+      if (successfulCharge) {
+        let resolvedTenantId: string | undefined;
+        if (this.tenantDb) {
+          const tenantRes = await this.db.execute(
+            sql`SELECT public.webhook_resolve_tenant_by_tx_ref(${txRef}) AS tenant_id`,
+          );
+          resolvedTenantId =
+            extractRows<{ tenant_id: string | null }>(tenantRes)[0]
+              ?.tenant_id ?? undefined;
+        }
 
-          const invoice =
-            this.tenantDb && resolvedTenantId
-              ? await this.tenantDb.withTenantTransaction(
-                  resolvedTenantId,
-                  (tx) => lookupInvoice(tx as unknown as Database),
-                )
-              : !this.tenantDb
-                ? await lookupInvoice(this.db)
-                : undefined;
+        const lookupInvoice = async (client: Database) => {
+          const [invoice] = await client
+            .select({
+              tenantId: schema.subscriptionInvoices.tenantId,
+              status: schema.subscriptionInvoices.status,
+            })
+            .from(schema.subscriptionInvoices)
+            .where(eq(schema.subscriptionInvoices.txRef, txRef))
+            .limit(1);
+          return invoice;
+        };
 
-          // Call verifyPayment OUTSIDE any tenant transaction so Flutterwave HTTP stays off pooled connections
-          if (invoice && invoice.status !== 'PAID') {
-            await this.subscriptionsService.verifyPayment(
-              {
-                requestId: 'webhook-' + eventId,
-                authUserId: 'system-webhook',
-                membershipId: '00000000-0000-0000-0000-000000000000',
-                tenantId: invoice.tenantId,
-                role: 'OWNER',
-                roleCode: 'OWNER',
-                baseRoleKey: 'OWNER',
-                roleName: 'Owner',
-                branchIds: [],
-                departmentIds: [],
-                permissions: new Set(['subscription:manage']),
-              },
-              {
-                transactionId: String(data.id),
-                txRef,
-              },
-            );
-          }
+        const invoice =
+          this.tenantDb && resolvedTenantId
+            ? await this.tenantDb.withTenantTransaction(
+                resolvedTenantId,
+                (tx) => lookupInvoice(tx as unknown as Database),
+              )
+            : !this.tenantDb
+              ? await lookupInvoice(this.db)
+              : undefined;
+
+        // Call verifyPayment OUTSIDE any tenant transaction so Flutterwave HTTP stays off pooled connections
+        if (invoice && invoice.status !== 'PAID') {
+          await this.subscriptionsService.verifyPayment(
+            {
+              requestId: 'webhook-' + eventId,
+              authUserId: 'system-webhook',
+              membershipId: '00000000-0000-0000-0000-000000000000',
+              tenantId: invoice.tenantId,
+              role: 'OWNER',
+              roleCode: 'OWNER',
+              baseRoleKey: 'OWNER',
+              roleName: 'Owner',
+              branchIds: [],
+              departmentIds: [],
+              permissions: new Set(['subscription:manage']),
+            },
+            {
+              transactionId,
+              txRef,
+            },
+          );
         }
       }
 
       await this.db
         .update(schema.paymentWebhookEvents)
         .set({
-          status: 'PROCESSED',
+          status: successfulCharge ? 'PROCESSED' : 'IGNORED',
           processedAt: new Date(),
         })
         .where(eq(schema.paymentWebhookEvents.id, recordId));
@@ -194,6 +203,9 @@ export class FlutterwaveWebhookController {
             error instanceof Error ? error.message : 'Unknown processing error',
         })
         .where(eq(schema.paymentWebhookEvents.id, recordId));
+      throw new ServiceUnavailableException(
+        'Unable to process payment notification',
+      );
     }
   }
 }

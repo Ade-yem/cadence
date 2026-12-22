@@ -245,7 +245,7 @@ Features:
 
 - Record procurement receipt: supplier, item, quantity, unit cost, reference, date, receiving user, branch, and optional notes/attachment. (P0)
 - Post a stock movement for received materials in the same database transaction as the receipt. (P0)
-- Record petty-cash expense: category, amount, reason, payee/reference, approval status, actor, and shift. (P0)
+- Record expense: category, amount, reason, payee/reference, approval status, actor, and shift. (P0)
 - Allow manager approval for expenses according to configured limits. (P1)
 - Correct errors through a reversing/correcting entry, never by deleting a posted receipt or expense. (P0)
 
@@ -318,7 +318,7 @@ Features:
 - Incoming lead independently reviews the counts and co-signs, or flags variance. (P0)
 - Shift state machine, audit of transitions, and no editing/deleting finalized shifts. (P0)
 - Stock reconciliation formula: `expected stock = opening stock + accepted production transfers - fulfilled orders` (include all applicable stock movements such as approved adjustments/waste if they are in that department's ledger). `stock variance = physical count - expected stock`. (P0)
-- Cash reconciliation formula: `expected cash = opening float + cash tenders - approved petty-cash outflow`; `cash variance = counted cash - expected cash`. (P0)
+- Cash reconciliation formula: `expected cash = opening float + cash tenders - approved outflow`; `cash variance = counted cash - expected cash`. (P0)
 - Balanced closure if variance is zero; unbalanced closure allowed with reason, incoming co-sign, recorded deficiency, and incident creation. (P0)
 - Department-level shift seals for Reception and Dispatch; manager/owner can view branch roll-up. (P0)
 - Offline draft/signature captured locally and reconciled on sync. A local offline seal is marked `SEALED_PENDING_SYNC` until the server has validated event order, permissions, and conflicts. (P0)
@@ -366,7 +366,7 @@ Features:
 - Product-level sales velocity and demand by hour/day. (P1)
 - Realized inflow (cash + verified transfers) versus outstanding customer debt. (P1)
 - Debt aging buckets: 0–7, 8–14, 15–30, and 30+ days. (P1)
-- Procurement versus operating petty-cash expenditure. (P1)
+- Procurement versus operating expenditure. (P1)
 - Attendance and shift allocation summary. (P1)
 - Variance heatmap/report by shift type, branch, department, and staff ID subject to access permissions and minimum-data safeguards. (P1)
 

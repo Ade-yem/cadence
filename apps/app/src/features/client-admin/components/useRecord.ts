@@ -10,7 +10,7 @@ export function useRecord<T>(
   enabled: boolean,
   fallback: string,
   /** Reloads when this changes, keeping the current data on screen. */
-  revision = 0
+  revision: number | string = 0
 ) {
   const [state, setState] = useState<{ data: T | null; error: string | null; forbidden?: boolean }>(
     {

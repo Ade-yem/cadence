@@ -115,6 +115,7 @@ export function PlanForm({
         name={name}
         description={description}
         price={price}
+        currency={currency}
         billingPeriod={billingPeriod}
         status={status}
         onNameChange={setName}

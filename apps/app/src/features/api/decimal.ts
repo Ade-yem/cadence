@@ -2,6 +2,8 @@
  * @file Decimal strings for money and quantities. Values are never converted to floats.
  */
 
+import { DEFAULT_CURRENCY, formatCurrency } from '@repo/shared';
+
 const DECIMAL = /^\d{1,15}(\.\d{1,4})?$/;
 
 /** @description A decimal above zero (or zero when allowed) with at most four places. */
@@ -19,12 +21,9 @@ export function formatQuantity(value: string): string {
   return value.includes('.') ? value.replace(/\.?0+$/, '') : value;
 }
 
-/** @description `NGN 42,525.00`; keeps a third and fourth decimal only when they are non-zero. */
-export function formatMoney(value: string, currency: string): string {
-  const [, sign = '', whole = '0', fraction = ''] = /^(-?)(\d+)(?:\.(\d+))?$/.exec(value) ?? [];
-  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  const cents = fraction.replace(/0+$/, '').padEnd(2, '0');
-  return `${currency} ${sign}${grouped}.${cents}`;
+/** @description `₦42,525.00`, `$10.00`: the symbol comes from `@repo/shared`, the currency from the record. */
+export function formatMoney(value: string, currency: string = DEFAULT_CURRENCY): string {
+  return formatCurrency(value, currency);
 }
 
 /** @description Scaled integer form, for exact comparison and addition. */

@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import type { ProductionBatchDto } from '@repo/shared';
+import { ModalFacts, ModalSection } from '@repo/ui/component/Modal';
 import { Button } from '../../../../components/shared';
 import { formatQuantity } from '../../../api/decimal';
 import { parseBatch } from '../../../api/operations';
-import { OperationDetail } from '../OperationDetail';
 import { OffsetList } from '../OperationLists';
 import { OperationTable } from '../OperationPanel';
+import { RecordModal } from '../RecordModal';
 import { ledgerDate, statusLabel, useOperationNames } from '../operation-data';
 
 export default function ProductionView() {
@@ -18,6 +19,7 @@ export default function ProductionView() {
         emptyTitle="No batches"
         path="/api/v1/production/batches"
         parse={parseBatch}
+        onRowClick={select}
         columns={[
           {
             heading: 'Batch',
@@ -52,7 +54,7 @@ export default function ProductionView() {
         ]}
       />
       {selected && (
-        <OperationDetail
+        <RecordModal
           key={selected.id}
           title={`Batch ${selected.number}`}
           path={`/api/v1/production/batches/${encodeURIComponent(selected.id)}`}
@@ -60,43 +62,30 @@ export default function ProductionView() {
           onClose={() => select(null)}
         >
           {(batch) => (
-            <div className="space-y-gutter-md">
-              <p>
-                {departmentName(batch.sourceDepartmentId)} →{' '}
-                {departmentName(batch.destinationDepartmentId)}
-              </p>
-              <p>
-                {batch.transfer.number} · {statusLabel(batch.transfer.status)}
-              </p>
-              <OperationTable
-                title="Batch output"
-                rows={batch.outputs}
-                rowKey={(row) => row.itemId}
-                columns={[
-                  { heading: 'Output', cell: (row) => itemName(row.itemId) },
-                  { heading: 'Actual', cell: (row) => formatQuantity(row.quantity), numeric: true },
-                  {
-                    heading: 'Expected',
-                    cell: (row) =>
-                      row.expectedQuantity === null ? '—' : formatQuantity(row.expectedQuantity),
-                    numeric: true,
-                  },
-                  {
-                    heading: 'Variance',
-                    cell: (row) =>
-                      row.yieldVariance === null ? '—' : formatQuantity(row.yieldVariance),
-                    numeric: true,
-                  },
-                ]}
-              />
-              {batch.waste.length ? (
+            <div className="divide-y divide-outline-variant">
+              <ModalSection title="Movement">
+                <ModalFacts
+                  items={[
+                    { label: 'From', value: departmentName(batch.sourceDepartmentId) },
+                    { label: 'To', value: departmentName(batch.destinationDepartmentId) },
+                    {
+                      label: 'Transfer',
+                      value: `${batch.transfer.number} · ${statusLabel(batch.transfer.status)}`,
+                    },
+                    { label: 'Status', value: statusLabel(batch.status) },
+                  ]}
+                />
+                {batch.reversalReason && (
+                  <p className="text-body-md">Reversed: {batch.reversalReason}</p>
+                )}
+              </ModalSection>
+              <ModalSection title="Materials used">
                 <OperationTable
-                  title="Batch waste"
-                  rows={batch.waste}
-                  rowKey={(row) => `${row.itemId}:${row.reason}`}
+                  title="Batch materials"
+                  rows={batch.materials}
+                  rowKey={(row) => row.itemId}
                   columns={[
-                    { heading: 'Waste', cell: (row) => itemName(row.itemId) },
-                    { heading: 'Reason', cell: (row) => statusLabel(row.reason) },
+                    { heading: 'Material', cell: (row) => itemName(row.itemId) },
                     {
                       heading: 'Quantity',
                       cell: (row) => formatQuantity(row.quantity),
@@ -104,12 +93,58 @@ export default function ProductionView() {
                     },
                   ]}
                 />
-              ) : (
-                <p className="text-body-md text-on-surface-variant">No waste recorded.</p>
-              )}
+              </ModalSection>
+              <ModalSection title="Output and yield">
+                <OperationTable
+                  title="Batch output"
+                  rows={batch.outputs}
+                  rowKey={(row) => row.itemId}
+                  columns={[
+                    { heading: 'Output', cell: (row) => itemName(row.itemId) },
+                    {
+                      heading: 'Actual',
+                      cell: (row) => formatQuantity(row.quantity),
+                      numeric: true,
+                    },
+                    {
+                      heading: 'Expected',
+                      cell: (row) =>
+                        row.expectedQuantity === null ? '—' : formatQuantity(row.expectedQuantity),
+                      numeric: true,
+                    },
+                    {
+                      heading: 'Variance',
+                      cell: (row) =>
+                        row.yieldVariance === null ? '—' : formatQuantity(row.yieldVariance),
+                      numeric: true,
+                    },
+                  ]}
+                />
+              </ModalSection>
+              <ModalSection title="Waste">
+                {batch.waste.length ? (
+                  <OperationTable
+                    title="Batch waste"
+                    rows={batch.waste}
+                    rowKey={(row) => `${row.itemId}:${row.reason}`}
+                    columns={[
+                      { heading: 'Waste', cell: (row) => itemName(row.itemId) },
+                      { heading: 'Reason', cell: (row) => statusLabel(row.reason) },
+                      { heading: 'Note', cell: (row) => row.note ?? '—' },
+                      {
+                        heading: 'Quantity',
+                        cell: (row) => formatQuantity(row.quantity),
+                        numeric: true,
+                      },
+                    ]}
+                  />
+                ) : (
+                  <p className="text-body-md text-on-surface-variant">No waste recorded.</p>
+                )}
+              </ModalSection>
             </div>
           )}
-        </OperationDetail>
+        </RecordModal>
       )}
     </div>
   );

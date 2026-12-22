@@ -16,6 +16,9 @@
     "./component/AuthSubmitButton": "./src/component/AuthSubmitButton.tsx",
     "./component/AuthNotice": "./src/component/AuthNotice.tsx",
     "./styles/motion.css": "./src/styles/motion.css",
+    "./component/Modal": "./src/component/Modal.tsx",
+    "./component/ConfirmModal": "./src/component/ConfirmModal.tsx",
+    "./component/modal-stack": "./src/component/modal-stack.ts",
     "./component/LegalDocument": "./src/component/LegalDocument.tsx",
     "./content/legal": "./src/content/legal.ts",
     "./auth/types": "./src/auth/types.ts",
@@ -40,6 +43,7 @@
   "license": "ISC",
   "devDependencies": {
     "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
     "@typescript-eslint/eslint-plugin": "^6.0.0",
     "@typescript-eslint/parser": "^6.0.0",
     "eslint": "^8.50.0",
@@ -49,6 +53,7 @@
     "@repo/shared": "workspace:*",
     "lucide-react": "^1.16.0",
     "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "react-router": "^8.5.3"
   }
 }

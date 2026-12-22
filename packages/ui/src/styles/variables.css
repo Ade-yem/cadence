@@ -46,6 +46,11 @@
   --cd-sage-tint: #e8f5ee;
   --cd-sage-ink: #1d7a4e;
 
+  /* Overlays */
+  --cd-scrim: rgb(14 22 20 / 0.55);
+  --cd-shadow-overlay: 0 24px 48px -12px rgb(14 22 20 / 0.28);
+  --z-modal: 60;
+
   /* Typography */
   --font-family-base:
     'Geist', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -66,7 +71,7 @@
   --color-verdigris: #0a4a43;
   --color-verdigris-lift: #00322d;
   --color-copper: #8c4a1e;
-  --color-flour: #f4f1ea;
+  --color-flour: #ffffff;
   --color-ledger: #ede9df;
   --color-rule: #d8d3c6;
 

@@ -237,7 +237,7 @@ describe('TEST-OPW-UI-001 receiving ledger', () => {
 
   it('shows server totals, supplier and material names', async () => {
     await ledger(STORE);
-    expect(screen.getByText('NGN 42,525.00')).toBeTruthy();
+    expect(screen.getByText('₦42,525.00')).toBeTruthy();
     expect(screen.getByText('Mill Supplies')).toBeTruthy();
     expect(screen.getByText(/50 KILOGRAM Flour/)).toBeTruthy();
   });
@@ -293,7 +293,7 @@ describe('TEST-OPW-UI-001 receiving ledger', () => {
     });
     expect(screen.getByText('Reversed')).toBeTruthy();
     expect(screen.getByText('Reversal')).toBeTruthy();
-    expect(screen.getByText('NGN -42,525.00')).toBeTruthy();
+    expect(screen.getByText('-₦42,525.00')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /reverse rcv/i })).toBeNull();
   });
 });

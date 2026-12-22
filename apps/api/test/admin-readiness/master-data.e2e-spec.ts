@@ -224,7 +224,7 @@ describe('ADM-09 master data lifecycle', () => {
     );
     const path = `/customers/${record.id}`;
     assertStatus(
-      await api('patch', path, owner).send({ currency: 'USD' }),
+      await api('patch', path, owner).send({ currency: 'NGN' }),
       400,
       'VALIDATION_FAILED',
     );

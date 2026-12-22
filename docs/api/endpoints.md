@@ -167,7 +167,7 @@ Onboards a new bakery business. Provisions primary branch, seeds baseline depart
     "status": "ACTIVE",
     "subscriptionTier": "STANDARD",
     "subscriptionStatus": "ACTIVE",
-    "defaultCurrency": "USD",
+    "defaultCurrency": "NGN",
     "settings": {},
     "createdAt": "2026-11-12T13:00:00.000Z",
     "updatedAt": "2026-11-12T13:00:00.000Z"
@@ -772,7 +772,7 @@ Lists all inventory items (raw materials, finished goods, packaging) for the ten
     "category": "Dry Ingredients",
     "uom": "BAG",
     "sellingPrice": null,
-    "currency": "USD",
+    "currency": "NGN",
     "status": "ACTIVE"
   }
 ]
@@ -797,7 +797,7 @@ Creates a new catalog inventory item.
   "category": "Loaves",
   "uom": "EACH",
   "sellingPrice": "6.5000",
-  "currency": "USD"
+  "currency": "NGN"
 }
 ```
 
@@ -813,7 +813,7 @@ Creates a new catalog inventory item.
   "category": "Loaves",
   "uom": "EACH",
   "sellingPrice": "6.5000",
-  "currency": "USD",
+  "currency": "NGN",
   "status": "ACTIVE",
   "createdAt": "2026-11-12T13:45:00.000Z",
   "updatedAt": "2026-11-12T13:45:00.000Z"
@@ -859,7 +859,7 @@ Lists all registered trade and wholesale customers.
     "phone": "+2348012345678",
     "email": "procurement@sunrisecafe.com",
     "creditCeiling": "5000.0000",
-    "currency": "USD",
+    "currency": "NGN",
     "status": "ACTIVE"
   }
 ]
@@ -883,7 +883,7 @@ Creates a customer profile with credit ceiling boundaries.
   "phone": "+2348012345678",
   "email": "procurement@sunrisecafe.com",
   "creditCeiling": "5000.0000",
-  "currency": "USD"
+  "currency": "NGN"
 }
 ```
 
@@ -899,7 +899,7 @@ Creates a customer profile with credit ceiling boundaries.
   "phone": "+2348012345678",
   "email": "procurement@sunrisecafe.com",
   "creditCeiling": "5000.0000",
-  "currency": "USD",
+  "currency": "NGN",
   "status": "ACTIVE",
   "createdAt": "2026-11-12T13:50:00.000Z",
   "updatedAt": "2026-11-12T13:50:00.000Z"
@@ -1071,6 +1071,8 @@ A `departmentId` in a body is checked against the caller's scope: owners may use
 | `GET /customers/:id/ledger`                       | `customers:ledger:read`                            | `limit`, `cursor`; balance and aging                                                                                                                            |
 | `POST /customers/:id/repayments`                  | `repayments:create`                                | `departmentId`, `amount`, `tenderType` (`CASH`/`TRANSFER`), `bankReference?`                                                                                    |
 
+`GET /orders/:id` also returns the optional display names `departmentName`, `dispatchDepartmentName`, `createdByName`, `pushedByName`, `fulfilledByName` and `cancelledByName`. `GET /expenses` rows carry `createdByName` and `decidedByName`. The list endpoint for orders is unchanged.
+
 The orders list accepts a single status, comma-separated statuses or repeated `status` parameters.
 Allowed values are `PENDING_SETTLEMENT`, `PAID_PENDING_DISPATCH`, `CREDIT_APPROVED_PENDING_DISPATCH`,
 `PUSHED`, `FULFILLED` and `CANCELLED`. Unknown or empty values return `400 VALIDATION_FAILED`.
@@ -1130,14 +1132,18 @@ Lists active subscription pricing plans.
 ```json
 [
   {
-    "id": "plan_starter_monthly",
+    "id": "22222222-2222-4222-8222-222222222222",
     "code": "STARTER_MONTHLY",
     "name": "Starter Plan (Monthly)",
-    "tier": "STANDARD",
-    "billingInterval": "MONTHLY",
-    "amount": "25000.00",
+    "tier": "STARTER",
+    "interval": "MONTHLY",
+    "priceAmount": "25000.00",
     "currency": "NGN",
-    "isActive": true
+    "maxBranches": 1,
+    "maxDepartments": 3,
+    "maxStaff": 5,
+    "enabledModules": ["inventory", "orders", "payments"],
+    "active": true
   }
 ]
 ```
@@ -1146,28 +1152,40 @@ Lists active subscription pricing plans.
 
 ### `POST /api/v1/subscriptions/checkout`
 
-Initiates a Flutterwave hosted checkout session for subscription billing.
+Initiates a Flutterwave hosted checkout session for one billing period. Flutterwave returns the customer to `/business/subscriptions/callback` on the app origin configured by `CLIENT_BASE_URL`.
 
 - **Authentication**: Session Cookie
 - **Header**: `x-tenant-id: <tenant-uuid>`
 - **Permission**: `subscription:manage`
+- **Header**: `Idempotency-Key: <checkout-attempt-key>`
 - **Request Body**:
 
 ```json
 {
-  "planId": "plan_starter_monthly",
-  "redirectUrl": "https://app.tallybakery.com/settings/billing/return"
+  "planId": "22222222-2222-4222-8222-222222222222",
+  "interval": "MONTHLY"
 }
 ```
 
-- **Response (201 Created)**:
+- **Response (200 OK)**:
 
 ```json
 {
-  "checkoutUrl": "https://checkout.flutterwave.com/v3/hosted/pay/fb89a9c...",
-  "txRef": "sub_tx_123e4567-e89b-12d3-a456-426614174000_1731415200000"
+  "paymentLink": "https://checkout.flutterwave.com/v3/hosted/pay/fb89a9c...",
+  "txRef": "SUB-customer-reference",
+  "invoiceId": "33333333-3333-4333-8333-333333333333"
 }
 ```
+
+---
+
+### `GET /api/v1/subscriptions/checkout/status?tx_ref=...`
+
+Returns the stored invoice status for the authenticated tenant. The checkout return page reads this endpoint while the webhook confirms payment. Browser return parameters do not change billing state.
+
+- **Permission**: `subscription:read`
+- **Response (200 OK)**: `{ "status": "PENDING" }`. Other statuses are `PAID`, `FAILED`, and `REFUNDED`.
+- **Response (404 Not Found)**: The reference does not belong to a checkout for this tenant.
 
 ---
 
@@ -1179,8 +1197,8 @@ Server-side zero-trust transaction verification against Flutterwave API.
 - **Header**: `x-tenant-id: <tenant-uuid>`
 - **Permission**: `subscription:manage`
 - **Query Parameters**:
-  - `transactionId`: Flutterwave transaction ID
-  - `txRef`: Local transaction reference
+  - `transaction_id`: Flutterwave transaction ID
+  - `tx_ref`: Local transaction reference
 - **Response (200 OK)**:
 
 ```json
@@ -1201,10 +1219,10 @@ Server-side zero-trust transaction verification against Flutterwave API.
 
 ### `POST /api/v1/webhooks/flutterwave`
 
-Receives asynchronous payment and subscription lifecycle events from Flutterwave. Verifies `verif-hash` header signature with constant-time equality.
+Receives Flutterwave payment events and validates the `verif-hash` header. For a successful charge, the API re-verifies the payment with Flutterwave and commits the invoice and subscription update before acknowledging receipt. Processing errors return HTTP 503 so Flutterwave can retry.
 
 - **Authentication**: Webhook Signature (`verif-hash` header)
-- **Header**: `verif-hash: <FLUTTERWAVE_SECRET_HASH>`
+- **Header**: `verif-hash: <FLW_WEBHOOK_HASH>`
 - **Request Body (Flutterwave Webhook Payload)**:
 
 ```json
@@ -1225,11 +1243,11 @@ Receives asynchronous payment and subscription lifecycle events from Flutterwave
 
 ```json
 {
-  "received": true
+  "status": "acknowledged"
 }
 ```
 
-- **Error Response (401 Unauthorized - Invalid Signature)**:
+- **Error Response (403 Forbidden - Invalid Signature)**:
 
 ```json
 {

@@ -84,6 +84,19 @@ Crisp, purposeful, rhythmic. Animate only `transform`, `opacity` and colour. Eve
 
 Shared classes from `motion.css`: `anim-fade-up-1/2/3`, `anim-fade-up-card`, `anim-underline`, `anim-stroke`, `anim-ken-burns`, `anim-float-card`, `anim-pulse-dot`, `anim-spin`.
 
+## Modal
+
+One modal serves every app: `Modal` from `@repo/ui/component/Modal`. Never hand-roll a dialog (`fixed inset-0` with `role="dialog"`, `<dialog>` or a custom Escape handler); a test fails if one appears outside `packages/ui`.
+
+- **Frame.** A scrim (`--cd-scrim`), a `surface-container-lowest` panel with `border-outline-variant`, `rounded-xl` and `--cd-shadow-overlay`. Fixed header (title, optional description, close button), a body that scrolls on its own, and an optional fixed footer. Layer: `--z-modal`.
+- **Sizes.** `sm` 28 rem (confirmations), `md` 36 rem (forms), `lg` 48 rem (record details), `xl` 64 rem (wide tables).
+- **Placement.** `center` is the default. `side` is a right-hand panel for quick entry (for example Record cash).
+- **Mobile.** Under 640 px a centre modal becomes a bottom sheet and a side modal becomes full-screen.
+- **Behaviour.** Focus is trapped and returned to the opener. Escape and the scrim close it unless `dismissible={false}`; nothing closes it while `busy`. The page behind is locked and hidden from assistive technology. Stacked modals close top-first.
+- **Helpers.** `ModalSection`, `ModalFacts` and `ModalFooter` for layout, and `ConfirmModal` for confirmations. Destructive confirms use the `error` role and focus Cancel first.
+- **Motion.** `anim-modal-*` classes in `motion.css`, off under `prefers-reduced-motion`.
+- **Content.** Callers pass content as children. The modal knows nothing about orders, forms or data.
+
 ## Voice and content
 
 Direct, operational and reassuring. Sentence case for headings and labels; verb-led actions (`Sign in to Cadence`, `Reset password`); concise helper text that keeps people focused on starting their shift.

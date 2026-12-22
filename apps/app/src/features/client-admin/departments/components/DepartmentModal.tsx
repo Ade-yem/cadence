@@ -2,8 +2,9 @@
  * @file Modal dialog for creating and editing departments via `/api/v1/departments`.
  */
 
+import { Modal } from '@repo/ui/component/Modal';
 import React, { useState } from 'react';
-import { X, FolderTree, AlertCircle } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import { DEPARTMENT_TYPES, type DepartmentType } from '@repo/shared';
 import type { ClientDepartment, ClientBranch } from '../../types';
 import type { MutationResult } from '../../context/tenant-context';
@@ -92,140 +93,117 @@ function DepartmentModalForm({
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs font-sans animate-in fade-in duration-150"
+    <Modal
+      open
+      onClose={onClose}
+      title={department ? 'Edit Department' : 'Create Department'}
+      description="Define an operational department within a branch"
+      size="md"
+      busy={isSubmitting}
     >
-      <div className="bg-white rounded-3xl border border-rule max-w-md w-full p-6 sm:p-8 shadow-xl space-y-6 animate-in zoom-in-95 duration-150">
-        <div className="flex items-center justify-between pb-4 border-b border-rule/60">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-verdigris/10 text-verdigris flex items-center justify-center">
-              <FolderTree size={20} />
-            </div>
-            <div>
-              <h3 className="text-lg font-black text-oven-black">
-                {department ? 'Edit Department' : 'Create Department'}
-              </h3>
-              <p className="text-2xs text-oven-black/60">
-                Define an operational department within a branch
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close modal"
-            className="p-1 rounded-xl text-oven-black/50 hover:text-oven-black hover:bg-flour"
-          >
-            <X size={20} />
-          </button>
+      {error && (
+        <div className="p-3.5 rounded-2xl bg-[#8C1D18]/10 text-[#8C1D18] border border-[#8C1D18]/20 text-xs flex items-center gap-2">
+          <AlertCircle size={16} className="shrink-0" />
+          <span>{error}</span>
         </div>
+      )}
 
-        {error && (
-          <div className="p-3.5 rounded-2xl bg-[#8C1D18]/10 text-[#8C1D18] border border-[#8C1D18]/20 text-xs flex items-center gap-2">
-            <AlertCircle size={16} className="shrink-0" />
-            <span>{error}</span>
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {!department && (
-            <div>
-              <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
-                Branch *
-              </label>
-              <select
-                value={branchId}
-                onChange={(e) => setBranchId(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl border border-rule bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white"
-                required
-              >
-                <option value="">Select branch...</option>
-                {branches.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.name} ({b.code})
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {!department && (
           <div>
             <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
-              Department Name *
-            </label>
-            <input
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Specialty Pastry Lab"
-              className="w-full px-3.5 py-2 rounded-xl border border-rule bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white"
-              required
-            />
-          </div>
-
-          <div>
-            <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
-              Department Code *
-            </label>
-            <input
-              type="text"
-              value={code}
-              onChange={(e) => setCode(e.target.value.toUpperCase())}
-              placeholder="e.g. PASTRY"
-              className="w-full px-3.5 py-2 rounded-xl border border-rule bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white font-mono"
-              required
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="department-type-select"
-              className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1"
-            >
-              Operational Type *
+              Branch *
             </label>
             <select
-              id="department-type-select"
-              value={type}
-              onChange={(e) => setType(e.target.value as DepartmentType | '')}
-              aria-required="true"
-              required
+              value={branchId}
+              onChange={(e) => setBranchId(e.target.value)}
               className="w-full px-3.5 py-2 rounded-xl border border-rule bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white"
+              required
             >
-              <option value="">Select operational type...</option>
-              {DEPARTMENT_TYPES.map((deptType) => (
-                <option key={deptType} value={deptType}>
-                  {DEPARTMENT_TYPE_LABELS[deptType]}
+              <option value="">Select branch...</option>
+              {branches.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.name} ({b.code})
                 </option>
               ))}
             </select>
           </div>
+        )}
 
-          <div>
-            <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
-              Operational Description
-            </label>
-            <textarea
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              rows={3}
-              placeholder="Describe department operational scope..."
-              className="w-full px-3.5 py-2 rounded-xl border border-rule bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white"
-            />
-          </div>
+        <div>
+          <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
+            Department Name *
+          </label>
+          <input
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="e.g. Specialty Pastry Lab"
+            className="w-full px-3.5 py-2 rounded-xl border border-rule bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white"
+            required
+          />
+        </div>
 
-          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-rule/60">
-            <Button variant="ghost" size="sm" onClick={onClose} disabled={isSubmitting}>
-              Cancel
-            </Button>
-            <Button variant="primary" size="sm" type="submit" loading={isSubmitting}>
-              {department ? 'Save Department' : 'Create Department'}
-            </Button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <div>
+          <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
+            Department Code *
+          </label>
+          <input
+            type="text"
+            value={code}
+            onChange={(e) => setCode(e.target.value.toUpperCase())}
+            placeholder="e.g. PASTRY"
+            className="w-full px-3.5 py-2 rounded-xl border border-rule bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white font-mono"
+            required
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor="department-type-select"
+            className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1"
+          >
+            Operational Type *
+          </label>
+          <select
+            id="department-type-select"
+            value={type}
+            onChange={(e) => setType(e.target.value as DepartmentType | '')}
+            aria-required="true"
+            required
+            className="w-full px-3.5 py-2 rounded-xl border border-rule bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white"
+          >
+            <option value="">Select operational type...</option>
+            {DEPARTMENT_TYPES.map((deptType) => (
+              <option key={deptType} value={deptType}>
+                {DEPARTMENT_TYPE_LABELS[deptType]}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
+            Operational Description
+          </label>
+          <textarea
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            rows={3}
+            placeholder="Describe department operational scope..."
+            className="w-full px-3.5 py-2 rounded-xl border border-rule bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white"
+          />
+        </div>
+
+        <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-rule/60">
+          <Button variant="ghost" size="sm" onClick={onClose} disabled={isSubmitting}>
+            Cancel
+          </Button>
+          <Button variant="primary" size="sm" type="submit" loading={isSubmitting}>
+            {department ? 'Save Department' : 'Create Department'}
+          </Button>
+        </div>
+      </form>
+    </Modal>
   );
 }

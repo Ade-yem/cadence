@@ -11,7 +11,7 @@ const items = ['RAW_MATERIAL', 'FINISHED_GOOD', 'PACKAGING'].map(
     itemType,
     name: itemType,
     sellingPrice: '12.5000',
-    currency: 'USD',
+    currency: 'NGN',
   }),
 );
 

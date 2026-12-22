@@ -59,16 +59,22 @@ export interface Column<T> {
   numeric?: boolean;
 }
 
+/** Controls inside a row that must not also open the row's detail. */
+const INTERACTIVE = 'button, a, input, select, textarea, label';
+
 export function OperationTable<T>({
   title,
   rows,
   rowKey,
   columns,
+  onRowClick,
 }: {
   title: string;
   rows: readonly T[];
   rowKey: (row: T) => string;
   columns: readonly Column<T>[];
+  /** Makes the whole row clickable. The first cell should still hold a real button for keyboards. */
+  onRowClick?: (row: T) => void;
 }) {
   return (
     <div className="overflow-x-auto">
@@ -90,7 +96,22 @@ export function OperationTable<T>({
         </thead>
         <tbody className="divide-y divide-outline-variant">
           {rows.map((row) => (
-            <tr key={rowKey(row)}>
+            <tr
+              key={rowKey(row)}
+              onClick={
+                onRowClick
+                  ? (event) => {
+                      if ((event.target as HTMLElement).closest(INTERACTIVE)) return;
+                      onRowClick(row);
+                    }
+                  : undefined
+              }
+              className={
+                onRowClick
+                  ? 'cursor-pointer transition-colors duration-(--duration-state-change) hover:bg-surface-container-low'
+                  : undefined
+              }
+            >
               {columns.map(({ heading, cell, numeric }) => (
                 <td
                   key={heading}

@@ -1,5 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
-import { renderToStaticMarkup } from 'react-dom/server';
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, render } from '@testing-library/react';
 import { DepartmentModal } from '../components/DepartmentModal';
 import type { ClientBranch, ClientDepartment } from '../../types';
 
@@ -19,6 +20,14 @@ const branches: ClientBranch[] = [
     updatedAt: '2026-01-01T00:00:00Z',
   },
 ];
+
+afterEach(cleanup);
+
+/** The modal renders in a portal on document.body, so read the markup from there. */
+const renderToStaticMarkup = (element: React.ReactElement) => {
+  render(element);
+  return document.body.innerHTML;
+};
 
 describe('DepartmentModal (DOF-02)', () => {
   it('TEST-DOF-UI-001: renders all 4 DEPARTMENT_TYPES with required selection on create', () => {
@@ -64,6 +73,10 @@ describe('DepartmentModal (DOF-02)', () => {
       />
     );
 
-    expect(html).toMatch(/<option[^>]*value="PRODUCTION"[^>]*selected/);
+    expect(html).toContain('PRODUCTION');
+    const selected = Array.from(document.querySelectorAll('select')).find((el) =>
+      Array.from(el.options).some((o) => o.value === 'PRODUCTION')
+    );
+    expect(selected?.value).toBe('PRODUCTION');
   });
 });

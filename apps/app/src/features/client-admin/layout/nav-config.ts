@@ -3,6 +3,7 @@
  * filtering sections by subscription features, branch limits, and user permissions.
  */
 
+import { PERMISSION_KEYS } from '@repo/shared';
 import type { LayoutNavGroup, LayoutNavItem } from '../../../components/layout/types';
 import type { BusinessSubscriptionSnapshot, OperationalModuleKey } from '../types';
 import { CLIENT_PERMISSIONS, hasAllClientPermissions } from '../permissions';
@@ -35,13 +36,6 @@ const ALL_OPERATIONAL_MODULES: OperationalNavSpec[] = [
     requiredPermission: CLIENT_PERMISSIONS.INVENTORY_VIEW,
   },
   {
-    key: 'sales',
-    label: 'Sales',
-    path: '/business/operations/sales',
-    icon: 'BadgePercent',
-    requiredPermission: CLIENT_PERMISSIONS.SALES_VIEW,
-  },
-  {
     key: 'orders',
     label: 'Orders',
     path: '/business/operations/orders',
@@ -64,8 +58,8 @@ const ALL_OPERATIONAL_MODULES: OperationalNavSpec[] = [
   },
   {
     key: 'payments',
-    label: 'Payments',
-    path: '/business/operations/payments',
+    label: 'Expenses',
+    path: '/business/operations/expenses',
     icon: 'CreditCard',
     requiredPermission: CLIENT_PERMISSIONS.PAYMENTS_VIEW,
   },
@@ -111,6 +105,12 @@ export function getClientAdminNavGroups({
       path: '/business/profile',
       icon: 'Building2',
       requiredPermissions: [CLIENT_PERMISSIONS.PROFILE_VIEW],
+    },
+    {
+      label: 'Subscriptions',
+      path: '/business/subscriptions',
+      icon: 'CreditCard',
+      requiredPermissions: [PERMISSION_KEYS.SUBSCRIPTION_READ],
     },
   ];
 

@@ -2,9 +2,10 @@
  * @file Modal dialog presenting Client Administrator account details and linked business context.
  */
 
+import { Modal } from '@repo/ui/component/Modal';
 import React from 'react';
 import { Link } from 'react-router';
-import { Mail, Phone, Building2, Calendar, Clock, X, ExternalLink } from 'lucide-react';
+import { Mail, Phone, Building2, Calendar, Clock, ExternalLink } from 'lucide-react';
 import type { PlatformClientAdmin } from '../../types';
 
 export interface ClientAdminDetailsModalProps {
@@ -38,127 +39,93 @@ export function ClientAdminDetailsModal({
   const isSuspended = admin.status === 'suspended';
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="admin-details-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-oven-black/60 backdrop-blur-xs font-sans animate-fade-in"
-    >
-      <div className="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto border border-rule shadow-xl p-4 sm:p-6 space-y-4 sm:space-y-5">
-        {/* Modal Header */}
-        <div className="flex items-start justify-between border-b border-[#E5E0D0] pb-4">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-verdigris text-flour flex items-center justify-center font-bold text-base shadow-xs">
-              {admin.fullName
-                .split(' ')
-                .map((n) => n[0])
-                .join('')
-                .slice(0, 2)}
-            </div>
-            <div>
-              <h3 id="admin-details-title" className="text-base font-bold text-oven-black">
-                {admin.fullName}
-              </h3>
-              <p className="text-xs text-verdigris font-semibold mt-0.5">{admin.roleTitle}</p>
+    <Modal open onClose={onClose} title={admin.fullName} description={admin.roleTitle} size="md">
+      {/* Contact Information */}
+      <div className="space-y-3">
+        <h4 className="text-xs font-bold text-oven-black tracking-wider text-oven-black/70">
+          Contact Information
+        </h4>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div className="flex items-center gap-2.5 p-3 rounded-xl bg-flour/60 border border-rule/60">
+            <Mail className="w-4 h-4 text-verdigris shrink-0" />
+            <div className="min-w-0">
+              <p className="text-oven-black/60">Email</p>
+              <p className="font-semibold text-oven-black truncate">{admin.email}</p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close dialog"
-            className="p-1 rounded-lg text-oven-black/50 hover:text-oven-black hover:bg-flour transition-colors cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* Contact Information */}
-        <div className="space-y-3">
-          <h4 className="text-xs font-bold text-oven-black tracking-wider text-oven-black/70">
-            Contact Information
-          </h4>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div className="flex items-center gap-2.5 p-3 rounded-xl bg-flour/60 border border-rule/60">
-              <Mail className="w-4 h-4 text-verdigris shrink-0" />
-              <div className="min-w-0">
-                <p className="text-oven-black/60">Email</p>
-                <p className="font-semibold text-oven-black truncate">{admin.email}</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2.5 p-3 rounded-xl bg-flour/60 border border-rule/60">
-              <Phone className="w-4 h-4 text-verdigris shrink-0" />
-              <div className="min-w-0">
-                <p className="text-oven-black/60">Phone</p>
-                <p className="font-semibold text-oven-black">{admin.phone}</p>
-              </div>
+          <div className="flex items-center gap-2.5 p-3 rounded-xl bg-flour/60 border border-rule/60">
+            <Phone className="w-4 h-4 text-verdigris shrink-0" />
+            <div className="min-w-0">
+              <p className="text-oven-black/60">Phone</p>
+              <p className="font-semibold text-oven-black">{admin.phone}</p>
             </div>
           </div>
-        </div>
-
-        {/* Linked Business Information */}
-        <div className="space-y-3">
-          <h4 className="text-xs font-bold text-oven-black tracking-wider">
-            Associated Business Entity
-          </h4>
-          <div className="p-4 rounded-xl bg-flour/70 border border-rule flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-verdigris/10 text-verdigris flex items-center justify-center">
-                <Building2 className="w-5 h-5" />
-              </div>
-              <div>
-                <p className="font-bold text-sm text-oven-black">{admin.businessName}</p>
-                <p className="text-xs text-oven-black/60">Tenant ID: {admin.businessId}</p>
-              </div>
-            </div>
-            <Link
-              to={`/admin/businesses/${admin.businessId}`}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-verdigris bg-white border border-rule hover:bg-flour transition-colors"
-            >
-              <span>View Business</span>
-              <ExternalLink className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-        </div>
-
-        {/* Status & Timestamps */}
-        <div className="grid grid-cols-3 gap-3 p-3 bg-[#F9F7F1] rounded-xl border border-[#E5E0D0] text-xs">
-          <div>
-            <p className="text-oven-black/60">Account Status</p>
-            <span
-              className={`inline-flex items-center gap-1 font-semibold mt-1 capitalize ${
-                isActive ? 'text-[#2C571D]' : isSuspended ? 'text-[#8C1D18]' : 'text-copper'
-              }`}
-            >
-              {admin.status}
-            </span>
-          </div>
-          <div>
-            <p className="text-oven-black/60">Account Created</p>
-            <p className="font-medium text-oven-black mt-1 flex items-center gap-1">
-              <Calendar className="w-3.5 h-3.5 text-verdigris" />
-              <span>{admin.createdAt}</span>
-            </p>
-          </div>
-          <div>
-            <p className="text-oven-black/60">Last Platform Active</p>
-            <p className="font-medium text-oven-black mt-1 flex items-center gap-1">
-              <Clock className="w-3.5 h-3.5 text-copper" />
-              <span>{admin.lastLoginAt}</span>
-            </p>
-          </div>
-        </div>
-
-        {/* Modal Footer */}
-        <div className="flex justify-end pt-2">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 bg-verdigris text-white text-xs font-semibold rounded-xl hover:bg-verdigris-lift transition-colors cursor-pointer"
-          >
-            Close Profile
-          </button>
         </div>
       </div>
-    </div>
+
+      {/* Linked Business Information */}
+      <div className="space-y-3">
+        <h4 className="text-xs font-bold text-oven-black tracking-wider">
+          Associated Business Entity
+        </h4>
+        <div className="p-4 rounded-xl bg-flour/70 border border-rule flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-verdigris/10 text-verdigris flex items-center justify-center">
+              <Building2 className="w-5 h-5" />
+            </div>
+            <div>
+              <p className="font-bold text-sm text-oven-black">{admin.businessName}</p>
+              <p className="text-xs text-oven-black/60">Tenant ID: {admin.businessId}</p>
+            </div>
+          </div>
+          <Link
+            to={`/admin/businesses/${admin.businessId}`}
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-verdigris bg-white border border-rule hover:bg-flour transition-colors"
+          >
+            <span>View Business</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+      </div>
+
+      {/* Status & Timestamps */}
+      <div className="grid grid-cols-3 gap-3 p-3 bg-[#F9F7F1] rounded-xl border border-[#E5E0D0] text-xs">
+        <div>
+          <p className="text-oven-black/60">Account Status</p>
+          <span
+            className={`inline-flex items-center gap-1 font-semibold mt-1 capitalize ${
+              isActive ? 'text-[#2C571D]' : isSuspended ? 'text-[#8C1D18]' : 'text-copper'
+            }`}
+          >
+            {admin.status}
+          </span>
+        </div>
+        <div>
+          <p className="text-oven-black/60">Account Created</p>
+          <p className="font-medium text-oven-black mt-1 flex items-center gap-1">
+            <Calendar className="w-3.5 h-3.5 text-verdigris" />
+            <span>{admin.createdAt}</span>
+          </p>
+        </div>
+        <div>
+          <p className="text-oven-black/60">Last Platform Active</p>
+          <p className="font-medium text-oven-black mt-1 flex items-center gap-1">
+            <Clock className="w-3.5 h-3.5 text-copper" />
+            <span>{admin.lastLoginAt}</span>
+          </p>
+        </div>
+      </div>
+
+      {/* Modal Footer */}
+      <div className="flex justify-end pt-2">
+        <button
+          type="button"
+          onClick={onClose}
+          className="px-4 py-2 bg-verdigris text-white text-xs font-semibold rounded-xl hover:bg-verdigris-lift transition-colors cursor-pointer"
+        >
+          Close Profile
+        </button>
+      </div>
+    </Modal>
   );
 }

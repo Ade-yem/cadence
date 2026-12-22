@@ -2,6 +2,7 @@
  * @file Revenue overview card with trend area chart, MRR, date range filter, and empty state.
  */
 
+import { formatCurrency } from '@repo/shared';
 import React, { useState } from 'react';
 import { CreditCard, TrendingUp, AlertCircle } from 'lucide-react';
 import type { RevenueMetrics } from '../types';
@@ -100,7 +101,7 @@ export function RevenueOverviewCard({ data }: RevenueOverviewCardProps): React.R
           </span>
           <div className="flex items-baseline gap-2 mt-1">
             <span className="text-2xl font-extrabold text-oven-black">
-              {data?.totalRevenueFormatted || '₦0'}
+              {data?.totalRevenueFormatted || formatCurrency(0)}
             </span>
             <span className="text-xs font-bold text-status-balanced bg-status-balanced/10 px-2 py-0.5 rounded-full flex items-center">
               <TrendingUp className="w-3 h-3 mr-0.5" />
@@ -117,7 +118,7 @@ export function RevenueOverviewCard({ data }: RevenueOverviewCardProps): React.R
             Monthly Recurring Revenue (MRR)
           </span>
           <div className="text-2xl font-extrabold text-oven-black mt-1">
-            {data?.mrrFormatted || '₦0'}
+            {data?.mrrFormatted || formatCurrency(0)}
           </div>
           <span className="text-[11px] text-oven-black/50 mt-1 block">
             Active committed annual & monthly tiers

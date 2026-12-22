@@ -6,6 +6,7 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import * as schema from '../src/database/schema/index.js';
 
 const connectionString = process.env.DATABASE_URL!;
+// @ts-ignore
 const db = drizzle(connectionString, { schema });
 
 interface SeedStaffSpec {

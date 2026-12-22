@@ -303,7 +303,9 @@ export interface SubscriptionPlanDto {
   currency: string;
   interval: BillingInterval;
   maxBranches: number;
+  maxDepartments?: number;
   maxStaff: number;
+  enabledModules?: ModuleKey[];
   active: boolean;
 }
 
@@ -317,6 +319,8 @@ export interface TenantSubscriptionDto {
   gracePeriodEnd?: string | Date | null;
   cancelAtPeriodEnd: boolean;
   plan?: SubscriptionPlanDto;
+  entitlements?: EntitlementsDto;
+  usage?: { branches: number; departments: number; staff: number };
 }
 
 export interface CreateCheckoutDto {
@@ -329,6 +333,8 @@ export interface CheckoutSessionDto {
   txRef: string;
   invoiceId: string;
 }
+
+export type CheckoutStatusDto = Pick<SubscriptionInvoiceDto, 'status'>;
 
 export interface SubscriptionInvoiceDto {
   id: string;
@@ -904,6 +910,9 @@ export interface CashExpenseDto {
   version: number;
   createdByMembershipId: string;
   createdAt: string;
+  /** Names are filled by `GET /expenses` only. */
+  createdByName?: string | null;
+  decidedByName?: string | null;
 }
 
 export const WASTE_REASONS = ['BURNT', 'DROPPED', 'SPOILED', 'QUALITY_REJECT', 'OTHER'] as const;
@@ -1029,6 +1038,13 @@ export interface OrderDto {
   shiftId: string | null;
   createdByMembershipId: string;
   createdAt: string;
+  /** Names below come only from `GET /orders/:id`. */
+  departmentName?: string | null;
+  dispatchDepartmentName?: string | null;
+  createdByName?: string | null;
+  pushedByName?: string | null;
+  fulfilledByName?: string | null;
+  cancelledByName?: string | null;
 }
 
 export interface DebtAgingDto {
@@ -1134,3 +1150,6 @@ export interface KeysetPage<T> {
   data: T[];
   page: { limit: number; nextCursor: string | null };
 }
+
+export * from './currency.js';
+export * from './order-progress.js';

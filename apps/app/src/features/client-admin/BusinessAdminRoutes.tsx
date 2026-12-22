@@ -4,7 +4,7 @@
  */
 
 import React, { Suspense, lazy } from 'react';
-import { Routes, Route, Navigate, Link } from 'react-router';
+import { Routes, Route, Navigate, Link, useLocation } from 'react-router';
 import type { ApiClient } from '@repo/ui/api/http';
 import { useAuth } from '@repo/ui/auth/auth';
 import { TenantProvider } from './context/TenantContext';
@@ -12,6 +12,7 @@ import { useTenant } from './context/tenant-context';
 import { BusinessAdminLayout } from './layout/BusinessAdminLayout';
 import { RouteSkeleton } from '../../components/loading/RouteSkeleton';
 import { ErrorState } from '../../components/shared/ErrorState';
+import { subscriptionCallbackPath } from './subscriptions/subscriptions-api';
 
 // Lazy-loaded Client Admin Views
 const BusinessOverviewPage = lazy(() =>
@@ -19,6 +20,14 @@ const BusinessOverviewPage = lazy(() =>
 );
 const BusinessProfilePage = lazy(() =>
   import('./profile/BusinessProfilePage').then((m) => ({ default: m.BusinessProfilePage }))
+);
+const SubscriptionsPage = lazy(() =>
+  import('./subscriptions/SubscriptionsPage').then((m) => ({ default: m.SubscriptionsPage }))
+);
+const SubscriptionCallbackPage = lazy(() =>
+  import('./subscriptions/SubscriptionCallbackPage').then((m) => ({
+    default: m.SubscriptionCallbackPage,
+  }))
 );
 const BranchManagementPage = lazy(() =>
   import('./branches/BranchManagementPage').then((m) => ({ default: m.BranchManagementPage }))
@@ -84,6 +93,11 @@ function BusinessNotFound(): React.ReactElement {
 function TenantSessionGate({ children }: { children: React.ReactNode }): React.ReactElement {
   const { authStatus, authError } = useTenant();
   const auth = useAuth();
+  const { pathname, search } = useLocation();
+  const signInPath =
+    pathname === subscriptionCallbackPath
+      ? `/login?${new URLSearchParams({ returnTo: pathname + search })}`
+      : '/login';
 
   if (authStatus === 'loading') {
     return (
@@ -121,7 +135,7 @@ function TenantSessionGate({ children }: { children: React.ReactNode }): React.R
           />
           <div className="text-center">
             <Link
-              to="/login"
+              to={signInPath}
               className="inline-flex items-center justify-center px-5 py-2 rounded-full bg-verdigris text-white text-xs font-semibold hover:bg-[#0F7480] transition-colors"
             >
               Go to Sign In
@@ -151,12 +165,18 @@ export function BusinessAdminRoutes({ api }: { api?: ApiClient } = {}): React.Re
               <Route index element={<Navigate to="dashboard" replace />} />
               <Route path="dashboard" element={<BusinessOverviewPage />} />
               <Route path="profile" element={<BusinessProfilePage />} />
+              <Route path="subscriptions" element={<SubscriptionsPage />} />
+              <Route path="subscriptions/callback" element={<SubscriptionCallbackPage />} />
               <Route path="branches" element={<BranchManagementPage />} />
               <Route path="departments" element={<DepartmentBuilderPage />} />
               <Route path="departments/config" element={<DepartmentConfigPage />} />
               <Route path="staff" element={<StaffManagementPage />} />
               <Route path="roles" element={<RolesPermissionsPage />} />
               <Route path="shifts" element={<ShiftSchedulingPage />} />
+              <Route
+                path="operations/payments"
+                element={<Navigate to="/business/operations/expenses" replace />}
+              />
               <Route path="operations/:moduleKey" element={<BusinessOperationsPage />} />
               <Route path="reports" element={<ReportsHistoryPage />} />
               <Route path="settings" element={<BusinessSettingsPage />} />

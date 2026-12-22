@@ -1,3 +1,4 @@
+import { CURRENCY_LIST } from '@repo/shared';
 /**
  * @file Platform preferences configuration section: currency, timezone, and formats.
  */
@@ -41,12 +42,11 @@ export function PreferencesSection({
             onChange={(e) => onChange('defaultCurrency', e.target.value)}
             className="w-full px-3 py-2 text-sm rounded-lg border border-rule bg-[#FDFCF7] text-oven-black disabled:bg-flour disabled:text-oven-black/60 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-verdigris"
           >
-            <option value="NGN">NGN (₦) - Nigerian Naira</option>
-            <option value="USD">USD ($) - US Dollar</option>
-            <option value="EUR">EUR (€) - Euro</option>
-            <option value="GBP">GBP (£) - British Pound</option>
-            <option value="GHS">GHS (₵) - Ghanaian Cedi</option>
-            <option value="KES">KES (KSh) - Kenyan Shilling</option>
+            {CURRENCY_LIST.map((c) => (
+              <option key={c.code} value={c.code}>
+                {c.code} ({c.symbol}) - {c.name}
+              </option>
+            ))}
           </select>
         </div>
 

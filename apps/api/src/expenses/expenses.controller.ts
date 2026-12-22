@@ -32,7 +32,7 @@ import { ExpensesService } from './expenses.service.js';
 export class ExpensesController {
   constructor(private readonly expenses: ExpensesService) {}
 
-  @ApiOperation({ summary: 'Record a petty-cash expense' })
+  @ApiOperation({ summary: 'Record an expense' })
   @Post()
   @RequirePermission(PERMISSION_KEYS.EXPENSES_CREATE)
   create(

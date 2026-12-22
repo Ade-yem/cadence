@@ -22,6 +22,8 @@ export interface ButtonProps {
   icon?: React.ReactNode;
   iconPosition?: 'left' | 'right';
   'aria-label'?: string;
+  /** For toggle buttons such as filter chips. */
+  'aria-pressed'?: boolean;
 }
 
 /**
@@ -45,6 +47,7 @@ export function Button({
   icon,
   iconPosition = 'right',
   'aria-label': ariaLabel,
+  'aria-pressed': ariaPressed,
 }: ButtonProps): React.ReactElement {
   const isActionDisabled = disabled || loading;
 
@@ -115,6 +118,7 @@ export function Button({
       disabled={isActionDisabled}
       aria-busy={loading ? 'true' : undefined}
       aria-label={ariaLabel}
+      aria-pressed={ariaPressed}
     >
       {content}
     </button>

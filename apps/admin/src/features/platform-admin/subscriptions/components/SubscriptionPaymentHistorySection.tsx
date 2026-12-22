@@ -2,6 +2,7 @@
  * @file Independent payment records table for the Subscription Details view.
  */
 
+import { formatCurrency } from '@repo/shared';
 import React from 'react';
 import { CreditCard } from 'lucide-react';
 import type { PlatformPaymentRecord } from '../../types';
@@ -48,7 +49,9 @@ export function SubscriptionPaymentHistorySection({
                     {pay.reference}
                   </td>
                   <td className="py-2.5 px-3">{pay.paymentMethod}</td>
-                  <td className="py-2.5 px-3 font-bold">₦{pay.amount.toLocaleString()}</td>
+                  <td className="py-2.5 px-3 font-bold">
+                    {formatCurrency(pay.amount, pay.currency)}
+                  </td>
                   <td className="py-2.5 px-3">{new Date(pay.paymentDate).toLocaleString()}</td>
                   <td className="py-2.5 px-3">
                     <span className="px-2 py-0.5 rounded font-bold text-[10px] bg-[#2C571D]/10 text-[#2C571D] border border-[#2C571D]/20">

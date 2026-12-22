@@ -63,12 +63,20 @@ export function resolvePostLoginPath(session: AuthenticatedSession): string {
 }
 
 /**
- * Returns the in-app path to go back to after sign-in. Only the invitation accept page is allowed,
- * so a crafted link cannot redirect a signed-in user elsewhere.
+ * Allows only the invitation and billing return routes after sign-in.
  */
 export function safeReturnTo(search: string): string | null {
   const value = new URLSearchParams(search).get('returnTo');
-  return value && /^\/invitations\/accept\?token=[^/\\#]+$/.test(value) ? value : null;
+  if (value && /^\/invitations\/accept\?token=[^/\\#]+$/.test(value)) return value;
+  const callback = '/business/subscriptions/callback';
+  if (!value?.startsWith(`${callback}?`)) return null;
+  const query = new URLSearchParams(value.slice(callback.length));
+  const txRef = query.get('tx_ref') ?? '';
+  if (!/^[A-Za-z0-9_-]{1,100}$/.test(txRef)) return null;
+  const safeQuery = new URLSearchParams({ tx_ref: txRef });
+  const status = query.get('status');
+  if (status === 'failed' || status === 'cancelled') safeQuery.set('status', status);
+  return `${callback}?${safeQuery}`;
 }
 
 export function requireAuthClient(client: AuthClient | null): AuthClient {

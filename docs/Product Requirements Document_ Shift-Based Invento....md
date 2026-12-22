@@ -180,7 +180,7 @@ The system enforces an interlocking, dual-signoff shift rollover. Morning shift 
 
 ### **4.3 Module 3: Alert & Incident Management**
 
-To eliminate notification fatigue, the platform maintains complete silence for all routine operations (sales, payments, baking runs, or smooth handovers). The notification engine triggers **only** on anomalies.  
+To eliminate notification fatigue, the platform maintains complete silence for all routine operations (sales, payments, production, or smooth handovers). The notification engine triggers **only** on anomalies.  
 `[System Event] ──► [Audit Evaluator] ──► Is Anomaly?`  
 `│`  
 `├── NO  ──► Silent DB Commit`  

@@ -85,7 +85,7 @@ describe('TEST-SEC-ROLE-001: Staged Role Ceiling Backfill & Migrations', () => {
     const tenantId = '11111111-1111-4111-8111-111111111111';
     await scratchClient.query(
       `INSERT INTO tenants (id, name, status, subscription_tier, subscription_status, default_currency, settings)
-       VALUES ($1, 'Backfill Bakery', 'ACTIVE', 'STANDARD', 'ACTIVE', 'USD', '{}'::jsonb)`,
+       VALUES ($1, 'Backfill Bakery', 'ACTIVE', 'STANDARD', 'ACTIVE', 'NGN', '{}'::jsonb)`,
       [tenantId],
     );
 

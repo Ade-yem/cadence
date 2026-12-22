@@ -2,6 +2,7 @@
  * @file Mobile responsive stacked card representation of a single subscription plan.
  */
 
+import { formatCurrency } from '@repo/shared';
 import React from 'react';
 import { Link } from 'react-router';
 import { Eye, Edit2, Archive, CheckCircle2, Users } from 'lucide-react';
@@ -51,7 +52,7 @@ export function PlanMobileCard({
       <div className="flex items-center justify-between text-xs py-2 border-y border-rule/60 bg-[#FDFCF7] -mx-4 px-4">
         <div>
           <span className="text-sm font-extrabold text-oven-black">
-            ₦{plan.price.toLocaleString()}
+            {formatCurrency(plan.price, plan.currency)}
           </span>
           <span className="text-oven-black/60 ml-1 capitalize">/ {plan.billingPeriod}</span>
         </div>

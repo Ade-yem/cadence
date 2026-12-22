@@ -2,6 +2,8 @@
  * @file Business Profile page displaying authenticated tenant identity and subscription summary.
  */
 
+import { PERMISSION_KEYS } from '@repo/shared';
+import { Link } from 'react-router';
 import React, { useCallback, useState } from 'react';
 import { Building2, CreditCard } from 'lucide-react';
 import { useTenant } from '../context/tenant-context';
@@ -238,6 +240,14 @@ export function BusinessProfilePage(): React.ReactElement {
               <h2 className="text-base font-bold text-oven-black">Subscription Plan</h2>
               <p className="text-xs text-oven-black/60">Current tenant plan and capacity limits</p>
             </div>
+            {hasClientPermission(actor, PERMISSION_KEYS.SUBSCRIPTION_READ) && (
+              <Link
+                to="/business/subscriptions"
+                className="ml-auto text-label-md text-primary underline underline-offset-4"
+              >
+                View plans
+              </Link>
+            )}
           </div>
 
           {subState.status === 'loading' ? (

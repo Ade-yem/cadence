@@ -8,7 +8,6 @@ import { ErrorBoundary } from './components/error/ErrorBoundary';
 import { RouteSkeleton } from './components/loading/RouteSkeleton';
 import { NotFound } from './pages/NotFound';
 import { WorkspaceRoute } from './features/staff-workspace/WorkspaceRoute';
-import { ProcurementPreviewWorkspace } from './features/staff-workspace/procurement/ProcurementPreviewWorkspace';
 import type { ApiClient } from '@repo/ui/api/http';
 import type { WorkspaceAdapter } from './features/integration/workspace';
 import { resolvePostLoginPath, safeReturnTo, useAuth } from '@repo/ui/auth/auth';
@@ -57,6 +56,11 @@ function AuthenticatedEntryGate({
   return fallback;
 }
 
+function LegacyBillingCallback() {
+  const { search } = useLocation();
+  return <Navigate to={{ pathname: '/business/subscriptions/callback', search }} replace />;
+}
+
 /**
  * @description Master router tree with Suspense loading states and ErrorBoundary protection.
  * @returns {React.ReactElement} Application routes tree.
@@ -85,13 +89,6 @@ export function AppRoutes({
           <Route path="/terms" element={<TermsOfServicePage />} />
           <Route path="/privacy" element={<PrivacyPolicyPage />} />
 
-          {/* Staff Workspace Routes */}
-          {import.meta.env.DEV && (
-            <Route
-              path="/workspace-preview/procurement/*"
-              element={<ProcurementPreviewWorkspace />}
-            />
-          )}
           <Route
             path="/workspace/*"
             element={<WorkspaceRoute adapter={workspaceAdapter} api={api} />}
@@ -107,6 +104,7 @@ export function AppRoutes({
             }
           />
 
+          <Route path="/settings/billing/callback" element={<LegacyBillingCallback />} />
           <Route path="/404" element={<NotFound />} />
           <Route path="*" element={<NotFound />} />
         </Routes>

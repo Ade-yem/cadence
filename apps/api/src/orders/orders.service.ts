@@ -308,10 +308,56 @@ export class OrdersService {
     );
   }
 
+  /** One order with the department and staff names the detail view shows. */
   get(actor: ActorContext, id: string): Promise<OrderDto> {
-    return this.tenantDb.withTenantTransaction(actor.tenantId, async (tx) =>
-      this.toDto(tx, await this.find(tx, actor, id)),
-    );
+    return this.tenantDb.withTenantTransaction(actor.tenantId, async (tx) => {
+      const order = await this.find(tx, actor, id);
+      const dto = await this.toDto(tx, order);
+      const departmentIds = [
+        order.departmentId,
+        order.dispatchDepartmentId,
+      ].filter((value): value is string => Boolean(value));
+      const membershipIds = [
+        order.createdByMembershipId,
+        order.pushedByMembershipId,
+        order.fulfilledByMembershipId,
+        order.cancelledByMembershipId,
+      ].filter((value): value is string => Boolean(value));
+      const departments = await tx
+        .select({ id: schema.departments.id, name: schema.departments.name })
+        .from(schema.departments)
+        .where(
+          and(
+            eq(schema.departments.tenantId, order.tenantId),
+            inArray(schema.departments.id, departmentIds),
+          ),
+        );
+      const members = await tx
+        .select({
+          id: schema.tenantMemberships.id,
+          name: schema.tenantMemberships.displayName,
+        })
+        .from(schema.tenantMemberships)
+        .where(
+          and(
+            eq(schema.tenantMemberships.tenantId, order.tenantId),
+            inArray(schema.tenantMemberships.id, membershipIds),
+          ),
+        );
+      const department = (value: string | null) =>
+        departments.find((row) => row.id === value)?.name ?? null;
+      const member = (value: string | null) =>
+        members.find((row) => row.id === value)?.name ?? null;
+      return {
+        ...dto,
+        departmentName: department(order.departmentId),
+        dispatchDepartmentName: department(order.dispatchDepartmentId),
+        createdByName: member(order.createdByMembershipId),
+        pushedByName: member(order.pushedByMembershipId),
+        fulfilledByName: member(order.fulfilledByMembershipId),
+        cancelledByName: member(order.cancelledByMembershipId),
+      };
+    });
   }
 
   list(

@@ -93,9 +93,9 @@ describe('TEST-MWP-DEL-001..002, 004..005', () => {
     fireEvent.change(screen.getByLabelText(/unit cost 2/i), { target: { value: '50' } });
 
     const summary = screen.getByRole('complementary', { name: /delivery summary/i });
-    expect(summary.textContent).toContain('NGN 150.30');
-    expect(summary.textContent).toContain('NGN 500.00');
-    expect(summary.textContent).toContain('NGN 650.30');
+    expect(summary.textContent).toContain('₦150.30');
+    expect(summary.textContent).toContain('₦500.00');
+    expect(summary.textContent).toContain('₦650.30');
   });
 
   it('TEST-MWP-DEL-002: quantity 1.5 for an EACH item shows inline error and sends no request', async () => {

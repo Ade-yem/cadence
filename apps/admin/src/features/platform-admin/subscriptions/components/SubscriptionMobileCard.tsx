@@ -2,6 +2,7 @@
  * @file Mobile responsive card representation of a single client business subscription.
  */
 
+import { formatCurrency } from '@repo/shared';
 import React from 'react';
 import { Link } from 'react-router';
 import { Eye, RefreshCw, CalendarPlus } from 'lucide-react';
@@ -90,7 +91,9 @@ export function SubscriptionMobileCard({
           <span className="font-bold text-oven-black">{subscription.planName}</span>
           <span className="text-oven-black/60 ml-1 capitalize">({subscription.billingPeriod})</span>
         </div>
-        <div className="font-extrabold text-oven-black">₦{subscription.price.toLocaleString()}</div>
+        <div className="font-extrabold text-oven-black">
+          {formatCurrency(subscription.price, subscription.currency)}
+        </div>
       </div>
 
       {/* Dates */}

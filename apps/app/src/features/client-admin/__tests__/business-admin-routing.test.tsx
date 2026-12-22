@@ -96,7 +96,7 @@ describe('Client Admin Dashboard Integration & Routing', () => {
   });
 
   it('dynamically gates operational modules not included in subscription', () => {
-    // Starter tier only includes 'sales' and 'orders'
+    // Starter tier only includes 'sales' and 'orders'. Sales has no page, so only Orders shows.
     const starterNav = getClientAdminNavGroups({
       subscription: MOCK_SUBSCRIPTION_IKEJA_ARTISAN,
       permissions: Object.values(CLIENT_PERMISSIONS),
@@ -105,7 +105,7 @@ describe('Client Admin Dashboard Integration & Routing', () => {
     expect(opsGroup).toBeDefined();
 
     const modulePaths = opsGroup?.items.map((i) => i.path) || [];
-    expect(modulePaths).toContain('/business/operations/sales');
+    expect(modulePaths).not.toContain('/business/operations/sales');
     expect(modulePaths).toContain('/business/operations/orders');
     expect(modulePaths).not.toContain('/business/operations/production');
     expect(modulePaths).not.toContain('/business/operations/procurement');

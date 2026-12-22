@@ -107,7 +107,7 @@ describe('Phase 4 Database RLS, SECURITY DEFINER & Audit Immutability (TEST-SEC-
           status: 'ACTIVE',
           subscriptionTier: 'STANDARD',
           subscriptionStatus: 'ACTIVE',
-          defaultCurrency: 'USD',
+          defaultCurrency: 'NGN',
           settings: {},
         },
         {
@@ -116,7 +116,7 @@ describe('Phase 4 Database RLS, SECURITY DEFINER & Audit Immutability (TEST-SEC-
           status: 'ACTIVE',
           subscriptionTier: 'STANDARD',
           subscriptionStatus: 'ACTIVE',
-          defaultCurrency: 'USD',
+          defaultCurrency: 'NGN',
           settings: {},
         },
       ])
@@ -412,7 +412,7 @@ describe('Phase 4 Database RLS, SECURITY DEFINER & Audit Immutability (TEST-SEC-
     await expect(
       appPool.query(
         `INSERT INTO public.tenants (name, status, subscription_tier, subscription_status, default_currency, settings)
-         VALUES ('Direct Insert', 'ACTIVE', 'STANDARD', 'ACTIVE', 'USD', '{}'::jsonb)`,
+         VALUES ('Direct Insert', 'ACTIVE', 'STANDARD', 'ACTIVE', 'NGN', '{}'::jsonb)`,
       ),
     ).rejects.toThrow();
 
@@ -424,7 +424,7 @@ describe('Phase 4 Database RLS, SECURITY DEFINER & Audit Immutability (TEST-SEC-
     await expect(
       appPool.query(
         `INSERT INTO public.subscription_plans (code, name, tier, price_amount, currency, interval)
-         VALUES ('HACK', 'Hack', 'STARTER', 0, 'USD', 'MONTHLY')`,
+         VALUES ('HACK', 'Hack', 'STARTER', 0, 'NGN', 'MONTHLY')`,
       ),
     ).rejects.toThrow();
   });

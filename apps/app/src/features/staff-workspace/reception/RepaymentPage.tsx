@@ -1,3 +1,4 @@
+import { getCurrencySymbol } from '@repo/shared';
 import { useWorkspace as useFormWorkspace } from '../../integration/workspace';
 import { useStaffActions } from '../policy';
 import { useDepartmentData, useWorkspace } from '../../integration/workspace';
@@ -86,7 +87,7 @@ export function RepaymentPage({
                 </select>
               </label>
               <label>
-                Repayment received (₦)
+                Repayment received ({getCurrencySymbol()})
                 <input
                   inputMode="decimal"
                   value={amount}

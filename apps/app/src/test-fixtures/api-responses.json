@@ -474,7 +474,7 @@
         "category": null,
         "uom": "KILOGRAM",
         "sellingPrice": null,
-        "currency": "USD",
+        "currency": "NGN",
         "status": "ACTIVE",
         "createdAt": "2026-12-13T22:24:20.996Z",
         "updatedAt": "2026-12-13T22:24:20.996Z"
@@ -521,7 +521,7 @@
         "phone": null,
         "email": null,
         "creditCeiling": "0.0000",
-        "currency": "USD",
+        "currency": "NGN",
         "status": "ACTIVE",
         "createdAt": "2026-12-13T22:24:21.069Z",
         "updatedAt": "2026-12-13T22:24:21.069Z"
@@ -619,7 +619,7 @@
     "address": null,
     "businessType": null,
     "registrationNumber": null,
-    "defaultCurrency": "USD",
+    "defaultCurrency": "NGN",
     "status": "ACTIVE",
     "createdAt": "2026-12-13T22:24:20.858Z",
     "updatedAt": "2026-12-13T22:24:20.858Z"

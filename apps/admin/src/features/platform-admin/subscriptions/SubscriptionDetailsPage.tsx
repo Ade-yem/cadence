@@ -2,6 +2,7 @@
  * @file Subscription Details page presenting subscription terms, independent payments, and history timeline.
  */
 
+import { formatCurrency } from '@repo/shared';
 import React from 'react';
 import { useParams, Link } from 'react-router';
 import { ArrowLeft, ShieldCheck, History, Calendar, CheckCircle2 } from 'lucide-react';
@@ -67,7 +68,7 @@ export function SubscriptionDetailsPage({
               </span>
             </div>
             <p className="text-xs sm:text-sm text-oven-black/70 mt-1">
-              {sub.planName} · ₦{sub.price.toLocaleString()} ({sub.billingPeriod})
+              {sub.planName} · {formatCurrency(sub.price, sub.currency)} ({sub.billingPeriod})
             </p>
           </div>
         </div>

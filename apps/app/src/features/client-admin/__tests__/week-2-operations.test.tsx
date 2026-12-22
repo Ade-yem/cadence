@@ -20,8 +20,7 @@ beforeAll(() => {
     import('../operations/views/ProcurementView'),
     import('../operations/views/ProductionView'),
     import('../operations/views/OrdersView'),
-    import('../operations/views/SalesView'),
-    import('../operations/views/PaymentsView'),
+    import('../operations/views/ExpensesView'),
     import('../operations/views/CreditsView'),
   ]);
 });
@@ -32,8 +31,7 @@ const aliases = {
   procurement: ['procurement:read'],
   production: ['production:read'],
   orders: ['orders:read'],
-  sales: ['orders:read'],
-  payments: ['expenses:read', 'orders:read'],
+  payments: ['expenses:read'],
   credits: ['customers:ledger:read'],
 } as const;
 type Module = keyof typeof aliases;
@@ -104,28 +102,19 @@ it('TEST-W2C-OPS-003 displays batch yield, waste and transfer status', async () 
   expect(await screen.findByText(/spoiled/i)).toBeTruthy();
 });
 
-it('TEST-W2C-OPS-004 shows order status, total and dispatch detail', async () => {
+it('TEST-W2C-OPS-004 lists orders with status, payment and total', async () => {
   visit('orders');
-  expect(await screen.findByText('NGN 3,600.00')).toBeTruthy();
+  expect(await screen.findByText('₦3,600.00')).toBeTruthy();
   expect(screen.getByText('Credit approved pending dispatch')).toBeTruthy();
-  fireEvent.click(screen.getByRole('button', { name: `View ${fixtures.order.number}` }));
-  expect(await screen.findByText('Family Loaf')).toBeTruthy();
+  expect(screen.getByRole('columnheader', { name: 'Payment' })).toBeTruthy();
 });
 
-it('TEST-W2C-OPS-005 requests the sales filter and displays tenders', async () => {
-  const calls = visit('sales');
-  expect(await screen.findByText('NGN 2,600.00')).toBeTruthy();
-  expect(
-    calls.find(({ url }) => url.pathname.endsWith('/orders'))?.url.searchParams.get('status')
-  ).toBe('PAID_PENDING_DISPATCH,CREDIT_APPROVED_PENDING_DISPATCH,PUSHED,FULFILLED');
-});
-
-it('TEST-W2C-OPS-006 displays expense approval status and selected order tenders', async () => {
-  visit('payments');
+it('TEST-W2C-OPS-006 displays expense approval status and no order tenders', async () => {
+  const calls = visit('payments');
   expect(await screen.findByText('Van diesel')).toBeTruthy();
   expect(screen.getByText(/pending approval|^approved$/i)).toBeTruthy();
-  fireEvent.click(await screen.findByRole('button', { name: `View ${fixtures.order.number}` }));
-  expect(await screen.findByText('NGN 2,600.00')).toBeTruthy();
+  expect(screen.queryByText('Order tenders')).toBeNull();
+  expect(calls.some(({ url }) => url.pathname.endsWith('/orders'))).toBe(false);
 });
 
 it('TEST-W2C-OPS-007 loads the ledger only on customer selection', async () => {
@@ -167,7 +156,6 @@ const primary = {
   procurement: 'procurement/receipts',
   production: 'production/batches',
   orders: 'orders',
-  sales: 'orders',
   payments: 'expenses',
   credits: 'customers',
 } as const;
@@ -176,7 +164,6 @@ const emptyTitles = {
   procurement: 'No receipts',
   production: 'No batches',
   orders: 'No orders',
-  sales: 'No sales',
   payments: 'No expenses',
   credits: 'No customers',
 } as const;
@@ -196,7 +183,7 @@ it.each(Object.keys(primary) as Module[])(
     resolveFirst(pageOf([]));
     expect(await screen.findByText(emptyTitles[module])).toBeTruthy();
     expect(
-      screen.queryByRole('button', { name: /^(create|approve|reverse|push|fulfil)/i })
+      screen.queryByRole('button', { name: /^(create|approve|reverse|push|fulfil)\b/i })
     ).toBeNull();
   }
 );

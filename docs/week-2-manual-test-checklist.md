@@ -43,7 +43,7 @@ Checked items passed in Chrome against the isolated demo database. Browser skips
 - [ ] 1.4 Try a receipt with quantity `0`, a negative cost, or no supplier reference. Each is refused with a clear message, and nothing is saved.
 - [x] 1.5 **[B]** **Reverse** the receipt with a reason. Stock goes back down. The original receipt is still listed, marked reversed, with a linked reversal (nothing deleted).
 - [ ] 1.6 Double-click submit, or submit twice quickly on a slow connection (DevTools → Network → Slow 3G). Only **one** receipt is created.
-- [ ] 1.7 As Adeola (Reception), log a petty-cash expense **under** the approval limit (Business Settings → expense approval amount). It is approved straight away.
+- [ ] 1.7 As Adeola (Reception), log an expense **under** the approval limit (Business Settings → expense approval amount). It is approved straight away.
 - [x] 1.8 **[B]** Log an expense **over** the limit. It shows "Pending approval". As Adeyinka, approve it. The status changes and the approver is recorded.
 - [ ] 1.9 A manager can't approve their own expense: log one as Adeyinka and confirm the approve action is refused.
 - [x] 1.10 Reverse an approved expense. A negative record appears, and the original stays.
@@ -102,15 +102,18 @@ Checked items passed in Chrome against the isolated demo database. Browser skips
 
 ## 7. Business admin (new in this spec), as owner or Adeyinka
 
-- [x] 7.1 **[B]** Open each **Operations** page: Inventory, Procurement, Production, Orders, Sales, Payments and Credits. Each shows real data from sections 1–5. None shows "Awaiting Backend API".
+- [x] 7.1 **[B]** Open each **Operations** page: Inventory, Procurement, Production, Orders, Expenses and Credits. (Sales no longer exists; Payments is now Expenses.) Each shows real data from sections 1–5. None shows "Awaiting Backend API".
 - [x] 7.2 Numbers on these pages match what the staff workspaces showed (spot-check 3 values).
-- [x] 7.3 Sales lists only paid, credit-approved, pushed and fulfilled orders. Cancelled orders are not there.
+- [ ] 7.3 **Orders** has status filters (All, Awaiting payment, At Reception, In Dispatch, Fulfilled, Cancelled). Each lists only matching orders, and a row shows a Payment chip.
+- [ ] 7.3a Click an Orders row. A modal shows where the order is now (Reception, Dispatch or Fulfilled), whether it is paid, part paid or on credit, the tenders, items and history. Escape, the backdrop and the close button dismiss it, and focus returns to the row.
+- [ ] 7.3b `/business/operations/sales` shows "Page not found". `/business/operations/payments` redirects to `/business/operations/expenses`.
+- [ ] 7.3c Rows on Procurement, Production, Credits, Inventory and Expenses open a detail modal that looks the same. At 375 px each is a bottom sheet.
 - [x] 7.4 Credits: selecting Grand Cafe shows the same balance and aging as Reception's **Customer credit**.
 - [x] 7.5 The pages are read-only: no create, approve, reverse, push or fulfil buttons.
 - [ ] 7.6 Paging works on a list with more than 25 rows (or the page size set in the UI).
 - [x] 7.7 **Overview → Stock alerts** shows the discrepancy incident from 3.4, and any item at zero stock.
 - [x] 7.8 **Overview → Sales trend** and **Reports → reconciliation** say which week they arrive in. They don't say "Awaiting Backend API".
-- [x] 7.9 **[B]** Sign in as Kamal and Adedayo and try to open `/business/operations/sales` directly. Access is refused (no money shown).
+- [x] 7.9 **[B]** Sign in as Kamal and Adedayo and try to open `/business/operations/orders` directly. Access is refused (no money shown).
 
 ## 8. Cross-cutting
 
@@ -149,7 +152,7 @@ Checked items passed in Chrome against the isolated demo database. Browser skips
 | 1   | 0.5      | The demo owner has no password and local email delivery was disabled. The seeded manager completed the admin checks.                                           | An owner can complete the login flow in a mail-enabled environment.                                      | minor                          | Defer the mail-enabled owner login to Week 4 pilot verification.               | Manager fallback used |
 | 2   | 0.7, 6.1 | The Dispatch workspace has Stock count. It has no Stock destination.                                                                                           | The checklist points to a reachable finished-stock read view.                                            | minor                          | Corrected the checklist to use business admin Inventory for Dispatch balances. | This checklist        |
 | 3   | 4.8      | The API correctly refused cancellation after a repayment was applied to the order.                                                                             | Verify cancellation with an unpushed order that has no repayment.                                        | minor                          | Repeated with a separate order and verified its compensating entries.          | This checklist        |
-| 4   | 6.2      | Department Activity covers permitted procurement, petty-cash, inventory control and shift events. The checklist initially expected a single cross-module feed. | Verify cross-module history through the activity, audit and domain views provided to the relevant roles. | minor                          | Defer wider feed coverage to Week 3 reconciliation and incident work.          |                       |
+| 4   | 6.2      | Department Activity covers permitted procurement, expense, inventory control and shift events. The checklist initially expected a single cross-module feed. | Verify cross-module history through the activity, audit and domain views provided to the relevant roles. | minor                          | Defer wider feed coverage to Week 3 reconciliation and incident work.          |                       |
 
 ## Sign-off
 

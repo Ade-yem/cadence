@@ -6,30 +6,35 @@ import { MODULE_VIEW_PERMISSIONS, hasClientPermission } from '../permissions';
 import { PermissionGate } from '../components/PermissionGate';
 import { SubscriptionGate } from '../components/SubscriptionGate';
 import { AdminPageHeader } from '../components/AdminPageHeader';
+import { EmptyState } from '../../../components/shared';
 const MODULE_VIEWS = {
   inventory: lazy(() => import('./views/InventoryView')),
   procurement: lazy(() => import('./views/ProcurementView')),
   production: lazy(() => import('./views/ProductionView')),
   orders: lazy(() => import('./views/OrdersView')),
-  sales: lazy(() => import('./views/SalesView')),
-  payments: lazy(() => import('./views/PaymentsView')),
+  payments: lazy(() => import('./views/ExpensesView')),
   credits: lazy(() => import('./views/CreditsView')),
-} satisfies Record<OperationalModuleKey, React.LazyExoticComponent<React.FC>>;
+} satisfies Partial<Record<OperationalModuleKey, React.LazyExoticComponent<React.FC>>>;
 
 const MODULE_TITLES: Record<OperationalModuleKey, string> = {
-  inventory: 'Central Inventory & Stock',
-  sales: 'Sales & Cashiers',
-  orders: 'Customer Orders',
+  inventory: 'Inventory',
+  sales: 'Sales',
+  orders: 'Orders',
   procurement: 'Procurement Requisitions',
-  production: 'Baking Runs & Production',
-  payments: 'Payments & Disbursements',
+  production: 'Production',
+  payments: 'Expenses',
   credits: 'Customer Credits',
 };
 
 export function BusinessOperationsPage(): React.ReactElement {
   const { moduleKey } = useParams<{ moduleKey: string }>();
-  const key = (moduleKey as OperationalModuleKey) || 'inventory';
+  const key = (
+    moduleKey === 'expenses' ? 'payments' : moduleKey || 'inventory'
+  ) as OperationalModuleKey;
   const { actor, businessId, enabledModules } = useTenant();
+
+  const ModuleView = MODULE_VIEWS[key as keyof typeof MODULE_VIEWS];
+  if (!ModuleView) return <EmptyState variant="custom" title="Page not found" />;
 
   const requiredPerm = MODULE_VIEW_PERMISSIONS[key];
   if (requiredPerm && !hasClientPermission(actor, requiredPerm)) {
@@ -45,7 +50,6 @@ export function BusinessOperationsPage(): React.ReactElement {
     );
   }
 
-  const ModuleView = MODULE_VIEWS[key];
   return (
     <div className="space-y-gutter-lg">
       <AdminPageHeader

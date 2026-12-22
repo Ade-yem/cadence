@@ -12,6 +12,8 @@ interface ListProps<T> {
   columns: readonly Column<T>[];
   rowKey?: (row: T) => string;
   params?: Record<string, string>;
+  /** Opens a detail for the clicked row. */
+  onRowClick?: (row: T) => void;
 }
 
 export function OffsetList<T>({
@@ -22,6 +24,7 @@ export function OffsetList<T>({
   columns,
   rowKey,
   params,
+  onRowClick,
 }: ListProps<T>) {
   const context = useOperationScope();
   const [page, setPage] = useState(1);
@@ -41,6 +44,7 @@ export function OffsetList<T>({
           rows={list.rows ?? []}
           columns={columns}
           rowKey={rowKey ?? getId}
+          onRowClick={onRowClick}
         />
       </OperationState>
       {!list.loading && info && (
@@ -68,6 +72,7 @@ export function KeysetList<T>({
   columns,
   rowKey,
   params,
+  onRowClick,
 }: ListProps<T>) {
   const context = useOperationScope();
   const list = useKeysetList(context, path, parse, { params });
@@ -83,6 +88,7 @@ export function KeysetList<T>({
           rows={list.rows ?? []}
           columns={columns}
           rowKey={rowKey ?? getId}
+          onRowClick={onRowClick}
         />
         {list.hasMore && (
           <div className="mt-gutter-md">

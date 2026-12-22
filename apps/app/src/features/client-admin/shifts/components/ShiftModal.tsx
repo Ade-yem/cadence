@@ -2,8 +2,9 @@
  * @file Modal dialog for creating and editing shifts with integrated conflict detection.
  */
 
+import { Modal } from '@repo/ui/component/Modal';
 import React, { useState } from 'react';
-import { X, CalendarClock, AlertTriangle, AlertCircle } from 'lucide-react';
+import { AlertTriangle, AlertCircle } from 'lucide-react';
 import type { ClientShift, ShiftConflict } from '../../types';
 import { useTenant } from '../../context/tenant-context';
 import { detectShiftConflicts } from '../utils/conflict-detector';
@@ -139,242 +140,218 @@ function ShiftModalForm({ shift, onClose, onSave }: ShiftModalProps): React.Reac
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs font-sans animate-in fade-in duration-150"
+    <Modal
+      open
+      onClose={onClose}
+      title={shift ? 'Edit Shift Schedule' : 'Schedule New Shift'}
+      description="Configure timing, staff assignments, and rotation patterns"
+      size="md"
     >
-      <div className="bg-white rounded-3xl border border-rule max-w-xl w-full p-6 sm:p-8 shadow-xl space-y-6 max-h-[90vh] overflow-y-auto animate-in zoom-in-95 duration-150">
-        <div className="flex items-center justify-between pb-4 border-b border-rule/60">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-verdigris/10 text-verdigris flex items-center justify-center">
-              <CalendarClock size={20} />
-            </div>
-            <div>
-              <h3 className="text-lg font-black text-oven-black">
-                {shift ? 'Edit Shift Schedule' : 'Schedule New Shift'}
-              </h3>
-              <p className="text-2xs text-oven-black/60">
-                Configure timing, staff assignments, and rotation patterns
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close modal"
-            className="p-1 rounded-xl text-oven-black/50 hover:text-oven-black hover:bg-flour"
-          >
-            <X size={20} />
-          </button>
+      {error && (
+        <div className="p-3.5 rounded-2xl bg-[#8C1D18]/10 text-[#8C1D18] border border-[#8C1D18]/20 text-xs flex items-center gap-2">
+          <AlertCircle size={16} className="shrink-0" />
+          <span>{error}</span>
         </div>
+      )}
 
-        {error && (
-          <div className="p-3.5 rounded-2xl bg-[#8C1D18]/10 text-[#8C1D18] border border-[#8C1D18]/20 text-xs flex items-center gap-2">
-            <AlertCircle size={16} className="shrink-0" />
-            <span>{error}</span>
+      {/* Live Conflict Warnings */}
+      {conflicts.length > 0 && (
+        <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-900 text-xs space-y-1">
+          <div className="flex items-center gap-1.5 font-bold text-amber-800">
+            <AlertTriangle size={15} />
+            <span>Scheduling Conflict Detected ({conflicts.length})</span>
           </div>
-        )}
+          <ul className="list-disc pl-5 space-y-0.5 text-2xs">
+            {conflicts.map((c, i) => (
+              <li key={i}>{c.message}</li>
+            ))}
+          </ul>
+        </div>
+      )}
 
-        {/* Live Conflict Warnings */}
-        {conflicts.length > 0 && (
-          <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-900 text-xs space-y-1">
-            <div className="flex items-center gap-1.5 font-bold text-amber-800">
-              <AlertTriangle size={15} />
-              <span>Scheduling Conflict Detected ({conflicts.length})</span>
-            </div>
-            <ul className="list-disc pl-5 space-y-0.5 text-2xs">
-              {conflicts.map((c, i) => (
-                <li key={i}>{c.message}</li>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="sm:col-span-2">
+            <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
+              Shift Name *
+            </label>
+            <input
+              type="text"
+              value={formData.name}
+              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+              placeholder="e.g. Morning Oven Bake Shift"
+              className="w-full px-3.5 py-2 rounded-xl border border-rule bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white"
+              required
+            />
+          </div>
+
+          <div>
+            <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
+              Shift Type
+            </label>
+            <select
+              value={formData.shiftType}
+              onChange={(e) =>
+                setFormData({
+                  ...formData,
+                  shiftType: e.target.value as ClientShift['shiftType'],
+                })
+              }
+              className="w-full px-3.5 py-2 rounded-xl border border-rule bg-white text-xs sm:text-sm focus:outline-none focus:border-verdigris"
+            >
+              <option value="day">Day Shift</option>
+              <option value="evening">Evening Shift</option>
+              <option value="night">Night Shift (Overnight)</option>
+              <option value="custom">Custom Shift</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
+              Rotation Pattern
+            </label>
+            <select
+              value={formData.rotationPattern}
+              onChange={(e) =>
+                setFormData({
+                  ...formData,
+                  rotationPattern: e.target.value as ClientShift['rotationPattern'],
+                })
+              }
+              className="w-full px-3.5 py-2 rounded-xl border border-rule bg-white text-xs sm:text-sm focus:outline-none focus:border-verdigris"
+            >
+              <option value="fixed">Fixed Roster</option>
+              <option value="weekly_rotation">Weekly Rotation</option>
+              <option value="biweekly_rotation">Bi-Weekly Rotation</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
+              Start Time (HH:mm) *
+            </label>
+            <input
+              type="time"
+              value={formData.startTime}
+              onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
+              className="w-full px-3.5 py-2 rounded-xl border border-rule bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white font-mono"
+              required
+            />
+          </div>
+
+          <div>
+            <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
+              End Time (HH:mm) *
+            </label>
+            <input
+              type="time"
+              value={formData.endTime}
+              onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
+              className="w-full px-3.5 py-2 rounded-xl border border-rule bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white font-mono"
+              required
+            />
+          </div>
+
+          <div>
+            <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
+              Assigned Department *
+            </label>
+            <select
+              value={formData.assignedDepartmentId}
+              onChange={(e) => setFormData({ ...formData, assignedDepartmentId: e.target.value })}
+              className="w-full px-3.5 py-2 rounded-xl border border-rule bg-white text-xs sm:text-sm focus:outline-none focus:border-verdigris"
+              required
+            >
+              {departments.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.name}
+                </option>
               ))}
-            </ul>
+            </select>
           </div>
-        )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="sm:col-span-2">
-              <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
-                Shift Name *
-              </label>
-              <input
-                type="text"
-                value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                placeholder="e.g. Morning Oven Bake Shift"
-                className="w-full px-3.5 py-2 rounded-xl border border-rule bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white"
-                required
-              />
-            </div>
-
+          {subscription?.isMultiBranchSupported && branches.length > 0 && (
             <div>
               <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
-                Shift Type
+                Branch Location
               </label>
               <select
-                value={formData.shiftType}
-                onChange={(e) =>
-                  setFormData({
-                    ...formData,
-                    shiftType: e.target.value as ClientShift['shiftType'],
-                  })
-                }
+                value={formData.assignedBranchId}
+                onChange={(e) => setFormData({ ...formData, assignedBranchId: e.target.value })}
                 className="w-full px-3.5 py-2 rounded-xl border border-rule bg-white text-xs sm:text-sm focus:outline-none focus:border-verdigris"
               >
-                <option value="day">Day Shift</option>
-                <option value="evening">Evening Shift</option>
-                <option value="night">Night Shift (Overnight)</option>
-                <option value="custom">Custom Shift</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
-                Rotation Pattern
-              </label>
-              <select
-                value={formData.rotationPattern}
-                onChange={(e) =>
-                  setFormData({
-                    ...formData,
-                    rotationPattern: e.target.value as ClientShift['rotationPattern'],
-                  })
-                }
-                className="w-full px-3.5 py-2 rounded-xl border border-rule bg-white text-xs sm:text-sm focus:outline-none focus:border-verdigris"
-              >
-                <option value="fixed">Fixed Roster</option>
-                <option value="weekly_rotation">Weekly Rotation</option>
-                <option value="biweekly_rotation">Bi-Weekly Rotation</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
-                Start Time (HH:mm) *
-              </label>
-              <input
-                type="time"
-                value={formData.startTime}
-                onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
-                className="w-full px-3.5 py-2 rounded-xl border border-rule bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white font-mono"
-                required
-              />
-            </div>
-
-            <div>
-              <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
-                End Time (HH:mm) *
-              </label>
-              <input
-                type="time"
-                value={formData.endTime}
-                onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
-                className="w-full px-3.5 py-2 rounded-xl border border-rule bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white font-mono"
-                required
-              />
-            </div>
-
-            <div>
-              <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
-                Assigned Department *
-              </label>
-              <select
-                value={formData.assignedDepartmentId}
-                onChange={(e) => setFormData({ ...formData, assignedDepartmentId: e.target.value })}
-                className="w-full px-3.5 py-2 rounded-xl border border-rule bg-white text-xs sm:text-sm focus:outline-none focus:border-verdigris"
-                required
-              >
-                {departments.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.name}
+                <option value="">All Branches</option>
+                {branches.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
                   </option>
                 ))}
               </select>
             </div>
+          )}
+        </div>
 
-            {subscription?.isMultiBranchSupported && branches.length > 0 && (
-              <div>
-                <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
-                  Branch Location
-                </label>
-                <select
-                  value={formData.assignedBranchId}
-                  onChange={(e) => setFormData({ ...formData, assignedBranchId: e.target.value })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-rule bg-white text-xs sm:text-sm focus:outline-none focus:border-verdigris"
+        {/* Shift Days Selection */}
+        <div className="space-y-1.5 pt-2">
+          <label className="block text-2xs font-bold tracking-wider text-oven-black/70">
+            Shift Days *
+          </label>
+          <div className="flex flex-wrap gap-1.5">
+            {DAYS_OF_WEEK.map((d) => {
+              const isSelected = formData.shiftDays.includes(d.key);
+              return (
+                <button
+                  key={d.key}
+                  type="button"
+                  onClick={() => handleToggleDay(d.key)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    isSelected
+                      ? 'bg-verdigris text-white shadow-xs'
+                      : 'bg-flour text-oven-black/70 hover:bg-[#EFE9D9]'
+                  }`}
                 >
-                  <option value="">All Branches</option>
-                  {branches.map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {b.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
+                  {d.label}
+                </button>
+              );
+            })}
           </div>
+        </div>
 
-          {/* Shift Days Selection */}
-          <div className="space-y-1.5 pt-2">
-            <label className="block text-2xs font-bold tracking-wider text-oven-black/70">
-              Shift Days *
-            </label>
-            <div className="flex flex-wrap gap-1.5">
-              {DAYS_OF_WEEK.map((d) => {
-                const isSelected = formData.shiftDays.includes(d.key);
-                return (
-                  <button
-                    key={d.key}
-                    type="button"
-                    onClick={() => handleToggleDay(d.key)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                      isSelected
-                        ? 'bg-verdigris text-white shadow-xs'
-                        : 'bg-flour text-oven-black/70 hover:bg-[#EFE9D9]'
-                    }`}
-                  >
-                    {d.label}
-                  </button>
-                );
-              })}
-            </div>
+        {/* Assigned Staff Checkbox List */}
+        <div className="space-y-1.5 pt-2">
+          <label className="block text-2xs font-bold tracking-wider text-oven-black/70">
+            Assign Staff Members ({formData.assignedStaffIds.length} assigned)
+          </label>
+          <div className="max-h-36 overflow-y-auto p-2 rounded-2xl border border-rule bg-flour/30 space-y-1 text-xs">
+            {staff.map((s) => (
+              <label
+                key={s.id}
+                className="flex items-center justify-between p-1.5 rounded-xl hover:bg-white cursor-pointer"
+              >
+                <div className="truncate">
+                  <span className="font-bold text-oven-black">{s.fullName}</span>
+                  <span className="text-3xs text-oven-black/60 ml-2">({s.roleName})</span>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={formData.assignedStaffIds.includes(s.id)}
+                  onChange={() => handleToggleStaff(s.id)}
+                  className="rounded text-verdigris focus:ring-verdigris"
+                />
+              </label>
+            ))}
           </div>
+        </div>
 
-          {/* Assigned Staff Checkbox List */}
-          <div className="space-y-1.5 pt-2">
-            <label className="block text-2xs font-bold tracking-wider text-oven-black/70">
-              Assign Staff Members ({formData.assignedStaffIds.length} assigned)
-            </label>
-            <div className="max-h-36 overflow-y-auto p-2 rounded-2xl border border-rule bg-flour/30 space-y-1 text-xs">
-              {staff.map((s) => (
-                <label
-                  key={s.id}
-                  className="flex items-center justify-between p-1.5 rounded-xl hover:bg-white cursor-pointer"
-                >
-                  <div className="truncate">
-                    <span className="font-bold text-oven-black">{s.fullName}</span>
-                    <span className="text-3xs text-oven-black/60 ml-2">({s.roleName})</span>
-                  </div>
-                  <input
-                    type="checkbox"
-                    checked={formData.assignedStaffIds.includes(s.id)}
-                    onChange={() => handleToggleStaff(s.id)}
-                    className="rounded text-verdigris focus:ring-verdigris"
-                  />
-                </label>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-rule/60">
-            <Button variant="ghost" size="sm" onClick={onClose}>
-              Cancel
-            </Button>
-            <Button variant="primary" size="sm" type="submit">
-              {shift ? 'Save Shift Schedule' : 'Create Shift'}
-            </Button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-rule/60">
+          <Button variant="ghost" size="sm" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button variant="primary" size="sm" type="submit">
+            {shift ? 'Save Shift Schedule' : 'Create Shift'}
+          </Button>
+        </div>
+      </form>
+    </Modal>
   );
 }

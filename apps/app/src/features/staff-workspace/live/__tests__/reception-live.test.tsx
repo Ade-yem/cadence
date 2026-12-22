@@ -139,7 +139,7 @@ describe('TEST-OPW-UI-005 new order', () => {
       ],
     });
     const saved = await screen.findByRole('status', { name: /saved/i });
-    expect(saved.textContent).toMatch(/ORD-000001.*NGN 3,600\.00.*paid/i);
+    expect(saved.textContent).toMatch(/ORD-000001.*₦3,600\.00.*paid/i);
   });
 
   it('can create an unpaid order', async () => {
@@ -156,7 +156,7 @@ describe('TEST-OPW-UI-005 new order', () => {
   it('shows the estimated total with exact decimal arithmetic', async () => {
     await form();
     fill();
-    expect(screen.getByText(/estimated total: NGN 3,600\.00/i)).toBeTruthy();
+    expect(screen.getByText(/estimated total: ₦3,600\.00/i)).toBeTruthy();
   });
 
   it('only offers priced products', async () => {
@@ -249,7 +249,7 @@ describe('TEST-OPW-UI-005 orders list', () => {
         }),
       }
     );
-    expect(screen.getByText(/NGN 2,600\.00 outstanding/i)).toBeTruthy();
+    expect(screen.getByText(/₦2,600\.00 outstanding/i)).toBeTruthy();
     await userEvent.click(screen.getByRole('button', { name: 'Take payment for ORD-000001' }));
     set('Cash received', '2600.01');
     await userEvent.click(screen.getByRole('button', { name: /record payment/i }));
@@ -315,14 +315,14 @@ describe('TEST-OPW-UI-005 customer credit', () => {
     });
     await screen.findByLabelText('Customer');
     set('Customer', 'ade');
-    await screen.findByText(/owes NGN 3,000\.00/i);
+    await screen.findByText(/owes ₦3,000\.00/i);
     return opened;
   };
 
   it('shows the balance, aging and history', async () => {
     await credit();
     expect(screen.getByText(/0–7 days/)).toBeTruthy();
-    expect(screen.getByText('NGN 2,000.00')).toBeTruthy();
+    expect(screen.getByText('₦2,000.00')).toBeTruthy();
     expect(screen.getByText(/credit sale/i)).toBeTruthy();
   });
 
@@ -349,7 +349,7 @@ describe('TEST-OPW-UI-005 customer credit', () => {
       })
     );
     expect((await screen.findByRole('status', { name: /saved/i })).textContent).toMatch(
-      /NGN 2,000\.00/
+      /₦2,000\.00/
     );
     await waitFor(() =>
       expect(calls.filter((c) => c.url.pathname.endsWith('/ledger')).length).toBeGreaterThan(1)

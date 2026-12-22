@@ -293,7 +293,7 @@ describe('Orders, payments and customer credit', () => {
         'VALIDATION_FAILED',
       );
       await db.query(
-        "UPDATE catalog_items SET selling_price = 5, currency = 'USD' WHERE id = $1",
+        "UPDATE catalog_items SET selling_price = 5, currency = 'NGN' WHERE id = $1",
         [free.id],
       );
       assertStatus(
@@ -792,6 +792,85 @@ describe('Orders, payments and customer credit', () => {
         201, 422,
       ]);
       expect(await owed(customerId)).toBe(1200);
+    });
+  });
+  describe('TEST-MOD-API order detail names', () => {
+    const detail = async (id: string, who: Actor = manager) =>
+      assertStatus(await api('get', `/orders/${id}`, who), 200);
+    const name = async (who: Actor) => {
+      const { rows } = await db.query<{ display_name: string }>(
+        'SELECT display_name FROM tenant_memberships WHERE id = $1',
+        [who.membershipId],
+      );
+      return rows[0]!.display_name;
+    };
+
+    it('TEST-MOD-API-001 names the department and every actor on a fulfilled order', async () => {
+      await db.query(
+        `INSERT INTO inventory_balances (tenant_id, department_id, item_id, quantity)
+         VALUES ($1, $2, $3, 50)
+         ON CONFLICT (tenant_id, department_id, item_id) DO UPDATE SET quantity = 50`,
+        [op.owner.tenantId, op.departments.dispatch, op.items.loaf],
+      );
+      const order = await ordered({ tenders: [cash('3600')] });
+      assertStatus(await post(`/orders/${order.id}/push`, cashier), 201);
+      assertStatus(await post(`/orders/${order.id}/fulfill`, dispatcher), 201);
+      const body = await detail(order.id);
+      expect(body).toMatchObject({
+        departmentName: 'Reception',
+        dispatchDepartmentName: 'Dispatch',
+        createdByName: await name(cashier),
+        pushedByName: await name(cashier),
+        fulfilledByName: await name(dispatcher),
+        cancelledByName: null,
+      });
+    });
+
+    it('TEST-MOD-API-002 names who cancelled a cancelled order', async () => {
+      const order = await ordered({ tenders: [cash('3600')] });
+      assertStatus(await cancel(order.id, manager), 201);
+      const body = await detail(order.id);
+      expect(body.cancelReason).toBe('Customer changed mind');
+      expect(body.cancelledByName).toBe(await name(manager));
+      expect(body.pushedByName).toBeNull();
+    });
+
+    it('TEST-MOD-API-003 leaves the list without name fields', async () => {
+      await ordered();
+      const list = assertStatus(await api('get', '/orders', manager), 200);
+      expect(list.data.length).toBeGreaterThan(0);
+      for (const row of list.data)
+        for (const key of ['departmentName', 'createdByName', 'pushedByName'])
+          expect(row).not.toHaveProperty(key);
+    });
+
+    it('TEST-MOD-API-004 returns 404 for an order of another tenant', async () => {
+      const order = await ordered();
+      const other = await setup();
+      assertStatus(await api('get', `/orders/${order.id}`, other.owner), 404);
+    });
+
+    it('TEST-MOD-API-005 keeps Dispatch and Production out of the detail', async () => {
+      const order = await ordered();
+      assertStatus(await api('get', `/orders/${order.id}`, dispatcher), 403);
+      assertStatus(await api('get', `/orders/${order.id}`, supervisor), 403);
+    });
+
+    it('TEST-MOD-API-006 still resolves a name after the member is suspended', async () => {
+      const order = await ordered();
+      await db.query(
+        "UPDATE tenant_memberships SET status = 'SUSPENDED' WHERE id = $1",
+        [cashier.membershipId],
+      );
+      try {
+        const body = await detail(order.id);
+        expect(body.createdByName).toBe(await name(cashier));
+      } finally {
+        await db.query(
+          "UPDATE tenant_memberships SET status = 'ACTIVE' WHERE id = $1",
+          [cashier.membershipId],
+        );
+      }
     });
   });
 });

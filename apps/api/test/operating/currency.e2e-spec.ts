@@ -63,10 +63,10 @@ describe('Default currency', () => {
         name: 'Imported',
         itemType: 'RAW_MATERIAL',
         uom: 'KILOGRAM',
-        currency: 'USD',
+        currency: 'NGN',
       }),
       201,
     );
-    expect(item.currency).toBe('USD');
+    expect(item.currency).toBe('NGN');
   });
 });

@@ -136,7 +136,7 @@ describe('workspace overview', () => {
     });
     expect(await screen.findByRole('heading', { name: 'Good afternoon, Sam Staff.' })).toBeTruthy();
     const kpis = screen.getByRole('region', { name: 'Today at a glance' });
-    await within(kpis).findByText('NGN 85,050.00');
+    await within(kpis).findByText('₦85,050.00');
     expect(within(kpis).getByText('Deliveries today').parentElement?.textContent).toContain('1');
     expect(within(kpis).getByText('2 posted receipts')).toBeTruthy();
 
@@ -219,6 +219,6 @@ describe('totalsByCurrency', () => {
         { amount: '0.2000', currency: 'NGN' },
         { amount: '5', currency: 'USD' },
       ])
-    ).toEqual(['NGN 0.30', 'USD 5.00']);
+    ).toEqual(['₦0.30', '$5.00']);
   });
 });

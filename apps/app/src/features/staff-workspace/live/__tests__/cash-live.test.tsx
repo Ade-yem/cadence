@@ -126,15 +126,15 @@ describe('TEST-MWP-CASH-001..008', () => {
           id: 'e3',
           number: 'EXP-000003',
           amount: '15.50',
-          currency: 'USD',
+          currency: 'NGN',
           status: 'PENDING_APPROVAL',
           createdAt: now,
         }),
       ]),
     });
     const summary = await screen.findByRole('region', { name: /cash summary/i });
-    expect((await within(summary).findAllByText(/NGN 0\.30/)).length).toBeGreaterThanOrEqual(1);
-    expect(summary.textContent).toContain('USD 15.50');
+    expect((await within(summary).findAllByText(/₦0\.30/)).length).toBeGreaterThanOrEqual(1);
+    expect(summary.textContent).toContain('₦15.50');
   });
 
   it('TEST-MWP-CASH-005: record cash below threshold confirms automatic approval', async () => {

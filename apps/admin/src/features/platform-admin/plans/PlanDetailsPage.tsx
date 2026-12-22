@@ -2,6 +2,7 @@
  * @file Plan Details page displaying comprehensive terms, included modules, and limits.
  */
 
+import { formatCurrency } from '@repo/shared';
 import React from 'react';
 import { useParams, Link } from 'react-router';
 import { ArrowLeft, Edit2, Users, Layers, ShieldCheck, HardDrive } from 'lucide-react';
@@ -96,7 +97,7 @@ export function PlanDetailsPage({
         <div className="p-4 rounded-xl border border-rule bg-white">
           <p className="text-xs font-bold text-oven-black/60 tracking-wider">Price & Billing</p>
           <p className="text-2xl font-extrabold text-oven-black mt-1">
-            ₦{plan.price.toLocaleString()}
+            {formatCurrency(plan.price, plan.currency)}
           </p>
           <p className="text-xs text-oven-black/60 capitalize">Billed {plan.billingPeriod}</p>
         </div>

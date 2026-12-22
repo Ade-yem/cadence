@@ -11,7 +11,7 @@ import {
   type CashExpenseDto,
   type OffsetPage,
 } from '@repo/shared';
-import { and, count, desc, eq } from 'drizzle-orm';
+import { and, count, desc, eq, inArray } from 'drizzle-orm';
 import { liveShiftId } from '../shifts/live-shift.js';
 import { AuditService } from '../audit/audit.service.js';
 import type { ActorContext } from '../auth/actor-context.js';
@@ -276,7 +276,42 @@ export class ExpensesService {
         norm.page,
         norm.pageSize,
       );
-      return { page: page.page, data: page.data.map(toDto) };
+      const ids = [
+        ...new Set(
+          page.data.flatMap((row) => [
+            row.createdByMembershipId,
+            row.decidedByMembershipId,
+          ]),
+        ),
+      ].filter((value): value is string => Boolean(value));
+      const names = new Map(
+        ids.length
+          ? (
+              await tx
+                .select({
+                  id: schema.tenantMemberships.id,
+                  name: schema.tenantMemberships.displayName,
+                })
+                .from(schema.tenantMemberships)
+                .where(
+                  and(
+                    eq(schema.tenantMemberships.tenantId, actor.tenantId),
+                    inArray(schema.tenantMemberships.id, ids),
+                  ),
+                )
+            ).map((row) => [row.id, row.name] as const)
+          : [],
+      );
+      return {
+        page: page.page,
+        data: page.data.map((row) => ({
+          ...toDto(row),
+          createdByName: names.get(row.createdByMembershipId) ?? null,
+          decidedByName: row.decidedByMembershipId
+            ? (names.get(row.decidedByMembershipId) ?? null)
+            : null,
+        })),
+      };
     });
   }
 

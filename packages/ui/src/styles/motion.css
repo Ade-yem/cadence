@@ -109,7 +109,62 @@
   animation: cadence-spin 900ms linear infinite;
 }
 
+@keyframes cadence-modal-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes cadence-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes cadence-modal-sheet {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes cadence-modal-side {
+  from {
+    transform: translateX(32px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.anim-modal-fade {
+  animation: cadence-modal-fade var(--duration-state-change) var(--ease-state-change) both;
+}
+.anim-modal-in {
+  animation: cadence-modal-in 240ms var(--ease-surface-enter) both;
+}
+.anim-modal-sheet {
+  animation: cadence-modal-sheet 240ms var(--ease-surface-enter) both;
+}
+.anim-modal-side {
+  animation: cadence-modal-side 240ms var(--ease-surface-enter) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .anim-modal-fade,
+  .anim-modal-in,
+  .anim-modal-sheet,
+  .anim-modal-side,
   .anim-fade-up-1,
   .anim-fade-up-2,
   .anim-fade-up-3,

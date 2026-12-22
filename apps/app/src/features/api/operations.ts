@@ -92,6 +92,8 @@ export function parseExpense(value: unknown): CashExpenseDto {
     version: v.version,
     createdByMembershipId: text(v.createdByMembershipId),
     createdAt: text(v.createdAt),
+    createdByName: optionalText(v.createdByName),
+    decidedByName: optionalText(v.decidedByName),
   };
 }
 
@@ -229,6 +231,12 @@ export function parseOrder(value: unknown): OrderDto {
     shiftId: optionalText(v.shiftId),
     createdByMembershipId: text(v.createdByMembershipId),
     createdAt: text(v.createdAt),
+    departmentName: optionalText(v.departmentName),
+    dispatchDepartmentName: optionalText(v.dispatchDepartmentName),
+    createdByName: optionalText(v.createdByName),
+    pushedByName: optionalText(v.pushedByName),
+    fulfilledByName: optionalText(v.fulfilledByName),
+    cancelledByName: optionalText(v.cancelledByName),
   };
 }
 

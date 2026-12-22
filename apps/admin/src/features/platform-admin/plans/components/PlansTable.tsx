@@ -2,6 +2,7 @@
  * @file Data table presenting subscription plans with alternating row colors and pagination.
  */
 
+import { formatCurrency } from '@repo/shared';
 import React, { useState } from 'react';
 import { Link } from 'react-router';
 import { Eye, Edit2, Archive, CheckCircle2 } from 'lucide-react';
@@ -70,7 +71,7 @@ export function PlansTable({
 
                   {/* Price */}
                   <td className="py-3.5 px-4 font-bold text-oven-black whitespace-nowrap">
-                    ₦{plan.price.toLocaleString()}
+                    {formatCurrency(plan.price, plan.currency)}
                   </td>
 
                   {/* Billing Period */}
