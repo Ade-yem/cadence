@@ -1,3 +1,4 @@
+import { getCurrencySymbol } from '@repo/shared';
 /** @file Shared cash/transfer/debt fields; credit is visibly distinct from received funds. */
 import type { TenderInput } from './orders';
 interface Props {
@@ -11,9 +12,9 @@ interface Props {
  */
 export function TenderFields({ value, onChange }: Props) {
   const fields = [
-    { key: 'cash', label: 'Cash received (₦)' },
-    { key: 'transfer', label: 'Bank transfer (₦)' },
-    { key: 'debt', label: 'Customer credit (₦)' },
+    { key: 'cash', label: `Cash received (${getCurrencySymbol()})` },
+    { key: 'transfer', label: `Bank transfer (${getCurrencySymbol()})` },
+    { key: 'debt', label: `Customer credit (${getCurrencySymbol()})` },
   ] as const;
   return (
     <fieldset className="rc-tender">

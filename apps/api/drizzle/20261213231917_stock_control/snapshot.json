@@ -1,0 +1,1006 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "a485d866-9eab-46f7-9d9d-c8e7ec225694",
+  "prevIds": ["75828508-25bf-49c6-9763-672d7e42d644"],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "inventory_adjustments"],
+      "writes": [
+        "s|tbl|public.inventory_adjustments",
+        "n|tbl|public.inventory_adjustments",
+        "e|tbl|public.inventory_adjustments",
+        "n|rel|public.inventory_adjustments",
+        "n|type|public.inventory_adjustments",
+        "n|rel|public.inventory_adjustments_pkey",
+        "n|rel|public.inventory_adjustments_number_unique"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "stock_count_lines"],
+      "writes": [
+        "s|tbl|public.stock_count_lines",
+        "n|tbl|public.stock_count_lines",
+        "e|tbl|public.stock_count_lines",
+        "n|rel|public.stock_count_lines",
+        "n|type|public.stock_count_lines",
+        "n|rel|public.stock_count_lines_pkey",
+        "n|rel|public.stock_count_lines_item_unique"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "stock_counts"],
+      "writes": [
+        "s|tbl|public.stock_counts",
+        "n|tbl|public.stock_counts",
+        "e|tbl|public.stock_counts",
+        "n|rel|public.stock_counts",
+        "n|type|public.stock_counts",
+        "n|rel|public.stock_counts_pkey",
+        "n|rel|public.stock_counts_number_unique",
+        "n|rel|public.stock_counts_tenant_id_id_unique"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "stock_count_lines",
+        "stock_count_lines_count_idx"
+      ],
+      "writes": [
+        "s|idx|public.stock_count_lines_count_idx",
+        "n|idx|public.stock_count_lines_count_idx",
+        "e|idx|public.stock_count_lines_count_idx",
+        "n|rel|public.stock_count_lines_count_idx"
+      ],
+      "reads": [
+        "n|tbl|public.stock_count_lines",
+        "n|sch|public",
+        "n|col|public.stock_count_lines.tenant_id",
+        "n|col|public.stock_count_lines.count_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "stock_counts",
+        "stock_counts_list_idx"
+      ],
+      "writes": [
+        "s|idx|public.stock_counts_list_idx",
+        "n|idx|public.stock_counts_list_idx",
+        "e|idx|public.stock_counts_list_idx",
+        "n|rel|public.stock_counts_list_idx"
+      ],
+      "reads": [
+        "n|tbl|public.stock_counts",
+        "n|sch|public",
+        "n|col|public.stock_counts.tenant_id",
+        "n|col|public.stock_counts.created_at",
+        "n|col|public.stock_counts.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "inventory_adjustments"],
+      "writes": [
+        "s|fk|public.inventory_adjustments.inventory_adjustments_tenant_id_tenants_id_fkey",
+        "n|fk|public.inventory_adjustments.inventory_adjustments_tenant_id_tenants_id_fkey",
+        "e|fk|public.inventory_adjustments.inventory_adjustments_tenant_id_tenants_id_fkey",
+        "n|con|public.inventory_adjustments.inventory_adjustments_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.inventory_adjustments",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.inventory_adjustments.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "inventory_adjustments"],
+      "writes": [
+        "s|fk|public.inventory_adjustments.inventory_adjustments_count_fk",
+        "n|fk|public.inventory_adjustments.inventory_adjustments_count_fk",
+        "e|fk|public.inventory_adjustments.inventory_adjustments_count_fk",
+        "n|con|public.inventory_adjustments.inventory_adjustments_count_fk"
+      ],
+      "reads": [
+        "n|tbl|public.inventory_adjustments",
+        "n|sch|public",
+        "n|tbl|public.stock_counts",
+        "n|sch|public",
+        "n|col|public.inventory_adjustments.tenant_id",
+        "n|col|public.inventory_adjustments.count_id",
+        "n|col|public.stock_counts.tenant_id",
+        "n|col|public.stock_counts.id",
+        "e|uniqueness|public.stock_counts.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "inventory_adjustments"],
+      "writes": [
+        "s|fk|public.inventory_adjustments.inventory_adjustments_item_fk",
+        "n|fk|public.inventory_adjustments.inventory_adjustments_item_fk",
+        "e|fk|public.inventory_adjustments.inventory_adjustments_item_fk",
+        "n|con|public.inventory_adjustments.inventory_adjustments_item_fk"
+      ],
+      "reads": [
+        "n|tbl|public.inventory_adjustments",
+        "n|sch|public",
+        "n|tbl|public.catalog_items",
+        "n|sch|public",
+        "n|col|public.inventory_adjustments.tenant_id",
+        "n|col|public.inventory_adjustments.item_id",
+        "n|col|public.catalog_items.tenant_id",
+        "n|col|public.catalog_items.id",
+        "e|uniqueness|public.catalog_items.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "stock_count_lines"],
+      "writes": [
+        "s|fk|public.stock_count_lines.stock_count_lines_tenant_id_tenants_id_fkey",
+        "n|fk|public.stock_count_lines.stock_count_lines_tenant_id_tenants_id_fkey",
+        "e|fk|public.stock_count_lines.stock_count_lines_tenant_id_tenants_id_fkey",
+        "n|con|public.stock_count_lines.stock_count_lines_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.stock_count_lines",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.stock_count_lines.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "stock_count_lines"],
+      "writes": [
+        "s|fk|public.stock_count_lines.stock_count_lines_count_fk",
+        "n|fk|public.stock_count_lines.stock_count_lines_count_fk",
+        "e|fk|public.stock_count_lines.stock_count_lines_count_fk",
+        "n|con|public.stock_count_lines.stock_count_lines_count_fk"
+      ],
+      "reads": [
+        "n|tbl|public.stock_count_lines",
+        "n|sch|public",
+        "n|tbl|public.stock_counts",
+        "n|sch|public",
+        "n|col|public.stock_count_lines.tenant_id",
+        "n|col|public.stock_count_lines.count_id",
+        "n|col|public.stock_counts.tenant_id",
+        "n|col|public.stock_counts.id",
+        "e|uniqueness|public.stock_counts.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "stock_count_lines"],
+      "writes": [
+        "s|fk|public.stock_count_lines.stock_count_lines_item_fk",
+        "n|fk|public.stock_count_lines.stock_count_lines_item_fk",
+        "e|fk|public.stock_count_lines.stock_count_lines_item_fk",
+        "n|con|public.stock_count_lines.stock_count_lines_item_fk"
+      ],
+      "reads": [
+        "n|tbl|public.stock_count_lines",
+        "n|sch|public",
+        "n|tbl|public.catalog_items",
+        "n|sch|public",
+        "n|col|public.stock_count_lines.tenant_id",
+        "n|col|public.stock_count_lines.item_id",
+        "n|col|public.catalog_items.tenant_id",
+        "n|col|public.catalog_items.id",
+        "e|uniqueness|public.catalog_items.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "stock_counts"],
+      "writes": [
+        "s|fk|public.stock_counts.stock_counts_tenant_id_tenants_id_fkey",
+        "n|fk|public.stock_counts.stock_counts_tenant_id_tenants_id_fkey",
+        "e|fk|public.stock_counts.stock_counts_tenant_id_tenants_id_fkey",
+        "n|con|public.stock_counts.stock_counts_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.stock_counts",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.stock_counts.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "stock_counts"],
+      "writes": [
+        "s|fk|public.stock_counts.stock_counts_department_fk",
+        "n|fk|public.stock_counts.stock_counts_department_fk",
+        "e|fk|public.stock_counts.stock_counts_department_fk",
+        "n|con|public.stock_counts.stock_counts_department_fk"
+      ],
+      "reads": [
+        "n|tbl|public.stock_counts",
+        "n|sch|public",
+        "n|tbl|public.departments",
+        "n|sch|public",
+        "n|col|public.stock_counts.tenant_id",
+        "n|col|public.stock_counts.department_id",
+        "n|col|public.departments.tenant_id",
+        "n|col|public.departments.id",
+        "e|uniqueness|public.departments.id.tenant_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "inventory_adjustments",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "stock_count_lines",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "stock_counts",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inventory_adjustments",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inventory_adjustments",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inventory_adjustments",
+        "name": "branch_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inventory_adjustments",
+        "name": "department_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inventory_adjustments",
+        "name": "item_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inventory_adjustments",
+        "name": "number",
+        "type": "varchar(20)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inventory_adjustments",
+        "name": "quantity_delta",
+        "type": "numeric(19,4)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inventory_adjustments",
+        "name": "reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inventory_adjustments",
+        "name": "count_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inventory_adjustments",
+        "name": "created_by_membership_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inventory_adjustments",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_count_lines",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_count_lines",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_count_lines",
+        "name": "count_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_count_lines",
+        "name": "item_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_count_lines",
+        "name": "counted_quantity",
+        "type": "numeric(19,4)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_count_lines",
+        "name": "expected_quantity",
+        "type": "numeric(19,4)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_count_lines",
+        "name": "variance_quantity",
+        "type": "numeric(19,4)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_counts",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_counts",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_counts",
+        "name": "branch_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_counts",
+        "name": "department_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_counts",
+        "name": "number",
+        "type": "varchar(20)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_counts",
+        "name": "note",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_counts",
+        "name": "shift_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_counts",
+        "name": "created_by_membership_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_counts",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_count_lines",
+        "name": "stock_count_lines_count_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "count_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_counts",
+        "name": "stock_counts_list_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inventory_adjustments",
+        "name": "inventory_adjustments_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": ["tenant_id"],
+        "schemaTo": "public",
+        "tableTo": "tenants",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inventory_adjustments",
+        "name": "inventory_adjustments_count_fk",
+        "nameExplicit": true,
+        "columns": ["tenant_id", "count_id"],
+        "schemaTo": "public",
+        "tableTo": "stock_counts",
+        "columnsTo": ["tenant_id", "id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inventory_adjustments",
+        "name": "inventory_adjustments_item_fk",
+        "nameExplicit": true,
+        "columns": ["tenant_id", "item_id"],
+        "schemaTo": "public",
+        "tableTo": "catalog_items",
+        "columnsTo": ["tenant_id", "id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_count_lines",
+        "name": "stock_count_lines_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": ["tenant_id"],
+        "schemaTo": "public",
+        "tableTo": "tenants",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_count_lines",
+        "name": "stock_count_lines_count_fk",
+        "nameExplicit": true,
+        "columns": ["tenant_id", "count_id"],
+        "schemaTo": "public",
+        "tableTo": "stock_counts",
+        "columnsTo": ["tenant_id", "id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_count_lines",
+        "name": "stock_count_lines_item_fk",
+        "nameExplicit": true,
+        "columns": ["tenant_id", "item_id"],
+        "schemaTo": "public",
+        "tableTo": "catalog_items",
+        "columnsTo": ["tenant_id", "id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_counts",
+        "name": "stock_counts_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": ["tenant_id"],
+        "schemaTo": "public",
+        "tableTo": "tenants",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_counts",
+        "name": "stock_counts_department_fk",
+        "nameExplicit": true,
+        "columns": ["tenant_id", "department_id"],
+        "schemaTo": "public",
+        "tableTo": "departments",
+        "columnsTo": ["tenant_id", "id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inventory_adjustments",
+        "name": "inventory_adjustments_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_count_lines",
+        "name": "stock_count_lines_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_counts",
+        "name": "stock_counts_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inventory_adjustments",
+        "name": "inventory_adjustments_number_unique",
+        "nameExplicit": true,
+        "columns": ["tenant_id", "branch_id", "number"],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_count_lines",
+        "name": "stock_count_lines_item_unique",
+        "nameExplicit": true,
+        "columns": ["count_id", "item_id"],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_counts",
+        "name": "stock_counts_number_unique",
+        "nameExplicit": true,
+        "columns": ["tenant_id", "branch_id", "number"],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_counts",
+        "name": "stock_counts_tenant_id_id_unique",
+        "nameExplicit": true,
+        "columns": ["tenant_id", "id"],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "inventory_adjustments",
+        "name": "inventory_adjustments_nonzero",
+        "value": "\"quantity_delta\" <> 0",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

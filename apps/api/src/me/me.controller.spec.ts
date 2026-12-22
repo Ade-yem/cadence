@@ -33,42 +33,41 @@ describe('MeController', () => {
   });
 
   it('TEST-ADM-ME-001: serializes AccessContextResolver output into MeActiveContextDto', async () => {
-    const resolver = {
-      resolve: vi.fn().mockResolvedValue({
-        memberships: [
-          {
-            id: 'mem-1',
-            tenantId: 'tenant-1',
-            tenantName: 'Grand Flourish Bakery',
-            roleKey: 'MANAGER',
-            status: 'ACTIVE',
-          },
-        ],
-        activeContext: {
+    const resolve = vi.fn().mockResolvedValue({
+      memberships: [
+        {
+          id: 'mem-1',
           tenantId: 'tenant-1',
           tenantName: 'Grand Flourish Bakery',
-          tenantLogoUrl: 'https://cdn.example.com/logo.png',
-          tenantStatus: 'ACTIVE',
-          membershipId: 'mem-1',
-          roleCode: 'MANAGER',
-          baseRoleKey: 'MANAGER',
-          roleName: 'Shift / Branch Manager',
-          isSystem: true,
-          permissions: new Set([
-            PERMISSION_KEYS.STAFF_READ,
-            PERMISSION_KEYS.BRANCHES_READ,
-          ]),
-          branches: [],
-          departments: [],
-          branchIds: [],
-          departmentIds: [],
-          activeBranchId: null,
-          activeDepartmentId: null,
-          selectorErrors: [],
-          entitlements: FALLBACK_ENTITLEMENTS.STARTER,
+          roleKey: 'MANAGER',
+          status: 'ACTIVE',
         },
-      }),
-    } as unknown as AccessContextResolver;
+      ],
+      activeContext: {
+        tenantId: 'tenant-1',
+        tenantName: 'Grand Flourish Bakery',
+        tenantLogoUrl: 'https://cdn.example.com/logo.png',
+        tenantStatus: 'ACTIVE',
+        membershipId: 'mem-1',
+        roleCode: 'MANAGER',
+        baseRoleKey: 'MANAGER',
+        roleName: 'Shift / Branch Manager',
+        isSystem: true,
+        permissions: new Set([
+          PERMISSION_KEYS.STAFF_READ,
+          PERMISSION_KEYS.BRANCHES_READ,
+        ]),
+        branches: [],
+        departments: [],
+        branchIds: [],
+        departmentIds: [],
+        activeBranchId: null,
+        activeDepartmentId: null,
+        selectorErrors: [],
+        entitlements: FALLBACK_ENTITLEMENTS.STARTER,
+      },
+    });
+    const resolver = { resolve } as unknown as AccessContextResolver;
     const controller = new MeController(resolver);
 
     const result = await controller.getMe({
@@ -80,7 +79,7 @@ describe('MeController', () => {
       },
     } as unknown as Request & { user: typeof user });
 
-    expect(resolver.resolve).toHaveBeenCalledWith('user-1', {
+    expect(resolve).toHaveBeenCalledWith('user-1', {
       tenantId: 'tenant-1',
       branchId: 'branch-1',
       departmentId: 'dept-1',

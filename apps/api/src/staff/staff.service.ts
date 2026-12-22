@@ -1,3 +1,4 @@
+import { applyModuleFilter } from '../subscriptions/entitlements.js';
 import {
   Injectable,
   Inject,
@@ -10,11 +11,26 @@ import { getDrizzleToken } from '@nestjs/drizzle';
 import type { Database } from '../database/database.types.js';
 import { TenantDbService } from '../database/tenant-db.service.js';
 import * as schema from '../database/schema/index.js';
-import { eq, and, asc, count, desc, ilike, inArray, sql, type SQL } from 'drizzle-orm';
+import {
+  eq,
+  and,
+  asc,
+  count,
+  desc,
+  ilike,
+  inArray,
+  sql,
+  type SQL,
+} from 'drizzle-orm';
 import { PermissionResolutionService } from '../access-control/permission-resolution.service.js';
 import { AuditService } from '../audit/audit.service.js';
 import type { ActorContext } from '../auth/actor-context.js';
-import { BASE_ROLE_KEYS, ERROR_CODES, type BaseRoleKey, type OffsetPage } from '@repo/shared';
+import {
+  BASE_ROLE_KEYS,
+  ERROR_CODES,
+  type BaseRoleKey,
+  type OffsetPage,
+} from '@repo/shared';
 import { EntitlementService } from '../subscriptions/entitlement.service.js';
 import {
   normalizeOffsetPagination,
@@ -221,7 +237,15 @@ export class StaffService {
         client,
       ));
     if (actor.baseRoleKey !== BASE_ROLE_KEYS.OWNER) {
-      for (const perm of rolePerms) {
+      // The actor's permissions are already limited to the plan's modules, so compare like with
+      // like: a permission the plan does not include is inert for both of them.
+      const enabled = this.entitlementService
+        ? (await this.entitlementService.resolve(tenantId, client))
+            .enabledModules
+        : null;
+      for (const perm of enabled
+        ? applyModuleFilter(rolePerms, enabled)
+        : rolePerms) {
         if (!actor.permissions.has(perm)) {
           await this.recordDenial(
             tenantId,
@@ -232,8 +256,7 @@ export class StaffService {
           );
           throw new ForbiddenException({
             code: ERROR_CODES.ROLE_ASSIGNMENT_FORBIDDEN,
-            message:
-              'Cannot assign a role whose permissions exceed your own',
+            message: 'Cannot assign a role whose permissions exceed your own',
           });
         }
       }
@@ -249,7 +272,14 @@ export class StaffService {
   async list(
     tenantId: string,
     query: ListStaffQueryDto = {},
-  ): Promise<OffsetPage<typeof schema.tenantMemberships.$inferSelect>> {
+  ): Promise<
+    OffsetPage<
+      typeof schema.tenantMemberships.$inferSelect & {
+        branchIds: string[];
+        departmentIds: string[];
+      }
+    >
+  > {
     const norm = normalizeOffsetPagination(query, [
       'createdAt',
       'displayName',
@@ -293,14 +323,16 @@ export class StaffService {
       const orderFn = norm.order === 'asc' ? asc : desc;
 
       return paginate(
-        () =>
-          client
+        async () => {
+          const rows = await client
             .select()
             .from(schema.tenantMemberships)
             .where(whereClause)
             .orderBy(orderFn(sortCol), orderFn(schema.tenantMemberships.id))
             .limit(norm.pageSize)
-            .offset(norm.offset),
+            .offset(norm.offset);
+          return this.withScopes(client, tenantId, rows);
+        },
         async () => {
           const [row] = await client
             .select({ value: count() })
@@ -312,6 +344,45 @@ export class StaffService {
         norm.pageSize,
       );
     });
+  }
+
+  /**
+   * Attaches branch and department scope IDs, so clients can edit access without clearing it.
+   */
+  private async withScopes<T extends { id: string }>(
+    client: Database,
+    tenantId: string,
+    rows: T[],
+  ) {
+    if (rows.length === 0) return [];
+    const ids = rows.map((row) => row.id);
+    const branches = await client
+      .select()
+      .from(schema.membershipBranches)
+      .where(
+        and(
+          eq(schema.membershipBranches.tenantId, tenantId),
+          inArray(schema.membershipBranches.membershipId, ids),
+        ),
+      );
+    const departments = await client
+      .select()
+      .from(schema.membershipDepartments)
+      .where(
+        and(
+          eq(schema.membershipDepartments.tenantId, tenantId),
+          inArray(schema.membershipDepartments.membershipId, ids),
+        ),
+      );
+    return rows.map((row) => ({
+      ...row,
+      branchIds: branches
+        .filter((b) => b.membershipId === row.id)
+        .map((b) => b.branchId),
+      departmentIds: departments
+        .filter((d) => d.membershipId === row.id)
+        .map((d) => d.departmentId),
+    }));
   }
 
   /**
@@ -339,182 +410,189 @@ export class StaffService {
     }
 
     return this.withTenant(tenantId, async () => {
-    // 1. Locate membership in tenant scope
-    const [membership] = await this.client
-      .select()
-      .from(schema.tenantMemberships)
-      .where(
-        and(
-          eq(schema.tenantMemberships.id, membershipId),
-          eq(schema.tenantMemberships.tenantId, tenantId),
-        ),
-      )
-      .limit(1);
-
-    if (!membership) {
-      throw new NotFoundException('Staff membership not found');
-    }
-
-    // 2. Enforce escalation guards
-    await this.assertCanMutateMember(tenantId, membership, actor);
-
-    const targetRole = (input.roleKey || membership.roleKey) as BaseRoleKey;
-    if (input.roleKey && input.roleKey !== membership.roleKey) {
-      if (actor && membership.id === actor.membershipId) {
-        await this.recordDenial(
-          tenantId,
-          actor,
-          'staff:self_role_change_denied',
-          membership.id,
-          'Actor cannot change their own roleKey',
-        );
-        throw new ForbiddenException('You cannot change your own role');
-      }
-      await this.assertCanAssignRole(tenantId, targetRole, membership.id, actor);
-    }
-
-    // 3. Validate branch scopes if provided
-    if (input.branchIds && input.branchIds.length > 0) {
-      const foundBranches = await this.client
-        .select({ id: schema.branches.id })
-        .from(schema.branches)
+      // 1. Locate membership in tenant scope
+      const [membership] = await this.client
+        .select()
+        .from(schema.tenantMemberships)
         .where(
           and(
-            eq(schema.branches.tenantId, tenantId),
-            inArray(schema.branches.id, input.branchIds),
-          ),
-        );
-
-      if (foundBranches.length !== input.branchIds.length) {
-        throw new NotFoundException('One or more branches not found in tenant');
-      }
-    }
-
-    // 4. Validate department scopes if provided
-    if (input.departmentIds && input.departmentIds.length > 0) {
-      const foundDepts = await this.client
-        .select({
-          id: schema.departments.id,
-          name: schema.departments.name,
-          status: schema.departments.status,
-        })
-        .from(schema.departments)
-        .where(
-          and(
-            eq(schema.departments.tenantId, tenantId),
-            inArray(schema.departments.id, input.departmentIds),
-          ),
-        );
-
-      if (foundDepts.length !== input.departmentIds.length) {
-        throw new NotFoundException(
-          'One or more departments not found in tenant',
-        );
-      }
-
-      // Inactive departments cannot be selected for active operations or memberships
-      const inactiveDepts = foundDepts.filter((d) => d.status !== 'ACTIVE');
-      if (inactiveDepts.length > 0) {
-        throw new BadRequestException(
-          'Cannot assign inactive department to membership: ' +
-            inactiveDepts.map((d) => d.name).join(', '),
-        );
-      }
-
-      // Check role-department scoping constraints if role has explicit department mappings
-      const [roleRow] = await this.client
-        .select({ id: schema.tenantRoles.id, code: schema.tenantRoles.code })
-        .from(schema.tenantRoles)
-        .where(
-          and(
-            eq(schema.tenantRoles.tenantId, tenantId),
-            eq(schema.tenantRoles.code, targetRole),
+            eq(schema.tenantMemberships.id, membershipId),
+            eq(schema.tenantMemberships.tenantId, tenantId),
           ),
         )
         .limit(1);
 
-      if (roleRow) {
-        const allowedRoleDepts = await this.client
-          .select({ departmentId: schema.roleDepartments.departmentId })
-          .from(schema.roleDepartments)
+      if (!membership) {
+        throw new NotFoundException('Staff membership not found');
+      }
+
+      // 2. Enforce escalation guards
+      await this.assertCanMutateMember(tenantId, membership, actor);
+
+      const targetRole = (input.roleKey || membership.roleKey) as BaseRoleKey;
+      if (input.roleKey && input.roleKey !== membership.roleKey) {
+        if (actor && membership.id === actor.membershipId) {
+          await this.recordDenial(
+            tenantId,
+            actor,
+            'staff:self_role_change_denied',
+            membership.id,
+            'Actor cannot change their own roleKey',
+          );
+          throw new ForbiddenException('You cannot change your own role');
+        }
+        await this.assertCanAssignRole(
+          tenantId,
+          targetRole,
+          membership.id,
+          actor,
+        );
+      }
+
+      // 3. Validate branch scopes if provided
+      if (input.branchIds && input.branchIds.length > 0) {
+        const foundBranches = await this.client
+          .select({ id: schema.branches.id })
+          .from(schema.branches)
           .where(
             and(
-              eq(schema.roleDepartments.tenantId, tenantId),
-              eq(schema.roleDepartments.roleId, roleRow.id),
+              eq(schema.branches.tenantId, tenantId),
+              inArray(schema.branches.id, input.branchIds),
             ),
           );
 
-        if (allowedRoleDepts.length > 0) {
-          const allowedDeptSet = new Set(
-            allowedRoleDepts.map((r) => r.departmentId),
+        if (foundBranches.length !== input.branchIds.length) {
+          throw new NotFoundException(
+            'One or more branches not found in tenant',
           );
-          const unauthorizedDepts = input.departmentIds.filter(
-            (id) => !allowedDeptSet.has(id),
+        }
+      }
+
+      // 4. Validate department scopes if provided
+      if (input.departmentIds && input.departmentIds.length > 0) {
+        const foundDepts = await this.client
+          .select({
+            id: schema.departments.id,
+            name: schema.departments.name,
+            status: schema.departments.status,
+          })
+          .from(schema.departments)
+          .where(
+            and(
+              eq(schema.departments.tenantId, tenantId),
+              inArray(schema.departments.id, input.departmentIds),
+            ),
           );
-          if (unauthorizedDepts.length > 0) {
-            throw new ForbiddenException(
-              `Role ${targetRole} is not authorized for department(s): ${unauthorizedDepts.join(', ')}`,
+
+        if (foundDepts.length !== input.departmentIds.length) {
+          throw new NotFoundException(
+            'One or more departments not found in tenant',
+          );
+        }
+
+        // Inactive departments cannot be selected for active operations or memberships
+        const inactiveDepts = foundDepts.filter((d) => d.status !== 'ACTIVE');
+        if (inactiveDepts.length > 0) {
+          throw new BadRequestException(
+            'Cannot assign inactive department to membership: ' +
+              inactiveDepts.map((d) => d.name).join(', '),
+          );
+        }
+
+        // Check role-department scoping constraints if role has explicit department mappings
+        const [roleRow] = await this.client
+          .select({ id: schema.tenantRoles.id, code: schema.tenantRoles.code })
+          .from(schema.tenantRoles)
+          .where(
+            and(
+              eq(schema.tenantRoles.tenantId, tenantId),
+              eq(schema.tenantRoles.code, targetRole),
+            ),
+          )
+          .limit(1);
+
+        if (roleRow) {
+          const allowedRoleDepts = await this.client
+            .select({ departmentId: schema.roleDepartments.departmentId })
+            .from(schema.roleDepartments)
+            .where(
+              and(
+                eq(schema.roleDepartments.tenantId, tenantId),
+                eq(schema.roleDepartments.roleId, roleRow.id),
+              ),
             );
+
+          if (allowedRoleDepts.length > 0) {
+            const allowedDeptSet = new Set(
+              allowedRoleDepts.map((r) => r.departmentId),
+            );
+            const unauthorizedDepts = input.departmentIds.filter(
+              (id) => !allowedDeptSet.has(id),
+            );
+            if (unauthorizedDepts.length > 0) {
+              throw new ForbiddenException(
+                `Role ${targetRole} is not authorized for department(s): ${unauthorizedDepts.join(', ')}`,
+              );
+            }
           }
         }
       }
-    }
 
-    // 5. Execute atomic database update in transaction
-    return this.runTx(async (tx) => {
-      if (input.branchIds) {
-        await tx
-          .delete(schema.membershipBranches)
-          .where(
-            and(
-              eq(schema.membershipBranches.tenantId, tenantId),
-              eq(schema.membershipBranches.membershipId, membershipId),
-            ),
-          );
+      // 5. Execute atomic database update in transaction
+      return this.runTx(async (tx) => {
+        if (input.branchIds) {
+          await tx
+            .delete(schema.membershipBranches)
+            .where(
+              and(
+                eq(schema.membershipBranches.tenantId, tenantId),
+                eq(schema.membershipBranches.membershipId, membershipId),
+              ),
+            );
 
-        if (input.branchIds.length > 0) {
-          await tx.insert(schema.membershipBranches).values(
-            input.branchIds.map((branchId) => ({
-              tenantId,
-              membershipId,
-              branchId,
-            })),
-          );
+          if (input.branchIds.length > 0) {
+            await tx.insert(schema.membershipBranches).values(
+              input.branchIds.map((branchId) => ({
+                tenantId,
+                membershipId,
+                branchId,
+              })),
+            );
+          }
         }
-      }
 
-      if (input.departmentIds) {
-        await tx
-          .delete(schema.membershipDepartments)
-          .where(
-            and(
-              eq(schema.membershipDepartments.tenantId, tenantId),
-              eq(schema.membershipDepartments.membershipId, membershipId),
-            ),
-          );
+        if (input.departmentIds) {
+          await tx
+            .delete(schema.membershipDepartments)
+            .where(
+              and(
+                eq(schema.membershipDepartments.tenantId, tenantId),
+                eq(schema.membershipDepartments.membershipId, membershipId),
+              ),
+            );
 
-        if (input.departmentIds.length > 0) {
-          await tx.insert(schema.membershipDepartments).values(
-            input.departmentIds.map((departmentId) => ({
-              tenantId,
-              membershipId,
-              departmentId,
-            })),
-          );
+          if (input.departmentIds.length > 0) {
+            await tx.insert(schema.membershipDepartments).values(
+              input.departmentIds.map((departmentId) => ({
+                tenantId,
+                membershipId,
+                departmentId,
+              })),
+            );
+          }
         }
-      }
 
-      const [updated] = await tx
-        .update(schema.tenantMemberships)
-        .set({
-          roleKey: targetRole,
-          updatedAt: new Date(),
-        })
-        .where(eq(schema.tenantMemberships.id, membershipId))
-        .returning();
+        const [updated] = await tx
+          .update(schema.tenantMemberships)
+          .set({
+            roleKey: targetRole,
+            updatedAt: new Date(),
+          })
+          .where(eq(schema.tenantMemberships.id, membershipId))
+          .returning();
 
-      return updated;
-    });
+        return updated;
+      });
     });
   }
 
@@ -534,160 +612,162 @@ export class StaffService {
     actor?: ActorContext,
   ) {
     return this.withTenant(tenantId, async () => {
-    if (this.entitlementService) {
-      await this.entitlementService.assertCapacity(
-        tenantId,
-        'staff',
-        this.client,
-      );
-    }
-
-    // 1. Check if user already has a membership in this tenant
-    const [existing] = await this.client
-      .select({ id: schema.tenantMemberships.id })
-      .from(schema.tenantMemberships)
-      .where(
-        and(
-          eq(schema.tenantMemberships.tenantId, tenantId),
-          eq(schema.tenantMemberships.authUserId, input.authUserId),
-        ),
-      )
-      .limit(1);
-
-    if (existing) {
-      throw new BadRequestException(
-        'User already has a membership in this tenant',
-      );
-    }
-
-    await this.assertCanAssignRole(
-      tenantId,
-      input.roleKey,
-      input.authUserId,
-      actor,
-    );
-
-    // 2. Validate branch scopes if provided
-    if (input.branchIds && input.branchIds.length > 0) {
-      const foundBranches = await this.client
-        .select({ id: schema.branches.id })
-        .from(schema.branches)
-        .where(
-          and(
-            eq(schema.branches.tenantId, tenantId),
-            inArray(schema.branches.id, input.branchIds),
-          ),
-        );
-
-      if (foundBranches.length !== input.branchIds.length) {
-        throw new NotFoundException('One or more branches not found in tenant');
-      }
-    }
-
-    // 3. Validate department scopes if provided
-    if (input.departmentIds && input.departmentIds.length > 0) {
-      const foundDepts = await this.client
-        .select({
-          id: schema.departments.id,
-          name: schema.departments.name,
-          status: schema.departments.status,
-        })
-        .from(schema.departments)
-        .where(
-          and(
-            eq(schema.departments.tenantId, tenantId),
-            inArray(schema.departments.id, input.departmentIds),
-          ),
-        );
-
-      if (foundDepts.length !== input.departmentIds.length) {
-        throw new NotFoundException(
-          'One or more departments not found in tenant',
+      if (this.entitlementService) {
+        await this.entitlementService.assertCapacity(
+          tenantId,
+          'staff',
+          this.client,
         );
       }
 
-      const inactiveDepts = foundDepts.filter((d) => d.status !== 'ACTIVE');
-      if (inactiveDepts.length > 0) {
-        throw new BadRequestException(
-          'Cannot assign inactive department to membership: ' +
-            inactiveDepts.map((d) => d.name).join(', '),
-        );
-      }
-
-      // Check role-department scoping constraints if role has explicit department mappings
-      const [roleRow] = await this.client
-        .select({ id: schema.tenantRoles.id, code: schema.tenantRoles.code })
-        .from(schema.tenantRoles)
+      // 1. Check if user already has a membership in this tenant
+      const [existing] = await this.client
+        .select({ id: schema.tenantMemberships.id })
+        .from(schema.tenantMemberships)
         .where(
           and(
-            eq(schema.tenantRoles.tenantId, tenantId),
-            eq(schema.tenantRoles.code, input.roleKey),
+            eq(schema.tenantMemberships.tenantId, tenantId),
+            eq(schema.tenantMemberships.authUserId, input.authUserId),
           ),
         )
         .limit(1);
 
-      if (roleRow) {
-        const allowedRoleDepts = await this.client
-          .select({ departmentId: schema.roleDepartments.departmentId })
-          .from(schema.roleDepartments)
+      if (existing) {
+        throw new BadRequestException(
+          'User already has a membership in this tenant',
+        );
+      }
+
+      await this.assertCanAssignRole(
+        tenantId,
+        input.roleKey,
+        input.authUserId,
+        actor,
+      );
+
+      // 2. Validate branch scopes if provided
+      if (input.branchIds && input.branchIds.length > 0) {
+        const foundBranches = await this.client
+          .select({ id: schema.branches.id })
+          .from(schema.branches)
           .where(
             and(
-              eq(schema.roleDepartments.tenantId, tenantId),
-              eq(schema.roleDepartments.roleId, roleRow.id),
+              eq(schema.branches.tenantId, tenantId),
+              inArray(schema.branches.id, input.branchIds),
             ),
           );
 
-        if (allowedRoleDepts.length > 0) {
-          const allowedDeptSet = new Set(
-            allowedRoleDepts.map((r) => r.departmentId),
+        if (foundBranches.length !== input.branchIds.length) {
+          throw new NotFoundException(
+            'One or more branches not found in tenant',
           );
-          const unauthorizedDepts = input.departmentIds.filter(
-            (id) => !allowedDeptSet.has(id),
+        }
+      }
+
+      // 3. Validate department scopes if provided
+      if (input.departmentIds && input.departmentIds.length > 0) {
+        const foundDepts = await this.client
+          .select({
+            id: schema.departments.id,
+            name: schema.departments.name,
+            status: schema.departments.status,
+          })
+          .from(schema.departments)
+          .where(
+            and(
+              eq(schema.departments.tenantId, tenantId),
+              inArray(schema.departments.id, input.departmentIds),
+            ),
           );
-          if (unauthorizedDepts.length > 0) {
-            throw new ForbiddenException(
-              `Role ${input.roleKey} is not authorized for department(s): ${unauthorizedDepts.join(', ')}`,
+
+        if (foundDepts.length !== input.departmentIds.length) {
+          throw new NotFoundException(
+            'One or more departments not found in tenant',
+          );
+        }
+
+        const inactiveDepts = foundDepts.filter((d) => d.status !== 'ACTIVE');
+        if (inactiveDepts.length > 0) {
+          throw new BadRequestException(
+            'Cannot assign inactive department to membership: ' +
+              inactiveDepts.map((d) => d.name).join(', '),
+          );
+        }
+
+        // Check role-department scoping constraints if role has explicit department mappings
+        const [roleRow] = await this.client
+          .select({ id: schema.tenantRoles.id, code: schema.tenantRoles.code })
+          .from(schema.tenantRoles)
+          .where(
+            and(
+              eq(schema.tenantRoles.tenantId, tenantId),
+              eq(schema.tenantRoles.code, input.roleKey),
+            ),
+          )
+          .limit(1);
+
+        if (roleRow) {
+          const allowedRoleDepts = await this.client
+            .select({ departmentId: schema.roleDepartments.departmentId })
+            .from(schema.roleDepartments)
+            .where(
+              and(
+                eq(schema.roleDepartments.tenantId, tenantId),
+                eq(schema.roleDepartments.roleId, roleRow.id),
+              ),
             );
+
+          if (allowedRoleDepts.length > 0) {
+            const allowedDeptSet = new Set(
+              allowedRoleDepts.map((r) => r.departmentId),
+            );
+            const unauthorizedDepts = input.departmentIds.filter(
+              (id) => !allowedDeptSet.has(id),
+            );
+            if (unauthorizedDepts.length > 0) {
+              throw new ForbiddenException(
+                `Role ${input.roleKey} is not authorized for department(s): ${unauthorizedDepts.join(', ')}`,
+              );
+            }
           }
         }
       }
-    }
 
-    // 4. Atomically insert membership and scopes
-    return this.runTx(async (tx) => {
-      const [membership] = await tx
-        .insert(schema.tenantMemberships)
-        .values({
-          tenantId,
-          authUserId: input.authUserId,
-          displayName: input.displayName,
-          roleKey: input.roleKey,
-          status: input.status || 'ACTIVE',
-        })
-        .returning();
-
-      if (input.branchIds && input.branchIds.length > 0) {
-        await tx.insert(schema.membershipBranches).values(
-          input.branchIds.map((branchId) => ({
+      // 4. Atomically insert membership and scopes
+      return this.runTx(async (tx) => {
+        const [membership] = await tx
+          .insert(schema.tenantMemberships)
+          .values({
             tenantId,
-            membershipId: membership!.id,
-            branchId,
-          })),
-        );
-      }
+            authUserId: input.authUserId,
+            displayName: input.displayName,
+            roleKey: input.roleKey,
+            status: input.status || 'ACTIVE',
+          })
+          .returning();
 
-      if (input.departmentIds && input.departmentIds.length > 0) {
-        await tx.insert(schema.membershipDepartments).values(
-          input.departmentIds.map((departmentId) => ({
-            tenantId,
-            membershipId: membership!.id,
-            departmentId,
-          })),
-        );
-      }
+        if (input.branchIds && input.branchIds.length > 0) {
+          await tx.insert(schema.membershipBranches).values(
+            input.branchIds.map((branchId) => ({
+              tenantId,
+              membershipId: membership!.id,
+              branchId,
+            })),
+          );
+        }
 
-      return membership!;
-    });
+        if (input.departmentIds && input.departmentIds.length > 0) {
+          await tx.insert(schema.membershipDepartments).values(
+            input.departmentIds.map((departmentId) => ({
+              tenantId,
+              membershipId: membership!.id,
+              departmentId,
+            })),
+          );
+        }
+
+        return membership!;
+      });
     });
   }
 
@@ -709,89 +789,92 @@ export class StaffService {
     actor?: ActorContext,
   ) {
     return this.withTenant(tenantId, async () => {
-    const [membership] = await this.client
-      .select()
-      .from(schema.tenantMemberships)
-      .where(
-        and(
-          eq(schema.tenantMemberships.id, membershipId),
-          eq(schema.tenantMemberships.tenantId, tenantId),
-        ),
-      )
-      .limit(1);
-
-    if (!membership) {
-      throw new NotFoundException('Staff membership not found');
-    }
-
-    await this.assertCanMutateMember(tenantId, membership, actor);
-
-    const targetRole =
-      typeof this.permissionResolution.resolveRole === 'function'
-        ? await this.permissionResolution.resolveRole(
-            tenantId,
-            membership.roleKey,
-            this.tenantDb ? this.client : undefined,
-          )
-        : null;
-    const isOwnerMember = targetRole
-      ? targetRole.baseRoleKey === BASE_ROLE_KEYS.OWNER
-      : membership.roleKey === BASE_ROLE_KEYS.OWNER;
-
-    if (
-      status === 'ACTIVE' &&
-      membership.status !== 'ACTIVE' &&
-      membership.status !== 'INVITED' &&
-      this.entitlementService
-    ) {
-      await this.entitlementService.assertCapacity(
-        tenantId,
-        'staff',
-        this.client,
-      );
-    }
-
-    if (status !== 'ACTIVE' && isOwnerMember) {
-      const activeOwners = await this.client
-        .select({ id: schema.tenantMemberships.id })
+      const [membership] = await this.client
+        .select()
         .from(schema.tenantMemberships)
-        .innerJoin(
-          schema.tenantRoles,
-          and(
-            eq(schema.tenantRoles.tenantId, schema.tenantMemberships.tenantId),
-            eq(schema.tenantRoles.code, schema.tenantMemberships.roleKey),
-          ),
-        )
         .where(
           and(
+            eq(schema.tenantMemberships.id, membershipId),
             eq(schema.tenantMemberships.tenantId, tenantId),
-            eq(schema.tenantRoles.baseRoleKey, BASE_ROLE_KEYS.OWNER),
-            eq(schema.tenantMemberships.status, 'ACTIVE'),
           ),
-        );
+        )
+        .limit(1);
 
-      if (activeOwners.length <= 1) {
-        throw new BadRequestException(
-          'Cannot deactivate the last active OWNER of the tenant',
+      if (!membership) {
+        throw new NotFoundException('Staff membership not found');
+      }
+
+      await this.assertCanMutateMember(tenantId, membership, actor);
+
+      const targetRole =
+        typeof this.permissionResolution.resolveRole === 'function'
+          ? await this.permissionResolution.resolveRole(
+              tenantId,
+              membership.roleKey,
+              this.tenantDb ? this.client : undefined,
+            )
+          : null;
+      const isOwnerMember = targetRole
+        ? targetRole.baseRoleKey === BASE_ROLE_KEYS.OWNER
+        : membership.roleKey === BASE_ROLE_KEYS.OWNER;
+
+      if (
+        status === 'ACTIVE' &&
+        membership.status !== 'ACTIVE' &&
+        membership.status !== 'INVITED' &&
+        this.entitlementService
+      ) {
+        await this.entitlementService.assertCapacity(
+          tenantId,
+          'staff',
+          this.client,
         );
       }
-    }
 
-    const [updated] = await this.client
-      .update(schema.tenantMemberships)
-      .set({
-        status,
-        updatedAt: new Date(),
-      })
-      .where(
-        and(
-          eq(schema.tenantMemberships.id, membershipId),
-          eq(schema.tenantMemberships.tenantId, tenantId),
-        ),
-      )
-      .returning();
+      if (status !== 'ACTIVE' && isOwnerMember) {
+        const activeOwners = await this.client
+          .select({ id: schema.tenantMemberships.id })
+          .from(schema.tenantMemberships)
+          .innerJoin(
+            schema.tenantRoles,
+            and(
+              eq(
+                schema.tenantRoles.tenantId,
+                schema.tenantMemberships.tenantId,
+              ),
+              eq(schema.tenantRoles.code, schema.tenantMemberships.roleKey),
+            ),
+          )
+          .where(
+            and(
+              eq(schema.tenantMemberships.tenantId, tenantId),
+              eq(schema.tenantRoles.baseRoleKey, BASE_ROLE_KEYS.OWNER),
+              eq(schema.tenantMemberships.status, 'ACTIVE'),
+            ),
+          );
 
-    return updated!;
+        if (activeOwners.length <= 1) {
+          throw new BadRequestException(
+            'Cannot deactivate the last active OWNER of the tenant',
+          );
+        }
+      }
+
+      const [updated] = await this.client
+        .update(schema.tenantMemberships)
+        .set({
+          status,
+          updatedAt: new Date(),
+        })
+        .where(
+          and(
+            eq(schema.tenantMemberships.id, membershipId),
+            eq(schema.tenantMemberships.tenantId, tenantId),
+          ),
+        )
+        .returning();
+
+      return updated!;
     });
   }
 
@@ -808,92 +891,95 @@ export class StaffService {
    */
   async remove(tenantId: string, membershipId: string, actor?: ActorContext) {
     return this.withTenant(tenantId, async () => {
-    const [membership] = await this.client
-      .select()
-      .from(schema.tenantMemberships)
-      .where(
-        and(
-          eq(schema.tenantMemberships.id, membershipId),
-          eq(schema.tenantMemberships.tenantId, tenantId),
-        ),
-      )
-      .limit(1);
-
-    if (!membership) {
-      throw new NotFoundException('Staff membership not found');
-    }
-
-    await this.assertCanMutateMember(tenantId, membership, actor);
-
-    const targetRole =
-      typeof this.permissionResolution.resolveRole === 'function'
-        ? await this.permissionResolution.resolveRole(
-            tenantId,
-            membership.roleKey,
-            this.tenantDb ? this.client : undefined,
-          )
-        : null;
-    const isOwnerMember = targetRole
-      ? targetRole.baseRoleKey === BASE_ROLE_KEYS.OWNER
-      : membership.roleKey === BASE_ROLE_KEYS.OWNER;
-
-    if (isOwnerMember) {
-      const activeOwners = await this.client
-        .select({ id: schema.tenantMemberships.id })
+      const [membership] = await this.client
+        .select()
         .from(schema.tenantMemberships)
-        .innerJoin(
-          schema.tenantRoles,
-          and(
-            eq(schema.tenantRoles.tenantId, schema.tenantMemberships.tenantId),
-            eq(schema.tenantRoles.code, schema.tenantMemberships.roleKey),
-          ),
-        )
-        .where(
-          and(
-            eq(schema.tenantMemberships.tenantId, tenantId),
-            eq(schema.tenantRoles.baseRoleKey, BASE_ROLE_KEYS.OWNER),
-            eq(schema.tenantMemberships.status, 'ACTIVE'),
-          ),
-        );
-
-      if (activeOwners.length <= 1) {
-        throw new BadRequestException(
-          'Cannot remove the last active OWNER of the tenant',
-        );
-      }
-    }
-
-    return this.runTx(async (tx) => {
-      await tx
-        .delete(schema.membershipBranches)
-        .where(
-          and(
-            eq(schema.membershipBranches.tenantId, tenantId),
-            eq(schema.membershipBranches.membershipId, membershipId),
-          ),
-        );
-
-      await tx
-        .delete(schema.membershipDepartments)
-        .where(
-          and(
-            eq(schema.membershipDepartments.tenantId, tenantId),
-            eq(schema.membershipDepartments.membershipId, membershipId),
-          ),
-        );
-
-      const [deleted] = await tx
-        .delete(schema.tenantMemberships)
         .where(
           and(
             eq(schema.tenantMemberships.id, membershipId),
             eq(schema.tenantMemberships.tenantId, tenantId),
           ),
         )
-        .returning();
+        .limit(1);
 
-      return deleted!;
-    });
+      if (!membership) {
+        throw new NotFoundException('Staff membership not found');
+      }
+
+      await this.assertCanMutateMember(tenantId, membership, actor);
+
+      const targetRole =
+        typeof this.permissionResolution.resolveRole === 'function'
+          ? await this.permissionResolution.resolveRole(
+              tenantId,
+              membership.roleKey,
+              this.tenantDb ? this.client : undefined,
+            )
+          : null;
+      const isOwnerMember = targetRole
+        ? targetRole.baseRoleKey === BASE_ROLE_KEYS.OWNER
+        : membership.roleKey === BASE_ROLE_KEYS.OWNER;
+
+      if (isOwnerMember) {
+        const activeOwners = await this.client
+          .select({ id: schema.tenantMemberships.id })
+          .from(schema.tenantMemberships)
+          .innerJoin(
+            schema.tenantRoles,
+            and(
+              eq(
+                schema.tenantRoles.tenantId,
+                schema.tenantMemberships.tenantId,
+              ),
+              eq(schema.tenantRoles.code, schema.tenantMemberships.roleKey),
+            ),
+          )
+          .where(
+            and(
+              eq(schema.tenantMemberships.tenantId, tenantId),
+              eq(schema.tenantRoles.baseRoleKey, BASE_ROLE_KEYS.OWNER),
+              eq(schema.tenantMemberships.status, 'ACTIVE'),
+            ),
+          );
+
+        if (activeOwners.length <= 1) {
+          throw new BadRequestException(
+            'Cannot remove the last active OWNER of the tenant',
+          );
+        }
+      }
+
+      return this.runTx(async (tx) => {
+        await tx
+          .delete(schema.membershipBranches)
+          .where(
+            and(
+              eq(schema.membershipBranches.tenantId, tenantId),
+              eq(schema.membershipBranches.membershipId, membershipId),
+            ),
+          );
+
+        await tx
+          .delete(schema.membershipDepartments)
+          .where(
+            and(
+              eq(schema.membershipDepartments.tenantId, tenantId),
+              eq(schema.membershipDepartments.membershipId, membershipId),
+            ),
+          );
+
+        const [deleted] = await tx
+          .delete(schema.tenantMemberships)
+          .where(
+            and(
+              eq(schema.tenantMemberships.id, membershipId),
+              eq(schema.tenantMemberships.tenantId, tenantId),
+            ),
+          )
+          .returning();
+
+        return deleted!;
+      });
     });
   }
 }

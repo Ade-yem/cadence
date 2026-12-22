@@ -6,6 +6,7 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import * as schema from '../src/database/schema/index.js';
 
 const connectionString = process.env.DATABASE_URL!;
+// @ts-ignore
 const db = drizzle(connectionString, { schema });
 
 interface SeedStaffSpec {
@@ -31,6 +32,13 @@ const STAFF_TO_SEED: SeedStaffSpec[] = [
     departmentCode: 'REC',
   },
   {
+    // The second receptionist: the incoming lead who co-signs Adeola's shift handover.
+    name: 'Tunde',
+    email: 'tunde@adehlabs.test',
+    roleKey: 'RECEPTIONIST',
+    departmentCode: 'REC',
+  },
+  {
     name: 'Adedayo',
     email: 'adedayo@adehlabs.test',
     roleKey: 'PRODUCTION_SUPERVISOR',
@@ -45,7 +53,7 @@ const STAFF_TO_SEED: SeedStaffSpec[] = [
 ];
 
 /**
- * Seeds the 4 department staff accounts (adeyinka, adeola, adedayo, kamal)
+ * Seeds the department staff accounts (adeyinka, adeola, tunde, adedayo, kamal)
  * into the target tenant, branch, and departments idempotently.
  */
 async function main() {
@@ -105,8 +113,15 @@ async function main() {
           id: userId,
           name: staff.name,
           email: staff.email,
+          username: staff.name.toLowerCase(),
           emailVerified: true,
         })
+        .returning();
+    } else if (existingUser.username !== staff.name.toLowerCase()) {
+      [existingUser] = await db
+        .update(schema.user)
+        .set({ username: staff.name.toLowerCase() })
+        .where(eq(schema.user.id, existingUser.id))
         .returning();
     }
 
@@ -178,7 +193,9 @@ async function main() {
     );
   }
 
-  console.log(`\nAll staff seeded for "${tenant.name}". Default password: ${DEFAULT_PASSWORD}`);
+  console.log(
+    `\nAll staff seeded for "${tenant.name}". Default password: ${DEFAULT_PASSWORD}`,
+  );
   process.exit(0);
 }
 

@@ -42,9 +42,7 @@ export async function deliverWithResend(
     });
 
     if (error) {
-      logger.error(
-        `Failed to send "${input.subject}" email: ${error.message}`,
-      );
+      logger.error(`Failed to send "${input.subject}" email: ${error.message}`);
       return 'FAILED';
     }
 

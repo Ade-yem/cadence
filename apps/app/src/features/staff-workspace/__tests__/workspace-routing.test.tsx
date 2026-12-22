@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { AuthContext, type StaffSession } from '../../integration/auth';
+import { AuthContext, type StaffSession } from '@repo/ui/auth/auth';
 import { WorkspaceRoute } from '../WorkspaceRoute';
 import { authState, sessionFor } from './fixtures/data';
-import type { ApiClient } from '../../api/http';
+import type { ApiClient } from '@repo/ui/api/http';
 
 function createMockApi(): ApiClient {
   return {
@@ -101,7 +101,7 @@ describe('ID-Based Staff Workspace Routing & Type-Driven Capabilities (DOF-03 & 
       createMockApi()
     );
     expect(frontHtml).toContain('Front Counter');
-    expect(frontHtml).toContain('Orders &amp; payments');
+    expect(frontHtml).toContain('<span>Orders</span>');
     expect(frontHtml).toContain('Customers');
 
     const packHtml = renderWorkspace(
@@ -110,7 +110,7 @@ describe('ID-Based Staff Workspace Routing & Type-Driven Capabilities (DOF-03 & 
       createMockApi()
     );
     expect(packHtml).toContain('Packaging');
-    expect(packHtml).not.toContain('Orders &amp; payments');
+    expect(packHtml).not.toContain('<span>Orders</span>');
     expect(packHtml).not.toContain('Customers');
   });
 });

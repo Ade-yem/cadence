@@ -1,8 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createAuthClient, resolveFrontendUrl } from './auth-client';
-import { ApiError, createApiClient, type ApiClient } from './http';
-import { resolvePostLoginPath, type AuthenticatedSession } from '../integration/auth';
+import { createAuthClient, resolveFrontendUrl } from '@repo/ui/api/auth-client';
+import { ApiError, createApiClient, type ApiClient } from '@repo/ui/api/http';
+import { resolvePostLoginPath, type AuthenticatedSession } from '@repo/ui/auth/auth';
 const user = { id: 'user', email: 'staff@example.test', name: 'Assigned staff' };
+function pageOf(data: unknown[], page = 1, totalPages = 1) {
+  return { data, page: { page, pageSize: 100, totalPages, totalRecords: data.length } };
+}
 function setup() {
   let signedIn = true,
     hasTenant = true;
@@ -46,8 +49,8 @@ function setup() {
           : [],
         activeContext: hasTenant ? context : null,
       };
-    if (path === '/api/v1/branches')
-      return [
+    if (path.startsWith('/api/v1/branches?'))
+      return pageOf([
         {
           id: 'branch',
           tenantId: 'tenant',
@@ -55,9 +58,9 @@ function setup() {
           status: 'ACTIVE',
           timezone: 'Africa/Lagos',
         },
-      ];
-    if (path === '/api/v1/departments')
-      return [
+      ]);
+    if (path.startsWith('/api/v1/departments'))
+      return pageOf([
         {
           id: 'department',
           tenantId: 'tenant',
@@ -66,8 +69,8 @@ function setup() {
           type: 'STORE',
           status: 'ACTIVE',
         },
-      ];
-    if (path === '/api/auth/sign-in/email') {
+      ]);
+    if (path === '/api/auth/sign-in/email' || path === '/api/auth/sign-in/username') {
       signedIn = true;
       return { user, token: 'not-a-browser-token' };
     }
@@ -154,6 +157,27 @@ describe('documented cookie authentication', () => {
     expect(request).toHaveBeenCalledWith('/api/auth/get-session');
     expect(request).toHaveBeenCalledWith('/api/v1/me');
   });
+  it('signs in with a username through the username endpoint, never the email one', async () => {
+    const { client, request, signOut } = setup();
+    signOut();
+    await client.signIn('  Baker.One  ', 'test-password');
+    expect(request).toHaveBeenCalledWith('/api/auth/sign-in/username', {
+      method: 'POST',
+      body: { username: 'Baker.One', password: 'test-password', rememberMe: false },
+    });
+    expect(request).not.toHaveBeenCalledWith('/api/auth/sign-in/email', expect.anything());
+    expect(request).toHaveBeenCalledWith('/api/v1/me');
+  });
+  it('treats any identifier containing @ as an email', async () => {
+    const { client, request, signOut } = setup();
+    signOut();
+    await client.signIn(' Baker@Example.com ', 'test-password');
+    expect(request).toHaveBeenCalledWith('/api/auth/sign-in/email', {
+      method: 'POST',
+      body: { email: 'Baker@Example.com', password: 'test-password', rememberMe: false },
+    });
+    expect(request).not.toHaveBeenCalledWith('/api/auth/sign-in/username', expect.anything());
+  });
   it('does not report signed-in success if the cookie session is missing', async () => {
     const { client, request } = setup();
     request.mockImplementation(async (path) =>
@@ -215,13 +239,13 @@ describe('documented cookie authentication', () => {
     );
     await expect(client.getSession()).rejects.toMatchObject({ code: 'INVALID_RESPONSE' });
   });
-  it('registers only documented identity fields and leaves business creation separate', async () => {
+  it('registers only identity fields and never sends a username, which is owner-assigned to staff', async () => {
     const { client, request } = setup();
     await client.register({
       businessName: 'Business',
       fullName: user.name,
       email: user.email,
-      username: 'not-supported',
+      username: 'ignored',
       password: 'test-password',
       confirmPassword: 'test-password',
       agreeToTerms: true,
@@ -368,5 +392,173 @@ describe('frontend redirect URL & duplicate sign-up error mapping', () => {
 
     expect(request).toHaveBeenCalledWith('/api/v1/tenants/check-name?name=Adeh%20Labs');
     expect(available).toBe(false);
+  });
+});
+
+describe('TEST-OPW-CA-006 workspace choices fallback', () => {
+  it('reads every page of branches and departments before resolving a selection', async () => {
+    const { client, request } = setup();
+    const base = request.getMockImplementation()!;
+    request.mockImplementation(async (path, options) => {
+      if (path.startsWith('/api/v1/departments?page=1'))
+        return pageOf(
+          [
+            {
+              id: 'other',
+              tenantId: 'tenant',
+              branchId: 'branch',
+              name: 'A',
+              type: 'STORE',
+              status: 'ACTIVE',
+            },
+          ],
+          1,
+          2
+        );
+      if (path.startsWith('/api/v1/departments?page=2'))
+        return pageOf(
+          [
+            {
+              id: 'department',
+              tenantId: 'tenant',
+              branchId: 'branch',
+              name: 'B',
+              type: 'STORE',
+              status: 'ACTIVE',
+            },
+          ],
+          2,
+          2
+        );
+      return base(path, options);
+    });
+    await expect(client.selectWorkspace!('branch', 'department')).resolves.toMatchObject({
+      departmentId: 'department',
+    });
+  });
+
+  it('rejects a department that belongs to another tenant', async () => {
+    const { client, request } = setup();
+    const base = request.getMockImplementation()!;
+    request.mockImplementation(async (path, options) =>
+      path.startsWith('/api/v1/departments?')
+        ? pageOf([
+            {
+              id: 'department',
+              tenantId: 'x',
+              branchId: 'branch',
+              name: 'B',
+              type: 'STORE',
+              status: 'ACTIVE',
+            },
+          ])
+        : base(path, options)
+    );
+    await expect(client.selectWorkspace!('branch', 'department')).rejects.toMatchObject({
+      code: 'INVALID_RESPONSE',
+    });
+  });
+});
+
+describe('auto-resolving staff department from /me activeContext', () => {
+  it('populates branch and department in session when /me includes active assignments for staff', async () => {
+    const { client, context } = setup();
+    Object.assign(context, {
+      permissions: ['items:read'],
+      branches: [
+        {
+          id: 'branch-1',
+          name: 'Main Branch',
+          code: 'MAIN',
+          status: 'ACTIVE',
+          timezone: 'Africa/Lagos',
+        },
+      ],
+      departments: [
+        {
+          id: 'dept-1',
+          branchId: 'branch-1',
+          name: 'Main Store',
+          code: 'STORE',
+          type: 'STORE',
+          status: 'ACTIVE',
+        },
+      ],
+    });
+    const session = await client.getSession();
+    expect(session).toMatchObject({
+      branchId: 'branch-1',
+      branchName: 'Main Branch',
+      department: 'procurement',
+      departmentId: 'dept-1',
+      departmentName: 'Main Store',
+      departmentType: 'STORE',
+    });
+  });
+
+  it('does not auto-select an inactive department or a department in an inactive branch', async () => {
+    const { client, context } = setup();
+    Object.assign(context, {
+      branches: [
+        {
+          id: 'branch-1',
+          name: 'Main Branch',
+          code: 'MAIN',
+          status: 'INACTIVE',
+          timezone: 'Africa/Lagos',
+        },
+      ],
+      departments: [
+        {
+          id: 'dept-1',
+          branchId: 'branch-1',
+          name: 'Main Store',
+          code: 'STORE',
+          type: 'STORE',
+          status: 'ACTIVE',
+        },
+      ],
+    });
+    const session = await client.getSession();
+    expect(session).toMatchObject({ department: null });
+  });
+
+  it('does not auto-select a department for OWNER sessions', async () => {
+    const { client, request, context } = setup();
+    const base = request.getMockImplementation()!;
+    Object.assign(context, {
+      role: 'OWNER',
+      branches: [
+        {
+          id: 'branch-1',
+          name: 'Main Branch',
+          code: 'MAIN',
+          status: 'ACTIVE',
+          timezone: 'Africa/Lagos',
+        },
+      ],
+      departments: [
+        {
+          id: 'dept-1',
+          branchId: 'branch-1',
+          name: 'Main Store',
+          code: 'STORE',
+          type: 'STORE',
+          status: 'ACTIVE',
+        },
+      ],
+    });
+    request.mockImplementation(async (path, options) => {
+      if (path === '/api/v1/me') {
+        return {
+          user,
+          memberships: [{ id: 'member', tenantId: 'tenant', role: 'OWNER', status: 'ACTIVE' }],
+          activeContext: context,
+        };
+      }
+      return base(path, options);
+    });
+    const session = await client.getSession();
+    expect(session).toMatchObject({ role: 'OWNER', department: null });
   });
 });

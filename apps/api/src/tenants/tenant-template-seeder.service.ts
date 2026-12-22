@@ -73,6 +73,13 @@ export class TenantTemplateSeederService {
           type: 'STORE',
           description: 'Raw materials & packaging warehouse',
         },
+        {
+          name: 'Manager',
+          slug: 'manager',
+          code: 'MANAGER',
+          type: 'MANAGER',
+          description: 'Facility & procurement management',
+        },
       ];
 
       const createdDepartments: schema.Department[] = [];

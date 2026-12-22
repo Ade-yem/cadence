@@ -2,9 +2,9 @@
  * @file Roles & Permissions management page backed by `/api/v1/roles`.
  */
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useCallback } from 'react';
 import { Plus, Edit2, Trash2, ShieldCheck, Lock } from 'lucide-react';
-import { useTenant } from '../context/TenantContext';
+import { useTenant } from '../context/tenant-context';
 import type { ClientRole } from '../types';
 import { SearchFilterBar } from '../components/SearchFilterBar';
 import { ConfirmDialog } from '../components/ConfirmDialog';
@@ -14,22 +14,15 @@ import { CLIENT_PERMISSIONS, hasClientPermission } from '../permissions';
 import { AdminPageHeader } from '../components/AdminPageHeader';
 import { EmptyState, ErrorState, Pagination } from '../../../components/shared';
 import { SkeletonTable } from '../../../components/loading/Skeleton';
-import { usePagination, paginateArray } from '../../../hooks/usePagination';
+import { useServerList } from '../../../hooks/useServerList';
+import { fetchRolesPage } from '../services/client-admin-api';
 
 /**
  * @description Renders tenant roles and permissions directory with CRUD, search, filter, and pagination.
  * @returns {React.ReactElement} Roles & Permissions page.
  */
 export function RolesPermissionsPage(): React.ReactElement {
-  const {
-    roles,
-    actor,
-    resourceStates,
-    refreshRoles,
-    addRole,
-    updateRole,
-    deleteRole,
-  } = useTenant();
+  const { actor, addRole, updateRole, deleteRole, api, businessId, revisions } = useTenant();
 
   const canView = hasClientPermission(actor, CLIENT_PERMISSIONS.ROLES_VIEW);
   const canManage = hasClientPermission(actor, CLIENT_PERMISSIONS.ROLES_MANAGE);
@@ -39,41 +32,28 @@ export function RolesPermissionsPage(): React.ReactElement {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingRole, setEditingRole] = useState<ClientRole | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<ClientRole | null>(null);
-  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(
+    null
+  );
 
-  const filteredRoles = useMemo(() => {
-    return roles.filter((r) => {
-      if (search.trim()) {
-        const q = search.toLowerCase();
-        const matchesName = r.name.toLowerCase().includes(q);
-        const matchesCode = r.code.toLowerCase().includes(q);
-        if (!matchesName && !matchesCode) return false;
-      }
-      if (typeFilter === 'system' && !r.isSystem) return false;
-      if (typeFilter === 'custom' && r.isSystem) return false;
-      return true;
-    });
-  }, [roles, search, typeFilter]);
-
-  const pagination = usePagination({
-    initialPage: 1,
-    initialPageSize: 10,
-    totalRecords: filteredRoles.length,
+  const fetchPage = useCallback(
+    (query: Parameters<typeof fetchRolesPage>[2]) => fetchRolesPage(api, businessId, query),
+    [api, businessId]
+  );
+  const list = useServerList({
+    fetchPage,
+    search,
+    type: typeFilter === 'all' ? undefined : (typeFilter as 'system' | 'custom'),
+    revision: revisions.roles,
+    enabled: canView,
+    errorMessage: 'Failed to load roles.',
   });
-
-  useEffect(() => {
-    pagination.resetPage();
-  }, [search, typeFilter]);
-
-  const paginatedRoles = useMemo(() => {
-    return paginateArray(filteredRoles, pagination.currentPage, pagination.pageSize).data;
-  }, [filteredRoles, pagination.currentPage, pagination.pageSize]);
 
   if (!canView) {
     return <PermissionGate permission={CLIENT_PERMISSIONS.ROLES_VIEW} />;
   }
 
-  const state = resourceStates.roles;
+  const state = { status: list.status, error: list.error };
   const hasFilters = Boolean(search.trim()) || typeFilter !== 'all';
 
   const handleSave = async (data: RoleModalSubmitPayload) => {
@@ -140,10 +120,11 @@ export function RolesPermissionsPage(): React.ReactElement {
       {feedback && (
         <div
           role="status"
-          className={`px-4 py-3 rounded-2xl text-xs font-semibold border ${feedback.type === 'success'
-            ? 'bg-[#EBF3E8] border-[#CBE2C4] text-status-balanced'
-            : 'bg-[#8C1D18]/10 border-[#8C1D18]/20 text-[#8C1D18]'
-            }`}
+          className={`px-4 py-3 rounded-2xl text-xs font-semibold border ${
+            feedback.type === 'success'
+              ? 'bg-[#EBF3E8] border-[#CBE2C4] text-status-balanced'
+              : 'bg-[#8C1D18]/10 border-[#8C1D18]/20 text-[#8C1D18]'
+          }`}
         >
           {feedback.message}
         </div>
@@ -153,14 +134,18 @@ export function RolesPermissionsPage(): React.ReactElement {
         search={search}
         onSearchChange={setSearch}
         searchPlaceholder="Search roles by name or code..."
-        statusFilter={typeFilter}
-        onStatusFilterChange={setTypeFilter}
-        statusOptions={[
-          { label: 'All Roles', value: 'all' },
-          { label: 'System Roles', value: 'system' },
-          { label: 'Custom Roles', value: 'custom' },
-        ]}
-      />
+      >
+        <select
+          value={typeFilter}
+          onChange={(e) => setTypeFilter(e.target.value)}
+          aria-label="Filter by role type"
+          className="px-3.5 py-2.5 bg-flour/50 border border-rule rounded-xl text-sm text-oven-black focus:outline-none focus:ring-2 focus:ring-verdigris cursor-pointer font-medium"
+        >
+          <option value="all">All Roles</option>
+          <option value="system">System Roles</option>
+          <option value="custom">Custom Roles</option>
+        </select>
+      </SearchFilterBar>
 
       <div className="bg-white rounded-2xl border border-rule shadow-2xs overflow-hidden">
         {state.status === 'loading' ? (
@@ -181,10 +166,10 @@ export function RolesPermissionsPage(): React.ReactElement {
               variant={state.status === 'unauthorized' ? 'unauthorized' : 'server'}
               title="Failed to Load Roles"
               description={state.error || 'Unable to retrieve roles from the API.'}
-              onRetry={refreshRoles}
+              onRetry={list.reload}
             />
           </div>
-        ) : filteredRoles.length === 0 ? (
+        ) : list.rows.length === 0 ? (
           <EmptyState
             variant={hasFilters ? 'no-search-results' : 'no-data'}
             icon={<ShieldCheck className="w-6 h-6" />}
@@ -197,12 +182,12 @@ export function RolesPermissionsPage(): React.ReactElement {
             action={
               hasFilters
                 ? {
-                  label: 'Clear Filters',
-                  onClick: () => {
-                    setSearch('');
-                    setTypeFilter('all');
-                  },
-                }
+                    label: 'Clear Filters',
+                    onClick: () => {
+                      setSearch('');
+                      setTypeFilter('all');
+                    },
+                  }
                 : canManage
                   ? { label: 'Create Role', onClick: () => setIsModalOpen(true) }
                   : undefined
@@ -221,7 +206,7 @@ export function RolesPermissionsPage(): React.ReactElement {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E5E0D0] text-sm">
-                  {paginatedRoles.map((role) => (
+                  {list.rows.map((role) => (
                     <tr key={role.id} className="hover:bg-flour/40 transition-colors">
                       <td className="py-4 px-5">
                         <div className="flex items-center gap-2">
@@ -233,12 +218,15 @@ export function RolesPermissionsPage(): React.ReactElement {
                           )}
                         </div>
                         {role.description && (
-                          <div className="text-xs text-oven-black/60 mt-0.5">{role.description}</div>
+                          <div className="text-xs text-oven-black/60 mt-0.5">
+                            {role.description}
+                          </div>
                         )}
                       </td>
                       <td className="py-4 px-5 font-mono text-xs text-verdigris">{role.code}</td>
                       <td className="py-4 px-5 text-xs text-oven-black/70">
-                        {role.permissions.length} permission{role.permissions.length === 1 ? '' : 's'}
+                        {role.permissions.length} permission
+                        {role.permissions.length === 1 ? '' : 's'}
                       </td>
                       {canManage && (
                         <td className="py-4 px-5 text-right">
@@ -275,12 +263,12 @@ export function RolesPermissionsPage(): React.ReactElement {
             </div>
 
             <Pagination
-              currentPage={pagination.currentPage}
-              totalPages={pagination.totalPages}
-              pageSize={pagination.pageSize}
-              totalRecords={pagination.totalRecords}
-              onPageChange={pagination.setPage}
-              onPageSizeChange={pagination.setPageSize}
+              currentPage={list.page}
+              totalPages={list.totalPages}
+              pageSize={list.pageSize}
+              totalRecords={list.totalRecords}
+              onPageChange={list.setPage}
+              onPageSizeChange={list.setPageSize}
             />
           </>
         )}

@@ -64,18 +64,16 @@ export function Navbar(): React.ReactElement {
           </div>
 
           {/* Desktop Navigation Links */}
-          <nav
-            className="hidden lg:flex items-center gap-1 xl:gap-2"
-            aria-label="Main Navigation"
-          >
+          <nav className="hidden lg:flex items-center gap-1 xl:gap-2" aria-label="Main Navigation">
             {PUBLIC_NAV_LINKS.map((item) => (
               <NavLink
                 key={item.href}
                 to={item.href}
                 className={({ isActive }) =>
-                  `px-3.5 py-2 text-sm font-semibold rounded-full transition-colors ${isActive
-                    ? 'text-verdigris font-bold'
-                    : 'text-oven-black/80 hover:text-verdigris'
+                  `px-3.5 py-2 text-sm font-semibold rounded-full transition-colors ${
+                    isActive
+                      ? 'text-verdigris font-bold'
+                      : 'text-oven-black/80 hover:text-verdigris'
                   }`
                 }
               >
@@ -87,7 +85,7 @@ export function Navbar(): React.ReactElement {
           {/* Desktop Public Actions: Sign In & Get Started */}
           <div className="hidden lg:flex items-center gap-3">
             <Link
-              to={import.meta.env.VITE_PUBLIC_APP_URL || ""}
+              to={import.meta.env.VITE_PUBLIC_APP_URL || ''}
               className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-verdigris text-flour text-sm font-semibold hover:bg-verdigris-lift transition-colors shadow-xs"
             >
               <span>Launch App</span>
@@ -126,9 +124,8 @@ export function Navbar(): React.ReactElement {
                   key={item.href}
                   to={item.href}
                   className={({ isActive }) =>
-                    `px-4 py-3 rounded-full text-base font-semibold transition-colors ${isActive
-                      ? 'bg-ledger text-verdigris'
-                      : 'text-oven-black hover:bg-ledger/60'
+                    `px-4 py-3 rounded-full text-base font-semibold transition-colors ${
+                      isActive ? 'bg-ledger text-verdigris' : 'text-oven-black hover:bg-ledger/60'
                     }`
                   }
                 >
@@ -146,7 +143,7 @@ export function Navbar(): React.ReactElement {
                 <ArrowUpRight className="w-4 h-4" />
               </Link>
               <Link
-                to={import.meta.env.VITE_PUBLIC_APP_URL || "/"}
+                to={import.meta.env.VITE_PUBLIC_APP_URL || '/'}
                 className="w-full inline-flex items-center justify-center gap-1 px-5 py-3 rounded-full bg-verdigris text-sm font-semibold text-flour"
               >
                 <span>Launch App</span>

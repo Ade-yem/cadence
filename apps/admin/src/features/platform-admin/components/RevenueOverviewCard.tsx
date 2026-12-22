@@ -2,6 +2,7 @@
  * @file Revenue overview card with trend area chart, MRR, date range filter, and empty state.
  */
 
+import { formatCurrency } from '@repo/shared';
 import React, { useState } from 'react';
 import { CreditCard, TrendingUp, AlertCircle } from 'lucide-react';
 import type { RevenueMetrics } from '../types';
@@ -35,9 +36,7 @@ export function RevenueOverviewCard({ data }: RevenueOverviewCardProps): React.R
   const paddingY = 25;
 
   const coordinates = points.map((p, idx) => {
-    const x =
-      paddingX +
-      (idx / Math.max(points.length - 1, 1)) * (chartWidth - paddingX * 2);
+    const x = paddingX + (idx / Math.max(points.length - 1, 1)) * (chartWidth - paddingX * 2);
     const normalizedY = (p.amount - minAmount) / range;
     const y = chartHeight - paddingY - normalizedY * (chartHeight - paddingY * 2);
     return { x, y, ...p };
@@ -82,10 +81,11 @@ export function RevenueOverviewCard({ data }: RevenueOverviewCardProps): React.R
               key={filter.id}
               type="button"
               onClick={() => setActiveRange(filter.id)}
-              className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${activeRange === filter.id
-                ? 'bg-white text-oven-black shadow-2xs font-bold'
-                : 'text-oven-black/60 hover:text-oven-black'
-                }`}
+              className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+                activeRange === filter.id
+                  ? 'bg-white text-oven-black shadow-2xs font-bold'
+                  : 'text-oven-black/60 hover:text-oven-black'
+              }`}
             >
               {filter.label}
             </button>
@@ -101,7 +101,7 @@ export function RevenueOverviewCard({ data }: RevenueOverviewCardProps): React.R
           </span>
           <div className="flex items-baseline gap-2 mt-1">
             <span className="text-2xl font-extrabold text-oven-black">
-              {data?.totalRevenueFormatted || '₦0'}
+              {data?.totalRevenueFormatted || formatCurrency(0)}
             </span>
             <span className="text-xs font-bold text-status-balanced bg-status-balanced/10 px-2 py-0.5 rounded-full flex items-center">
               <TrendingUp className="w-3 h-3 mr-0.5" />
@@ -118,7 +118,7 @@ export function RevenueOverviewCard({ data }: RevenueOverviewCardProps): React.R
             Monthly Recurring Revenue (MRR)
           </span>
           <div className="text-2xl font-extrabold text-oven-black mt-1">
-            {data?.mrrFormatted || '₦0'}
+            {data?.mrrFormatted || formatCurrency(0)}
           </div>
           <span className="text-[11px] text-oven-black/50 mt-1 block">
             Active committed annual & monthly tiers
@@ -172,7 +172,7 @@ export function RevenueOverviewCard({ data }: RevenueOverviewCardProps): React.R
                     cx={pt.x}
                     cy={pt.y}
                     r="4"
-                    fill="#F6F3EA"
+                    fill="#F4F1EA"
                     stroke="#A9501A"
                     strokeWidth="2.5"
                     className="transition-transform group-hover:scale-125"

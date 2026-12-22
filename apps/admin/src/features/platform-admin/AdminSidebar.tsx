@@ -81,28 +81,30 @@ function AdminSidebarBody({
 }: AdminSidebarBodyProps): React.ReactElement {
   const navGroups = actor
     ? filterNavGroupsByPermissions(PLATFORM_ADMIN_NAV_GROUPS, actor.permissions).map((g) => ({
-      groupTitle: g.groupTitle,
-      items: g.items.map((i) => ({
-        label: i.label,
-        path: i.path,
-        icon: typeof i.icon === 'string' ? i.icon : 'LayoutDashboard',
-        badge: i.badge,
-      })),
-    }))
+        groupTitle: g.groupTitle,
+        items: g.items.map((i) => ({
+          label: i.label,
+          path: i.path,
+          icon: typeof i.icon === 'string' ? i.icon : 'LayoutDashboard',
+          badge: i.badge,
+        })),
+      }))
     : ADMIN_NAV_GROUPS;
   return (
     <div
       onMouseEnter={onHoverStart}
       onMouseLeave={onHoverEnd}
-      className={`flex flex-col h-full bg-white text-oven-black border-r border-[#D9D3C0] font-sans select-none ${isMobile
-        ? 'w-full rounded-none'
-        : 'rounded-t-2xl md:rounded-tr-2xl md:rounded-br-2xl transition-all duration-200'
-        } overflow-hidden ${isFloatingHover ? 'shadow-2xl ring-1 ring-oven-black/10' : 'shadow-xs'}`}
+      className={`flex flex-col h-full bg-white text-oven-black border-r border-rule font-sans select-none ${
+        isMobile
+          ? 'w-full rounded-none'
+          : 'rounded-t-2xl md:rounded-tr-2xl md:rounded-br-2xl transition-all duration-200'
+      } overflow-hidden ${isFloatingHover ? 'shadow-2xl ring-1 ring-oven-black/10' : 'shadow-xs'}`}
     >
       {/* Brand Header */}
       <div
-        className={`h-[52px] flex items-center ${!isExpanded ? 'justify-center' : 'justify-between px-4'
-          } border-b border-[#E5E0D0] shrink-0`}
+        className={`h-13 flex items-center ${
+          !isExpanded ? 'justify-center' : 'justify-between px-4'
+        } border-b border-[#E5E0D0] shrink-0`}
       >
         <Link
           to="/admin/dashboard"
@@ -119,7 +121,7 @@ function AdminSidebarBody({
             >
               <path
                 d="M4 15C4 10.5 7.5 7 12 7C16.5 7 20 10.5 20 15C20 16 19 17 18 17H6C5 17 4 16 4 15Z"
-                fill="#F6F3EA"
+                fill="#F4F1EA"
               />
               <path
                 d="M9 13V10M12 13V9M15 13V10"
@@ -133,7 +135,7 @@ function AdminSidebarBody({
             <div className="flex flex-col leading-none">
               <div className="flex items-center tracking-tight font-extrabold text-sm uppercase">
                 <span className="text-verdigris">CADENCE</span>
-                <span className="text-[#A9501A] ml-1">PLATFORM</span>
+                <span className="text-copper ml-1">PLATFORM</span>
               </div>
               <span className="text-[9px] font-bold tracking-wider text-verdigris bg-verdigris/10 px-1.5 py-0.5 rounded mt-0.5 inline-block w-fit">
                 Platform Admin
@@ -190,12 +192,14 @@ function AdminSidebarBody({
                     }}
                     title={!isExpanded ? item.label : undefined}
                     className={({ isActive }) =>
-                      `flex items-center ${!isExpanded
-                        ? 'justify-center w-11 h-11 mx-auto'
-                        : 'justify-between px-3.5 py-2.5'
-                      } rounded-xl text-[15px] transition-all ${isActive
-                        ? 'bg-[#EFEBDB] text-oven-black font-semibold shadow-2xs'
-                        : 'text-oven-black/80 font-medium hover:text-oven-black hover:bg-flour'
+                      `flex items-center ${
+                        !isExpanded
+                          ? 'justify-center w-11 h-11 mx-auto'
+                          : 'justify-between px-3.5 py-2.5'
+                      } rounded-xl text-[15px] transition-all ${
+                        isActive
+                          ? 'bg-ledger text-oven-black font-semibold shadow-2xs'
+                          : 'text-oven-black/80 font-medium hover:text-oven-black hover:bg-flour'
                       }`
                     }
                   >

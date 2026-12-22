@@ -30,7 +30,7 @@ for (const path of [
     expect(html).not.toContain('Sample data');
     expect(html).toContain('Reception');
     expect(html).toContain('<h1');
-    expect(html).toContain('M4 15C4 10.5');
+    expect(html).toContain('alt="Cadence"');
     expect(html).not.toMatch(
       /BAT-0186|Flour consumed|Record batch|Mark fulfilled|Accept transfer|Raw material balance/
     );

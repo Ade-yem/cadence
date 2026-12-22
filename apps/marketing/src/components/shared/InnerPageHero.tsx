@@ -60,9 +60,9 @@ export function InnerPageHero({
         />
         {/* 2. Cinematic Dark Gradient Overlays (Inspired by Reference) */}
         {/* Heavy left-to-right vignette so text remains crisp and readable */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0C1716]/95 via-[#0C1716]/80 to-[#0C1716]/40" />
+        <div className="absolute inset-0 bg-linear-to-r from-[#0C1716]/95 via-[#0C1716]/80 to-[#0C1716]/40" />
         {/* Top-to-bottom shading for seamless navbar and bottom border blend */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0C1716]/75 via-transparent to-[#0C1716]/90" />
+        <div className="absolute inset-0 bg-linear-to-b from-[#0C1716]/75 via-transparent to-[#0C1716]/90" />
       </div>
 
       {/* 3. Hero Content Container */}

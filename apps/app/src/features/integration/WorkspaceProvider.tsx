@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { useAuth, type StaffSession } from './auth';
+import { useAuth, type StaffSession } from '@repo/ui/auth/auth';
 import {
   WorkspaceContext,
   validateWorkspaceScope,

@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import type { Department } from '../integration/auth';
+import type { Department } from '@repo/ui/auth/auth';
 import { StaffHeading } from '../staff-workspace/StaffPages';
-import type { ApiCustomer, CatalogItem } from './contracts';
+import type { ApiCustomer, CatalogItem } from '@repo/ui/api/contracts';
 
 export function CustomerDirectory({
   source,

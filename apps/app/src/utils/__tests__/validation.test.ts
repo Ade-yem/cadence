@@ -6,6 +6,9 @@ import {
   validatePassword,
   validatePasswordMatch,
   validateLoginForm,
+  validateLoginIdentifier,
+  validateUsername,
+  isEmailIdentifier,
   validateForgotPasswordForm,
   validateRegisterForm,
 } from '../validation';
@@ -98,6 +101,49 @@ describe('Validation Utilities', () => {
       const res = validateLoginForm({ identifier: 'admin@cadence.com', password: 'Password123' });
       expect(res.isValid).toBe(true);
       expect(Object.keys(res.errors)).toHaveLength(0);
+    });
+
+    it('accepts a username as the identifier', () => {
+      const res = validateLoginForm({ identifier: 'baker.one', password: 'Password123' });
+      expect(res.isValid).toBe(true);
+    });
+
+    it('still rejects a malformed email identifier', () => {
+      const res = validateLoginForm({ identifier: 'baker@', password: 'Password123' });
+      expect(res.isValid).toBe(false);
+      expect(res.errors.identifier).toBe('Please enter a valid email address');
+    });
+  });
+
+  describe('validateLoginIdentifier', () => {
+    it('requires a value and rejects whitespace inside a username', () => {
+      expect(validateLoginIdentifier('  ').error).toBe('Email or username is required');
+      expect(validateLoginIdentifier('two words').isValid).toBe(false);
+    });
+
+    it('accepts emails and usernames', () => {
+      expect(validateLoginIdentifier('a@b.co').isValid).toBe(true);
+      expect(validateLoginIdentifier('baker_one').isValid).toBe(true);
+    });
+
+    it('classifies identifiers by the presence of @', () => {
+      expect(isEmailIdentifier('a@b.co')).toBe(true);
+      expect(isEmailIdentifier('baker_one')).toBe(false);
+    });
+  });
+
+  describe('validateUsername', () => {
+    it('treats an empty username as valid because it is optional', () => {
+      expect(validateUsername('').isValid).toBe(true);
+      expect(validateUsername(undefined).isValid).toBe(true);
+    });
+
+    it('enforces 3-30 letters, digits, underscores and dots', () => {
+      expect(validateUsername('ab').isValid).toBe(false);
+      expect(validateUsername('a'.repeat(31)).isValid).toBe(false);
+      expect(validateUsername('has space').isValid).toBe(false);
+      expect(validateUsername('user@name').isValid).toBe(false);
+      expect(validateUsername('Baker.One_9').isValid).toBe(true);
     });
   });
 

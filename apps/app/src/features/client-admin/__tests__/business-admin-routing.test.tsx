@@ -6,11 +6,14 @@
 import { describe, it, expect, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter, Routes, Route } from 'react-router';
-import { AuthProvider } from '../../integration/AuthProvider';
-import type { AuthClient, AuthenticatedSession } from '../../integration/auth';
+import { AuthProvider } from '@repo/ui/auth/AuthProvider';
+import type { AuthClient, AuthenticatedSession } from '@repo/ui/auth/auth';
 import { BusinessAdminRoutes } from '../BusinessAdminRoutes';
 import { getClientAdminNavGroups } from '../layout/nav-config';
-import { MOCK_SUBSCRIPTION_GOLDEN_CRUST, MOCK_SUBSCRIPTION_IKEJA_ARTISAN } from './fixtures/mock-tenants';
+import {
+  MOCK_SUBSCRIPTION_GOLDEN_CRUST,
+  MOCK_SUBSCRIPTION_IKEJA_ARTISAN,
+} from './fixtures/mock-tenants';
 import { CLIENT_PERMISSIONS } from '../permissions';
 
 const mockSession: AuthenticatedSession = {
@@ -93,7 +96,7 @@ describe('Client Admin Dashboard Integration & Routing', () => {
   });
 
   it('dynamically gates operational modules not included in subscription', () => {
-    // Starter tier only includes 'sales' and 'orders'
+    // Starter tier only includes 'sales' and 'orders'. Sales has no page, so only Orders shows.
     const starterNav = getClientAdminNavGroups({
       subscription: MOCK_SUBSCRIPTION_IKEJA_ARTISAN,
       permissions: Object.values(CLIENT_PERMISSIONS),
@@ -102,7 +105,7 @@ describe('Client Admin Dashboard Integration & Routing', () => {
     expect(opsGroup).toBeDefined();
 
     const modulePaths = opsGroup?.items.map((i) => i.path) || [];
-    expect(modulePaths).toContain('/business/operations/sales');
+    expect(modulePaths).not.toContain('/business/operations/sales');
     expect(modulePaths).toContain('/business/operations/orders');
     expect(modulePaths).not.toContain('/business/operations/production');
     expect(modulePaths).not.toContain('/business/operations/procurement');

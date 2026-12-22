@@ -235,7 +235,8 @@ export class AccessContextResolver {
           selectorErrors.push({
             selector: 'branch',
             code: 'SCOPE_FORBIDDEN',
-            message: 'Branch selector is outside authorized membership branches',
+            message:
+              'Branch selector is outside authorized membership branches',
           });
         } else if (branch.status !== 'ACTIVE') {
           selectorErrors.push({
@@ -273,10 +274,7 @@ export class AccessContextResolver {
             message:
               'Departments belonging to an inactive branch cannot be selected',
           });
-        } else if (
-          options.branchId &&
-          dept.branchId !== options.branchId
-        ) {
+        } else if (options.branchId && dept.branchId !== options.branchId) {
           selectorErrors.push({
             selector: 'department',
             code: 'SCOPE_FORBIDDEN',
@@ -292,9 +290,7 @@ export class AccessContextResolver {
         tenantName: tenantRow?.name ?? selected.tenantName,
         tenantLogoUrl: resolveTenantLogoUrl(tenantRow?.settings),
         tenantStatus: (tenantRow?.status ?? 'ACTIVE') as
-          | 'ACTIVE'
-          | 'SUSPENDED'
-          | 'INACTIVE',
+          'ACTIVE' | 'SUSPENDED' | 'INACTIVE',
         membershipId: selected.id,
         roleCode: resolvedRole?.code ?? selected.roleKey,
         baseRoleKey,

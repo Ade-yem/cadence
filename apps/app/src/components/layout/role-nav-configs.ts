@@ -36,7 +36,7 @@ export const BUSINESS_OWNER_NAV_GROUPS: LayoutNavGroup[] = [
     groupTitle: 'Operations & People',
     items: [
       {
-        label: 'Central Inventory',
+        label: 'Inventory',
         path: '/owner/inventory',
         icon: 'Package',
         requiredPermissions: ['owner:inventory:view'],
@@ -132,7 +132,13 @@ export const STAFF_NAV_GROUPS: LayoutNavGroup[] = [
         label: 'Department Tasks',
         path: '/workspace/tasks',
         icon: 'ClipboardList',
-        requiredPermissions: [PERMISSION_KEYS.PRODUCTION_READ, PERMISSION_KEYS.ORDERS_READ, PERMISSION_KEYS.FULFILLMENT_READ, PERMISSION_KEYS.PROCUREMENT_READ],
+        // Each department holds only one of these.
+        anyPermissions: [
+          PERMISSION_KEYS.PRODUCTION_READ,
+          PERMISSION_KEYS.ORDERS_READ,
+          PERMISSION_KEYS.FULFILLMENT_READ,
+          PERMISSION_KEYS.PROCUREMENT_READ,
+        ],
       },
       {
         label: 'My Records',

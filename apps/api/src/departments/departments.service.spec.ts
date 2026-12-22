@@ -5,7 +5,7 @@ import { ConflictException, NotFoundException } from '@nestjs/common';
 
 describe('DepartmentsService - Dynamic Factory Department Management', () => {
   let departmentsService: DepartmentsService;
-  let mockDb: any;
+  let mockDb: Database;
 
   const tenantA = 'tenant-aaa-111';
   const branchA = 'branch-aaa-111';

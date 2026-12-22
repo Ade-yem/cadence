@@ -24,13 +24,9 @@ export function AuditOverviewCards({
 }: AuditOverviewCardsProps): React.ReactElement {
   const total = records.length;
 
-  const todayCount = records.filter(
-    (r) => r.timestamp.slice(0, 10) === referenceDate
-  ).length;
+  const todayCount = records.filter((r) => r.timestamp.slice(0, 10) === referenceDate).length;
 
-  const adminActionsCount = records.filter(
-    (r) => r.module !== 'Security / Auth'
-  ).length;
+  const adminActionsCount = records.filter((r) => r.module !== 'Security / Auth').length;
 
   const securityEventsCount = records.filter(
     (r) => r.module === 'Security / Auth' || r.actionType === 'security_event'
@@ -61,8 +57,8 @@ export function AuditOverviewCards({
       value: adminActionsCount,
       subtext: 'Manual changes by super admins',
       icon: ShieldCheck,
-      color: 'text-[#A9501A]',
-      bg: 'bg-[#A9501A]/10',
+      color: 'text-copper',
+      bg: 'bg-copper/10',
     },
     {
       id: 'security',
@@ -82,7 +78,7 @@ export function AuditOverviewCards({
         return (
           <div
             key={card.id}
-            className="p-4 rounded-xl border border-[#D9D3C0] bg-white shadow-xs flex flex-col justify-between"
+            className="p-4 rounded-xl border border-rule bg-white shadow-xs flex flex-col justify-between"
           >
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-oven-black/70 line-clamp-1">
@@ -96,9 +92,7 @@ export function AuditOverviewCards({
               <h3 className="text-2xl font-extrabold text-oven-black tracking-tight">
                 {card.value}
               </h3>
-              <p className="text-[11px] text-oven-black/50 mt-0.5 line-clamp-1">
-                {card.subtext}
-              </p>
+              <p className="text-[11px] text-oven-black/50 mt-0.5 line-clamp-1">{card.subtext}</p>
             </div>
           </div>
         );

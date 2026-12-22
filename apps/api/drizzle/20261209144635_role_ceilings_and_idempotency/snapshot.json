@@ -3,17 +3,11 @@
   "version": "9",
   "dialect": "postgres",
   "id": "9c8605ae-7249-4fcb-9e96-67e7256f4ded",
-  "prevIds": [
-    "703cc80d-5091-4a5b-946b-fdb9f68412c2"
-  ],
+  "prevIds": ["703cc80d-5091-4a5b-946b-fdb9f68412c2"],
   "footprints": [
     {
       "statementType": "drop_unique",
-      "statementTarget": [
-        "table",
-        "public",
-        "idempotency_records"
-      ],
+      "statementTarget": ["table", "public", "idempotency_records"],
       "writes": [
         "s|uq|public.idempotency_records.idempotency_tenant_key_unique",
         "n|uq|public.idempotency_records.idempotency_tenant_key_unique",
@@ -33,21 +27,13 @@
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "tenant_roles",
-        "base_role_key"
-      ],
+      "statementTarget": ["column", "public", "tenant_roles", "base_role_key"],
       "writes": [
         "s|col|public.tenant_roles.base_role_key",
         "n|col|public.tenant_roles.base_role_key",
         "e|col|public.tenant_roles.base_role_key"
       ],
-      "reads": [
-        "n|tbl|public.tenant_roles",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.tenant_roles", "n|sch|public"]
     },
     {
       "statementType": "add_column",
@@ -62,10 +48,7 @@
         "n|col|public.tenant_roles.permissions_customized",
         "e|col|public.tenant_roles.permissions_customized"
       ],
-      "reads": [
-        "n|tbl|public.tenant_roles",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.tenant_roles", "n|sch|public"]
     },
     {
       "statementType": "add_column",
@@ -80,10 +63,7 @@
         "n|col|public.idempotency_records.actor_auth_user_id",
         "e|col|public.idempotency_records.actor_auth_user_id"
       ],
-      "reads": [
-        "n|tbl|public.idempotency_records",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.idempotency_records", "n|sch|public"]
     },
     {
       "statementType": "add_column",
@@ -98,19 +78,11 @@
         "n|col|public.idempotency_records.generation",
         "e|col|public.idempotency_records.generation"
       ],
-      "reads": [
-        "n|tbl|public.idempotency_records",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.idempotency_records", "n|sch|public"]
     },
     {
       "statementType": "alter_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "tenant_roles",
-        "code"
-      ],
+      "statementTarget": ["column", "public", "tenant_roles", "code"],
       "writes": [
         "s|colprop|public.tenant_roles.code.type",
         "s|colprop|public.tenant_roles.code.default"
@@ -124,11 +96,7 @@
     },
     {
       "statementType": "add_unique",
-      "statementTarget": [
-        "table",
-        "public",
-        "idempotency_records"
-      ],
+      "statementTarget": ["table", "public", "idempotency_records"],
       "writes": [
         "s|uq|public.idempotency_records.idempotency_tenant_actor_key_unique",
         "n|uq|public.idempotency_records.idempotency_tenant_actor_key_unique",
@@ -146,11 +114,7 @@
     },
     {
       "statementType": "add_check",
-      "statementTarget": [
-        "table",
-        "public",
-        "tenant_roles"
-      ],
+      "statementTarget": ["table", "public", "tenant_roles"],
       "writes": [
         "s|ck|public.tenant_roles.tenant_roles_base_role_key_check",
         "n|ck|public.tenant_roles.tenant_roles_base_role_key_check",
@@ -236,11 +200,7 @@
         "table": "idempotency_records",
         "name": "idempotency_tenant_actor_key_unique",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "actor_auth_user_id",
-          "idempotency_key"
-        ],
+        "columns": ["tenant_id", "actor_auth_user_id", "idempotency_key"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }

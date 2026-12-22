@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useAuth } from '../integration/auth';
+import { useAuth } from '@repo/ui/auth/auth';
 import { useWorkspace } from '../integration/workspace';
 export function useStaffIdentity() {
   const [now, setNow] = useState(() => Date.now());

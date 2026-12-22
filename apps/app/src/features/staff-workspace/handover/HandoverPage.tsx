@@ -1,3 +1,4 @@
+import { formatCurrency, getCurrencySymbol } from '@repo/shared';
 import { useWorkspace as useFormWorkspace } from '../../integration/workspace';
 import { useStaffActions } from '../policy';
 import { useWorkspace } from '../../integration/workspace';
@@ -22,9 +23,7 @@ export function HandoverPage({ department, lines, actor }: Props) {
   const record = workspace.data.handover;
   const signed = record?.status === 'SEALED_PENDING_SYNC';
   const format = (value: number, line: CountLine) =>
-    line.scale === 100
-      ? new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN' }).format(value / 100)
-      : `${value} units`;
+    line.scale === 100 ? formatCurrency(value / 100) : `${value} units`;
   return (
     <>
       <StaffHeading
@@ -146,7 +145,8 @@ export function HandoverPage({ department, lines, actor }: Props) {
               <h2>{record ? 'Incoming independent count' : 'Outgoing closing count'}</h2>
               {(record?.lines ?? lines).map((line) => (
                 <label key={line.id}>
-                  {line.label} · physical count{line.scale === 100 ? ' (₦)' : ' (units)'}
+                  {line.label} · physical count
+                  {line.scale === 100 ? ` (${getCurrencySymbol()})` : ' (units)'}
                   <input
                     inputMode={line.scale === 100 ? 'decimal' : 'numeric'}
                     value={counts[line.id] ?? ''}

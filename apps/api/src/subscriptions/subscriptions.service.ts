@@ -8,7 +8,7 @@ import {
   Optional,
 } from '@nestjs/common';
 import { getDrizzleToken } from '@nestjs/drizzle';
-import { and, desc, eq, lt, or } from 'drizzle-orm';
+import { and, desc, eq, lt, ne, or } from 'drizzle-orm';
 import {
   decodeKeysetCursor,
   encodeKeysetCursor,
@@ -18,6 +18,7 @@ import { TenantDbService } from '../database/tenant-db.service.js';
 import * as schema from '../database/schema/index.js';
 import {
   FlutterwaveApiError,
+  type FlwVerifiedTransaction,
   FlutterwaveService,
 } from './flutterwave.service.js';
 import { AuditService } from '../audit/audit.service.js';
@@ -28,6 +29,7 @@ import {
   ERROR_CODES,
   type CreateCheckoutDto,
   type CheckoutSessionDto,
+  type CheckoutStatusDto,
   type SubscriptionPlanDto,
   type TenantSubscriptionDto,
   type SubscriptionInvoiceDto,
@@ -94,19 +96,59 @@ export class SubscriptionsService {
       .where(and(...conditions))
       .orderBy(schema.subscriptionPlans.priceAmount);
 
-    return rows.map((r) => ({
-      id: r.id,
-      code: r.code,
-      name: r.name,
-      tier: r.tier as SubscriptionPlanDto['tier'],
-      description: r.description,
-      priceAmount: r.priceAmount,
-      currency: r.currency,
-      interval: r.interval as SubscriptionPlanDto['interval'],
-      maxBranches: r.maxBranches,
-      maxStaff: r.maxStaff,
-      active: r.active,
-    }));
+    return rows.map((plan) => this.toPlanDto(plan));
+  }
+
+  private toPlanDto(
+    plan: typeof schema.subscriptionPlans.$inferSelect,
+  ): SubscriptionPlanDto {
+    return {
+      id: plan.id,
+      code: plan.code,
+      name: plan.name,
+      tier: plan.tier,
+      description: plan.description,
+      priceAmount: plan.priceAmount,
+      currency: plan.currency,
+      interval: plan.interval,
+      maxBranches: plan.maxBranches,
+      maxDepartments: plan.maxDepartments,
+      maxStaff: plan.maxStaff,
+      enabledModules: plan.enabledModules as NonNullable<
+        SubscriptionPlanDto['enabledModules']
+      >,
+      active: plan.active,
+    };
+  }
+
+  async getCheckoutStatus(
+    tenantId: string,
+    txRef: string,
+  ): Promise<CheckoutStatusDto> {
+    return this.withTenant(tenantId, async (client) => {
+      const [invoice] = await client
+        .select({ status: schema.subscriptionInvoices.status })
+        .from(schema.subscriptionInvoices)
+        .where(
+          and(
+            eq(schema.subscriptionInvoices.tenantId, tenantId),
+            eq(schema.subscriptionInvoices.txRef, txRef),
+          ),
+        )
+        .limit(1);
+
+      if (!invoice) {
+        throw new HttpException(
+          {
+            code: ERROR_CODES.RESOURCE_NOT_FOUND,
+            message: 'Checkout session not found',
+          },
+          HttpStatus.NOT_FOUND,
+        );
+      }
+
+      return invoice;
+    });
   }
 
   /**
@@ -118,56 +160,42 @@ export class SubscriptionsService {
     tenantId: string,
   ): Promise<TenantSubscriptionDto | null> {
     return this.withTenant(tenantId, async (client) => {
-    const [sub] = await client
-      .select()
-      .from(schema.tenantSubscriptions)
-      .where(eq(schema.tenantSubscriptions.tenantId, tenantId))
-      .limit(1);
+      const [sub] = await client
+        .select()
+        .from(schema.tenantSubscriptions)
+        .where(eq(schema.tenantSubscriptions.tenantId, tenantId))
+        .limit(1);
 
-    if (!sub) {
-      return null;
-    }
+      if (!sub) {
+        return null;
+      }
 
-    const [plan] = await client
-      .select()
-      .from(schema.subscriptionPlans)
-      .where(eq(schema.subscriptionPlans.id, sub.planId))
-      .limit(1);
+      const [plan] = await client
+        .select()
+        .from(schema.subscriptionPlans)
+        .where(eq(schema.subscriptionPlans.id, sub.planId))
+        .limit(1);
 
-    const [entitlements, usage] = this.entitlementService
-      ? await Promise.all([
-          this.entitlementService.resolve(tenantId, client),
-          this.entitlementService.getUsage(tenantId, client),
-        ])
-      : [undefined, undefined];
+      const [entitlements, usage] = this.entitlementService
+        ? await Promise.all([
+            this.entitlementService.resolve(tenantId, client),
+            this.entitlementService.getUsage(tenantId, client),
+          ])
+        : [undefined, undefined];
 
-    return {
-      id: sub.id,
-      tenantId: sub.tenantId,
-      planId: sub.planId,
-      status: sub.status as TenantSubscriptionDto['status'],
-      currentPeriodStart: sub.currentPeriodStart,
-      currentPeriodEnd: sub.currentPeriodEnd,
-      gracePeriodEnd: sub.gracePeriodEnd,
-      cancelAtPeriodEnd: sub.cancelAtPeriodEnd,
-      plan: plan
-        ? {
-            id: plan.id,
-            code: plan.code,
-            name: plan.name,
-            tier: plan.tier as SubscriptionPlanDto['tier'],
-            description: plan.description,
-            priceAmount: plan.priceAmount,
-            currency: plan.currency,
-            interval: plan.interval as SubscriptionPlanDto['interval'],
-            maxBranches: plan.maxBranches,
-            maxStaff: plan.maxStaff,
-            active: plan.active,
-          }
-        : undefined,
-      ...(entitlements ? { entitlements } : {}),
-      ...(usage ? { usage } : {}),
-    };
+      return {
+        id: sub.id,
+        tenantId: sub.tenantId,
+        planId: sub.planId,
+        status: sub.status as TenantSubscriptionDto['status'],
+        currentPeriodStart: sub.currentPeriodStart,
+        currentPeriodEnd: sub.currentPeriodEnd,
+        gracePeriodEnd: sub.gracePeriodEnd,
+        cancelAtPeriodEnd: sub.cancelAtPeriodEnd,
+        plan: plan ? this.toPlanDto(plan) : undefined,
+        ...(entitlements ? { entitlements } : {}),
+        ...(usage ? { usage } : {}),
+      };
     });
   }
 
@@ -212,6 +240,16 @@ export class SubscriptionsService {
       );
     }
 
+    if (
+      Number(plan.priceAmount) <= 0 ||
+      (dto.interval && dto.interval !== plan.interval)
+    ) {
+      throw new BadRequestException({
+        code: ERROR_CODES.VALIDATION_FAILED,
+        message: 'The selected plan is unavailable for this checkout.',
+      });
+    }
+
     let claimedRecordId: string | undefined;
     let txRef: string;
     let invoice: typeof schema.subscriptionInvoices.$inferSelect;
@@ -223,47 +261,54 @@ export class SubscriptionsService {
         body: dto,
       });
 
-      const tx1Result = await this.withTenant(actor.tenantId, async (client) => {
-        const begin = await this.idempotencyService!.beginExternalIdempotentOp({
-          tenantId: actor.tenantId,
-          actorAuthUserId: actor.authUserId,
-          idempotencyKey,
-          operation: 'SUBSCRIPTION_CHECKOUT',
-          fingerprint,
-        });
+      const tx1Result = await this.withTenant(
+        actor.tenantId,
+        async (client) => {
+          const begin =
+            await this.idempotencyService!.beginExternalIdempotentOp({
+              tenantId: actor.tenantId,
+              actorAuthUserId: actor.authUserId,
+              idempotencyKey,
+              operation: 'SUBSCRIPTION_CHECKOUT',
+              fingerprint,
+            });
 
-        if (begin.kind === 'replay') {
-          return { kind: 'replay' as const, body: begin.body as CheckoutSessionDto };
-        }
+          if (begin.kind === 'replay') {
+            return {
+              kind: 'replay' as const,
+              body: begin.body as CheckoutSessionDto,
+            };
+          }
 
-        const derivedTxRef = this.idempotencyService!.deriveTxRef(
-          actor.tenantId,
-          actor.authUserId,
-          idempotencyKey,
-          begin.generation,
-        );
-        const derivedInvoiceNumber = `INV-${new Date().getFullYear()}-${derivedTxRef.slice(4, 12).toUpperCase()}`;
+          const derivedTxRef = this.idempotencyService!.deriveTxRef(
+            actor.tenantId,
+            actor.authUserId,
+            idempotencyKey,
+            begin.generation,
+          );
+          const derivedInvoiceNumber = `INV-${new Date().getFullYear()}-${derivedTxRef.slice(4, 12).toUpperCase()}`;
 
-        const [inserted] = await client
-          .insert(schema.subscriptionInvoices)
-          .values({
-            tenantId: actor.tenantId,
-            planId: plan.id,
-            invoiceNumber: derivedInvoiceNumber,
-            amount: plan.priceAmount,
-            currency: plan.currency,
-            status: 'PENDING',
+          const [inserted] = await client
+            .insert(schema.subscriptionInvoices)
+            .values({
+              tenantId: actor.tenantId,
+              planId: plan.id,
+              invoiceNumber: derivedInvoiceNumber,
+              amount: plan.priceAmount,
+              currency: plan.currency,
+              status: 'PENDING',
+              txRef: derivedTxRef,
+            })
+            .returning();
+
+          return {
+            kind: 'claimed' as const,
+            begin,
             txRef: derivedTxRef,
-          })
-          .returning();
-
-        return {
-          kind: 'claimed' as const,
-          begin,
-          txRef: derivedTxRef,
-          invoice: inserted!,
-        };
-      });
+            invoice: inserted!,
+          };
+        },
+      );
 
       if (tx1Result.kind === 'replay') {
         return tx1Result.body;
@@ -287,61 +332,34 @@ export class SubscriptionsService {
         const verified =
           await this.flutterwave.verifyTransactionByReference(prevTxRef);
         if (verified && verified.status === 'successful') {
-          const prevInvoice = await this.withTenant(
-            actor.tenantId,
-            async (client) => {
-              const [found] = await client
-                .select()
-                .from(schema.subscriptionInvoices)
-                .where(
-                  and(
-                    eq(schema.subscriptionInvoices.tenantId, actor.tenantId),
-                    eq(schema.subscriptionInvoices.txRef, prevTxRef),
-                  ),
-                )
-                .limit(1);
-
-              if (found && found.status !== 'PAID') {
-                await client
-                  .update(schema.subscriptionInvoices)
-                  .set({
-                    status: 'PAID',
-                    flwRef: verified.flw_ref,
-                    flwTransactionId: String(verified.id),
-                    paymentMethod: verified.payment_type || 'card',
-                    paidAt: new Date(),
-                    updatedAt: new Date(),
-                  })
-                  .where(eq(schema.subscriptionInvoices.id, found.id));
-              }
-
-              await client
-                .update(schema.subscriptionInvoices)
-                .set({
-                  status: 'FAILED',
-                  failureReason: 'Superseded by verified prior payment',
-                  updatedAt: new Date(),
-                })
-                .where(eq(schema.subscriptionInvoices.id, invoice.id));
-
-              return found;
-            },
+          const { id: previousInvoiceId } = await this.activatePayment(
+            actor,
+            prevTxRef,
+            () => Promise.resolve(verified),
+          );
+          await this.withTenant(actor.tenantId, (client) =>
+            client
+              .update(schema.subscriptionInvoices)
+              .set({
+                status: 'FAILED',
+                failureReason: 'Superseded by verified prior payment',
+                updatedAt: new Date(),
+              })
+              .where(eq(schema.subscriptionInvoices.id, invoice.id)),
           );
 
-          if (prevInvoice) {
-            const recovered: CheckoutSessionDto = {
-              paymentLink: '',
-              txRef: prevTxRef,
-              invoiceId: prevInvoice.id,
-            };
-            await this.idempotencyService.completeExternalIdempotentOp(
-              actor.tenantId,
-              claimedRecordId,
-              200,
-              recovered,
-            );
-            return recovered;
-          }
+          const recovered: CheckoutSessionDto = {
+            paymentLink: '',
+            txRef: prevTxRef,
+            invoiceId: previousInvoiceId,
+          };
+          await this.idempotencyService.completeExternalIdempotentOp(
+            actor.tenantId,
+            claimedRecordId,
+            200,
+            recovered,
+          );
+          return recovered;
         }
       }
     } else {
@@ -367,9 +385,9 @@ export class SubscriptionsService {
       invoice = inserted!;
     }
 
-    const redirectUrl = process.env.CLIENT_BASE_URL
-      ? `${process.env.CLIENT_BASE_URL}/settings/billing/callback`
-      : 'http://localhost:5173/settings/billing/callback';
+    const clientBaseUrl =
+      process.env.CLIENT_BASE_URL || 'http://localhost:5173';
+    const redirectUrl = `${clientBaseUrl.replace(/\/$/, '')}/business/subscriptions/callback`;
 
     const actorRecord = actor as unknown as Record<string, unknown>;
     let customerEmail =
@@ -396,7 +414,7 @@ export class SubscriptionsService {
           name: customerName || '',
         },
         customizations: {
-          title: `TallyBakery — ${plan.name}`,
+          title: `Cadence — ${plan.name}`,
           description:
             plan.description ||
             `Subscription to ${plan.name} (${plan.interval})`,
@@ -480,6 +498,18 @@ export class SubscriptionsService {
     actor: ActorContext,
     dto: VerifySubscriptionDto,
   ): Promise<TenantSubscriptionDto> {
+    await this.activatePayment(actor, dto.txRef, () =>
+      this.flutterwave.verifyTransaction(dto.transactionId),
+    );
+    const updated = await this.getCurrentSubscription(actor.tenantId);
+    return updated!;
+  }
+
+  private async activatePayment(
+    actor: ActorContext,
+    txRef: string,
+    verify: () => Promise<FlwVerifiedTransaction>,
+  ): Promise<{ id: string }> {
     const { invoice, plan } = await this.withTenant(
       actor.tenantId,
       async (client) => {
@@ -489,7 +519,7 @@ export class SubscriptionsService {
           .where(
             and(
               eq(schema.subscriptionInvoices.tenantId, actor.tenantId),
-              eq(schema.subscriptionInvoices.txRef, dto.txRef),
+              eq(schema.subscriptionInvoices.txRef, txRef),
             ),
           )
           .limit(1);
@@ -514,31 +544,15 @@ export class SubscriptionsService {
       },
     );
 
-    if (invoice.status === 'PAID') {
-      const current = await this.getCurrentSubscription(actor.tenantId);
-      if (current) return current;
-    }
+    if (invoice.status === 'PAID') return invoice;
 
-    const verifiedTx = await this.flutterwave.verifyTransaction(
-      dto.transactionId,
-    );
-
+    const verifiedTx = await verify();
     const isSuccessful = verifiedTx.status === 'successful';
     const amountMatches = Number(verifiedTx.amount) >= Number(invoice.amount);
     const currencyMatches = verifiedTx.currency === invoice.currency;
     const refMatches = verifiedTx.tx_ref === invoice.txRef;
 
     if (!isSuccessful || !amountMatches || !currencyMatches || !refMatches) {
-      await this.withTenant(actor.tenantId, (client) =>
-        client
-          .update(schema.subscriptionInvoices)
-          .set({
-            status: 'FAILED',
-            failureReason: `Verification mismatch: status=${verifiedTx.status}, amount=${verifiedTx.amount}/${invoice.amount}, cur=${verifiedTx.currency}/${invoice.currency}`,
-          })
-          .where(eq(schema.subscriptionInvoices.id, invoice.id)),
-      );
-
       throw new HttpException(
         {
           code: ERROR_CODES.PAYMENT_VERIFICATION_FAILED,
@@ -555,8 +569,9 @@ export class SubscriptionsService {
 
     await this.withTenant(actor.tenantId, async () => {
       await this.runTx(async (tx) => {
-        // 1. Mark invoice as paid
-        await tx
+        // Concurrent deliveries may both verify. Only the transaction that marks the
+        // invoice paid may activate the plan and write the audit event.
+        const [paidInvoice] = await tx
           .update(schema.subscriptionInvoices)
           .set({
             status: 'PAID',
@@ -564,8 +579,17 @@ export class SubscriptionsService {
             flwTransactionId: String(verifiedTx.id),
             paymentMethod: verifiedTx.payment_type || 'card',
             paidAt: now,
+            updatedAt: now,
           })
-          .where(eq(schema.subscriptionInvoices.id, invoice.id));
+          .where(
+            and(
+              eq(schema.subscriptionInvoices.id, invoice.id),
+              ne(schema.subscriptionInvoices.status, 'PAID'),
+            ),
+          )
+          .returning({ id: schema.subscriptionInvoices.id });
+
+        if (!paidInvoice) return;
 
         // 2. Upsert tenant subscription
         await tx
@@ -587,7 +611,9 @@ export class SubscriptionsService {
               currentPeriodStart: now,
               currentPeriodEnd: periodEnd,
               cancelAtPeriodEnd: false,
-              flwCustomerToken: verifiedTx.card?.token,
+              gracePeriodEnd: null,
+              canceledAt: null,
+              flwCustomerToken: verifiedTx.card?.token ?? null,
               updatedAt: now,
             },
           });
@@ -604,27 +630,26 @@ export class SubscriptionsService {
             })
             .where(eq(schema.tenants.id, actor.tenantId));
         }
-      });
 
-      await this.audit?.log({
-        tenantId: actor.tenantId,
-        actorAuthUserId: actor.authUserId || 'system',
-        actorMembershipId: actor.membershipId || 'system',
-        action: 'TENANT_SUBSCRIPTION_ACTIVATED',
-        subjectType: 'tenant_subscriptions',
-        subjectId: invoice.tenantId,
-        requestId: actor.requestId || 'internal',
-        summary: {
-          invoiceId: invoice.id,
-          txRef: invoice.txRef,
-          planCode: plan?.code,
-          periodEnd: periodEnd.toISOString(),
-        },
+        await this.audit?.log({
+          tenantId: actor.tenantId,
+          actorAuthUserId: actor.authUserId || 'system',
+          actorMembershipId: actor.membershipId || 'system',
+          action: 'TENANT_SUBSCRIPTION_ACTIVATED',
+          subjectType: 'tenant_subscriptions',
+          subjectId: invoice.tenantId,
+          requestId: actor.requestId || 'internal',
+          summary: {
+            invoiceId: invoice.id,
+            txRef: invoice.txRef,
+            planCode: plan?.code,
+            periodEnd: periodEnd.toISOString(),
+          },
+        });
       });
     });
 
-    const updated = await this.getCurrentSubscription(actor.tenantId);
-    return updated!;
+    return invoice;
   }
 
   /**
@@ -638,47 +663,47 @@ export class SubscriptionsService {
     input?: { reason?: string },
   ): Promise<{ cancelAtPeriodEnd: boolean }> {
     return this.withTenant(actor.tenantId, async (client) => {
-    const [sub] = await client
-      .select()
-      .from(schema.tenantSubscriptions)
-      .where(eq(schema.tenantSubscriptions.tenantId, actor.tenantId))
-      .limit(1);
+      const [sub] = await client
+        .select()
+        .from(schema.tenantSubscriptions)
+        .where(eq(schema.tenantSubscriptions.tenantId, actor.tenantId))
+        .limit(1);
 
-    if (!sub) {
-      throw new HttpException(
-        {
-          code: ERROR_CODES.RESOURCE_NOT_FOUND,
-          message: 'No active subscription found to cancel',
-        },
-        HttpStatus.NOT_FOUND,
-      );
-    }
+      if (!sub) {
+        throw new HttpException(
+          {
+            code: ERROR_CODES.RESOURCE_NOT_FOUND,
+            message: 'No active subscription found to cancel',
+          },
+          HttpStatus.NOT_FOUND,
+        );
+      }
 
-    await client
-      .update(schema.tenantSubscriptions)
-      .set({
-        cancelAtPeriodEnd: true,
-        canceledAt: new Date(),
-        metadata: {
-          ...sub.metadata,
-          cancelReason: input?.reason || 'User initiated cancellation',
-        },
-        updatedAt: new Date(),
-      })
-      .where(eq(schema.tenantSubscriptions.id, sub.id));
+      await client
+        .update(schema.tenantSubscriptions)
+        .set({
+          cancelAtPeriodEnd: true,
+          canceledAt: new Date(),
+          metadata: {
+            ...sub.metadata,
+            cancelReason: input?.reason || 'User initiated cancellation',
+          },
+          updatedAt: new Date(),
+        })
+        .where(eq(schema.tenantSubscriptions.id, sub.id));
 
-    await this.audit?.log({
-      tenantId: actor.tenantId,
-      actorAuthUserId: actor.authUserId || 'system',
-      actorMembershipId: actor.membershipId || 'system',
-      action: 'TENANT_SUBSCRIPTION_CANCELLED_PENDING',
-      subjectType: 'tenant_subscriptions',
-      subjectId: sub.id,
-      requestId: actor.requestId || 'internal',
-      summary: { reason: input?.reason },
-    });
+      await this.audit?.log({
+        tenantId: actor.tenantId,
+        actorAuthUserId: actor.authUserId || 'system',
+        actorMembershipId: actor.membershipId || 'system',
+        action: 'TENANT_SUBSCRIPTION_CANCELLED_PENDING',
+        subjectType: 'tenant_subscriptions',
+        subjectId: sub.id,
+        requestId: actor.requestId || 'internal',
+        summary: { reason: input?.reason },
+      });
 
-    return { cancelAtPeriodEnd: true };
+      return { cancelAtPeriodEnd: true };
     });
   }
 
@@ -745,9 +770,7 @@ export class SubscriptionsService {
       page: {
         limit: safeLimit,
         nextCursor:
-          hasMore && last
-            ? encodeKeysetCursor(last.createdAt, last.id)
-            : null,
+          hasMore && last ? encodeKeysetCursor(last.createdAt, last.id) : null,
       },
     };
   }

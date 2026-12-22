@@ -1,121 +1,125 @@
 ---
 name: spec-creator
 description: >-
-  Author and maintain comprehensive feature specifications matching the ./specs format:
-  requirements.md (EARS criteria), design.md (architecture & data contracts),
-  tasks.md (incremental TDD task list), and test-spec.md (detailed test suite plan).
-  Use whenever planning a new feature, running /plan or /grill-me for specification creation,
-  or drafting architectural specs in any project.
+  Create or improve right-sized, repository-grounded feature specifications and
+  implementation plans. Use when a user asks to plan a feature, create or
+  review a spec, or prepare a substantial change for implementation.
 ---
 
-# Specification Authoring Skill (`spec-creator`)
+# Specification Authoring
 
-This skill enables AI agents and developers to systematically design, specify, plan, and verify features using the `.specs/<feature-name>/` bundle pattern.
+Create specifications that help a person or agent make and verify a change.
+Prefer the smallest useful set of documents over a fixed paperwork process.
+A specification describes intended work; it does not prove that the work is
+implemented or approved.
 
-A complete spec bundle consists of 5 files:
-1. `.config`: Machine-readable metadata (`specId`, `workflowType`, `specType`).
-2. `requirements.md`: EARS-syntax functional and non-functional requirements, glossary, boundaries.
-3. `design.md`: Current architecture evidence, ASCII architectural diagram, data contracts, API boundaries, UI/UX specs.
-4. `tasks.md`: Phased, checkbox-tracked TDD task list linking to requirements and test specs.
-5. `test-spec.md`: Detailed test strategy, proposed test file locations, and numbered test scenarios (`TEST-[PREFIX]-###`).
+## 1. Choose the right level of detail
 
----
+1. Classify the request: feature, bug fix, refactor, research, or architecture
+   change.
+2. Check for an existing spec and the repository's spec conventions before
+   creating files. Follow the established location and format. If none exist,
+   use `.specs/<kebab-case-name>/` unless the user or repository directs
+   otherwise. Never overwrite an existing spec without checking its purpose.
+3. Right-size the deliverable:
+   - Small, well-understood changes may need only a concise plan or checklist.
+   - Substantial features should normally use the complete bundle below.
+   - Include only sections and artifacts that help with this request. State
+     briefly when an expected artifact is omitted and why.
+4. Read applicable repository instructions and relevant source, tests, and
+   product/design documents. Follow repository-specific skills and conventions.
+   Treat source and tests as evidence of implemented behavior; label product
+   documents as requirements or proposals when they are not implemented.
 
-## 1. Specification Generation Workflow
+## 2. Resolve uncertainty without blocking unnecessarily
 
-When planning a new feature (e.g. via `/plan` or `/grill-me`):
+- Ask focused questions only when the answer materially changes scope,
+  architecture, user-visible behavior, data handling, or acceptance.
+- If an answer is not essential to proceed, record a reasonable assumption and
+  continue. Keep unresolved decisions visible; do not silently make irreversible
+  choices.
+- Separate **observed evidence**, **assumptions**, **proposed decisions**, and
+  **open questions**. Cite repository evidence with paths and relevant symbols
+  or line numbers when available. Do not invent existing capabilities.
+- Do not require the user to approve test cases before implementation. Treat
+  test plans as proposals unless the user asks for a review or approval gate.
 
-```text
-Discovery & Clarification (/grill-me)
-  │ (Interview user, resolve ambiguities, inspect existing codebase)
-  ▼
-Create Spec Directory & Config (.config)
-  │ (Generate UUID v4, set workflowType: "requirements-first", specType: "feature")
-  ▼
-Author Requirements Document (requirements.md)
-  │ (EARS syntax: WHEN [condition], THE System SHALL [action])
-  ▼
-Author Design Document (design.md)
-  │ (Evidence table, ASCII diagram, data contracts, security/API boundaries, UI tokens)
-  ▼
-Author Test Specification (test-spec.md)
-  │ (Test-first strategy, file paths, numbered TEST-[PREFIX]-### scenarios)
-  ▼
-Author Task List (tasks.md)
-  │ (Phased checkboxes, TDD test confirmation gates, acceptance loop)
-  ▼
-Align & Confirm with User
-```
+## 3. Complete spec bundle
 
----
+For substantial features, create the following in the repository's established
+spec directory:
 
-## 2. File Specifications & Generic Templates
+1. `.config` — JSON metadata, copied from
+   [the config template](./templates/config.json).
+2. `requirements.md` — outcomes, boundaries, glossary as needed, and
+   testable acceptance criteria.
+3. `design.md` — evidence-based design decisions, contracts, boundaries, and
+   relevant user flows.
+4. `test-spec.md` — focused test strategy and observable scenarios.
+5. `tasks.md` — ordered, actionable tasks with dependencies and verification.
 
-Generic, reusable templates are provided in [.agents/skills/spec-creator/templates/](./templates/):
-- [requirements.md template](./templates/requirements.md)
-- [design.md template](./templates/design.md)
-- [tasks.md template](./templates/tasks.md)
-- [test-spec.md template](./templates/test-spec.md)
+Use the templates in `templates/` as starting points, not mandatory checklists.
+Remove irrelevant placeholders and sections rather than filling them with
+"N/A" boilerplate. Do not introduce a database, service, framework, or
+architecture solely because a template mentions one.
 
-### File 1: `.config`
-Generate a new UUID v4 for `specId`:
-```json
-{
-  "specId": "<generated-uuid-v4>",
-  "workflowType": "requirements-first",
-  "specType": "feature"
-}
-```
+### Metadata
 
-### File 2: `requirements.md`
-- **Module & Context**: Title, module, and relation to product specifications or architecture goals.
-- **Existing Capabilities and Boundaries**: What the system already supports, existing codebase anchors, and what is explicitly out of scope.
-- **Glossary**: Domain terms defined strictly in project context.
-- **Requirements Structure**:
-  - Each numbered requirement: `### Requirement N: [Title] ([PREFIX]-0N)`
-  - User story: `**User Story:** As a [role], I want to [action] so that [goal].`
-  - Acceptance Criteria using **EARS** (Easy Approach to Requirements Syntax):
-    - *Ubiquitous*: `THE System SHALL [action].`
-    - *Event-driven*: `WHEN [trigger/condition], THE System SHALL [action].`
-    - *State-driven*: `WHILE [state], THE System SHALL [action].`
-    - *Unwanted event*: `IF [error/failure], THEN THE System SHALL [safe recovery].`
+The `.config` file is JSON with:
 
-### File 3: `design.md`
-- **Overview**: High-level engineering strategy.
-- **Current Architecture and Evidence Table**:
-  Columns: `Concern | Existing implementation | Design implication`
-  Maps codebase reality directly to design requirements.
-- **ASCII Architecture Diagram**: Illustrates client surfaces, typed API boundaries, services, database/storage, and external integrations.
-- **Data & Identity Contracts**:
-  - Entity structures, primary keys, relational anchors, unique constraints.
-  - Schema definitions, migrations, serialization, and immutability rules.
-- **API & Security Boundaries**:
-  - Typed input/output contracts (e.g. Zod, OpenAPI, JSON Schema).
-  - Authentication and multi-tenancy / scope verification.
-  - Safe DTOs (no internal database leakages or exposed secrets).
-- **UI & Interaction Design**:
-  - Design tokens, responsive layouts, accessibility (a11y), keyboard navigation, focus management.
+- `specId`: a newly generated UUID v4.
+- `workflowType`: `requirements-first` for this workflow.
+- `specType`: `feature` for a feature spec.
 
-### File 4: `test-spec.md`
-- **Strategy**: Unit, integration, component, and performance tests adhering to the project's test-first discipline.
-- **Proposed Test Locations**: Exact planned test file paths.
-- **Numbered Test Cases**: Format `TEST-[PREFIX]-[CATEGORY]-[001..N]`
-  - Explicit scenario name, input precondition, expected output, or error code.
+If a repository already defines a different metadata contract, follow that
+contract and document any incompatibility rather than silently changing it.
 
-### File 5: `tasks.md`
-- **Phased Implementation Checklist**:
-  1. Baseline and Architecture Decisions (including user test confirmation gate)
-  2. Contracts and Data Models (schemas, types, migrations)
-  3. Service Layer and Business Logic (test-first, modular limits, JSDocs)
-  4. API & Integration Boundary (typed endpoints/procedures)
-  5. UI Components & User Flow (design tokens, accessibility, state handling)
-  6. End-to-End Verification & Documentation
-- **Acceptance Gate**: Explicit summary flow diagram or checklist showing when the feature is ready to ship.
+### Requirements
 
----
+- Give requirements stable, unique IDs, such as `FEAT-01`, and phrase acceptance
+  criteria so they can be observed or tested.
+- Use EARS forms where they improve clarity; do not force every requirement
+  into a user story or a particular sentence pattern.
+- Include explicit scope boundaries and important failure, authorization, data
+  integrity, and accessibility requirements when they apply.
 
-## 3. Best Practices for Agents
+### Design
 
-1. **Conduct Clarification First (`grill-me` skill)**: Resolve architectural questions, schema migrations, and user UX choices before writing the spec.
-2. **Ground in Existing Codebase**: Fill out the Evidence table in `design.md` by inspecting real repository files, existing models, and current APIs.
-3. **Enforce Test-First TDD**: The `test-spec.md` and `tasks.md` files must clearly state that tests are written and verified with the user before feature implementation begins.
+- Ground design choices in the repository's current architecture and identify
+  evidence separately from proposed changes.
+- Include contracts, persistence, API/security boundaries, UI behavior, a
+  diagram, and operational concerns only when relevant.
+- Prefer concrete interfaces and state transitions over speculative detail.
+- Record consequential decisions and alternatives briefly; leave unresolved
+  choices marked as open questions.
+
+### Tests and tasks
+
+- Choose test layers and locations that exist in the project. Identify
+  scenarios by stable IDs such as `TEST-FEAT-001` and link them to requirements
+  where useful.
+- Include happy paths, important edge cases, and failure/security cases when
+  relevant. Do not prescribe universal coverage percentages or test layers.
+- Make tasks small enough to execute and verify. Link tasks to requirement and
+  test IDs when practical; capture real dependencies rather than relying on
+  list order.
+- Specify existing validation commands and expected outcomes when known. Do
+  not claim that a test passed unless it was run; mark unknown commands or
+  outcomes as unverified.
+
+## 4. Consistency and handoff
+
+Before handing off a spec:
+
+- Check that file paths and internal links are correct and no template
+  placeholders remain.
+- Check that requirements are in scope, acceptance criteria are verifiable,
+  and planned tests/tasks cover the important behavior.
+- Check that assumptions, open questions, risks, and out-of-scope work are
+  visible.
+- Summarize the deliverables, important decisions, unresolved questions, and
+  validation performed or not performed.
+
+If asked to implement from a spec, first confirm the requested scope and
+repository instructions, then execute the tasks and report actual validation.
+Do not treat writing or reviewing a spec as authorization to implement it.

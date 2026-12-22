@@ -18,11 +18,13 @@ describe('AppController (e2e)', () => {
     await app.init();
   });
 
-  it('/api/v1 (GET)', () => {
-    return request(app.getHttpServer())
+  it('TEST-W2C-CHK-001 renders the Cadence welcome page at GET /api/v1', async () => {
+    const response = await request(app.getHttpServer())
       .get('/api/v1')
-      .expect(200)
-      .expect('Hello there 🤗, This is TalleyBakery API service. Welcome 🫡');
+      .expect('Content-Type', /html/)
+      .expect(200);
+    expect(response.text).toMatch(/cadence/i);
+    expect(response.text).toContain('<svg');
   });
 
   it('/docs/openapi.json (GET)', async () => {
@@ -30,7 +32,7 @@ describe('AppController (e2e)', () => {
       .get('/docs/openapi.json')
       .expect(200);
 
-    expect(response.body.info.title).toBe('TallyBakery API');
+    expect(response.body.info.title).toBe('Cadence API');
     expect(response.body.paths['/api/v1']).toBeDefined();
   });
 

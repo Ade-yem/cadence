@@ -1,48 +1,39 @@
-# Design Document
+# Design: [Feature Name]
 
-## Module: [Feature / Module Name]
+## Summary
 
-### [Project Name / Subsystem]
+[Proposed approach and the important constraints it addresses.]
 
----
+## Evidence and design implications
 
-## Overview
-
-[Architectural narrative: High-level overview of the technical strategy, what gaps it bridges, and how it aligns with overall system architecture and standards.]
-
-## Current Architecture and Evidence
-
-| Concern | Existing implementation | Design implication |
+| Concern | Current evidence (path and symbol/lines) | Implication |
 |---|---|---|
-| [Concern 1 (e.g. State, Data, Auth, Storage)] | [Current state / existing file, service, or interface] | [Architectural rule / implication] |
-| [Concern 2 (e.g. API Boundary, Performance)] | [Current state / existing file, service, or interface] | [Architectural rule / implication] |
-| [Concern 3 (e.g. UI / Client Layer)] | [Current state / existing file, component, or store] | [Architectural rule / implication] |
+| [Relevant concern] | [Implemented behavior or documented proposal] | [Consequence for this design] |
 
-## Architecture
+## Proposed design
+
+[Describe the relevant components and how they interact. Add a diagram when it
+clarifies boundaries or flow.]
 
 ```text
-[Architecture Diagram showing request flows, client/server boundaries, services, database/storage, and external integrations]
+[Optional mermaid diagram]
 ```
 
-### [Core Workflow / Lifecycle / State Machine]
+## Contracts and behavior
 
-- [Step-by-step description of process, data lifecycle, or state transitions]
-- [Edge case handling, compensation, idempotency, retries]
+- **Inputs/outputs:** [Relevant public contracts and validation.]
+- **State and data:** [Entities, persistence, lifecycle, migration, or
+  immutability rules, if applicable.]
+- **Boundaries:** [Authorization, tenant/role scope, external services, or
+  client/server separation, if applicable.]
+- **User interaction:** [Important states, responsive behavior, accessibility,
+  or error handling, if applicable.]
 
-### Data and Identity Contracts
+## Decisions and alternatives
 
-- [Entities, primary keys, relational anchors, unique constraints]
-- [Schema definitions, migrations, serialization, and indexing requirements]
-- [Immutability, data scoping, multi-tenancy, and audit trail rules]
+- **Decision:** [Choice and rationale.]
+- **Alternative:** [Considered option and reason not selected.]
 
-### API and Service Boundaries
+## Risks and open questions
 
-- [API endpoints, RPC procedures, or server actions with typed input/output validation]
-- [Authentication and authorization checks at each boundary]
-- [Safe DTO structures: isolation of internal database records and secrets]
-
-### UI and Interaction Design
-
-- [Layout, viewports, drawers, dialogs, and responsive behaviors]
-- [Design system tokens: typography, color palette, spacing, elevation]
-- [Accessibility (a11y), keyboard navigation, focus management, sentence case]
+- [Risk, mitigation, or unresolved decision.]

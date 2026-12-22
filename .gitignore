@@ -33,3 +33,4 @@ coverage/
 .vercel
 docs/implementation-status-report.md
 .specs
+.agents

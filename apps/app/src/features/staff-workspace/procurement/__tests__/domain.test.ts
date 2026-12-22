@@ -27,7 +27,7 @@ describe('Procurement domain logic', () => {
       calculateLinesTotal([
         { quantity: 2, unitCostKobo: 1850000 },
         { quantity: 3, unitCostKobo: 3250000 },
-      ]),
+      ])
     ).toBe(13450000);
 
     expect(() => calculateLinesTotal([{ quantity: 0, unitCostKobo: 1000 }])).toThrow();
@@ -49,7 +49,7 @@ describe('Procurement domain logic', () => {
         supplierId: 'SUP-UNKNOWN',
         expectedDate: '2026-11-22',
         lines: [{ materialId: 'RM-001', quantity: 5, unitCostKobo: 1850000 }],
-      }),
+      })
     ).toThrow(/supplier/i);
 
     expect(() =>
@@ -132,7 +132,7 @@ describe('Procurement domain logic', () => {
         reference: '   ',
         receivedBy: 'Kemi Adeyemi',
         lines: [{ materialId: 'RM-005', quantity: 4, unitCostKobo: 3250000 }],
-      }),
+      })
     ).toThrow(/reference/i);
 
     const next = recordDirectReceipt(initialProcurementSnapshot, {

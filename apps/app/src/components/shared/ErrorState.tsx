@@ -5,16 +5,19 @@
  */
 
 import React from 'react';
-import { WifiOff, ServerCrash, AlertCircle, ShieldAlert, Clock, RefreshCw, LogIn } from 'lucide-react';
+import {
+  WifiOff,
+  ServerCrash,
+  AlertCircle,
+  ShieldAlert,
+  Clock,
+  RefreshCw,
+  LogIn,
+} from 'lucide-react';
 import { Button } from './Button';
 
 export type ErrorStateVariant =
-  | 'network'
-  | 'server'
-  | 'request-failed'
-  | 'unauthorized'
-  | 'session-expired'
-  | 'custom';
+  'network' | 'server' | 'request-failed' | 'unauthorized' | 'session-expired' | 'custom';
 
 export interface ErrorStateAction {
   label: string;
@@ -84,19 +87,20 @@ export function ErrorState({
       icon: <WifiOff className={iconSize} aria-hidden="true" />,
       defaultTitle: 'Network Connection Error',
       defaultDescription: 'Unable to reach Cadence servers. Please verify your connection.',
-      badgeStyle: 'bg-[#B3261E]/10 border-[#B3261E]/20 text-[#B3261E]',
+      badgeStyle: 'bg-status-unbalanced/10 border-status-unbalanced/20 text-status-unbalanced',
     },
     server: {
       icon: <ServerCrash className={iconSize} aria-hidden="true" />,
       defaultTitle: 'Server Encountered an Issue',
-      defaultDescription: 'Our backend service encountered a temporary error. Our engineering team has been alerted.',
-      badgeStyle: 'bg-[#B3261E]/10 border-[#B3261E]/20 text-[#B3261E]',
+      defaultDescription:
+        'Our backend service encountered a temporary error. Our engineering team has been alerted.',
+      badgeStyle: 'bg-status-unbalanced/10 border-status-unbalanced/20 text-status-unbalanced',
     },
     'request-failed': {
       icon: <AlertCircle className={iconSize} aria-hidden="true" />,
       defaultTitle: 'Request Failed',
       defaultDescription: 'Failed to load data from server. Please try again.',
-      badgeStyle: 'bg-[#A9501A]/10 border-[#A9501A]/20 text-[#A9501A]',
+      badgeStyle: 'bg-copper/10 border-copper/20 text-copper',
     },
     unauthorized: {
       icon: <ShieldAlert className={iconSize} aria-hidden="true" />,
@@ -114,7 +118,7 @@ export function ErrorState({
       icon: <AlertCircle className={iconSize} aria-hidden="true" />,
       defaultTitle: 'An error occurred',
       defaultDescription: 'Please refresh or try again.',
-      badgeStyle: 'bg-[#B3261E]/10 border-[#B3261E]/20 text-[#B3261E]',
+      badgeStyle: 'bg-status-unbalanced/10 border-status-unbalanced/20 text-status-unbalanced',
     },
   };
 
@@ -132,24 +136,27 @@ export function ErrorState({
     >
       {/* Icon Badge */}
       <div
-        className={`rounded-2xl border flex items-center justify-center mb-3.5 shadow-2xs ${compact ? 'w-9 h-9' : 'w-12 h-12'
-          } ${activeConfig.badgeStyle}`}
+        className={`rounded-2xl border flex items-center justify-center mb-3.5 shadow-2xs ${
+          compact ? 'w-9 h-9' : 'w-12 h-12'
+        } ${activeConfig.badgeStyle}`}
       >
         {activeConfig.icon}
       </div>
 
       {/* Heading */}
       <h3
-        className={`font-extrabold text-oven-black tracking-tight mb-1.5 ${compact ? 'text-xs sm:text-sm' : 'text-base sm:text-lg'
-          }`}
+        className={`font-extrabold text-oven-black tracking-tight mb-1.5 ${
+          compact ? 'text-xs sm:text-sm' : 'text-base sm:text-lg'
+        }`}
       >
         {renderedTitle}
       </h3>
 
       {/* Safe Description (Never outputs raw stack trace or internal error strings) */}
       <p
-        className={`text-oven-black/70 max-w-sm sm:max-w-md leading-relaxed ${compact ? 'text-xs mb-3' : 'text-xs sm:text-sm mb-5'
-          }`}
+        className={`text-oven-black/70 max-w-sm sm:max-w-md leading-relaxed ${
+          compact ? 'text-xs mb-3' : 'text-xs sm:text-sm mb-5'
+        }`}
       >
         {renderedDescription}
       </p>

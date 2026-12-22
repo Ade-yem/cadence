@@ -123,4 +123,41 @@ describe('AuthService duplicate sign-up handling & AuthController', () => {
         'Your email address is not verified. A new verification email has been sent to your address.',
     });
   });
+  describe('owner-assigned usernames', () => {
+    function call(method: string, path: string, body: unknown) {
+      const controller = new AuthController(service);
+      const json = vi.fn();
+      const status = vi.fn(() => ({ json }));
+      const req = { method, path, body } as unknown as Request;
+      const res = { status } as unknown as Response;
+      return { run: () => controller.handleAuth(req, res), status, json };
+    }
+
+    it.each([
+      ['/api/auth/sign-up/email', { email: 'a@b.co', username: 'baker' }],
+      [
+        '/api/auth/sign-up/email',
+        { email: 'a@b.co', displayUsername: 'Baker' },
+      ],
+      ['/api/auth/update-user', { username: 'baker' }],
+    ])('rejects a self-assigned username on %s', async (path, body) => {
+      const { run, status, json } = call('POST', path, body);
+      await run();
+      expect(status).toHaveBeenCalledWith(400);
+      expect(json).toHaveBeenCalledWith(
+        expect.objectContaining({ code: 'USERNAME_NOT_SELF_ASSIGNABLE' }),
+      );
+      expect(mockSendVerificationEmail).not.toHaveBeenCalled();
+    });
+
+    it('does not expose username availability to unauthenticated callers', async () => {
+      const { run, status } = call(
+        'GET',
+        '/api/auth/is-username-available',
+        undefined,
+      );
+      await run();
+      expect(status).toHaveBeenCalledWith(404);
+    });
+  });
 });

@@ -162,7 +162,7 @@ describe('Phase 3 Auth and Access Control Tests', () => {
         name: 'Bakery Test Tenant',
         subscriptionTier: 'STARTER',
         subscriptionStatus: 'ACTIVE',
-        defaultCurrency: 'USD',
+        defaultCurrency: 'NGN',
       })
       .returning();
 
@@ -252,7 +252,7 @@ describe('Phase 3 Auth and Access Control Tests', () => {
         name: 'Inactive Tenant',
         subscriptionTier: 'STARTER',
         subscriptionStatus: 'ACTIVE',
-        defaultCurrency: 'USD',
+        defaultCurrency: 'NGN',
       })
       .returning();
 
@@ -307,7 +307,7 @@ describe('Phase 3 Auth and Access Control Tests', () => {
         name: 'Revoke Test Tenant',
         subscriptionTier: 'STARTER',
         subscriptionStatus: 'ACTIVE',
-        defaultCurrency: 'USD',
+        defaultCurrency: 'NGN',
       })
       .returning();
 

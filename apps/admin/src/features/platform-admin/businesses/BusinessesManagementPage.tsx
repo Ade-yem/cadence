@@ -113,10 +113,7 @@ export function BusinessesManagementPage({
     setIsModalOpen(true);
   };
 
-  const handleConfirmStatusChange = (
-    businessId: string,
-    newStatus: 'active' | 'suspended'
-  ) => {
+  const handleConfirmStatusChange = (businessId: string, newStatus: 'active' | 'suspended') => {
     setBusinesses((prev) =>
       prev.map((b) => (b.id === businessId ? { ...b, accountStatus: newStatus } : b))
     );

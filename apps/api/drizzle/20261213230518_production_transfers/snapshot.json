@@ -1,0 +1,2374 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "7944f51a-733a-42e9-93a3-86d25f4d964c",
+  "prevIds": ["5c2500d1-3794-4c11-9ca9-7e316d01cf43"],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "incidents"],
+      "writes": [
+        "s|tbl|public.incidents",
+        "n|tbl|public.incidents",
+        "e|tbl|public.incidents",
+        "n|rel|public.incidents",
+        "n|type|public.incidents",
+        "n|rel|public.incidents_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "production_batch_materials"],
+      "writes": [
+        "s|tbl|public.production_batch_materials",
+        "n|tbl|public.production_batch_materials",
+        "e|tbl|public.production_batch_materials",
+        "n|rel|public.production_batch_materials",
+        "n|type|public.production_batch_materials",
+        "n|rel|public.production_batch_materials_pkey",
+        "n|rel|public.production_batch_materials_item_unique"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "production_batch_outputs"],
+      "writes": [
+        "s|tbl|public.production_batch_outputs",
+        "n|tbl|public.production_batch_outputs",
+        "e|tbl|public.production_batch_outputs",
+        "n|rel|public.production_batch_outputs",
+        "n|type|public.production_batch_outputs",
+        "n|rel|public.production_batch_outputs_pkey",
+        "n|rel|public.production_batch_outputs_item_unique"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "production_batch_waste"],
+      "writes": [
+        "s|tbl|public.production_batch_waste",
+        "n|tbl|public.production_batch_waste",
+        "e|tbl|public.production_batch_waste",
+        "n|rel|public.production_batch_waste",
+        "n|type|public.production_batch_waste",
+        "n|rel|public.production_batch_waste_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "production_batches"],
+      "writes": [
+        "s|tbl|public.production_batches",
+        "n|tbl|public.production_batches",
+        "e|tbl|public.production_batches",
+        "n|rel|public.production_batches",
+        "n|type|public.production_batches",
+        "n|rel|public.production_batches_pkey",
+        "n|rel|public.production_batches_number_unique",
+        "n|rel|public.production_batches_tenant_id_id_unique"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "stock_transfer_lines"],
+      "writes": [
+        "s|tbl|public.stock_transfer_lines",
+        "n|tbl|public.stock_transfer_lines",
+        "e|tbl|public.stock_transfer_lines",
+        "n|rel|public.stock_transfer_lines",
+        "n|type|public.stock_transfer_lines",
+        "n|rel|public.stock_transfer_lines_pkey",
+        "n|rel|public.stock_transfer_lines_item_unique"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "stock_transfers"],
+      "writes": [
+        "s|tbl|public.stock_transfers",
+        "n|tbl|public.stock_transfers",
+        "e|tbl|public.stock_transfers",
+        "n|rel|public.stock_transfers",
+        "n|type|public.stock_transfers",
+        "n|rel|public.stock_transfers_pkey",
+        "n|rel|public.stock_transfers_number_unique",
+        "n|rel|public.stock_transfers_tenant_id_id_unique",
+        "n|rel|public.stock_transfers_batch_unique"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "public", "incidents", "incidents_list_idx"],
+      "writes": [
+        "s|idx|public.incidents_list_idx",
+        "n|idx|public.incidents_list_idx",
+        "e|idx|public.incidents_list_idx",
+        "n|rel|public.incidents_list_idx"
+      ],
+      "reads": [
+        "n|tbl|public.incidents",
+        "n|sch|public",
+        "n|col|public.incidents.tenant_id",
+        "n|col|public.incidents.status",
+        "n|col|public.incidents.created_at",
+        "n|col|public.incidents.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "production_batch_waste",
+        "production_batch_waste_batch_idx"
+      ],
+      "writes": [
+        "s|idx|public.production_batch_waste_batch_idx",
+        "n|idx|public.production_batch_waste_batch_idx",
+        "e|idx|public.production_batch_waste_batch_idx",
+        "n|rel|public.production_batch_waste_batch_idx"
+      ],
+      "reads": [
+        "n|tbl|public.production_batch_waste",
+        "n|sch|public",
+        "n|col|public.production_batch_waste.tenant_id",
+        "n|col|public.production_batch_waste.batch_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "production_batches",
+        "production_batches_list_idx"
+      ],
+      "writes": [
+        "s|idx|public.production_batches_list_idx",
+        "n|idx|public.production_batches_list_idx",
+        "e|idx|public.production_batches_list_idx",
+        "n|rel|public.production_batches_list_idx"
+      ],
+      "reads": [
+        "n|tbl|public.production_batches",
+        "n|sch|public",
+        "n|col|public.production_batches.tenant_id",
+        "n|col|public.production_batches.created_at",
+        "n|col|public.production_batches.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "stock_transfer_lines",
+        "stock_transfer_lines_transfer_idx"
+      ],
+      "writes": [
+        "s|idx|public.stock_transfer_lines_transfer_idx",
+        "n|idx|public.stock_transfer_lines_transfer_idx",
+        "e|idx|public.stock_transfer_lines_transfer_idx",
+        "n|rel|public.stock_transfer_lines_transfer_idx"
+      ],
+      "reads": [
+        "n|tbl|public.stock_transfer_lines",
+        "n|sch|public",
+        "n|col|public.stock_transfer_lines.tenant_id",
+        "n|col|public.stock_transfer_lines.transfer_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "stock_transfers",
+        "stock_transfers_pending_idx"
+      ],
+      "writes": [
+        "s|idx|public.stock_transfers_pending_idx",
+        "n|idx|public.stock_transfers_pending_idx",
+        "e|idx|public.stock_transfers_pending_idx",
+        "n|rel|public.stock_transfers_pending_idx"
+      ],
+      "reads": [
+        "n|tbl|public.stock_transfers",
+        "n|sch|public",
+        "n|col|public.stock_transfers.tenant_id",
+        "n|col|public.stock_transfers.destination_department_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "incidents"],
+      "writes": [
+        "s|fk|public.incidents.incidents_tenant_id_tenants_id_fkey",
+        "n|fk|public.incidents.incidents_tenant_id_tenants_id_fkey",
+        "e|fk|public.incidents.incidents_tenant_id_tenants_id_fkey",
+        "n|con|public.incidents.incidents_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.incidents",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.incidents.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "incidents"],
+      "writes": [
+        "s|fk|public.incidents.incidents_department_fk",
+        "n|fk|public.incidents.incidents_department_fk",
+        "e|fk|public.incidents.incidents_department_fk",
+        "n|con|public.incidents.incidents_department_fk"
+      ],
+      "reads": [
+        "n|tbl|public.incidents",
+        "n|sch|public",
+        "n|tbl|public.departments",
+        "n|sch|public",
+        "n|col|public.incidents.tenant_id",
+        "n|col|public.incidents.department_id",
+        "n|col|public.departments.tenant_id",
+        "n|col|public.departments.id",
+        "e|uniqueness|public.departments.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "production_batch_materials"],
+      "writes": [
+        "s|fk|public.production_batch_materials.production_batch_materials_tenant_id_tenants_id_fkey",
+        "n|fk|public.production_batch_materials.production_batch_materials_tenant_id_tenants_id_fkey",
+        "e|fk|public.production_batch_materials.production_batch_materials_tenant_id_tenants_id_fkey",
+        "n|con|public.production_batch_materials.production_batch_materials_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.production_batch_materials",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.production_batch_materials.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "production_batch_materials"],
+      "writes": [
+        "s|fk|public.production_batch_materials.production_batch_materials_batch_fk",
+        "n|fk|public.production_batch_materials.production_batch_materials_batch_fk",
+        "e|fk|public.production_batch_materials.production_batch_materials_batch_fk",
+        "n|con|public.production_batch_materials.production_batch_materials_batch_fk"
+      ],
+      "reads": [
+        "n|tbl|public.production_batch_materials",
+        "n|sch|public",
+        "n|tbl|public.production_batches",
+        "n|sch|public",
+        "n|col|public.production_batch_materials.tenant_id",
+        "n|col|public.production_batch_materials.batch_id",
+        "n|col|public.production_batches.tenant_id",
+        "n|col|public.production_batches.id",
+        "e|uniqueness|public.production_batches.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "production_batch_materials"],
+      "writes": [
+        "s|fk|public.production_batch_materials.production_batch_materials_item_fk",
+        "n|fk|public.production_batch_materials.production_batch_materials_item_fk",
+        "e|fk|public.production_batch_materials.production_batch_materials_item_fk",
+        "n|con|public.production_batch_materials.production_batch_materials_item_fk"
+      ],
+      "reads": [
+        "n|tbl|public.production_batch_materials",
+        "n|sch|public",
+        "n|tbl|public.catalog_items",
+        "n|sch|public",
+        "n|col|public.production_batch_materials.tenant_id",
+        "n|col|public.production_batch_materials.item_id",
+        "n|col|public.catalog_items.tenant_id",
+        "n|col|public.catalog_items.id",
+        "e|uniqueness|public.catalog_items.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "production_batch_outputs"],
+      "writes": [
+        "s|fk|public.production_batch_outputs.production_batch_outputs_tenant_id_tenants_id_fkey",
+        "n|fk|public.production_batch_outputs.production_batch_outputs_tenant_id_tenants_id_fkey",
+        "e|fk|public.production_batch_outputs.production_batch_outputs_tenant_id_tenants_id_fkey",
+        "n|con|public.production_batch_outputs.production_batch_outputs_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.production_batch_outputs",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.production_batch_outputs.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "production_batch_outputs"],
+      "writes": [
+        "s|fk|public.production_batch_outputs.production_batch_outputs_batch_fk",
+        "n|fk|public.production_batch_outputs.production_batch_outputs_batch_fk",
+        "e|fk|public.production_batch_outputs.production_batch_outputs_batch_fk",
+        "n|con|public.production_batch_outputs.production_batch_outputs_batch_fk"
+      ],
+      "reads": [
+        "n|tbl|public.production_batch_outputs",
+        "n|sch|public",
+        "n|tbl|public.production_batches",
+        "n|sch|public",
+        "n|col|public.production_batch_outputs.tenant_id",
+        "n|col|public.production_batch_outputs.batch_id",
+        "n|col|public.production_batches.tenant_id",
+        "n|col|public.production_batches.id",
+        "e|uniqueness|public.production_batches.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "production_batch_outputs"],
+      "writes": [
+        "s|fk|public.production_batch_outputs.production_batch_outputs_item_fk",
+        "n|fk|public.production_batch_outputs.production_batch_outputs_item_fk",
+        "e|fk|public.production_batch_outputs.production_batch_outputs_item_fk",
+        "n|con|public.production_batch_outputs.production_batch_outputs_item_fk"
+      ],
+      "reads": [
+        "n|tbl|public.production_batch_outputs",
+        "n|sch|public",
+        "n|tbl|public.catalog_items",
+        "n|sch|public",
+        "n|col|public.production_batch_outputs.tenant_id",
+        "n|col|public.production_batch_outputs.item_id",
+        "n|col|public.catalog_items.tenant_id",
+        "n|col|public.catalog_items.id",
+        "e|uniqueness|public.catalog_items.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "production_batch_waste"],
+      "writes": [
+        "s|fk|public.production_batch_waste.production_batch_waste_tenant_id_tenants_id_fkey",
+        "n|fk|public.production_batch_waste.production_batch_waste_tenant_id_tenants_id_fkey",
+        "e|fk|public.production_batch_waste.production_batch_waste_tenant_id_tenants_id_fkey",
+        "n|con|public.production_batch_waste.production_batch_waste_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.production_batch_waste",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.production_batch_waste.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "production_batch_waste"],
+      "writes": [
+        "s|fk|public.production_batch_waste.production_batch_waste_batch_fk",
+        "n|fk|public.production_batch_waste.production_batch_waste_batch_fk",
+        "e|fk|public.production_batch_waste.production_batch_waste_batch_fk",
+        "n|con|public.production_batch_waste.production_batch_waste_batch_fk"
+      ],
+      "reads": [
+        "n|tbl|public.production_batch_waste",
+        "n|sch|public",
+        "n|tbl|public.production_batches",
+        "n|sch|public",
+        "n|col|public.production_batch_waste.tenant_id",
+        "n|col|public.production_batch_waste.batch_id",
+        "n|col|public.production_batches.tenant_id",
+        "n|col|public.production_batches.id",
+        "e|uniqueness|public.production_batches.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "production_batch_waste"],
+      "writes": [
+        "s|fk|public.production_batch_waste.production_batch_waste_item_fk",
+        "n|fk|public.production_batch_waste.production_batch_waste_item_fk",
+        "e|fk|public.production_batch_waste.production_batch_waste_item_fk",
+        "n|con|public.production_batch_waste.production_batch_waste_item_fk"
+      ],
+      "reads": [
+        "n|tbl|public.production_batch_waste",
+        "n|sch|public",
+        "n|tbl|public.catalog_items",
+        "n|sch|public",
+        "n|col|public.production_batch_waste.tenant_id",
+        "n|col|public.production_batch_waste.item_id",
+        "n|col|public.catalog_items.tenant_id",
+        "n|col|public.catalog_items.id",
+        "e|uniqueness|public.catalog_items.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "production_batches"],
+      "writes": [
+        "s|fk|public.production_batches.production_batches_tenant_id_tenants_id_fkey",
+        "n|fk|public.production_batches.production_batches_tenant_id_tenants_id_fkey",
+        "e|fk|public.production_batches.production_batches_tenant_id_tenants_id_fkey",
+        "n|con|public.production_batches.production_batches_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.production_batches",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.production_batches.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "production_batches"],
+      "writes": [
+        "s|fk|public.production_batches.production_batches_department_fk",
+        "n|fk|public.production_batches.production_batches_department_fk",
+        "e|fk|public.production_batches.production_batches_department_fk",
+        "n|con|public.production_batches.production_batches_department_fk"
+      ],
+      "reads": [
+        "n|tbl|public.production_batches",
+        "n|sch|public",
+        "n|tbl|public.departments",
+        "n|sch|public",
+        "n|col|public.production_batches.tenant_id",
+        "n|col|public.production_batches.department_id",
+        "n|col|public.departments.tenant_id",
+        "n|col|public.departments.id",
+        "e|uniqueness|public.departments.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "stock_transfer_lines"],
+      "writes": [
+        "s|fk|public.stock_transfer_lines.stock_transfer_lines_tenant_id_tenants_id_fkey",
+        "n|fk|public.stock_transfer_lines.stock_transfer_lines_tenant_id_tenants_id_fkey",
+        "e|fk|public.stock_transfer_lines.stock_transfer_lines_tenant_id_tenants_id_fkey",
+        "n|con|public.stock_transfer_lines.stock_transfer_lines_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.stock_transfer_lines",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.stock_transfer_lines.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "stock_transfer_lines"],
+      "writes": [
+        "s|fk|public.stock_transfer_lines.stock_transfer_lines_transfer_fk",
+        "n|fk|public.stock_transfer_lines.stock_transfer_lines_transfer_fk",
+        "e|fk|public.stock_transfer_lines.stock_transfer_lines_transfer_fk",
+        "n|con|public.stock_transfer_lines.stock_transfer_lines_transfer_fk"
+      ],
+      "reads": [
+        "n|tbl|public.stock_transfer_lines",
+        "n|sch|public",
+        "n|tbl|public.stock_transfers",
+        "n|sch|public",
+        "n|col|public.stock_transfer_lines.tenant_id",
+        "n|col|public.stock_transfer_lines.transfer_id",
+        "n|col|public.stock_transfers.tenant_id",
+        "n|col|public.stock_transfers.id",
+        "e|uniqueness|public.stock_transfers.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "stock_transfer_lines"],
+      "writes": [
+        "s|fk|public.stock_transfer_lines.stock_transfer_lines_item_fk",
+        "n|fk|public.stock_transfer_lines.stock_transfer_lines_item_fk",
+        "e|fk|public.stock_transfer_lines.stock_transfer_lines_item_fk",
+        "n|con|public.stock_transfer_lines.stock_transfer_lines_item_fk"
+      ],
+      "reads": [
+        "n|tbl|public.stock_transfer_lines",
+        "n|sch|public",
+        "n|tbl|public.catalog_items",
+        "n|sch|public",
+        "n|col|public.stock_transfer_lines.tenant_id",
+        "n|col|public.stock_transfer_lines.item_id",
+        "n|col|public.catalog_items.tenant_id",
+        "n|col|public.catalog_items.id",
+        "e|uniqueness|public.catalog_items.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "stock_transfers"],
+      "writes": [
+        "s|fk|public.stock_transfers.stock_transfers_tenant_id_tenants_id_fkey",
+        "n|fk|public.stock_transfers.stock_transfers_tenant_id_tenants_id_fkey",
+        "e|fk|public.stock_transfers.stock_transfers_tenant_id_tenants_id_fkey",
+        "n|con|public.stock_transfers.stock_transfers_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.stock_transfers",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.stock_transfers.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "stock_transfers"],
+      "writes": [
+        "s|fk|public.stock_transfers.stock_transfers_batch_fk",
+        "n|fk|public.stock_transfers.stock_transfers_batch_fk",
+        "e|fk|public.stock_transfers.stock_transfers_batch_fk",
+        "n|con|public.stock_transfers.stock_transfers_batch_fk"
+      ],
+      "reads": [
+        "n|tbl|public.stock_transfers",
+        "n|sch|public",
+        "n|tbl|public.production_batches",
+        "n|sch|public",
+        "n|col|public.stock_transfers.tenant_id",
+        "n|col|public.stock_transfers.batch_id",
+        "n|col|public.production_batches.tenant_id",
+        "n|col|public.production_batches.id",
+        "e|uniqueness|public.production_batches.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "stock_transfers"],
+      "writes": [
+        "s|fk|public.stock_transfers.stock_transfers_destination_fk",
+        "n|fk|public.stock_transfers.stock_transfers_destination_fk",
+        "e|fk|public.stock_transfers.stock_transfers_destination_fk",
+        "n|con|public.stock_transfers.stock_transfers_destination_fk"
+      ],
+      "reads": [
+        "n|tbl|public.stock_transfers",
+        "n|sch|public",
+        "n|tbl|public.departments",
+        "n|sch|public",
+        "n|col|public.stock_transfers.tenant_id",
+        "n|col|public.stock_transfers.destination_department_id",
+        "n|col|public.departments.tenant_id",
+        "n|col|public.departments.id",
+        "e|uniqueness|public.departments.id.tenant_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "incidents",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "production_batch_materials",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "production_batch_outputs",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "production_batch_waste",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "production_batches",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "stock_transfer_lines",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "stock_transfers",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "incidents",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "incidents",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "incidents",
+        "name": "branch_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "incidents",
+        "name": "department_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "incidents",
+        "name": "type",
+        "type": "varchar(40)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "incidents",
+        "name": "severity",
+        "type": "varchar(10)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "incidents",
+        "name": "subject_type",
+        "type": "varchar(40)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "incidents",
+        "name": "subject_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "incidents",
+        "name": "summary",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "incidents",
+        "name": "status",
+        "type": "varchar(20)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'OPEN'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "incidents",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batch_materials",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batch_materials",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batch_materials",
+        "name": "batch_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batch_materials",
+        "name": "item_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batch_materials",
+        "name": "quantity",
+        "type": "numeric(19,4)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batch_outputs",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batch_outputs",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batch_outputs",
+        "name": "batch_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batch_outputs",
+        "name": "item_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batch_outputs",
+        "name": "quantity",
+        "type": "numeric(19,4)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batch_outputs",
+        "name": "expected_quantity",
+        "type": "numeric(19,4)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batch_outputs",
+        "name": "yield_variance",
+        "type": "numeric(19,4)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batch_outputs",
+        "name": "yield_variance_percent",
+        "type": "numeric(19,4)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batch_waste",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batch_waste",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batch_waste",
+        "name": "batch_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batch_waste",
+        "name": "item_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batch_waste",
+        "name": "quantity",
+        "type": "numeric(19,4)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batch_waste",
+        "name": "reason",
+        "type": "varchar(30)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batch_waste",
+        "name": "note",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batches",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batches",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batches",
+        "name": "branch_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batches",
+        "name": "department_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batches",
+        "name": "source_department_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batches",
+        "name": "destination_department_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batches",
+        "name": "number",
+        "type": "varchar(20)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batches",
+        "name": "status",
+        "type": "varchar(20)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'POSTED'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batches",
+        "name": "notes",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batches",
+        "name": "reversal_reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batches",
+        "name": "shift_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batches",
+        "name": "created_by_membership_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batches",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_transfer_lines",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_transfer_lines",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_transfer_lines",
+        "name": "transfer_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_transfer_lines",
+        "name": "item_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_transfer_lines",
+        "name": "submitted_quantity",
+        "type": "numeric(19,4)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_transfer_lines",
+        "name": "accepted_quantity",
+        "type": "numeric(19,4)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_transfer_lines",
+        "name": "discrepancy_quantity",
+        "type": "numeric(19,4)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_transfers",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_transfers",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_transfers",
+        "name": "branch_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_transfers",
+        "name": "batch_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_transfers",
+        "name": "source_department_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_transfers",
+        "name": "destination_department_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_transfers",
+        "name": "number",
+        "type": "varchar(20)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_transfers",
+        "name": "status",
+        "type": "varchar(30)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'PENDING'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_transfers",
+        "name": "locked_count",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_transfers",
+        "name": "discrepancy_reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_transfers",
+        "name": "accepted_by_membership_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_transfers",
+        "name": "accepted_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_transfers",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_transfers",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "incidents",
+        "name": "incidents_list_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "status",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batch_waste",
+        "name": "production_batch_waste_batch_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "batch_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batches",
+        "name": "production_batches_list_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_transfer_lines",
+        "name": "stock_transfer_lines_transfer_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "transfer_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_transfers",
+        "name": "stock_transfers_pending_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "destination_department_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"status\" = 'PENDING'",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "incidents",
+        "name": "incidents_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": ["tenant_id"],
+        "schemaTo": "public",
+        "tableTo": "tenants",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "incidents",
+        "name": "incidents_department_fk",
+        "nameExplicit": true,
+        "columns": ["tenant_id", "department_id"],
+        "schemaTo": "public",
+        "tableTo": "departments",
+        "columnsTo": ["tenant_id", "id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batch_materials",
+        "name": "production_batch_materials_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": ["tenant_id"],
+        "schemaTo": "public",
+        "tableTo": "tenants",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batch_materials",
+        "name": "production_batch_materials_batch_fk",
+        "nameExplicit": true,
+        "columns": ["tenant_id", "batch_id"],
+        "schemaTo": "public",
+        "tableTo": "production_batches",
+        "columnsTo": ["tenant_id", "id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batch_materials",
+        "name": "production_batch_materials_item_fk",
+        "nameExplicit": true,
+        "columns": ["tenant_id", "item_id"],
+        "schemaTo": "public",
+        "tableTo": "catalog_items",
+        "columnsTo": ["tenant_id", "id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batch_outputs",
+        "name": "production_batch_outputs_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": ["tenant_id"],
+        "schemaTo": "public",
+        "tableTo": "tenants",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batch_outputs",
+        "name": "production_batch_outputs_batch_fk",
+        "nameExplicit": true,
+        "columns": ["tenant_id", "batch_id"],
+        "schemaTo": "public",
+        "tableTo": "production_batches",
+        "columnsTo": ["tenant_id", "id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batch_outputs",
+        "name": "production_batch_outputs_item_fk",
+        "nameExplicit": true,
+        "columns": ["tenant_id", "item_id"],
+        "schemaTo": "public",
+        "tableTo": "catalog_items",
+        "columnsTo": ["tenant_id", "id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batch_waste",
+        "name": "production_batch_waste_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": ["tenant_id"],
+        "schemaTo": "public",
+        "tableTo": "tenants",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batch_waste",
+        "name": "production_batch_waste_batch_fk",
+        "nameExplicit": true,
+        "columns": ["tenant_id", "batch_id"],
+        "schemaTo": "public",
+        "tableTo": "production_batches",
+        "columnsTo": ["tenant_id", "id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batch_waste",
+        "name": "production_batch_waste_item_fk",
+        "nameExplicit": true,
+        "columns": ["tenant_id", "item_id"],
+        "schemaTo": "public",
+        "tableTo": "catalog_items",
+        "columnsTo": ["tenant_id", "id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batches",
+        "name": "production_batches_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": ["tenant_id"],
+        "schemaTo": "public",
+        "tableTo": "tenants",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batches",
+        "name": "production_batches_department_fk",
+        "nameExplicit": true,
+        "columns": ["tenant_id", "department_id"],
+        "schemaTo": "public",
+        "tableTo": "departments",
+        "columnsTo": ["tenant_id", "id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_transfer_lines",
+        "name": "stock_transfer_lines_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": ["tenant_id"],
+        "schemaTo": "public",
+        "tableTo": "tenants",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_transfer_lines",
+        "name": "stock_transfer_lines_transfer_fk",
+        "nameExplicit": true,
+        "columns": ["tenant_id", "transfer_id"],
+        "schemaTo": "public",
+        "tableTo": "stock_transfers",
+        "columnsTo": ["tenant_id", "id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_transfer_lines",
+        "name": "stock_transfer_lines_item_fk",
+        "nameExplicit": true,
+        "columns": ["tenant_id", "item_id"],
+        "schemaTo": "public",
+        "tableTo": "catalog_items",
+        "columnsTo": ["tenant_id", "id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_transfers",
+        "name": "stock_transfers_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": ["tenant_id"],
+        "schemaTo": "public",
+        "tableTo": "tenants",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_transfers",
+        "name": "stock_transfers_batch_fk",
+        "nameExplicit": true,
+        "columns": ["tenant_id", "batch_id"],
+        "schemaTo": "public",
+        "tableTo": "production_batches",
+        "columnsTo": ["tenant_id", "id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_transfers",
+        "name": "stock_transfers_destination_fk",
+        "nameExplicit": true,
+        "columns": ["tenant_id", "destination_department_id"],
+        "schemaTo": "public",
+        "tableTo": "departments",
+        "columnsTo": ["tenant_id", "id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "incidents",
+        "name": "incidents_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batch_materials",
+        "name": "production_batch_materials_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batch_outputs",
+        "name": "production_batch_outputs_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batch_waste",
+        "name": "production_batch_waste_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batches",
+        "name": "production_batches_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_transfer_lines",
+        "name": "stock_transfer_lines_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_transfers",
+        "name": "stock_transfers_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batch_materials",
+        "name": "production_batch_materials_item_unique",
+        "nameExplicit": true,
+        "columns": ["batch_id", "item_id"],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batch_outputs",
+        "name": "production_batch_outputs_item_unique",
+        "nameExplicit": true,
+        "columns": ["batch_id", "item_id"],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batches",
+        "name": "production_batches_number_unique",
+        "nameExplicit": true,
+        "columns": ["tenant_id", "branch_id", "number"],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batches",
+        "name": "production_batches_tenant_id_id_unique",
+        "nameExplicit": true,
+        "columns": ["tenant_id", "id"],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_transfer_lines",
+        "name": "stock_transfer_lines_item_unique",
+        "nameExplicit": true,
+        "columns": ["transfer_id", "item_id"],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_transfers",
+        "name": "stock_transfers_number_unique",
+        "nameExplicit": true,
+        "columns": ["tenant_id", "branch_id", "number"],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_transfers",
+        "name": "stock_transfers_tenant_id_id_unique",
+        "nameExplicit": true,
+        "columns": ["tenant_id", "id"],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_transfers",
+        "name": "stock_transfers_batch_unique",
+        "nameExplicit": true,
+        "columns": ["tenant_id", "batch_id"],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "production_batches",
+        "name": "production_batches_status_check",
+        "value": "\"status\" IN ('POSTED', 'REVERSED')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_transfers",
+        "name": "stock_transfers_status_check",
+        "value": "\"status\" IN ('PENDING', 'ACCEPTED', 'ACCEPTED_WITH_DISCREPANCY', 'CANCELLED')",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

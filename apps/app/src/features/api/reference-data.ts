@@ -1,7 +1,7 @@
-import type { StaffSession } from '../integration/auth';
-import { ApiError, type ApiClient, type ApiScope } from './http';
+import { fetchAllPages } from '@repo/ui/api/paging';
+import type { StaffSession } from '@repo/ui/auth/auth';
+import { ApiError, type ApiClient, type ApiScope } from '@repo/ui/api/http';
 import {
-  rows,
   parseItem,
   parseSupplier,
   parseCustomer,
@@ -9,7 +9,7 @@ import {
   type CatalogItem,
   type ApiSupplier,
   type ApiCustomer,
-} from './contracts';
+} from '@repo/ui/api/contracts';
 export interface ReferenceData {
   items: CatalogItem[] | null;
   suppliers: ApiSupplier[] | null;
@@ -41,10 +41,12 @@ export async function loadReferenceData(
     if (values.some((v) => v.tenantId !== session.tenantId)) throw invalid();
     return values;
   };
+  const all = <T>(path: string, parse: (row: unknown) => T) =>
+    fetchAllPages(api, path, scope, parse, signal);
   const [items, suppliers, customers] = await Promise.all([
     can('items:read')
-      ? api.request('/api/v1/items', { scope, signal }).then((v) =>
-          verify(rows(v, parseItem))
+      ? all('/api/v1/items', parseItem).then((v) =>
+          verify(v)
             .filter((i) => i.status === 'ACTIVE')
             .filter((i) =>
               session.department === 'production' || session.department === 'procurement'
@@ -60,13 +62,13 @@ export async function loadReferenceData(
         )
       : null,
     session.department === 'procurement' && can('suppliers:read')
-      ? api
-          .request('/api/v1/suppliers', { scope, signal })
-          .then((v) => verify(rows(v, parseSupplier)).filter((s) => s.status === 'ACTIVE'))
+      ? all('/api/v1/suppliers', parseSupplier).then((v) =>
+          verify(v).filter((s) => s.status === 'ACTIVE')
+        )
       : null,
     session.department === 'reception' && can('customers:read')
-      ? api.request('/api/v1/customers', { scope, signal }).then((v) =>
-          verify(rows(v, parseCustomer))
+      ? all('/api/v1/customers', parseCustomer).then((v) =>
+          verify(v)
             .filter((c) => c.status === 'ACTIVE')
             .map((c) => ({
               ...c,

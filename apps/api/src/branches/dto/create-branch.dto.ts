@@ -26,8 +26,7 @@ export class CreateBranchDto {
   name!: string;
 
   @ApiProperty({
-    description:
-      'Unique code identifying the branch within the tenant',
+    description: 'Unique code identifying the branch within the tenant',
     example: 'AIR1',
   })
   @IsString()

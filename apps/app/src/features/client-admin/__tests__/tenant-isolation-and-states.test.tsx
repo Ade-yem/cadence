@@ -5,14 +5,13 @@
 import { describe, it, expect, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
-import { AuthProvider } from '../../integration/AuthProvider';
-import type { AuthClient, AuthenticatedSession } from '../../integration/auth';
-import type { ApiClient } from '../../api/http';
+import { AuthProvider } from '@repo/ui/auth/AuthProvider';
+import type { AuthClient, AuthenticatedSession } from '@repo/ui/auth/auth';
+import type { ApiClient } from '@repo/ui/api/http';
 import { BusinessAdminRoutes } from '../BusinessAdminRoutes';
 import { hasClientPermission, CLIENT_PERMISSIONS } from '../permissions';
 import { getClientAdminNavGroups } from '../layout/nav-config';
 import { SalesTrendCard } from '../overview/components/SalesTrendCard';
-import { StockAlertsCard } from '../overview/components/StockAlertsCard';
 
 function createAuthClient(session: AuthenticatedSession | null): AuthClient {
   return {
@@ -47,7 +46,13 @@ describe('Client Admin Tenant Isolation & Standardized States', () => {
       fullName: 'Adaeze',
       email: 'adaeze@bakery.ng',
       designation: 'MANAGER',
-      permissions: ['branches:read', 'departments:manage', 'staff:read', 'audit:read', 'tenant:read'],
+      permissions: [
+        'branches:read',
+        'departments:manage',
+        'staff:read',
+        'audit:read',
+        'tenant:read',
+      ],
     };
 
     expect(hasClientPermission(actor, CLIENT_PERMISSIONS.BRANCHES_VIEW)).toBe(true);
@@ -71,21 +76,13 @@ describe('Client Admin Tenant Isolation & Standardized States', () => {
     expect(paths).not.toContain('/business/roles');
   });
 
-  it('renders awaiting-API empty states on unsupported analytics cards without hardcoded data', () => {
+  it('renders the scheduled analytics state without hardcoded revenue', () => {
     const salesHtml = renderToStaticMarkup(
       <MemoryRouter>
         <SalesTrendCard />
       </MemoryRouter>
     );
-    const alertsHtml = renderToStaticMarkup(
-      <MemoryRouter>
-        <StockAlertsCard />
-      </MemoryRouter>
-    );
-
-    expect(salesHtml).toContain('Sales Analytics Awaiting Backend API');
+    expect(salesHtml).toContain('Sales trend arrives with owner analytics in Week 4.');
     expect(salesHtml).not.toContain('731,500');
-    expect(alertsHtml).toContain('Stock Alerts Awaiting Backend API');
-    expect(alertsHtml).not.toContain('Golden Crown Flour');
   });
 });

@@ -4,7 +4,7 @@
 
 import React from 'react';
 import { CalendarClock } from 'lucide-react';
-import { useTenant } from '../context/TenantContext';
+import { useTenant } from '../context/tenant-context';
 import { PermissionGate } from '../components/PermissionGate';
 import { CLIENT_PERMISSIONS, hasClientPermission } from '../permissions';
 import { AdminPageHeader } from '../components/AdminPageHeader';
@@ -28,12 +28,12 @@ export function ShiftSchedulingPage(): React.ReactElement {
         description="Manage department shift rosters, operating hours, and staff assignments."
       />
 
-      <div className="bg-white rounded-2xl border border-rule shadow-2xs p-6">
+      <div className="bg-surface-container-lowest rounded-xl border border-outline-variant p-gutter-lg">
         <EmptyState
           variant="no-data"
           icon={<CalendarClock className="w-6 h-6" />}
-          title="Shift Scheduling Awaiting Backend API"
-          description="Shift creation, roster assignments, and handover schedules are not yet exposed by the backend API."
+          title="Shift rosters are planned for Week 3"
+          description="Staff can open, count and seal shifts in the department workspace."
         />
       </div>
     </div>

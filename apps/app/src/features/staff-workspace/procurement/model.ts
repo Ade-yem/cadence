@@ -1,3 +1,4 @@
+import { formatCurrency } from '@repo/shared';
 import type { ProcurementData } from '../../integration/workspace';
 export interface Supplier {
   id: string;
@@ -164,8 +165,8 @@ export function parseDraft(raw: string | null): ReceiptInput | null {
     return null;
   }
 }
-export const formatMoney = (minor: number) =>
-  new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN' }).format(minor / 100);
+export const formatMoney = (minor: number, currency?: string) =>
+  formatCurrency(minor / 100, currency);
 
 export function parseReceipts(
   raw: string,

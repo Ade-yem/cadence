@@ -15,10 +15,9 @@ describe('AppController', () => {
   });
 
   describe('root', () => {
-    it('should return welcome message', () => {
-      expect(appController.getHello()).toBe(
-        'Hello there 🤗, This is TalleyBakery API service. Welcome 🫡',
-      );
+    it('renders the Cadence API welcome page', () => {
+      expect(appController.getHello()).toMatch(/cadence/i);
+      expect(appController.getHello()).toContain('<svg');
     });
   });
 });

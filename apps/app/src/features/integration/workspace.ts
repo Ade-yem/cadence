@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react';
-import type { StaffSession, Department } from './auth';
-import { useAuth } from './auth';
+import type { StaffSession, Department } from '@repo/ui/auth/auth';
+import { useAuth } from '@repo/ui/auth/auth';
 import type { BatchRecord } from '../staff-workspace/production-store';
 import type { BatchDraftValues } from '../staff-workspace/draft';
 import type { ReceptionOrder, Tender } from '../staff-workspace/reception/orders';

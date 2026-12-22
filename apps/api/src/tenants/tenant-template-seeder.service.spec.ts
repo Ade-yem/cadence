@@ -4,8 +4,8 @@ import type { Database } from '../database/database.types.js';
 
 describe('TenantTemplateSeederService - Starter Baseline Seeding', () => {
   let seeder: TenantTemplateSeederService;
-  let mockDb: any;
-  let insertedRows: { table: any; values: any }[];
+  let mockDb: Database;
+  let insertedRows: { table: unknown; values: unknown }[];
 
   const tenantId = 'tenant-xyz-123';
   const branchId = 'branch-main-123';
@@ -16,8 +16,8 @@ describe('TenantTemplateSeederService - Starter Baseline Seeding', () => {
     let deptIdCounter = 1;
     let roleIdCounter = 1;
 
-    const createInsertChain = (tableObj: any) => ({
-      values: (vals: any) => {
+    const createInsertChain = (tableObj: unknown) => ({
+      values: (vals: Record<string, unknown> | Record<string, unknown>[]) => {
         insertedRows.push({ table: tableObj, values: vals });
         return {
           returning: () => {
@@ -45,7 +45,9 @@ describe('TenantTemplateSeederService - Starter Baseline Seeding', () => {
     };
 
     mockDb = {
-      transaction: vi.fn(async (cb: (tx: any) => Promise<any>) => cb(mockTx)),
+      transaction: vi.fn(async (cb: (tx: unknown) => Promise<unknown>) =>
+        cb(mockTx),
+      ),
     } as unknown as Database;
 
     seeder = new TenantTemplateSeederService(mockDb);
@@ -60,13 +62,13 @@ describe('TenantTemplateSeederService - Starter Baseline Seeding', () => {
     );
 
     expect(result.departments).toHaveLength(4);
-    const deptCodes = result.departments.map((d: any) => d.code);
+    const deptCodes = result.departments.map((d) => d.code);
     expect(deptCodes).toEqual(
       expect.arrayContaining(['REC', 'PROD', 'DISP', 'STORE']),
     );
 
     expect(result.roles).toHaveLength(5);
-    const roleCodes = result.roles.map((r: any) => r.code);
+    const roleCodes = result.roles.map((r) => r.code);
     expect(roleCodes).toEqual(
       expect.arrayContaining([
         'OWNER',

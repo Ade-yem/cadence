@@ -35,8 +35,20 @@ export function doIntervalsOverlap(
   endB: number
 ): boolean {
   // Normalize intervals if overnight (e.g., 22:00 to 06:00 -> 1320 to 360)
-  const normA = endA <= startA ? [ { s: startA, e: 1440 }, { s: 0, e: endA } ] : [ { s: startA, e: endA } ];
-  const normB = endB <= startB ? [ { s: startB, e: 1440 }, { s: 0, e: endB } ] : [ { s: startB, e: endB } ];
+  const normA =
+    endA <= startA
+      ? [
+          { s: startA, e: 1440 },
+          { s: 0, e: endA },
+        ]
+      : [{ s: startA, e: endA }];
+  const normB =
+    endB <= startB
+      ? [
+          { s: startB, e: 1440 },
+          { s: 0, e: endB },
+        ]
+      : [{ s: startB, e: endB }];
 
   for (const segA of normA) {
     for (const segB of normB) {
@@ -144,7 +156,12 @@ export function detectShiftConflicts({
       continue;
     }
 
-    const timesOverlap = doIntervalsOverlap(targetStartMin, targetEndMin, existStartMin, existEndMin);
+    const timesOverlap = doIntervalsOverlap(
+      targetStartMin,
+      targetEndMin,
+      existStartMin,
+      existEndMin
+    );
 
     if (timesOverlap) {
       // 1. Check for duplicate staff scheduled across overlapping shifts

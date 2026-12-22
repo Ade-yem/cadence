@@ -4,13 +4,7 @@
 
 import React from 'react';
 import { Link } from 'react-router';
-import {
-  Building2,
-  Layers,
-  CreditCard,
-  History,
-  Zap,
-} from 'lucide-react';
+import { Building2, Layers, CreditCard, History, Zap } from 'lucide-react';
 import { hasPlatformPermission, PLATFORM_PERMISSIONS } from '../permissions';
 import type { AuthenticatedActor } from '../../../components/layout/types';
 
@@ -96,7 +90,7 @@ export function AdminQuickActions({ actor }: AdminQuickActionsProps): React.Reac
           <Link
             key={action.id}
             to={action.path}
-            className="p-4 rounded-xl bg-flour border border-rule hover:border-[#C8C2AD] hover:bg-[#EFEBDB] transition-all duration-200 group flex flex-col justify-between cursor-pointer shadow-2xs focus:outline-none focus-visible:ring-2 focus-visible:ring-verdigris"
+            className="p-4 rounded-xl bg-flour border border-rule hover:border-[#C8C2AD] hover:bg-ledger transition-all duration-200 group flex flex-col justify-between cursor-pointer shadow-2xs focus:outline-none focus-visible:ring-2 focus-visible:ring-verdigris"
           >
             <div className="flex items-center justify-between">
               <div className="p-2 rounded-lg bg-white border border-rule shadow-2xs group-hover:scale-105 transition-transform">

@@ -14,7 +14,10 @@ function getMigrationDirs(): string[] {
     .sort();
 }
 
-async function applyMigrationSql(client: Client, dirName: string): Promise<void> {
+async function applyMigrationSql(
+  client: Client,
+  dirName: string,
+): Promise<void> {
   const sqlPath = path.join(DRIZZLE_DIR, dirName, 'migration.sql');
   const raw = fs.readFileSync(sqlPath, 'utf8');
   const statements = raw
@@ -82,7 +85,7 @@ describe('TEST-SEC-ROLE-001: Staged Role Ceiling Backfill & Migrations', () => {
     const tenantId = '11111111-1111-4111-8111-111111111111';
     await scratchClient.query(
       `INSERT INTO tenants (id, name, status, subscription_tier, subscription_status, default_currency, settings)
-       VALUES ($1, 'Backfill Bakery', 'ACTIVE', 'STANDARD', 'ACTIVE', 'USD', '{}'::jsonb)`,
+       VALUES ($1, 'Backfill Bakery', 'ACTIVE', 'STANDARD', 'ACTIVE', 'NGN', '{}'::jsonb)`,
       [tenantId],
     );
 
@@ -224,7 +227,9 @@ describe('TEST-SEC-ROLE-001: Staged Role Ceiling Backfill & Migrations', () => {
       `SELECT permission_key FROM role_permissions WHERE tenant_id = $1 AND role_key = 'ROGUE_ROLE'`,
       [tenantId],
     );
-    expect(roguePerms.rows.map((r) => r.permission_key)).toEqual(['orders:read']);
+    expect(roguePerms.rows.map((r) => r.permission_key)).toEqual([
+      'orders:read',
+    ]);
 
     // Verify audit_events row for stripped permissions
     const auditRes = await scratchClient.query(

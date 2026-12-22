@@ -2,9 +2,9 @@
  * @file Reports & Audit History page backed by `/api/v1/audit-events`.
  */
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { FileBarChart, Activity } from 'lucide-react';
-import { useTenant } from '../context/TenantContext';
+import { useTenant } from '../context/tenant-context';
 import { getBusinessDisplayName } from '../business-identity';
 import { describeActivity, formatRelativeTime } from '../overview/activity-copy';
 import { getActivityIcon } from '../overview/activity-icons';
@@ -17,11 +17,29 @@ import { SkeletonTable } from '../../../components/loading/Skeleton';
 import { usePagination, paginateArray } from '../../../hooks/usePagination';
 
 /**
- * @description Renders tenant audit log history with search, type filter, pagination, and awaiting-API state for reconciliation/export.
+ * @description Renders tenant audit log history with search, type filter, pagination, and scheduled state for reconciliation/export.
  * @returns {React.ReactElement} Reports & History page.
  */
 export function ReportsHistoryPage(): React.ReactElement {
-  const { activity, actor, business, resourceStates, refreshActivity } = useTenant();
+  const {
+    activity,
+    actor,
+    business,
+    resourceStates,
+    refreshActivity,
+    activityNextCursor,
+    loadMoreActivity,
+  } = useTenant();
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [loadMoreError, setLoadMoreError] = useState<string | null>(null);
+
+  const handleLoadMore = async () => {
+    setLoadingMore(true);
+    setLoadMoreError(null);
+    const res = await loadMoreActivity();
+    setLoadingMore(false);
+    if (!res.success) setLoadMoreError(res.error ?? 'Failed to load more activity.');
+  };
   const businessName = getBusinessDisplayName(business);
   const [now] = useState(() => new Date());
 
@@ -55,10 +73,6 @@ export function ReportsHistoryPage(): React.ReactElement {
     totalRecords: filteredLogs.length,
   });
 
-  useEffect(() => {
-    pagination.resetPage();
-  }, [search, typeFilter, activeTab]);
-
   const paginatedLogs = useMemo(() => {
     return paginateArray(filteredLogs, pagination.currentPage, pagination.pageSize).data;
   }, [filteredLogs, pagination.currentPage, pagination.pageSize]);
@@ -77,46 +91,59 @@ export function ReportsHistoryPage(): React.ReactElement {
         description="See what has changed across your business and who made each change."
       />
 
-      <div className="flex items-center gap-2 border-b border-[#E5E0D0]">
+      <div className="flex items-center gap-2 border-b border-outline-variant">
         <button
           type="button"
-          onClick={() => setActiveTab('audit')}
-          className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer ${activeTab === 'audit'
-            ? 'border-verdigris text-verdigris'
-            : 'border-transparent text-oven-black/60 hover:text-oven-black'
-            }`}
+          onClick={() => {
+            setActiveTab('audit');
+            pagination.resetPage();
+          }}
+          className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer ${
+            activeTab === 'audit'
+              ? 'border-primary text-primary'
+              : 'border-transparent text-on-surface-variant hover:text-on-surface'
+          }`}
         >
           Audit Log
         </button>
         <button
           type="button"
-          onClick={() => setActiveTab('reconciliation')}
-          className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer ${activeTab === 'reconciliation'
-            ? 'border-verdigris text-verdigris'
-            : 'border-transparent text-oven-black/60 hover:text-oven-black'
-            }`}
+          onClick={() => {
+            setActiveTab('reconciliation');
+            pagination.resetPage();
+          }}
+          className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer ${
+            activeTab === 'reconciliation'
+              ? 'border-primary text-primary'
+              : 'border-transparent text-on-surface-variant hover:text-on-surface'
+          }`}
         >
           Reconciliation & Exports
         </button>
       </div>
 
       {activeTab === 'reconciliation' ? (
-        <div className="bg-white rounded-2xl border border-rule shadow-2xs p-6">
+        <div className="bg-surface-container-lowest rounded-xl border border-outline-variant p-gutter-lg">
           <EmptyState
-            variant="no-data"
+            variant="custom"
             icon={<FileBarChart className="w-6 h-6" />}
-            title="Reconciliation Reports & Exports Awaiting Backend API"
-            description="Shift reconciliation summaries and CSV/PDF export endpoints are not yet available on the backend API."
+            title="Shift reconciliation and exports arrive in Week 3."
           />
         </div>
       ) : (
         <>
           <SearchFilterBar
             search={search}
-            onSearchChange={setSearch}
+            onSearchChange={(value) => {
+              setSearch(value);
+              pagination.resetPage();
+            }}
             searchPlaceholder="Search activity or people..."
             statusFilter={typeFilter}
-            onStatusFilterChange={setTypeFilter}
+            onStatusFilterChange={(value) => {
+              setTypeFilter(value);
+              pagination.resetPage();
+            }}
             statusOptions={[
               { label: 'All activity', value: 'all' },
               { label: 'Business', value: 'business' },
@@ -128,7 +155,7 @@ export function ReportsHistoryPage(): React.ReactElement {
             ]}
           />
 
-          <div className="bg-white rounded-2xl border border-rule shadow-2xs overflow-hidden">
+          <div className="bg-surface-container-lowest rounded-xl border border-outline-variant overflow-hidden">
             {state.status === 'loading' ? (
               <div className="p-4">
                 <SkeletonTable rows={5} columns={3} />
@@ -163,12 +190,12 @@ export function ReportsHistoryPage(): React.ReactElement {
                 action={
                   hasFilters
                     ? {
-                      label: 'Clear Filters',
-                      onClick: () => {
-                        setSearch('');
-                        setTypeFilter('all');
-                      },
-                    }
+                        label: 'Clear Filters',
+                        onClick: () => {
+                          setSearch('');
+                          setTypeFilter('all');
+                        },
+                      }
                     : undefined
                 }
               />
@@ -177,29 +204,35 @@ export function ReportsHistoryPage(): React.ReactElement {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="border-b border-[#E5E0D0] bg-flour/50 text-xs font-bold tracking-wider text-oven-black/60">
+                      <tr className="border-b border-outline-variant bg-surface-container-low text-xs font-bold tracking-wider text-on-surface-variant">
                         <th className="py-3.5 px-5">What happened</th>
                         <th className="py-3.5 px-5">By</th>
                         <th className="py-3.5 px-5">When</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E5E0D0] text-sm">
+                    <tbody className="divide-y divide-outline-variant text-sm">
                       {paginatedLogs.map(({ log, sentence, category }) => {
                         const time = formatRelativeTime(log.timestamp, now);
                         return (
-                          <tr key={log.id} className="hover:bg-flour/40 transition-colors">
-                            <td className="py-4 px-5 text-oven-black">
+                          <tr
+                            key={log.id}
+                            className="hover:bg-surface-container-low transition-colors"
+                          >
+                            <td className="py-4 px-5 text-on-surface">
                               <div className="flex items-center gap-3">
-                                <span className="p-1.5 rounded-lg bg-flour border border-[#D9D3C0] shrink-0" aria-hidden="true">
+                                <span
+                                  className="p-1.5 rounded-lg bg-surface-container-low border border-outline-variant shrink-0"
+                                  aria-hidden="true"
+                                >
                                   {getActivityIcon(category)}
                                 </span>
                                 <span className="font-medium">{sentence}</span>
                               </div>
                             </td>
-                            <td className="py-4 px-5 text-xs font-medium text-verdigris">
+                            <td className="py-4 px-5 text-xs font-medium text-primary">
                               {log.actorName ?? '—'}
                             </td>
-                            <td className="py-4 px-5 text-xs text-oven-black/60 whitespace-nowrap">
+                            <td className="py-4 px-5 text-xs text-on-surface-variant whitespace-nowrap">
                               <time dateTime={log.timestamp} title={time.full || undefined}>
                                 {time.label}
                               </time>
@@ -219,6 +252,24 @@ export function ReportsHistoryPage(): React.ReactElement {
                   onPageChange={pagination.setPage}
                   onPageSizeChange={pagination.setPageSize}
                 />
+
+                {loadMoreError && (
+                  <p role="alert" className="px-5 py-2 text-xs text-error">
+                    {loadMoreError}
+                  </p>
+                )}
+                {activityNextCursor && (
+                  <div className="p-4 text-center">
+                    <button
+                      type="button"
+                      onClick={handleLoadMore}
+                      disabled={loadingMore}
+                      className="px-5 py-2 rounded-full border border-outline-variant text-xs font-semibold hover:bg-surface-container-low disabled:opacity-60"
+                    >
+                      {loadingMore ? 'Loading…' : 'Load more'}
+                    </button>
+                  </div>
+                )}
               </>
             )}
           </div>

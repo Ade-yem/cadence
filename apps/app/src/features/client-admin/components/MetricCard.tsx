@@ -29,7 +29,7 @@ export function MetricCard({
         <span className="text-sm font-semibold text-oven-black/70 group-hover:text-oven-black transition-colors">
           {label}
         </span>
-        <div className="p-2.5 rounded-xl bg-flour border border-[#E5E0D0] text-verdigris shadow-2xs group-hover:bg-[#EFEBDB] transition-colors">
+        <div className="p-2.5 rounded-xl bg-flour border border-[#E5E0D0] text-verdigris shadow-2xs group-hover:bg-ledger transition-colors">
           {icon || <Activity className="w-5 h-5 text-verdigris" />}
         </div>
       </div>
@@ -45,8 +45,8 @@ export function MetricCard({
                 trendDirection === 'up'
                   ? 'bg-emerald-50 text-emerald-800'
                   : trendDirection === 'down'
-                  ? 'bg-rose-50 text-rose-800'
-                  : 'bg-ledger text-oven-black/70'
+                    ? 'bg-rose-50 text-rose-800'
+                    : 'bg-ledger text-oven-black/70'
               }`}
             >
               {trendDirection === 'up' && <ArrowUpRight className="w-3 h-3" />}
@@ -54,11 +54,7 @@ export function MetricCard({
               {trend}
             </span>
           )}
-          {subtitle && (
-            <span className="text-xs text-oven-black/60 truncate">
-              {subtitle}
-            </span>
-          )}
+          {subtitle && <span className="text-xs text-oven-black/60 truncate">{subtitle}</span>}
         </div>
       </div>
     </div>

@@ -8,7 +8,7 @@ import { Outlet, useLocation } from 'react-router';
 import { BusinessAdminSidebar } from './BusinessAdminSidebar';
 import { BusinessAdminTopbar } from './BusinessAdminTopbar';
 import { getClientAdminNavGroups } from './nav-config';
-import { useTenant } from '../context/TenantContext';
+import { useTenant } from '../context/tenant-context';
 import { CLIENT_PERMISSIONS, hasClientPermission } from '../permissions';
 import { applyDocumentTitle, getBusinessDisplayName, getGreeting } from '../business-identity';
 import { useWelcomeSplash } from '../overview/useWelcomeSplash';
@@ -22,7 +22,7 @@ export interface BusinessAdminLayoutProps {
 const SIDEBAR_STORAGE_KEY = 'cadence_biz_sidebar_collapsed';
 
 export function BusinessAdminLayout({ children }: BusinessAdminLayoutProps): React.ReactElement {
-  const { subscription, actor, authStatus, business, businessId } = useTenant();
+  const { subscription, actor, authStatus, business, businessId, enabledModules } = useTenant();
   const location = useLocation();
   const onDashboard = /\/business\/dashboard\/?$/.test(location.pathname);
   const splash = useWelcomeSplash({
@@ -77,6 +77,7 @@ export function BusinessAdminLayout({ children }: BusinessAdminLayoutProps): Rea
   const navGroups = getClientAdminNavGroups({
     subscription,
     permissions: actor?.permissions ?? [],
+    enabledModules,
   });
 
   return (

@@ -29,10 +29,11 @@ export function PricingCard({
 
   return (
     <div
-      className={`relative rounded-2xl flex flex-col justify-between p-6 sm:p-8 transition-all duration-200 ${isPopular
-        ? 'bg-ledger border-2 border-verdigris shadow-md scale-100 lg:-translate-y-2'
-        : 'bg-ledger border border-rule hover:border-verdigris/50'
-        } ${className}`}
+      className={`relative rounded-2xl flex flex-col justify-between p-6 sm:p-8 transition-all duration-200 ${
+        isPopular
+          ? 'bg-ledger border-2 border-verdigris shadow-md scale-100 lg:-translate-y-2'
+          : 'bg-ledger border border-rule hover:border-verdigris/50'
+      } ${className}`}
     >
       {isPopular && (
         <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 text-xs font-bold tracking-wider text-flour bg-verdigris rounded-full shadow-sm">
@@ -48,14 +49,12 @@ export function PricingCard({
           </span>
         </div>
 
-        <p className="text-xs text-oven-black/70 leading-relaxed mb-5 min-h-[36px]">
-          {plan.tagline}
-        </p>
+        <p className="text-xs text-oven-black/70 leading-relaxed mb-5 min-h-9">{plan.tagline}</p>
 
         {/* Pricing display */}
         <div className="p-4 rounded-xl bg-flour border border-rule mb-6">
           <div className="flex items-baseline gap-1.5">
-            <span className="text-4xl font-extrabold text-[#A9501A] tracking-tight font-sans">
+            <span className="text-4xl font-extrabold text-copper tracking-tight font-sans">
               {formatCurrency(currentPrice)}
             </span>
             <span className="text-xs font-semibold text-oven-black/60">/ month</span>
@@ -74,7 +73,7 @@ export function PricingCard({
             {plan.features.map((feature) => (
               <li key={feature} className="flex items-start gap-2.5 text-xs text-oven-black/90">
                 <span className="w-4 h-4 rounded-full bg-verdigris/15 text-verdigris flex items-center justify-center shrink-0 mt-0.5">
-                  <Check className="w-2.5 h-2.5 stroke-[3]" />
+                  <Check className="w-2.5 h-2.5 stroke-3" />
                 </span>
                 <span>{feature}</span>
               </li>

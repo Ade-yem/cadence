@@ -4,8 +4,8 @@
 
 import React from 'react';
 import { BrowserRouter } from 'react-router';
-import type { AuthClient } from './features/integration/auth';
-import { AuthProvider } from './features/integration/AuthProvider';
+import type { AuthClient } from '@repo/ui/auth/auth';
+import { AuthProvider } from '@repo/ui/auth/AuthProvider';
 import { AppRoutes } from './AppRoutes';
 
 /**
@@ -22,7 +22,7 @@ export function App({
   return (
     <AuthProvider client={authClient}>
       <BrowserRouter>
-        <div className="min-h-screen flex flex-col bg-flour text-oven-black selection:bg-verdigris selection:text-flour font-sans antialiased">
+        <div className="min-h-screen flex flex-col bg-white text-oven-black selection:bg-verdigris selection:text-flour font-sans antialiased">
           <main className="flex-1">
             <AppRoutes />
           </main>

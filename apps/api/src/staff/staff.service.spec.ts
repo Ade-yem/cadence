@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { describe, expect, it, vi, beforeEach, type Mock } from 'vitest';
 import { StaffService } from './staff.service.js';
 import type { Database } from '../database/database.types.js';
 import {
@@ -6,14 +6,17 @@ import {
   ForbiddenException,
   NotFoundException,
 } from '@nestjs/common';
-import { PERMISSION_KEYS, ROLE_CEILINGS } from '../access-control/permissions.js';
+import {
+  PERMISSION_KEYS,
+  ROLE_CEILINGS,
+} from '../access-control/permissions.js';
 import type { ActorContext } from '../auth/actor-context.js';
 import { PermissionResolutionService } from '../access-control/permission-resolution.service.js';
 import type { AuditService } from '../audit/audit.service.js';
 
 describe('StaffService - Membership Scopes & Role Assignments', () => {
   let staffService: StaffService;
-  let mockDb: any;
+  let mockDb: Database;
 
   const tenantA = 'tenant-aaa-111';
   const membershipId = 'membership-111';
@@ -33,7 +36,10 @@ describe('StaffService - Membership Scopes & Role Assignments', () => {
       }),
     } as unknown as Database;
 
-    staffService = new StaffService(mockDb, new PermissionResolutionService(mockDb));
+    staffService = new StaffService(
+      mockDb,
+      new PermissionResolutionService(mockDb),
+    );
 
     await expect(
       staffService.updateAccess(tenantA, membershipId, {
@@ -60,7 +66,10 @@ describe('StaffService - Membership Scopes & Role Assignments', () => {
       }),
     } as unknown as Database;
 
-    staffService = new StaffService(mockDb, new PermissionResolutionService(mockDb));
+    staffService = new StaffService(
+      mockDb,
+      new PermissionResolutionService(mockDb),
+    );
 
     await expect(
       staffService.updateAccess(tenantA, membershipId, {
@@ -97,7 +106,7 @@ describe('StaffService - Membership Scopes & Role Assignments', () => {
     } as unknown as Database;
 
     // departments query doesn't use limit(1), it does inArray where
-    mockDb.select.mockReturnValue({
+    (mockDb.select as unknown as Mock).mockReturnValue({
       from: vi.fn().mockReturnValue({
         where: vi.fn().mockImplementation(() => {
           selectCount++;
@@ -112,7 +121,10 @@ describe('StaffService - Membership Scopes & Role Assignments', () => {
       }),
     });
 
-    staffService = new StaffService(mockDb, new PermissionResolutionService(mockDb));
+    staffService = new StaffService(
+      mockDb,
+      new PermissionResolutionService(mockDb),
+    );
 
     await expect(
       staffService.updateAccess(tenantA, membershipId, {
@@ -154,7 +166,10 @@ describe('StaffService - Membership Scopes & Role Assignments', () => {
       }),
     } as unknown as Database;
 
-    staffService = new StaffService(mockDb, new PermissionResolutionService(mockDb));
+    staffService = new StaffService(
+      mockDb,
+      new PermissionResolutionService(mockDb),
+    );
 
     await expect(
       staffService.updateAccess(tenantA, membershipId, {
@@ -236,10 +251,15 @@ describe('StaffService - Membership Scopes & Role Assignments', () => {
           }),
         }),
       }),
-      transaction: vi.fn(async (cb: (tx: any) => Promise<any>) => cb(mockTx)),
+      transaction: vi.fn(async (cb: (tx: unknown) => Promise<unknown>) =>
+        cb(mockTx),
+      ),
     } as unknown as Database;
 
-    staffService = new StaffService(mockDb, new PermissionResolutionService(mockDb));
+    staffService = new StaffService(
+      mockDb,
+      new PermissionResolutionService(mockDb),
+    );
 
     const updated = await staffService.updateAccess(tenantA, membershipId, {
       roleKey: 'MANAGER',
@@ -307,7 +327,10 @@ describe('StaffService - Membership Scopes & Role Assignments', () => {
       }),
     } as unknown as Database;
 
-    staffService = new StaffService(mockDb, new PermissionResolutionService(mockDb));
+    staffService = new StaffService(
+      mockDb,
+      new PermissionResolutionService(mockDb),
+    );
 
     await expect(
       staffService.updateAccess(tenantA, membershipId, {
@@ -335,9 +358,8 @@ describe('StaffService - Membership Scopes & Role Assignments', () => {
       }),
     } as unknown as Database;
 
-    const mockAudit = {
-      logDeniedAttempt: vi.fn().mockResolvedValue(undefined),
-    } as unknown as AuditService;
+    const logDeniedAttempt = vi.fn().mockResolvedValue(undefined);
+    const mockAudit = { logDeniedAttempt } as unknown as AuditService;
 
     const actor: ActorContext = {
       requestId: 'req-self',
@@ -369,7 +391,7 @@ describe('StaffService - Membership Scopes & Role Assignments', () => {
         actor,
       ),
     ).rejects.toThrow(ForbiddenException);
-    expect(mockAudit.logDeniedAttempt).toHaveBeenCalledTimes(1);
+    expect(logDeniedAttempt).toHaveBeenCalledTimes(1);
   });
 
   it('TEST-SEC-ROLE-009: create, updateStatus, and remove reject non-OWNER targeting OWNER or over-ceiling roles and log denial', async () => {
@@ -397,9 +419,8 @@ describe('StaffService - Membership Scopes & Role Assignments', () => {
         .mockResolvedValue(new Set(ROLE_CEILINGS.OWNER)),
     } as unknown as PermissionResolutionService;
 
-    const mockAudit = {
-      logDeniedAttempt: vi.fn().mockResolvedValue(undefined),
-    } as unknown as AuditService;
+    const logDeniedAttempt = vi.fn().mockResolvedValue(undefined);
+    const mockAudit = { logDeniedAttempt } as unknown as AuditService;
 
     const managerActor: ActorContext = {
       requestId: 'req-mgr',
@@ -418,7 +439,12 @@ describe('StaffService - Membership Scopes & Role Assignments', () => {
     staffService = new StaffService(mockDb, mockResolution, mockAudit);
 
     await expect(
-      staffService.updateStatus(tenantA, 'mem-owner-target', 'INACTIVE', managerActor),
+      staffService.updateStatus(
+        tenantA,
+        'mem-owner-target',
+        'INACTIVE',
+        managerActor,
+      ),
     ).rejects.toThrow(ForbiddenException);
 
     await expect(
@@ -426,7 +452,7 @@ describe('StaffService - Membership Scopes & Role Assignments', () => {
     ).rejects.toThrow(ForbiddenException);
 
     // create: assigning OWNER by non-OWNER -> 403
-    mockDb.select.mockReturnValue({
+    (mockDb.select as unknown as Mock).mockReturnValue({
       from: vi.fn().mockReturnValue({
         where: vi.fn().mockReturnValue({
           limit: vi.fn().mockResolvedValue([]), // no existing membership
@@ -446,6 +472,6 @@ describe('StaffService - Membership Scopes & Role Assignments', () => {
       ),
     ).rejects.toThrow(ForbiddenException);
 
-    expect(mockAudit.logDeniedAttempt).toHaveBeenCalledTimes(3);
+    expect(logDeniedAttempt).toHaveBeenCalledTimes(3);
   });
 });

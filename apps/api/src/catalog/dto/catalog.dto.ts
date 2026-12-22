@@ -55,9 +55,8 @@ export class CreateCatalogItemDto {
 
   @ApiProperty({
     description: 'ISO currency code for price',
-    example: 'USD',
+    example: 'NGN',
     required: false,
-    default: 'USD',
   })
   @IsString()
   @IsOptional()

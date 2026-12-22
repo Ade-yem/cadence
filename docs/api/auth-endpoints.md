@@ -3,6 +3,7 @@
 This document provides request and response specifications for the authentication endpoints exposed by Better-Auth under `/api/auth`.
 
 > **Frontend Integration Notes**
+>
 > - **Base Path**: `/api/auth` (e.g., `http://localhost:3000/api/auth`)
 > - **Cookies**: Always include `credentials: 'include'` on `fetch` / HTTP client requests so the `better-auth.session_token` HTTP-only cookie is stored and sent automatically.
 > - **Trusted Origins**: State-changing `POST` requests must originate from an origin listed in `TRUSTED_ORIGINS`.
@@ -28,12 +29,12 @@ Registers a new user account with email and password. Because `autoSignIn` is en
 }
 ```
 
-| Field | Type | Required | Description |
-| :--- | :--- | :--- | :--- |
-| `name` | string | Yes | Display name of the user. |
-| `email` | string | Yes | Unique email address. |
-| `password` | string | Yes | User password. |
-| `image` | string | No | Optional avatar URL. |
+| Field      | Type   | Required | Description               |
+| :--------- | :----- | :------- | :------------------------ |
+| `name`     | string | Yes      | Display name of the user. |
+| `email`    | string | Yes      | Unique email address.     |
+| `password` | string | Yes      | User password.            |
+| `image`    | string | No       | Optional avatar URL.      |
 
 - **Response (200 OK)**:
 
@@ -76,11 +77,11 @@ Authenticates an existing user and issues the `better-auth.session_token` HTTP-o
 }
 ```
 
-| Field | Type | Required | Description |
-| :--- | :--- | :--- | :--- |
-| `email` | string | Yes | Registered email address. |
-| `password` | string | Yes | Account password. |
-| `rememberMe` | boolean | No | Whether to persist the session beyond the browser session (defaults to `true`). |
+| Field        | Type    | Required | Description                                                                     |
+| :----------- | :------ | :------- | :------------------------------------------------------------------------------ |
+| `email`      | string  | Yes      | Registered email address.                                                       |
+| `password`   | string  | Yes      | Account password.                                                               |
+| `rememberMe` | boolean | No       | Whether to persist the session beyond the browser session (defaults to `true`). |
 
 - **Response (200 OK)**:
 
@@ -288,11 +289,11 @@ Changes the authenticated user's password.
 }
 ```
 
-| Field | Type | Required | Description |
-| :--- | :--- | :--- | :--- |
-| `currentPassword` | string | Yes | Existing password for verification. |
-| `newPassword` | string | Yes | New password. |
-| `revokeOtherSessions` | boolean | No | If `true`, revokes all other active sessions. |
+| Field                 | Type    | Required | Description                                   |
+| :-------------------- | :------ | :------- | :-------------------------------------------- |
+| `currentPassword`     | string  | Yes      | Existing password for verification.           |
+| `newPassword`         | string  | Yes      | New password.                                 |
+| `revokeOtherSessions` | boolean | No       | If `true`, revokes all other active sessions. |
 
 - **Response (200 OK)**:
 
@@ -357,4 +358,3 @@ Permanently deletes the authenticated user's account.
   "message": "User deleted"
 }
 ```
-

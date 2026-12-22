@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
-import { ApiError } from './http';
+import { ApiError } from '@repo/ui/api/http';
 import { createSupplier, createCustomer } from './reference-data';
-import type { ApiClient } from './http';
-import type { StaffSession } from '../integration/auth';
+import type { ApiClient } from '@repo/ui/api/http';
+import type { StaffSession } from '@repo/ui/auth/auth';
 export function DirectoryDialog({
   kind,
   api,

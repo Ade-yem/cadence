@@ -27,6 +27,22 @@ export const ERROR_CODES = {
   ALREADY_MEMBER: 'ALREADY_MEMBER',
   RATE_LIMITED: 'RATE_LIMITED',
   ROLE_NOT_FOUND: 'ROLE_NOT_FOUND',
+  // Operating workflows
+  STOCK_INSUFFICIENT: 'STOCK_INSUFFICIENT',
+  LOCATION_INVALID: 'LOCATION_INVALID',
+  TENDER_EXCEEDS_TOTAL: 'TENDER_EXCEEDS_TOTAL',
+  CREDIT_CEILING_EXCEEDED: 'CREDIT_CEILING_EXCEEDED',
+  REPAYMENT_EXCEEDS_BALANCE: 'REPAYMENT_EXCEEDS_BALANCE',
+  IDEMPOTENCY_KEY_REQUIRED: 'IDEMPOTENCY_KEY_REQUIRED',
+  DISCREPANCY_REASON_REQUIRED: 'DISCREPANCY_REASON_REQUIRED',
+  // Purchase orders & shifts
+  PO_LINE_MISMATCH: 'PO_LINE_MISMATCH',
+  PO_OVER_RECEIPT: 'PO_OVER_RECEIPT',
+  PO_CLOSED: 'PO_CLOSED',
+  PO_HAS_RECEIPTS: 'PO_HAS_RECEIPTS',
+  STALE_VERSION: 'STALE_VERSION',
+  SHIFT_ALREADY_OPEN: 'SHIFT_ALREADY_OPEN',
+  SHIFT_VARIANCE_REASON_REQUIRED: 'SHIFT_VARIANCE_REASON_REQUIRED',
 } as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[keyof typeof ERROR_CODES];
@@ -107,12 +123,7 @@ export interface ApiResponse<T> {
 }
 
 // Operational Department Types
-export const DEPARTMENT_TYPES = [
-  'RECEPTION',
-  'PRODUCTION',
-  'DISPATCH',
-  'STORE',
-] as const;
+export const DEPARTMENT_TYPES = ['RECEPTION', 'PRODUCTION', 'DISPATCH', 'STORE'] as const;
 
 export type DepartmentType = (typeof DEPARTMENT_TYPES)[number];
 
@@ -145,6 +156,7 @@ export const PERMISSION_KEYS = {
   // Procurement / Store
   PROCUREMENT_READ: 'procurement:read',
   PROCUREMENT_CREATE: 'procurement:create',
+  PROCUREMENT_PO_CANCEL: 'procurement:po:cancel',
   INVENTORY_RAW_READ: 'inventory:raw:read',
   // Production
   PRODUCTION_READ: 'production:read',
@@ -164,10 +176,24 @@ export const PERMISSION_KEYS = {
   SHIFTS_OPEN: 'shifts:open',
   SHIFTS_SEAL: 'shifts:seal',
   RECONCILIATION_READ: 'reconciliation:read',
+  // Operating workflows
+  TRANSFER_READ: 'transfer:read',
+  INVENTORY_READ: 'inventory:read',
+  INVENTORY_AVAILABILITY_READ: 'inventory:availability:read',
+  INVENTORY_MOVEMENTS_READ: 'inventory:movements:read',
+  INVENTORY_COUNT: 'inventory:count',
+  INVENTORY_ADJUST: 'inventory:adjust',
+  LEDGER_REVERSE: 'ledger:reverse',
+  EXPENSES_READ: 'expenses:read',
+  EXPENSES_APPROVE: 'expenses:approve',
+  INCIDENTS_READ: 'incidents:read',
+  ORDERS_PUSH: 'orders:push',
+  ORDERS_CANCEL: 'orders:cancel',
+  REPAYMENTS_CREATE: 'repayments:create',
+  CUSTOMERS_LEDGER_READ: 'customers:ledger:read',
 } as const;
 
-export type PermissionKey =
-  (typeof PERMISSION_KEYS)[keyof typeof PERMISSION_KEYS];
+export type PermissionKey = (typeof PERMISSION_KEYS)[keyof typeof PERMISSION_KEYS];
 
 // Dynamic Departments & Roles DTOs
 export interface CreateDepartmentDto {
@@ -277,7 +303,9 @@ export interface SubscriptionPlanDto {
   currency: string;
   interval: BillingInterval;
   maxBranches: number;
+  maxDepartments?: number;
   maxStaff: number;
+  enabledModules?: ModuleKey[];
   active: boolean;
 }
 
@@ -291,6 +319,8 @@ export interface TenantSubscriptionDto {
   gracePeriodEnd?: string | Date | null;
   cancelAtPeriodEnd: boolean;
   plan?: SubscriptionPlanDto;
+  entitlements?: EntitlementsDto;
+  usage?: { branches: number; departments: number; staff: number };
 }
 
 export interface CreateCheckoutDto {
@@ -303,6 +333,8 @@ export interface CheckoutSessionDto {
   txRef: string;
   invoiceId: string;
 }
+
+export type CheckoutStatusDto = Pick<SubscriptionInvoiceDto, 'status'>;
 
 export interface SubscriptionInvoiceDto {
   id: string;
@@ -359,7 +391,14 @@ export const MODULE_KEYS = [
 export type ModuleKey = (typeof MODULE_KEYS)[number];
 
 export const MODULE_PERMISSIONS: Record<ModuleKey, readonly PermissionKey[]> = {
-  inventory: [PERMISSION_KEYS.INVENTORY_RAW_READ],
+  inventory: [
+    PERMISSION_KEYS.INVENTORY_RAW_READ,
+    PERMISSION_KEYS.INVENTORY_READ,
+    PERMISSION_KEYS.INVENTORY_AVAILABILITY_READ,
+    PERMISSION_KEYS.INVENTORY_MOVEMENTS_READ,
+    PERMISSION_KEYS.INVENTORY_COUNT,
+    PERMISSION_KEYS.INVENTORY_ADJUST,
+  ],
   sales: [PERMISSION_KEYS.RECONCILIATION_READ],
   orders: [
     PERMISSION_KEYS.ORDERS_READ,
@@ -367,10 +406,14 @@ export const MODULE_PERMISSIONS: Record<ModuleKey, readonly PermissionKey[]> = {
     PERMISSION_KEYS.FULFILLMENT_READ,
     PERMISSION_KEYS.FULFILLMENT_COMPLETE,
     PERMISSION_KEYS.TRANSFER_ACCEPT,
+    PERMISSION_KEYS.TRANSFER_READ,
+    PERMISSION_KEYS.ORDERS_PUSH,
+    PERMISSION_KEYS.ORDERS_CANCEL,
   ],
   procurement: [
     PERMISSION_KEYS.PROCUREMENT_READ,
     PERMISSION_KEYS.PROCUREMENT_CREATE,
+    PERMISSION_KEYS.PROCUREMENT_PO_CANCEL,
   ],
   production: [
     PERMISSION_KEYS.PRODUCTION_READ,
@@ -380,8 +423,14 @@ export const MODULE_PERMISSIONS: Record<ModuleKey, readonly PermissionKey[]> = {
   payments: [
     PERMISSION_KEYS.PAYMENTS_CREATE,
     PERMISSION_KEYS.EXPENSES_CREATE,
+    PERMISSION_KEYS.EXPENSES_READ,
+    PERMISSION_KEYS.EXPENSES_APPROVE,
   ],
-  credits: [PERMISSION_KEYS.CUSTOMERS_CREDIT_MANAGE],
+  credits: [
+    PERMISSION_KEYS.CUSTOMERS_CREDIT_MANAGE,
+    PERMISSION_KEYS.CUSTOMERS_LEDGER_READ,
+    PERMISSION_KEYS.REPAYMENTS_CREATE,
+  ],
 } as const;
 
 export interface EntitlementsDto {
@@ -547,17 +596,15 @@ export interface UpdateBranchDto {
 }
 
 // Staff Invitations
-export type StaffInvitationStatus =
-  | 'PENDING'
-  | 'EXPIRED'
-  | 'ACCEPTED'
-  | 'REVOKED';
+export type StaffInvitationStatus = 'PENDING' | 'EXPIRED' | 'ACCEPTED' | 'REVOKED';
 
 export interface StaffInvitationDto {
   id: string;
   tenantId: string;
   email: string;
   displayName: string;
+  /** Owner-assigned sign-in username, applied to the account on acceptance. */
+  username: string | null;
   roleKey: string;
   branchIds: string[];
   departmentIds: string[];
@@ -577,6 +624,8 @@ export interface StaffInvitationDto {
 export interface CreateStaffInvitationDto {
   email: string;
   displayName: string;
+  /** Optional: 3-30 letters, digits, `_` or `.`; the staff member can then sign in with it. */
+  username?: string;
   roleKey: string;
   branchIds: string[];
   departmentIds: string[];
@@ -619,3 +668,488 @@ export interface UpdateCustomerDto {
   status?: 'ACTIVE' | 'INACTIVE';
   expectedUpdatedAt?: string;
 }
+
+// ---------------------------------------------------------------------------
+// Operating workflows
+// ---------------------------------------------------------------------------
+
+export const MOVEMENT_TYPES = [
+  'PROCUREMENT_RECEIPT',
+  'PROCUREMENT_REVERSAL',
+  'PRODUCTION_CONSUMPTION',
+  'PRODUCTION_WASTE',
+  'PRODUCTION_REVERSAL',
+  'TRANSFER_ACCEPTED',
+  'FULFILLMENT',
+  'ADJUSTMENT',
+] as const;
+export type MovementType = (typeof MOVEMENT_TYPES)[number];
+
+export const EXPENSE_CATEGORIES = [
+  'FUEL',
+  'REPAIRS',
+  'TRANSPORT',
+  'UTILITIES',
+  'SUPPLIES',
+  'WAGES',
+  'OTHER',
+] as const;
+export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number];
+
+export type ExpenseStatus = 'PENDING_APPROVAL' | 'APPROVED' | 'REJECTED' | 'REVERSED';
+export type ReceiptStatus = 'POSTED' | 'REVERSED';
+
+/** Money and quantities are decimal strings with four places. */
+export interface ProcurementReceiptDto {
+  id: string;
+  number: string;
+  branchId: string;
+  departmentId: string;
+  supplierId: string;
+  supplierReference: string;
+  receivedOn: string;
+  status: ReceiptStatus;
+  totalAmount: string;
+  currency: string;
+  notes: string | null;
+  reversesReceiptId: string | null;
+  reversalReason: string | null;
+  purchaseOrderId: string | null;
+  shiftId: string | null;
+  createdByMembershipId: string;
+  createdAt: string;
+  lines: { id: string; itemId: string; quantity: string; unitCost: string; lineTotal: string }[];
+}
+
+export const PURCHASE_ORDER_STATUSES = [
+  'OPEN',
+  'PARTIALLY_RECEIVED',
+  'RECEIVED',
+  'CANCELLED',
+] as const;
+export type PurchaseOrderStatus = (typeof PURCHASE_ORDER_STATUSES)[number];
+
+export interface PurchaseOrderLineDto {
+  id: string;
+  itemId: string;
+  orderedQuantity: string;
+  receivedQuantity: string;
+  expectedUnitCost: string;
+}
+
+export interface PurchaseOrderReceiptSummaryDto {
+  id: string;
+  number: string;
+  receivedOn: string;
+  status: ReceiptStatus;
+  totalAmount: string;
+  currency: string;
+}
+
+export interface PurchaseOrderDto {
+  id: string;
+  number: string;
+  branchId: string;
+  departmentId: string;
+  supplierId: string;
+  status: PurchaseOrderStatus;
+  expectedOn: string | null;
+  notes: string | null;
+  currency: string;
+  cancelReason: string | null;
+  cancelledAt: string | null;
+  cancelledByMembershipId: string | null;
+  version: number;
+  createdByMembershipId: string;
+  createdAt: string;
+  lines: PurchaseOrderLineDto[];
+  receipts?: PurchaseOrderReceiptSummaryDto[];
+}
+
+export interface CreatePurchaseOrderRequest {
+  supplierId: string;
+  departmentId: string;
+  expectedOn?: string;
+  notes?: string;
+  lines: { itemId: string; quantity: string; expectedUnitCost: string }[];
+}
+
+export interface CancelPurchaseOrderRequest {
+  reason: string;
+  expectedVersion: number;
+}
+
+export const ACTIVITY_TYPES = [
+  'RECEIPT_POSTED',
+  'RECEIPT_REVERSED',
+  'CASH_RECORDED',
+  'CASH_APPROVED',
+  'CASH_REJECTED',
+  'CASH_REVERSED',
+  'PO_RAISED',
+  'PO_CANCELLED',
+  'COUNT_RECORDED',
+  'STOCK_ADJUSTED',
+  'SHIFT_OPENED',
+  'HANDOVER_SUBMITTED',
+  'SHIFT_SEALED',
+] as const;
+export type ActivityType = (typeof ACTIVITY_TYPES)[number];
+
+export interface ActivityItemDto {
+  id: string;
+  type: ActivityType;
+  occurredAt: string;
+  title: string;
+  actorName: string;
+  amount?: string;
+  currency?: string;
+  status: string;
+  target: { kind: string; id: string };
+}
+
+export const SHIFT_STATUSES = [
+  'OPEN',
+  'DRAFT_HANDOVER',
+  'AWAITING_INCOMING_SIGNOFF',
+  'SEALED',
+  'DISPUTED',
+] as const;
+export type ShiftStatus = (typeof SHIFT_STATUSES)[number];
+
+export interface ShiftCountInput {
+  kind: 'CASH' | 'ITEM';
+  itemId?: string;
+  counted: string;
+  currency?: string;
+}
+
+export interface ShiftCountDto {
+  id: string;
+  phase: 'OPENING' | 'CLOSING';
+  kind: 'CASH' | 'ITEM';
+  itemId: string | null;
+  counted: string;
+  currency: string | null;
+}
+
+export interface HandoverSignatureDto {
+  id: string;
+  membershipId: string;
+  role: 'OUTGOING' | 'INCOMING';
+  decision: 'SUBMITTED' | 'CO_SIGNED' | 'DISPUTED';
+  comment: string | null;
+  signedAt: string;
+}
+
+export interface ShiftDto {
+  id: string;
+  branchId: string;
+  departmentId: string;
+  status: ShiftStatus;
+  openedByMembershipId: string;
+  openedByName: string;
+  openedAt: string;
+  sealedAt: string | null;
+  version: number;
+  counts: ShiftCountDto[];
+  signatures: HandoverSignatureDto[];
+}
+
+export interface OpenShiftRequest {
+  departmentId: string;
+  counts: ShiftCountInput[];
+}
+
+export interface DraftHandoverRequest {
+  counts: ShiftCountInput[];
+  explanation?: string;
+  expectedVersion: number;
+}
+
+export interface CoSignRequest {
+  decision: 'CO_SIGNED' | 'DISPUTED';
+  comment?: string;
+  expectedVersion: number;
+}
+
+export interface ReconciliationLineDto {
+  kind: 'CASH' | 'ITEM';
+  itemId: string | null;
+  label: string;
+  currency: string | null;
+  expected: string;
+  counted: string;
+  variance: string;
+}
+
+export interface ShiftReconciliationDto {
+  shiftId: string;
+  status: ShiftStatus;
+  lines: ReconciliationLineDto[];
+  hasVariance: boolean;
+}
+
+export interface CashExpenseDto {
+  id: string;
+  number: string;
+  branchId: string;
+  departmentId: string;
+  category: ExpenseCategory;
+  amount: string;
+  currency: string;
+  reason: string;
+  payee: string | null;
+  reference: string | null;
+  status: ExpenseStatus;
+  decidedByMembershipId: string | null;
+  decidedAt: string | null;
+  decisionNote: string | null;
+  reversesExpenseId: string | null;
+  shiftId: string | null;
+  version: number;
+  createdByMembershipId: string;
+  createdAt: string;
+  /** Names are filled by `GET /expenses` only. */
+  createdByName?: string | null;
+  decidedByName?: string | null;
+}
+
+export const WASTE_REASONS = ['BURNT', 'DROPPED', 'SPOILED', 'QUALITY_REJECT', 'OTHER'] as const;
+export type WasteReason = (typeof WASTE_REASONS)[number];
+
+export type BatchStatus = 'POSTED' | 'REVERSED';
+export type TransferStatus = 'PENDING' | 'ACCEPTED' | 'ACCEPTED_WITH_DISCREPANCY' | 'CANCELLED';
+
+/** Carries quantities only: production roles never see money. */
+export interface ProductionBatchDto {
+  id: string;
+  number: string;
+  branchId: string;
+  departmentId: string;
+  sourceDepartmentId: string;
+  destinationDepartmentId: string;
+  status: BatchStatus;
+  notes: string | null;
+  reversalReason: string | null;
+  shiftId: string | null;
+  createdByMembershipId: string;
+  createdAt: string;
+  transfer: { id: string; number: string; status: TransferStatus };
+  materials: { itemId: string; quantity: string }[];
+  outputs: {
+    itemId: string;
+    quantity: string;
+    expectedQuantity: string | null;
+    yieldVariance: string | null;
+    yieldVariancePercent: string | null;
+  }[];
+  waste: { itemId: string; quantity: string; reason: WasteReason; note: string | null }[];
+}
+
+export interface ProductionOptionsDto {
+  materials: { id: string; name: string; uom: string }[];
+  products: { id: string; name: string; uom: string }[];
+  stores: { id: string; name: string }[];
+  dispatch: { id: string; name: string }[];
+}
+
+/** A transfer awaiting a blind count: the quantities sent are deliberately absent. */
+export interface TransferForDispatchDto {
+  id: string;
+  number: string;
+  status: TransferStatus;
+  destinationDepartmentId: string;
+  createdAt: string;
+  lines: { id: string; itemId: string; itemName: string; uom: string }[];
+}
+
+export interface AcceptedTransferDto {
+  id: string;
+  number: string;
+  status: TransferStatus;
+  destinationDepartmentId: string;
+  discrepancyReason: string | null;
+  lines: {
+    id: string;
+    itemId: string;
+    submittedQuantity: string;
+    acceptedQuantity: string;
+    discrepancyQuantity: string;
+  }[];
+}
+
+export type IncidentType = 'TRANSFER_DISCREPANCY' | 'DEBT_CEILING_BREACH';
+export type IncidentSeverity = 'LOW' | 'MEDIUM' | 'HIGH';
+export interface IncidentDto {
+  id: string;
+  type: IncidentType;
+  severity: IncidentSeverity;
+  branchId: string;
+  departmentId: string;
+  subjectType: string;
+  subjectId: string;
+  summary: Record<string, unknown>;
+  status: 'OPEN';
+  createdAt: string;
+}
+
+export const TENDER_TYPES = ['CASH', 'TRANSFER', 'DEBT'] as const;
+export type TenderType = (typeof TENDER_TYPES)[number];
+export const ORDER_STATUSES = [
+  'PENDING_SETTLEMENT',
+  'PAID_PENDING_DISPATCH',
+  'CREDIT_APPROVED_PENDING_DISPATCH',
+  'PUSHED',
+  'FULFILLED',
+  'CANCELLED',
+] as const;
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
+export type PaymentStatus = 'UNPAID' | 'PARTIALLY_PAID' | 'PAID' | 'CREDIT_OUTSTANDING';
+export type LedgerEntryType = 'DEBT_CHARGE' | 'REPAYMENT' | 'REVERSAL';
+
+/** For Reception and managers only: it carries money. Dispatch gets `FulfillmentOrderDto`. */
+export interface OrderDto {
+  id: string;
+  number: string;
+  branchId: string;
+  departmentId: string;
+  customerId: string | null;
+  customerName: string | null;
+  status: OrderStatus;
+  paymentStatus: PaymentStatus;
+  currency: string;
+  totalAmount: string;
+  paidAmount: string;
+  items: { itemId: string; name: string; quantity: string; unitPrice: string; lineTotal: string }[];
+  payments: {
+    id: string;
+    tenderType: TenderType;
+    amount: string;
+    bankReference: string | null;
+    reversesPaymentId: string | null;
+    createdAt: string;
+  }[];
+  dispatchDepartmentId: string | null;
+  pushedAt: string | null;
+  fulfilledAt: string | null;
+  cancelledAt: string | null;
+  cancelReason: string | null;
+  shiftId: string | null;
+  createdByMembershipId: string;
+  createdAt: string;
+  /** Names below come only from `GET /orders/:id`. */
+  departmentName?: string | null;
+  dispatchDepartmentName?: string | null;
+  createdByName?: string | null;
+  pushedByName?: string | null;
+  fulfilledByName?: string | null;
+  cancelledByName?: string | null;
+}
+
+export interface DebtAgingDto {
+  days0to7: string;
+  days8to14: string;
+  days15to30: string;
+  over30: string;
+}
+
+export interface CustomerLedgerDto {
+  balance: string;
+  aging: DebtAgingDto;
+  data: {
+    id: string;
+    entryType: LedgerEntryType;
+    amount: string;
+    currency: string;
+    orderId: string | null;
+    paymentId: string | null;
+    runningBalance: string;
+    createdAt: string;
+  }[];
+  page: { limit: number; nextCursor: string | null };
+}
+
+export interface RepaymentDto {
+  paymentId: string;
+  customerId: string;
+  amount: string;
+  tenderType: 'CASH' | 'TRANSFER';
+  balance: string;
+}
+
+/** Dispatch's view of an order: quantities and a name, no money and no contact details. */
+export interface FulfillmentOrderDto {
+  id: string;
+  number: string;
+  status: OrderStatus;
+  customerName: string | null;
+  dispatchDepartmentId: string;
+  pushedAt: string;
+  fulfilledAt: string | null;
+  items: { itemId: string; name: string; uom: string; quantity: string }[];
+}
+
+export interface InventoryBalanceDto {
+  departmentId: string;
+  departmentName: string;
+  itemId: string;
+  itemName: string;
+  itemType: string;
+  uom: string;
+  quantity: string;
+}
+
+export interface InventoryMovementDto {
+  id: string;
+  departmentId: string;
+  itemId: string;
+  uom: string;
+  quantityDelta: string;
+  movementType: MovementType;
+  sourceType: string;
+  sourceId: string;
+  createdByMembershipId: string;
+  createdAt: string;
+}
+
+export interface AvailabilityDto {
+  departments: { id: string; name: string }[];
+  items: { departmentId: string; itemId: string; name: string; uom: string; quantity: string }[];
+}
+
+export interface StockCountDto {
+  id: string;
+  number: string;
+  departmentId: string;
+  note: string | null;
+  shiftId: string | null;
+  createdByMembershipId: string;
+  createdAt: string;
+  lines: {
+    itemId: string;
+    countedQuantity: string;
+    expectedQuantity: string;
+    varianceQuantity: string;
+  }[];
+}
+
+export interface InventoryAdjustmentDto {
+  id: string;
+  number: string;
+  departmentId: string;
+  itemId: string;
+  quantity: string;
+  reason: string;
+  countId: string | null;
+  createdAt: string;
+}
+
+/** A page of an append-only history, continued with an opaque cursor. */
+export interface KeysetPage<T> {
+  data: T[];
+  page: { limit: number; nextCursor: string | null };
+}
+
+export * from './currency.js';
+export * from './order-progress.js';

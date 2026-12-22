@@ -37,13 +37,11 @@ export function AuditMobileCard({
   };
 
   return (
-    <div className="audit-mobile-card p-4 rounded-xl border border-[#D9D3C0] bg-white shadow-xs space-y-3 font-sans">
+    <div className="audit-mobile-card p-4 rounded-xl border border-rule bg-white shadow-xs space-y-3 font-sans">
       {/* Header: Action & Status */}
       <div className="flex items-start justify-between gap-2">
         <div>
-          <span className="font-mono text-[11px] font-bold text-verdigris">
-            {record.id}
-          </span>
+          <span className="font-mono text-[11px] font-bold text-verdigris">{record.id}</span>
           <h4 className="text-sm font-bold text-oven-black mt-0.5">{record.action}</h4>
           <p className="text-xs text-oven-black/60">Module: {record.module}</p>
         </div>
@@ -61,7 +59,7 @@ export function AuditMobileCard({
 
       {/* Expandable secondary details */}
       {isExpanded && (
-        <div className="p-3 rounded-lg bg-[#FDFCF7] border border-[#D9D3C0]/60 space-y-1.5 text-xs">
+        <div className="p-3 rounded-lg bg-[#FDFCF7] border border-rule/60 space-y-1.5 text-xs">
           <div className="flex justify-between">
             <span className="text-oven-black/60">Administrator:</span>
             <span className="font-semibold text-oven-black">{record.adminName}</span>
@@ -79,19 +77,15 @@ export function AuditMobileCard({
           {record.relatedEntity && (
             <div className="flex justify-between">
               <span className="text-oven-black/60">Target Entity:</span>
-              <span className="font-semibold text-verdigris">
-                {record.relatedEntity.name}
-              </span>
+              <span className="font-semibold text-verdigris">{record.relatedEntity.name}</span>
             </div>
           )}
         </div>
       )}
 
       {/* Footer: Date & Actions */}
-      <div className="flex items-center justify-between pt-2 border-t border-[#D9D3C0] text-xs">
-        <span className="text-oven-black/60">
-          {new Date(record.timestamp).toLocaleString()}
-        </span>
+      <div className="flex items-center justify-between pt-2 border-t border-rule text-xs">
+        <span className="text-oven-black/60">{new Date(record.timestamp).toLocaleString()}</span>
 
         <div className="flex items-center gap-1.5">
           <button
@@ -100,17 +94,13 @@ export function AuditMobileCard({
             className="p-1 text-oven-black/60 hover:text-oven-black rounded"
             title={isExpanded ? 'Collapse' : 'Expand'}
           >
-            {isExpanded ? (
-              <ChevronUp className="w-4 h-4" />
-            ) : (
-              <ChevronDown className="w-4 h-4" />
-            )}
+            {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
           </button>
 
           <button
             type="button"
             onClick={() => onViewDetails(record)}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-[#D9D3C0] text-xs font-semibold text-verdigris hover:bg-verdigris/10"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-rule text-xs font-semibold text-verdigris hover:bg-verdigris/10"
           >
             <Eye className="w-3.5 h-3.5" />
             <span>Details</span>

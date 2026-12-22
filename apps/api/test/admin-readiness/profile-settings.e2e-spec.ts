@@ -89,7 +89,7 @@ describe('ADM-04 tenant profile and settings', () => {
       logoUrl: `https://cadence.test/${'a'.repeat(2049 - 'https://cadence.test/'.length)}`,
     },
     { logoUrl: 'javascript:void(0)' },
-    { defaultCurrency: 'USD' },
+    { defaultCurrency: 'NGN' },
     { status: 'INACTIVE' },
   ])(
     'TEST-ADM-TEN-004 rejects invalid or read-only input %#',

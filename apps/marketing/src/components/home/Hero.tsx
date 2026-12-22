@@ -114,14 +114,14 @@ export function HomeHero(): React.ReactElement {
 
         {/* Description */}
         <p className="text-base sm:text-lg text-oven-black/85 leading-relaxed max-w-2xl mb-8">
-          Your all-in-one platform for managing business operations,
-          inventory, sales, staff, and finances with better control and accountability.
+          Your all-in-one platform for managing business operations, inventory, sales, staff, and
+          finances with better control and accountability.
         </p>
 
         {/* Finview Two Pill Buttons with Angled Arrow ↗ */}
         <div className="flex flex-wrap items-center justify-center gap-4">
           <Link
-            to={import.meta.env.VITE_PUBLIC_APP_URL || ""}
+            to={import.meta.env.VITE_PUBLIC_APP_URL || ''}
             className="inline-flex items-center gap-1.5 px-7 py-3.5 rounded-full bg-verdigris text-flour text-sm font-semibold hover:bg-verdigris-lift transition-colors shadow-xs"
           >
             <span>Get Started</span>

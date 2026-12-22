@@ -6,8 +6,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
-import { AuthContext, type AuthState, type AuthenticatedSession } from '../../../integration/auth';
-import type { ApiClient } from '../../../api/http';
+import { AuthContext, type AuthState, type AuthenticatedSession } from '@repo/ui/auth/auth';
+import type { ApiClient } from '@repo/ui/api/http';
 import { TenantProvider } from '../../context/TenantContext';
 import { BusinessAdminLayout } from '../../layout/BusinessAdminLayout';
 import { BusinessOverviewPage } from '../BusinessOverviewPage';

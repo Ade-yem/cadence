@@ -105,7 +105,7 @@ export const BUSINESS_OWNER_NAV_GROUPS: LayoutNavGroup[] = [
     groupTitle: 'Operations & People',
     items: [
       {
-        label: 'Central Inventory',
+        label: 'Inventory',
         path: '/owner/inventory',
         icon: 'Package',
         requiredPermissions: ['owner:inventory:view'],

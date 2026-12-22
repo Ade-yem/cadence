@@ -26,8 +26,7 @@ export class CreateDepartmentDto {
   name!: string;
 
   @ApiProperty({
-    description:
-      'Short code identifying the department within the branch',
+    description: 'Short code identifying the department within the branch',
     example: 'PASTRY',
   })
   @IsString()

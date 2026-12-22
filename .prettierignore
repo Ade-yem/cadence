@@ -1,0 +1,3 @@
+apps/api/drizzle/**/snapshot.json
+pnpm-lock.yaml
+**/dist

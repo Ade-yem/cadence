@@ -27,7 +27,7 @@ function getSubStatusBadge(status: PlatformSubscription['status']) {
     case 'pending':
       return 'bg-[#D9822B]/10 text-[#D9822B] border-[#D9822B]/20';
     case 'expired':
-      return 'bg-[#A9501A]/10 text-[#A9501A] border-[#A9501A]/20';
+      return 'bg-copper/10 text-copper border-copper/20';
     case 'cancelled':
     default:
       return 'bg-oven-black/10 text-oven-black/70 border-oven-black/20';
@@ -41,7 +41,7 @@ function getPayStatusBadge(status: PlatformSubscription['paymentStatus']) {
     case 'pending':
       return 'bg-[#D9822B]/10 text-[#D9822B] border-[#D9822B]/20';
     case 'failed':
-      return 'bg-[#A9501A]/10 text-[#A9501A] border-[#A9501A]/20';
+      return 'bg-copper/10 text-copper border-copper/20';
     case 'refunded':
     default:
       return 'bg-verdigris/10 text-verdigris border-verdigris/20';
@@ -69,7 +69,7 @@ export function SubscriptionsTable({
 
   return (
     <div className="space-y-4 font-sans">
-      <div className="overflow-x-auto rounded-xl border border-[#D9D3C0] shadow-xs">
+      <div className="overflow-x-auto rounded-xl border border-rule shadow-xs">
         <table className="w-full text-left text-sm border-collapse">
           <thead>
             <tr className="bg-oven-black text-flour text-xs font-bold tracking-wider">
@@ -82,11 +82,11 @@ export function SubscriptionsTable({
               <th className="py-3.5 px-4 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#D9D3C0]/60">
+          <tbody className="divide-y divide-rule/60">
             {displayedSubs.map((sub) => (
               <tr
                 key={sub.id}
-                className="odd:bg-[#EFEBDB] even:bg-flour hover:bg-[#FDFCF7] transition-colors"
+                className="odd:bg-ledger even:bg-flour hover:bg-[#FDFCF7] transition-colors"
               >
                 {/* Business Name */}
                 <td className="py-3.5 px-4 font-bold text-oven-black">
@@ -104,14 +104,10 @@ export function SubscriptionsTable({
                 </td>
 
                 {/* Plan */}
-                <td className="py-3.5 px-4 font-medium text-oven-black">
-                  {sub.planName}
-                </td>
+                <td className="py-3.5 px-4 font-medium text-oven-black">{sub.planName}</td>
 
                 {/* Billing Period */}
-                <td className="py-3.5 px-4 capitalize text-oven-black/80">
-                  {sub.billingPeriod}
-                </td>
+                <td className="py-3.5 px-4 capitalize text-oven-black/80">{sub.billingPeriod}</td>
 
                 {/* Payment Status (strictly independent) */}
                 <td className="py-3.5 px-4">
@@ -177,7 +173,7 @@ export function SubscriptionsTable({
                         type="button"
                         onClick={() => onCancelSub?.(sub)}
                         aria-label="Cancel Subscription"
-                        className="sub-action-cancel p-1.5 rounded-md text-[#A9501A] hover:bg-[#A9501A]/10 transition-colors"
+                        className="sub-action-cancel p-1.5 rounded-md text-copper hover:bg-copper/10 transition-colors"
                         title="Cancel Subscription"
                       >
                         <XCircle className="w-4 h-4" />
@@ -197,7 +193,7 @@ export function SubscriptionsTable({
           <button
             type="button"
             onClick={() => setVisibleCount((prev) => prev + 10)}
-            className="px-5 py-2 text-xs font-bold rounded-lg border border-[#D9D3C0] bg-white text-oven-black hover:bg-flour shadow-xs transition-colors"
+            className="px-5 py-2 text-xs font-bold rounded-lg border border-rule bg-white text-oven-black hover:bg-flour shadow-xs transition-colors"
           >
             View More ({subscriptions.length - visibleCount} remaining)
           </button>

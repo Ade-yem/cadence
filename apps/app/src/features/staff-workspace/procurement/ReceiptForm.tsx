@@ -1,3 +1,4 @@
+import { getCurrencySymbol } from '@repo/shared';
 import { useWorkspace as useFormWorkspace } from '../../integration/workspace';
 import { useDepartmentData, useDraftKey } from '../../integration/workspace';
 import { useState } from 'react';
@@ -58,10 +59,10 @@ export function ReceiptForm({
   try {
     total = formatMoney(
       receiptTotal(values.quantity, values.unitCost) +
-      (values.additionalLines ?? []).reduce(
-        (sum, line) => sum + receiptTotal(line.quantity, line.unitCost),
-        0
-      )
+        (values.additionalLines ?? []).reduce(
+          (sum, line) => sum + receiptTotal(line.quantity, line.unitCost),
+          0
+        )
     );
   } catch {
     /* Incomplete inputs. */
@@ -135,7 +136,7 @@ export function ReceiptForm({
                   />
                 </label>
                 <label>
-                  Unit cost (₦)
+                  Unit cost ({getCurrencySymbol()})
                   <input
                     inputMode="decimal"
                     value={values.unitCost}
@@ -188,7 +189,7 @@ export function ReceiptForm({
                       />
                     </label>
                     <label>
-                      Unit cost line {index + 2} (₦)
+                      Unit cost line {index + 2} ({getCurrencySymbol()})
                       <input
                         inputMode="decimal"
                         value={line.unitCost}

@@ -1,33 +1,125 @@
 /**
- * @file Official Cadence Design Tokens (Copper & Verdigris Palette).
- * All hex values strictly adhere to official brand identity specification.
+ * @file Cadence Ops design tokens ("Deep Forest-Teal on Linen Cream"). See /DESIGN.md.
+ *
+ * `--cd-*` are the canonical semantic tokens. They swap when `.dark` / `[data-theme='dark']`
+ * is applied to an ancestor. Tailwind apps expose them as utilities (bg-primary, text-on-surface, ...)
+ * through `@theme inline` in their global.css.
+ *
+ * The legacy `--color-*` names below are static aliases kept so existing components keep working;
+ * they resolve to the new palette. Prefer the semantic tokens in new code.
  */
 
 :root {
-  /* Official Core Palette */
-  --color-oven-black: #10201F;
-  --color-verdigris: #0B5C63;
-  --color-verdigris-lift: #0F7480;
-  --color-copper: #A9501A;
-  --color-flour: #F6F3EA;
-  --color-ledger: #EFEBDB;
-  --color-rule: #D9D3C0;
+  color-scheme: light;
 
-  /* Operational Status Colours (reserved for operational states) */
-  --color-status-open: #8A5A00;
-  --color-status-balanced: #3F7A2A;
-  --color-status-unbalanced: #B3261E;
+  /* Brand accents (theme independent) */
+  --cd-copper-accent: #b86b35;
 
-  /* Dark Surface Palette (for dark sections and dark dashboard preview) */
-  --color-dark-ground: #0C1716;
-  --color-dark-paper: #E9E4D2;
-  --color-dark-verdigris: #52C2C9;
-  --color-dark-copper: #F09A5E;
-  --color-dark-rye: #9BD46F;
-  --color-dark-egg-wash: #F2C14E;
-  --color-dark-red: #FF8A7D;
+  /* Light theme */
+  --cd-primary: #0a4a43;
+  --cd-on-primary: #ffffff;
+  --cd-primary-container: #00322d;
+  --cd-on-primary-container: #b4eee4;
+  --cd-secondary: #4e625f;
+  --cd-on-secondary: #ffffff;
+  --cd-secondary-container: #cee4df;
+  --cd-on-secondary-container: #203431;
+  --cd-tertiary: #8c4a1e;
+  --cd-on-tertiary: #ffffff;
+  --cd-tertiary-container: #ffede8;
+  --cd-on-tertiary-container: #4f2415;
+  --cd-error: #ba1a1a;
+  --cd-on-error: #ffffff;
+  --cd-error-container: #ffdad6;
+  --cd-on-error-container: #93000a;
+  --cd-background: #ffffff;
+  --cd-on-background: #1a1d1b;
+  --cd-surface: #f4f1ea;
+  --cd-surface-container-lowest: #ffffff;
+  --cd-surface-container-low: #ede9df;
+  --cd-surface-container: #e6e1d5;
+  --cd-surface-container-high: #ddd7c9;
+  --cd-on-surface: #1a1d1b;
+  --cd-on-surface-variant: #4a524e;
+  --cd-outline: #737b77;
+  --cd-outline-variant: #d8d3c6;
+  --cd-sage-tint: #e8f5ee;
+  --cd-sage-ink: #1d7a4e;
+
+  /* Overlays */
+  --cd-scrim: rgb(14 22 20 / 0.55);
+  --cd-shadow-overlay: 0 24px 48px -12px rgb(14 22 20 / 0.28);
+  --z-modal: 60;
 
   /* Typography */
-  --font-family-base: 'Figtree', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-family-base:
+    'Geist', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-family-display:
+    'Space Grotesk', 'Geist', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-family-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Motion */
+  --duration-state-change: 150ms;
+  --duration-surface-enter: 450ms;
+  --duration-stagger-step: 380ms;
+  --delay-stagger-step: 80ms;
+  --ease-state-change: cubic-bezier(0.2, 0, 0, 1);
+  --ease-surface-enter: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Legacy aliases (static, light palette) */
+  --color-oven-black: #1a1d1b;
+  --color-verdigris: #0a4a43;
+  --color-verdigris-lift: #00322d;
+  --color-copper: #8c4a1e;
+  --color-flour: #ffffff;
+  --color-ledger: #ede9df;
+  --color-rule: #d8d3c6;
+
+  --color-status-open: #8a5a00;
+  --color-status-balanced: #1d7a4e;
+  --color-status-unbalanced: #ba1a1a;
+
+  --color-dark-ground: #0e1614;
+  --color-dark-paper: #f4f1ea;
+  --color-dark-verdigris: #99d1c8;
+  --color-dark-copper: #fcb6a0;
+  --color-dark-rye: #9bd46f;
+  --color-dark-egg-wash: #f2c14e;
+  --color-dark-red: #ffb4ab;
 }
 
+.dark,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --cd-primary: #99d1c8;
+  --cd-on-primary: #003732;
+  --cd-primary-container: #0a4a43;
+  --cd-on-primary-container: #b4eee4;
+  --cd-secondary: #b5cbc6;
+  --cd-on-secondary: #203431;
+  --cd-secondary-container: #364b47;
+  --cd-on-secondary-container: #d1e7e2;
+  --cd-tertiary: #fcb6a0;
+  --cd-on-tertiary: #4f2415;
+  --cd-tertiary-container: #643525;
+  --cd-on-tertiary-container: #ffdbd0;
+  --cd-error: #ffb4ab;
+  --cd-on-error: #690005;
+  --cd-error-container: #93000a;
+  --cd-on-error-container: #ffdad6;
+  --cd-background: #0e1614;
+  --cd-on-background: #f4f1ea;
+  --cd-surface: #0e1614;
+  --cd-surface-container-lowest: #0a100e;
+  --cd-surface-container-low: #16201d;
+  --cd-surface-container: #1d2824;
+  --cd-surface-container-high: #26332e;
+  --cd-on-surface: #f4f1ea;
+  --cd-on-surface-variant: #b5c2bd;
+  --cd-outline: #7d8b86;
+  --cd-outline-variant: #2e3b36;
+  /* Not specified by the design file; derived from the dark primary container / sage-teal. */
+  --cd-sage-tint: #16302a;
+  --cd-sage-ink: #8fd9b2;
+}

@@ -1,5 +1,5 @@
 import { useDepartmentData } from '../../integration/workspace';
-import { useAuth } from '../../integration/auth';
+import { useAuth } from '@repo/ui/auth/auth';
 import { ReceptionHeading } from './ReceptionPages';
 import { HandoverPage } from '../handover/HandoverPage';
 import { cashSummary } from './handover';

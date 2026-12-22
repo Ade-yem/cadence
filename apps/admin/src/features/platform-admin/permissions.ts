@@ -47,8 +47,7 @@ export const PLATFORM_PERMISSIONS = {
 /**
  * Union of all valid Platform Admin permission strings.
  */
-export type PlatformPermission =
-  (typeof PLATFORM_PERMISSIONS)[keyof typeof PLATFORM_PERMISSIONS];
+export type PlatformPermission = (typeof PLATFORM_PERMISSIONS)[keyof typeof PLATFORM_PERMISSIONS];
 
 /**
  * Platform Admin module descriptor metadata.

@@ -1,8 +1,8 @@
 ---
-title: "Cadence"
-subtitle: "Software Design Document | Shift-Based Inventory & Sales Reconciliation Platform"
-author: "Engineering Design"
-date: "29 October 2026"
+title: 'Cadence'
+subtitle: 'Software Design Document | Shift-Based Inventory & Sales Reconciliation Platform'
+author: 'Engineering Design'
+date: '29 October 2026'
 lang: en
 ---
 
@@ -31,13 +31,13 @@ lang: en
 
 ## Document Control
 
-| Field | Value |
-|---|---|
-| Document version | 1.0 |
-| Source | Product Requirements Document, version 1.0.0 |
-| Status | Engineering baseline for implementation planning |
+| Field                  | Value                                                       |
+| ---------------------- | ----------------------------------------------------------- |
+| Document version       | 1.0                                                         |
+| Source                 | Product Requirements Document, version 1.0.0                |
+| Status                 | Engineering baseline for implementation planning            |
 | Target delivery window | Four weeks for a compressed, feature-complete first release |
-| Technology | React + Vite, NestJS, Neon PostgreSQL, Better Auth |
+| Technology             | React + Vite, NestJS, Neon PostgreSQL, Better Auth          |
 
 \newpage
 
@@ -73,13 +73,13 @@ The feature scope below is derived from the supplied PRD. Choices such as a shar
 
 ### 2.1 Roles from the PRD
 
-| Role | Allowed responsibilities | Explicit restrictions |
-|---|---|---|
-| Business Owner / Super Admin | Tenant-wide visibility, branches, analytics, audit records, thresholds, subscriptions, incident review | No restriction within the tenant; must not gain access to another tenant |
-| Shift / Branch Manager | Procurement, expenses, staff onboarding/scheduling, approvals, incident resolution, handover co-sign | Cannot edit/delete finalized operational history |
-| Receptionist / Cashier | Customer orders, tender splits, customer credit/debt, push orders to dispatch | Cannot access production sheets, raw-material balances, or fulfillment controls |
-| Production Supervisor | Raw-material consumption, batch outputs, waste/scrap, production transfers | Cannot access sales amounts, cash totals, or customer data |
-| Packaging & Dispatch Officer | Accept production transfers, view pushed order queue, fulfill orders, count finished goods | Cannot access payment values, cash drawer totals, or procurement logs |
+| Role                         | Allowed responsibilities                                                                               | Explicit restrictions                                                           |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| Business Owner / Super Admin | Tenant-wide visibility, branches, analytics, audit records, thresholds, subscriptions, incident review | No restriction within the tenant; must not gain access to another tenant        |
+| Shift / Branch Manager       | Procurement, expenses, staff onboarding/scheduling, approvals, incident resolution, handover co-sign   | Cannot edit/delete finalized operational history                                |
+| Receptionist / Cashier       | Customer orders, tender splits, customer credit/debt, push orders to dispatch                          | Cannot access production sheets, raw-material balances, or fulfillment controls |
+| Production Supervisor        | Raw-material consumption, batch outputs, waste/scrap, production transfers                             | Cannot access sales amounts, cash totals, or customer data                      |
+| Packaging & Dispatch Officer | Accept production transfers, view pushed order queue, fulfill orders, count finished goods             | Cannot access payment values, cash drawer totals, or procurement logs           |
 
 ### 2.2 Role model
 
@@ -191,16 +191,16 @@ Use secure, HTTP-only cookies where supported, configure trusted origins, and pr
 
 ### 3.7 Key architectural decisions
 
-| Decision | Proposed design | Reason |
-|---|---|---|
-| Domain persistence | PostgreSQL relational model + append-only business ledgers | Transactions and cross-department reconciliation require strong consistency |
-| ORM | Drizzle ORM | Typed SQL and explicit transaction boundaries suit ledger-heavy workflows |
-| Client offline store | Dexie/IndexedDB | Durable local records and an event outbox survive reloads |
-| Sync contract | Client-generated event ID + per-device sequence + server idempotency record | Prevent duplicate mutations during retry/reconnect |
-| Inventory truth | Append-only stock movements; cached balances derived from movements | Makes transfers, waste, fulfillment, and corrections auditable |
-| Financial truth | Payment and expense ledgers; no floating-point money | Keeps cash reconciliation and split tenders deterministic |
-| Notifications | Transactional outbox + provider adapters | Prevents a failed provider call from rolling back a committed shift seal |
-| AI insights | Deterministic metrics first; optional LLM wording second | The model must not invent totals or make untraceable financial calculations |
+| Decision             | Proposed design                                                             | Reason                                                                      |
+| -------------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Domain persistence   | PostgreSQL relational model + append-only business ledgers                  | Transactions and cross-department reconciliation require strong consistency |
+| ORM                  | Drizzle ORM                                                                 | Typed SQL and explicit transaction boundaries suit ledger-heavy workflows   |
+| Client offline store | Dexie/IndexedDB                                                             | Durable local records and an event outbox survive reloads                   |
+| Sync contract        | Client-generated event ID + per-device sequence + server idempotency record | Prevent duplicate mutations during retry/reconnect                          |
+| Inventory truth      | Append-only stock movements; cached balances derived from movements         | Makes transfers, waste, fulfillment, and corrections auditable              |
+| Financial truth      | Payment and expense ledgers; no floating-point money                        | Keeps cash reconciliation and split tenders deterministic                   |
+| Notifications        | Transactional outbox + provider adapters                                    | Prevents a failed provider call from rolling back a committed shift seal    |
+| AI insights          | Deterministic metrics first; optional LLM wording second                    | The model must not invent totals or make untraceable financial calculations |
 
 ---
 
@@ -213,6 +213,7 @@ Feature labels: **P0** = required for a controlled first release; **P1** = first
 **Purpose:** establish safe business isolation and staff access.
 
 Features:
+
 - Sign up/sign in, sign out, session lookup, password reset and email verification according to the configured Better Auth methods. (P0)
 - Create tenant/business and initial owner membership. (P0)
 - Branch creation and basic branch settings; the PRD's multi-branch analytics imply branches even though the core entity list does not explicitly define a `branches` table. (P0)
@@ -227,6 +228,7 @@ Features:
 **Purpose:** maintain operational records shared by departmental workflows.
 
 Features:
+
 - Product/item catalogue with SKU, name, category, unit of measure, active state, and selling price where applicable. (P0)
 - Raw materials and finished goods represented consistently as inventory items distinguished by item type. (P0)
 - Suppliers/vendors and receipt references. (P0)
@@ -240,9 +242,10 @@ Features:
 **Purpose:** record incoming materials and operating cash outflow.
 
 Features:
+
 - Record procurement receipt: supplier, item, quantity, unit cost, reference, date, receiving user, branch, and optional notes/attachment. (P0)
 - Post a stock movement for received materials in the same database transaction as the receipt. (P0)
-- Record petty-cash expense: category, amount, reason, payee/reference, approval status, actor, and shift. (P0)
+- Record expense: category, amount, reason, payee/reference, approval status, actor, and shift. (P0)
 - Allow manager approval for expenses according to configured limits. (P1)
 - Correct errors through a reversing/correcting entry, never by deleting a posted receipt or expense. (P0)
 
@@ -251,6 +254,7 @@ Features:
 **Purpose:** connect raw materials consumed to finished goods created.
 
 Features:
+
 - Create production batch against the active production shift. (P0)
 - Record raw materials consumed and quantity/unit for each material line. (P0)
 - Record output product, quantity, and SKU/size. (P0)
@@ -264,6 +268,7 @@ Features:
 **Purpose:** maintain auditable inventory quantities from events.
 
 Features:
+
 - Append-only `inventory_movements` for receipt, production consumption, production output, transfer accepted, fulfillment, waste, adjustment, reversal, and correction events. (P0)
 - Stock balance views by tenant, branch, location/department, item, and unit. (P0)
 - Pending transfers queue for Dispatch. (P0)
@@ -277,6 +282,7 @@ Features:
 **Purpose:** capture demand and payment evidence without automatically exposing unpushed orders to fulfillment staff.
 
 Features:
+
 - Create order, line items, quantities, unit prices, discounts if enabled, and total. (P0)
 - Support split tender across cash, bank transfer, and customer credit/debt. (P0)
 - Require a bank transaction reference/note for transfer payments. (P0)
@@ -292,6 +298,7 @@ Features:
 **Purpose:** ensure goods physically leaving the business map to authorized orders.
 
 Features:
+
 - Role-limited live board containing only orders explicitly pushed by Reception. (P0)
 - View order quantities and item descriptions without payment values. (P0)
 - Mark order fulfilled and record fulfiller/time/device. (P0)
@@ -305,12 +312,13 @@ Features:
 **Purpose:** enforce a dual-signoff transition and quantify starting/closing differences.
 
 Features:
+
 - Open shift with branch, department, shift type, outgoing lead, opening cash float (where applicable), opening physical stock counts, and timestamps. (P0)
 - Outgoing lead submits draft closing counts and mandatory note for non-zero variance. (P0)
 - Incoming lead independently reviews the counts and co-signs, or flags variance. (P0)
 - Shift state machine, audit of transitions, and no editing/deleting finalized shifts. (P0)
 - Stock reconciliation formula: `expected stock = opening stock + accepted production transfers - fulfilled orders` (include all applicable stock movements such as approved adjustments/waste if they are in that department's ledger). `stock variance = physical count - expected stock`. (P0)
-- Cash reconciliation formula: `expected cash = opening float + cash tenders - approved petty-cash outflow`; `cash variance = counted cash - expected cash`. (P0)
+- Cash reconciliation formula: `expected cash = opening float + cash tenders - approved outflow`; `cash variance = counted cash - expected cash`. (P0)
 - Balanced closure if variance is zero; unbalanced closure allowed with reason, incoming co-sign, recorded deficiency, and incident creation. (P0)
 - Department-level shift seals for Reception and Dispatch; manager/owner can view branch roll-up. (P0)
 - Offline draft/signature captured locally and reconciled on sync. A local offline seal is marked `SEALED_PENDING_SYNC` until the server has validated event order, permissions, and conflicts. (P0)
@@ -320,6 +328,7 @@ Features:
 **Purpose:** alert only on meaningful exceptions and maintain a complete resolution trail.
 
 Features:
+
 - Incident ledger with type, severity, related shift/transfer/customer, variance values, evidence, status, assigned manager, resolution note, and timestamps. (P0)
 - Rules for stock shrinkage, unaccounted surplus, cash deficit, production transfer discrepancy, and debt-ceiling breach. (P0/P1 per channel)
 - In-app incident inbox. (P0)
@@ -334,6 +343,7 @@ Features:
 **Purpose:** preserve permitted operational work during connectivity loss and reconcile it safely when online.
 
 Features:
+
 - Installable app shell with cached static assets and offline route fallback. (P0)
 - IndexedDB local cache for permitted catalogue data, open shift context, local drafts, and committed-but-unsynced mutations. (P0)
 - Append-only client outbox with `client_event_id`, device ID/fingerprint, per-device sequence number, tenant/branch/department, actor, client timestamp, schema version, and payload. (P0)
@@ -349,13 +359,14 @@ Features:
 **Purpose:** expose cross-department integrity and operating performance to owner/manager roles.
 
 Features:
+
 - Overview cards for sales, cash received, verified transfers, receivables, production output, current stock, open/unbalanced shifts, and unresolved incidents. (P1)
 - Date, branch, department, product, and shift filters where applicable. (P1)
 - Raw material consumed versus finished output and yield trends. (P1)
 - Product-level sales velocity and demand by hour/day. (P1)
 - Realized inflow (cash + verified transfers) versus outstanding customer debt. (P1)
 - Debt aging buckets: 0–7, 8–14, 15–30, and 30+ days. (P1)
-- Procurement versus operating petty-cash expenditure. (P1)
+- Procurement versus operating expenditure. (P1)
 - Attendance and shift allocation summary. (P1)
 - Variance heatmap/report by shift type, branch, department, and staff ID subject to access permissions and minimum-data safeguards. (P1)
 
@@ -364,6 +375,7 @@ Features:
 **Purpose:** turn trusted aggregates into short, actionable explanations without making the model the source of financial truth.
 
 Features:
+
 - Compute metrics in SQL/domain services: yield changes, low-stock patterns, stockout frequency, debt concentration, and variance trends. (P1)
 - Generate deterministic threshold/rule-based insight records first; each insight includes metric window, supporting values, calculation version, and generated timestamp. (P1)
 - Optional LLM rewrites approved metrics into readable summaries. Input should contain aggregates rather than unnecessary personal data; model output must not create new totals, recommend unapproved financial transactions, or mutate operational records. (P1)
@@ -375,6 +387,7 @@ Features:
 **Purpose:** make the system defensible and diagnosable.
 
 Features:
+
 - Append-only audit events for sensitive actions and state transitions. (P0)
 - Actor attribution: tenant, user, branch/department, device fingerprint, client timestamp, server timestamp, and request/event ID. (P0)
 - Tenant isolation in guards, repositories, and PostgreSQL Row-Level Security where correctly supported by the deployment model. (P0)
@@ -400,34 +413,34 @@ Features:
 
 ### 5.2 Core entities
 
-| Entity / table | Main purpose and important fields |
-|---|---|
-| `tenants` | Business account, name, status, subscription tier/status, default currency, settings, created time |
-| `branches` | Tenant branch/location, name/code, timezone, status |
-| `departments` | Tenant/branch scope, type (`RECEPTION`, `PRODUCTION`, `DISPATCH`, `STORE`), name, status |
-| `staff_profiles` / `tenant_memberships` | Better Auth user ID, tenant ID, role/status, display name, permitted branches/departments |
-| `role_permissions` | Role-to-permission assignments; only approved permission keys may be assigned |
-| `catalog_items` | Tenant item/SKU, item type (`RAW_MATERIAL`, `FINISHED_GOOD`, `OTHER`), name, UOM, active flag, price and category where applicable |
-| `suppliers` | Vendor identity and contact/reference fields |
-| `customers` | Customer identity/contact, credit ceiling, status |
-| `procurement_receipts`, `procurement_lines` | Supplier receipt header and item quantities, unit cost, receipt reference, actor/shift |
-| `cash_expenses` | Category, amount/currency, reason, payee/reference, approval state, actor/shift |
-| `production_batches`, `batch_materials`, `batch_outputs` | Batch header, raw material use, finished output, waste, observed yield, status |
-| `stock_transfers`, `stock_transfer_lines` | Production-submitted output, Dispatch physical accepted quantity, discrepancy and acceptance metadata |
-| `inventory_movements` | Append-only signed quantity movement by item, branch/location, source event, actor, client/server time |
-| `inventory_balances` | Derived/cached quantity per item and stock location; rebuildable from `inventory_movements` |
-| `shifts` | Branch/department/type, assigned leads, opening/closing timestamps, state, version, variance summary |
-| `shift_counts`, `handover_signatures` | Counted cash/stock, outgoing submission, incoming confirmation, comments, device/time metadata |
-| `orders`, `order_items` | Customer order, Reception shift, status, total/currency, push/fulfillment timestamps |
-| `payments` | One row per tender component: `CASH`, `TRANSFER`, or `DEBT`, amount, reference, customer, actor/shift |
-| `customer_ledger_entries` | Append-only debt charge, repayment, credit adjustment, reversal and balance history |
-| `attendance_events` / `shift_assignments` | Staff check-in/out and planned assignments |
-| `incidents` | Type/severity, related entity, variance values, status, owner, resolution evidence |
-| `notification_outbox` | Provider, destination reference, payload template/version, retry count, delivery status |
-| `audit_events` | Sensitive action, actor/device, subject, before/after hashes or safe summary, timestamps, request ID |
-| `processed_client_events` | Unique idempotency record for accepted/rejected client events and resulting server entity IDs |
-| `insight_records` | Metric window, values/source references, rule/version, optional generated narrative, status |
-| Better Auth tables | User identity, sessions, accounts, verification and configured plugin tables managed through Better Auth migrations |
+| Entity / table                                           | Main purpose and important fields                                                                                                  |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `tenants`                                                | Business account, name, status, subscription tier/status, default currency, settings, created time                                 |
+| `branches`                                               | Tenant branch/location, name/code, timezone, status                                                                                |
+| `departments`                                            | Tenant/branch scope, type (`RECEPTION`, `PRODUCTION`, `DISPATCH`, `STORE`), name, status                                           |
+| `staff_profiles` / `tenant_memberships`                  | Better Auth user ID, tenant ID, role/status, display name, permitted branches/departments                                          |
+| `role_permissions`                                       | Role-to-permission assignments; only approved permission keys may be assigned                                                      |
+| `catalog_items`                                          | Tenant item/SKU, item type (`RAW_MATERIAL`, `FINISHED_GOOD`, `OTHER`), name, UOM, active flag, price and category where applicable |
+| `suppliers`                                              | Vendor identity and contact/reference fields                                                                                       |
+| `customers`                                              | Customer identity/contact, credit ceiling, status                                                                                  |
+| `procurement_receipts`, `procurement_lines`              | Supplier receipt header and item quantities, unit cost, receipt reference, actor/shift                                             |
+| `cash_expenses`                                          | Category, amount/currency, reason, payee/reference, approval state, actor/shift                                                    |
+| `production_batches`, `batch_materials`, `batch_outputs` | Batch header, raw material use, finished output, waste, observed yield, status                                                     |
+| `stock_transfers`, `stock_transfer_lines`                | Production-submitted output, Dispatch physical accepted quantity, discrepancy and acceptance metadata                              |
+| `inventory_movements`                                    | Append-only signed quantity movement by item, branch/location, source event, actor, client/server time                             |
+| `inventory_balances`                                     | Derived/cached quantity per item and stock location; rebuildable from `inventory_movements`                                        |
+| `shifts`                                                 | Branch/department/type, assigned leads, opening/closing timestamps, state, version, variance summary                               |
+| `shift_counts`, `handover_signatures`                    | Counted cash/stock, outgoing submission, incoming confirmation, comments, device/time metadata                                     |
+| `orders`, `order_items`                                  | Customer order, Reception shift, status, total/currency, push/fulfillment timestamps                                               |
+| `payments`                                               | One row per tender component: `CASH`, `TRANSFER`, or `DEBT`, amount, reference, customer, actor/shift                              |
+| `customer_ledger_entries`                                | Append-only debt charge, repayment, credit adjustment, reversal and balance history                                                |
+| `attendance_events` / `shift_assignments`                | Staff check-in/out and planned assignments                                                                                         |
+| `incidents`                                              | Type/severity, related entity, variance values, status, owner, resolution evidence                                                 |
+| `notification_outbox`                                    | Provider, destination reference, payload template/version, retry count, delivery status                                            |
+| `audit_events`                                           | Sensitive action, actor/device, subject, before/after hashes or safe summary, timestamps, request ID                               |
+| `processed_client_events`                                | Unique idempotency record for accepted/rejected client events and resulting server entity IDs                                      |
+| `insight_records`                                        | Metric window, values/source references, rule/version, optional generated narrative, status                                        |
+| Better Auth tables                                       | User identity, sessions, accounts, verification and configured plugin tables managed through Better Auth migrations                |
 
 ### 5.3 Critical relationships
 
@@ -593,25 +606,25 @@ The PRD's goal of zero data loss should be measured as **no accepted local event
 
 ### 8.2 Core endpoint map
 
-| Domain | Endpoint | Purpose |
-|---|---|---|
-| Session | Better Auth `/api/auth/*` | Sign-in/up/out, session and account flows |
-| Current user | `GET /api/v1/me` | User, tenant memberships, active scopes and permission summary |
-| Tenant/branch | `POST /tenants`, `GET /tenants/current`, `GET/POST /branches` | Initial tenant setup and branch administration |
-| Staff/access | `GET/POST /staff`, `PATCH /staff/:id/status`, `PUT /staff/:id/access` | Staff onboarding and permitted access assignment |
-| Master data | `GET/POST /items`, `GET/POST /suppliers`, `GET/POST /customers` | Catalogue, vendors, customers |
-| Procurement | `POST /procurement/receipts`, `GET /procurement/receipts`, `POST /expenses`, `POST /expenses/:id/approve` | Receipt and expense capture/approval |
-| Production | `POST /production/batches`, `GET /production/batches`, `POST /production/batches/:id/submit` | Batch and yield recording; create pending transfer |
-| Transfers | `GET /transfers/pending`, `POST /transfers/:id/accept`, `POST /transfers/:id/flag` | Dispatch acceptance/discrepancy |
-| Orders | `POST /orders`, `GET /orders`, `GET /orders/:id`, `POST /orders/:id/push`, `POST /orders/:id/fulfill`, `POST /orders/:id/cancel` | Order lifecycle and handoff to fulfillment |
-| Payments/debt | `POST /orders/:id/payments`, `GET /customers/:id/ledger`, `POST /customers/:id/repayments` | Split tenders and receivable ledger |
-| Shifts | `POST /shifts/open`, `POST /shifts/:id/draft-handover`, `POST /shifts/:id/co-sign`, `POST /shifts/:id/seal`, `GET /shifts/:id/reconciliation` | Shift lifecycle and reconciliation |
-| Inventory | `GET /inventory/balances`, `GET /inventory/movements`, `POST /inventory/adjustments` | Current balance, audit history, approved adjustments |
-| Incidents | `GET /incidents`, `POST /incidents/:id/acknowledge`, `POST /incidents/:id/resolve` | Exception queue and resolution |
-| Sync | `POST /sync/batch`, `GET /sync/changes?cursor=...`, `GET /sync/status` | Outbox ingestion and canonical change pull |
-| Analytics | `GET /analytics/overview`, `GET /analytics/yield`, `GET /analytics/debts`, `GET /analytics/variance`, `GET /analytics/attendance` | Owner/manager reports |
-| Insights | `GET /insights`, `POST /insights/:id/dismiss` | Rule-based/AI-generated executive insights |
-| Health | `GET /health/live`, `GET /health/ready` | Process liveness and dependency readiness |
+| Domain        | Endpoint                                                                                                                                      | Purpose                                                        |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Session       | Better Auth `/api/auth/*`                                                                                                                     | Sign-in/up/out, session and account flows                      |
+| Current user  | `GET /api/v1/me`                                                                                                                              | User, tenant memberships, active scopes and permission summary |
+| Tenant/branch | `POST /tenants`, `GET /tenants/current`, `GET/POST /branches`                                                                                 | Initial tenant setup and branch administration                 |
+| Staff/access  | `GET/POST /staff`, `PATCH /staff/:id/status`, `PUT /staff/:id/access`                                                                         | Staff onboarding and permitted access assignment               |
+| Master data   | `GET/POST /items`, `GET/POST /suppliers`, `GET/POST /customers`                                                                               | Catalogue, vendors, customers                                  |
+| Procurement   | `POST /procurement/receipts`, `GET /procurement/receipts`, `POST /expenses`, `POST /expenses/:id/approve`                                     | Receipt and expense capture/approval                           |
+| Production    | `POST /production/batches`, `GET /production/batches`, `POST /production/batches/:id/submit`                                                  | Batch and yield recording; create pending transfer             |
+| Transfers     | `GET /transfers/pending`, `POST /transfers/:id/accept`, `POST /transfers/:id/flag`                                                            | Dispatch acceptance/discrepancy                                |
+| Orders        | `POST /orders`, `GET /orders`, `GET /orders/:id`, `POST /orders/:id/push`, `POST /orders/:id/fulfill`, `POST /orders/:id/cancel`              | Order lifecycle and handoff to fulfillment                     |
+| Payments/debt | `POST /orders/:id/payments`, `GET /customers/:id/ledger`, `POST /customers/:id/repayments`                                                    | Split tenders and receivable ledger                            |
+| Shifts        | `POST /shifts/open`, `POST /shifts/:id/draft-handover`, `POST /shifts/:id/co-sign`, `POST /shifts/:id/seal`, `GET /shifts/:id/reconciliation` | Shift lifecycle and reconciliation                             |
+| Inventory     | `GET /inventory/balances`, `GET /inventory/movements`, `POST /inventory/adjustments`                                                          | Current balance, audit history, approved adjustments           |
+| Incidents     | `GET /incidents`, `POST /incidents/:id/acknowledge`, `POST /incidents/:id/resolve`                                                            | Exception queue and resolution                                 |
+| Sync          | `POST /sync/batch`, `GET /sync/changes?cursor=...`, `GET /sync/status`                                                                        | Outbox ingestion and canonical change pull                     |
+| Analytics     | `GET /analytics/overview`, `GET /analytics/yield`, `GET /analytics/debts`, `GET /analytics/variance`, `GET /analytics/attendance`             | Owner/manager reports                                          |
+| Insights      | `GET /insights`, `POST /insights/:id/dismiss`                                                                                                 | Rule-based/AI-generated executive insights                     |
+| Health        | `GET /health/live`, `GET /health/ready`                                                                                                       | Process liveness and dependency readiness                      |
 
 This is an endpoint baseline, not a complete OpenAPI schema. Exact DTOs, response bodies, filtering, and pagination should be defined during Week 1 and versioned in the shared contracts package.
 
@@ -705,20 +718,20 @@ Each insight stores its supporting aggregate values, date window, generation rul
 
 ## 11. Non-functional requirements and acceptance targets
 
-| Area | Acceptance target for the first release |
-|---|---|
-| Tenant isolation | Automated tests prove cross-tenant reads/writes are denied through both API and DB policies where configured |
-| Department isolation | Each persona sees only allowed screens, fields, APIs, and offline cache data |
-| Idempotency | Replaying the same client event does not duplicate stock, payment, order, or incident side effects |
-| Offline durability | Local mutation persists across reload/restart; reconnect sync reports accepted/conflict/error explicitly; no event disappears silently |
-| Reconciliation | Known test fixture balances calculate exact expected cash/stock and variances |
-| Shift sealing | Both required signoffs and mandatory unbalanced explanation are enforced server-side |
-| Alerts | Online critical variance generates an incident and queued notification; delivery attempts and failures are observable |
-| Performance | Paginated operational list endpoints; indexes for high-traffic filters; baseline load test for concurrent order, sync, and shift-close traffic |
-| Accessibility/usability | Keyboard-operable desktop flows, readable contrast, mobile-friendly forms, clear offline/pending/conflict states |
-| Auditability | Posted events are not silently mutated/deleted; correction records link to originals |
-| Recoverability | Migration, backup, restore, and rollback steps documented and rehearsed on a non-production environment |
-| Four-week scope | Every module has an end-to-end acceptance test or is explicitly marked as a known deferred integration |
+| Area                    | Acceptance target for the first release                                                                                                        |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tenant isolation        | Automated tests prove cross-tenant reads/writes are denied through both API and DB policies where configured                                   |
+| Department isolation    | Each persona sees only allowed screens, fields, APIs, and offline cache data                                                                   |
+| Idempotency             | Replaying the same client event does not duplicate stock, payment, order, or incident side effects                                             |
+| Offline durability      | Local mutation persists across reload/restart; reconnect sync reports accepted/conflict/error explicitly; no event disappears silently         |
+| Reconciliation          | Known test fixture balances calculate exact expected cash/stock and variances                                                                  |
+| Shift sealing           | Both required signoffs and mandatory unbalanced explanation are enforced server-side                                                           |
+| Alerts                  | Online critical variance generates an incident and queued notification; delivery attempts and failures are observable                          |
+| Performance             | Paginated operational list endpoints; indexes for high-traffic filters; baseline load test for concurrent order, sync, and shift-close traffic |
+| Accessibility/usability | Keyboard-operable desktop flows, readable contrast, mobile-friendly forms, clear offline/pending/conflict states                               |
+| Auditability            | Posted events are not silently mutated/deleted; correction records link to originals                                                           |
+| Recoverability          | Migration, backup, restore, and rollback steps documented and rehearsed on a non-production environment                                        |
+| Four-week scope         | Every module has an end-to-end acceptance test or is explicitly marked as a known deferred integration                                         |
 
 The PRD's KPI targets (85% shrinkage reduction within 30 days, handover under four minutes, zero data loss, discrepancy alert under 30 seconds) are product outcome targets. They cannot be proven solely by software tests; shrinkage reduction in particular requires real operational baseline and deployment data.
 
@@ -739,12 +752,14 @@ The PRD's KPI targets (85% shrinkage reduction within 30 days, handover under fo
 **Goal:** secure application skeleton with schema, user scopes, master data, PWA shell, CI, and deployable development environment.
 
 **Frontend/PWA**
+
 - Set up React/Vite/TypeScript, route structure, responsive layout, role-aware navigation, form primitives, loading/error/empty states.
 - Register PWA shell and manifest; create network-state/sync-status indicators.
 - Build sign-in and session-aware routing using Better Auth client.
 - Define local repository interfaces so operational screens can later use IndexedDB without rewriting every component.
 
 **Backend/data**
+
 - Set up NestJS modules, `/api/v1`, DTO validation, OpenAPI, logging, config validation, health/readiness endpoints.
 - Spike Better Auth + NestJS + Neon connection and cookie/session flow; select adapter/version and commit working example before feature development.
 - Configure Neon dev/test branches or databases, Drizzle schema/migrations, separate migration/runtime credentials.
@@ -752,11 +767,13 @@ The PRD's KPI targets (85% shrinkage reduction within 30 days, handover under fo
 - Implement service-level tenancy scoping and permission guards; write cross-tenant/department denial tests immediately.
 
 **Shared QA/DevOps**
+
 - Establish formatting/lint/typecheck/test commands and CI for both apps.
 - Configure `.env.example`, secrets policy, seeded demo tenant/users/items, and preview deployment.
 - Agree API DTO/status conventions and use the shared contracts package.
 
 **Exit criteria**
+
 - Owner and each departmental persona can sign in and land on an authorized workspace.
 - A staff member cannot access another tenant's data or forbidden department APIs by changing IDs manually.
 - Schema migrations run from a clean test database and API health checks pass.
@@ -766,11 +783,13 @@ The PRD's KPI targets (85% shrinkage reduction within 30 days, handover under fo
 **Goal:** real procurement-to-production-to-order-to-fulfillment movement using transactional inventory and payment ledgers.
 
 **Frontend/PWA**
+
 - Build item/customer/supplier screens, procurement and expense forms, production batch form, pending transfer board, Reception order/cart/payment form, manual push-to-dispatch action, and fulfillment queue.
 - Implement cash/transfer/debt split tender interface with field validation.
 - Build local draft persistence for long forms and low-connectivity recovery where feasible.
 
 **Backend/data**
+
 - Implement procurement receipt + raw-material movements + audit event transaction.
 - Implement expense posting/approval and cash-expense ledger.
 - Implement production batch, material consumption, output, waste, and pending stock transfer.
@@ -779,11 +798,13 @@ The PRD's KPI targets (85% shrinkage reduction within 30 days, handover under fo
 - Add row locks/version checks and idempotency for critical online mutations.
 
 **Shared QA**
+
 - Write integration fixtures for stock in, stock consumed, output transferred, transfer accepted, order paid/pushed/fulfilled, split tenders, and customer credit.
 - Verify that transfer and fulfillment retries do not double-adjust inventory.
 - Run department-field-level permission checks, especially monetary values in Dispatch.
 
 **Exit criteria**
+
 - A seeded scenario can run from procurement receipt through production and order fulfillment with correctly reconciled ledger movements.
 - Reception must push an order before it appears in Dispatch.
 - Production/Dispatch cannot see customer payment amounts or cash totals.
@@ -793,12 +814,14 @@ The PRD's KPI targets (85% shrinkage reduction within 30 days, handover under fo
 **Goal:** the accountability core works online and recovers safely from an offline interval.
 
 **Frontend/PWA**
+
 - Implement opening/closing counts, outgoing draft handover, incoming review/co-sign, mandatory variance explanation, and incident inbox.
 - Add Dexie stores for authorized cache, local records, outbox, sync state, and conflicts.
 - Implement online/offline banner, pending sync counts, retry control, per-event sync status, and conflict-resolution UI.
 - Make key workflows operate against local repositories when the network is unavailable.
 
 **Backend/data**
+
 - Implement shift state machine and stock/cash reconciliation in tested domain services.
 - Implement shift sealing transaction that writes final counts, signatures, variance summary, audit event, incidents, and notification-outbox records.
 - Implement `/sync/batch` and `/sync/changes`, per-event idempotency, aggregate versions, retryable errors, and conflicts.
@@ -806,11 +829,13 @@ The PRD's KPI targets (85% shrinkage reduction within 30 days, handover under fo
 - Add database-level protections for posted ledger tables and compensating-entry paths.
 
 **Shared QA**
+
 - Test airplane-mode create/reload/reconnect/replay for each critical event category.
 - Test duplicate/out-of-order events, expired session, two devices accepting one transfer, competing handovers, insufficient stock, and provider outage.
 - Measure online shift-seal-to-notification latency in a controlled test.
 
 **Exit criteria**
+
 - A local event remains persisted while offline and receives an explicit server outcome after reconnect.
 - Duplicate sync is safe; conflicts remain visible and do not silently change canonical balances.
 - Balanced shifts close quietly; unbalanced shifts can close with the required reason/co-sign and create an incident.
@@ -820,11 +845,13 @@ The PRD's KPI targets (85% shrinkage reduction within 30 days, handover under fo
 **Goal:** deliver owner visibility, core executive summaries, baseline insight rules, and a testable pilot release.
 
 **Frontend/PWA**
+
 - Build owner/manager overview, date/branch filters, debt-aging view, yield/product velocity views, expense overview, attendance summary, and variance report/heatmap.
 - Build incident assignment/resolution views and role/threshold settings.
 - Finish offline-state UX, responsive/mobile checks, empty states, and accessible keyboard flows.
 
 **Backend/data**
+
 - Implement aggregate/report queries and ensure every metric reconciles to underlying ledgers.
 - Implement rule-based insights (yield decline, stockout frequency, debt trend/concentration, variance trend) with stored supporting values and time windows.
 - Add optional LLM narrative adapter only if a provider is configured; gate it behind a feature flag and never delegate calculation or writes to the model.
@@ -833,6 +860,7 @@ The PRD's KPI targets (85% shrinkage reduction within 30 days, handover under fo
 - Add basic role/permission assignment UI; leave arbitrary custom permission-builder and paid subscription billing as explicit follow-up scope unless already specified.
 
 **Shared QA/DevOps**
+
 - Run E2E journeys for every persona and the complete bakery shift scenario.
 - Run tenant isolation, permission leakage, mutation replay, offline reconnect, transactional consistency, and concurrency regression suites.
 - Run baseline load test against simultaneous sales/order actions, sync batch ingestion, and shift closure; tune the slowest SQL paths and connection pool settings.
@@ -840,6 +868,7 @@ The PRD's KPI targets (85% shrinkage reduction within 30 days, handover under fo
 - Conduct a short user acceptance session using realistic stock/cash scenarios and a recorded defect triage list.
 
 **Exit criteria**
+
 - Owner can inspect stock, sales, cash/transfer/debt, yield, debt aging, variance, attendance, and unresolved incidents within their authorized scope.
 - Insights provide traceable source values and do not invent financial numbers.
 - Core E2E tests pass on the deployed preview; unresolved external integrations are marked clearly rather than simulated as live delivery.
@@ -847,12 +876,12 @@ The PRD's KPI targets (85% shrinkage reduction within 30 days, handover under fo
 
 ### Weekly milestone summary
 
-| Week | Milestone | Main dependencies | Release gate |
-|---|---|---|---|
-| 1 | Secure deployable foundation | Auth adapter, schema, roles | Cross-tenant/department tests pass |
-| 2 | Core operating ledger | Item catalogue, transaction services | Procurement-production-order-fulfillment flow reconciles |
-| 3 | Shift integrity and offline recovery | Stable domain contracts from Week 2 | Seal, idempotency, offline sync and conflict tests pass |
-| 4 | Executive visibility and pilot | Committed ledgers and shift data | End-to-end acceptance, monitoring and rollback ready |
+| Week | Milestone                            | Main dependencies                    | Release gate                                             |
+| ---- | ------------------------------------ | ------------------------------------ | -------------------------------------------------------- |
+| 1    | Secure deployable foundation         | Auth adapter, schema, roles          | Cross-tenant/department tests pass                       |
+| 2    | Core operating ledger                | Item catalogue, transaction services | Procurement-production-order-fulfillment flow reconciles |
+| 3    | Shift integrity and offline recovery | Stable domain contracts from Week 2  | Seal, idempotency, offline sync and conflict tests pass  |
+| 4    | Executive visibility and pilot       | Committed ledgers and shift data     | End-to-end acceptance, monitoring and rollback ready     |
 
 ---
 
@@ -875,20 +904,20 @@ A feature is not complete merely because a form submits. It is done when:
 
 ## 14. Scope risks and decisions to close early
 
-| Risk / open decision | Why it matters | Recommended resolution |
-|---|---|---|
-| Four-week schedule vs. original 16-week roadmap | Offline sync, immutable ledgers, analytics, alerts, and AI are each substantial | Use a small team, daily integration, and a feature-complete-but-thin target; schedule a post-pilot hardening phase |
-| Better Auth NestJS adapter/runtime | Integration libraries and body-parser handling are version/runtime sensitive | Run a Day 1 spike with the selected NestJS HTTP adapter, Better Auth version, cookie/CORS flow, and Neon adapter; pin tested versions |
-| Neon pooling and transactions | Ledger-critical operations need reliable multi-statement atomicity | Validate driver/pool setup and transaction semantics early; use a migration role separate from runtime role |
-| Offline dual signoff | Two disconnected devices cannot know each other's newest event | Store local evidence, surface pending-sync status, and finalize canonical server status only after validation; preserve conflict evidence |
-| Branch and stock-location detail | PRD includes branch analytics but entity model omits Branch | Add `branches` and explicit inventory location/department dimensions in schema |
-| User/role terminology | “Super Admin” could mean platform operator or tenant owner | Keep platform operator and business owner separate; apply business roles per tenant |
-| Order/payment statuses | PRD uses both `DRAFT/PUSHED/FULFILLED` and `PAID_PENDING_DISPATCH` | Separate order status from payment status and confirm credit eligibility rules |
-| Cash and transfer semantics | Only cash changes the physical drawer | Keep cash and bank transfers distinct; define “verified transfer” evidence and manual verification responsibility |
-| SMS/WhatsApp provider | No provider, consent rule, or credentials are specified | Choose provider, test destination/template, set retry/cost limits, and define delivery SLA |
-| AI provider and privacy | Provider, data residency, budget and model are unspecified | Ship deterministic insights first; add LLM narration behind feature flag after privacy review |
-| Subscription billing/custom role builder | Mentioned at goal/roadmap level, not fully specified | Build tenant tier/status and safe role assignment; scope payment checkout and arbitrary permission builder separately |
-| Refunds, partial fulfillment, unit conversions | The PRD does not define edge-case policies fully | Decide rules before these paths are exposed in production; use explicit compensating events |
+| Risk / open decision                            | Why it matters                                                                  | Recommended resolution                                                                                                                    |
+| ----------------------------------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Four-week schedule vs. original 16-week roadmap | Offline sync, immutable ledgers, analytics, alerts, and AI are each substantial | Use a small team, daily integration, and a feature-complete-but-thin target; schedule a post-pilot hardening phase                        |
+| Better Auth NestJS adapter/runtime              | Integration libraries and body-parser handling are version/runtime sensitive    | Run a Day 1 spike with the selected NestJS HTTP adapter, Better Auth version, cookie/CORS flow, and Neon adapter; pin tested versions     |
+| Neon pooling and transactions                   | Ledger-critical operations need reliable multi-statement atomicity              | Validate driver/pool setup and transaction semantics early; use a migration role separate from runtime role                               |
+| Offline dual signoff                            | Two disconnected devices cannot know each other's newest event                  | Store local evidence, surface pending-sync status, and finalize canonical server status only after validation; preserve conflict evidence |
+| Branch and stock-location detail                | PRD includes branch analytics but entity model omits Branch                     | Add `branches` and explicit inventory location/department dimensions in schema                                                            |
+| User/role terminology                           | “Super Admin” could mean platform operator or tenant owner                      | Keep platform operator and business owner separate; apply business roles per tenant                                                       |
+| Order/payment statuses                          | PRD uses both `DRAFT/PUSHED/FULFILLED` and `PAID_PENDING_DISPATCH`              | Separate order status from payment status and confirm credit eligibility rules                                                            |
+| Cash and transfer semantics                     | Only cash changes the physical drawer                                           | Keep cash and bank transfers distinct; define “verified transfer” evidence and manual verification responsibility                         |
+| SMS/WhatsApp provider                           | No provider, consent rule, or credentials are specified                         | Choose provider, test destination/template, set retry/cost limits, and define delivery SLA                                                |
+| AI provider and privacy                         | Provider, data residency, budget and model are unspecified                      | Ship deterministic insights first; add LLM narration behind feature flag after privacy review                                             |
+| Subscription billing/custom role builder        | Mentioned at goal/roadmap level, not fully specified                            | Build tenant tier/status and safe role assignment; scope payment checkout and arbitrary permission builder separately                     |
+| Refunds, partial fulfillment, unit conversions  | The PRD does not define edge-case policies fully                                | Decide rules before these paths are exposed in production; use explicit compensating events                                               |
 
 ---
 
@@ -935,7 +964,7 @@ Do not commit actual secret values. The exact environment variables depend on ch
 
 ### Product source
 
-- Cadence, *Product Requirements Document: Shift-Based Inventory & Sales Reconciliation Platform*, version 1.0.0, supplied for this task.
+- Cadence, _Product Requirements Document: Shift-Based Inventory & Sales Reconciliation Platform_, version 1.0.0, supplied for this task.
 
 ### Technical references reviewed
 
