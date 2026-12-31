@@ -1,5 +1,10 @@
-import { Controller, Get } from '@nestjs/common';
-import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, Header } from '@nestjs/common';
+import {
+  ApiOkResponse,
+  ApiOperation,
+  ApiProduces,
+  ApiTags,
+} from '@nestjs/swagger';
 import { AppService } from './app.service.js';
 
 /**
@@ -16,10 +21,11 @@ export class AppController {
    * @returns Greeting message from AppService.
    */
   @Get()
+  @Header('Content-Type', 'text/html; charset=utf-8')
+  @ApiProduces('text/html')
   @ApiOperation({
     summary: 'API welcome and service root',
-    description:
-      'Returns the root greeting and status of the TallyBakery API service.',
+    description: 'Returns the Cadence API welcome page.',
   })
   @ApiOkResponse({
     description: 'The API service is available and operational.',

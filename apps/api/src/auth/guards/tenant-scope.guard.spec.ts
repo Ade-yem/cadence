@@ -96,7 +96,11 @@ describe('TenantScopeGuard', () => {
 
     const sub = createContext(
       {},
-      { userId: 'user-1', method: 'POST', path: '/api/v1/subscriptions/cancel' },
+      {
+        userId: 'user-1',
+        method: 'POST',
+        path: '/api/v1/subscriptions/cancel',
+      },
     );
     await expect(guard.canActivate(sub.context)).resolves.toBe(true);
   });

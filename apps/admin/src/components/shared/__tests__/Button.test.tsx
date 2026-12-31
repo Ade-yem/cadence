@@ -10,9 +10,7 @@ import { Button } from '../Button';
 
 describe('5. Button Component Submission & Loading States', () => {
   it('renders loading spinner and sets aria-busy when loading={true}', () => {
-    const html = renderToStaticMarkup(
-      <Button loading={true}>Save Changes</Button>
-    );
+    const html = renderToStaticMarkup(<Button loading={true}>Save Changes</Button>);
 
     expect(html).toContain('aria-busy="true"');
     expect(html).toContain('animate-spin');
@@ -21,7 +19,9 @@ describe('5. Button Component Submission & Loading States', () => {
 
   it('renders custom loading label when loadingText is provided', () => {
     const html = renderToStaticMarkup(
-      <Button loading={true} loadingText="Saving Record...">Save Changes</Button>
+      <Button loading={true} loadingText="Saving Record...">
+        Save Changes
+      </Button>
     );
 
     expect(html).toContain('Saving Record...');
@@ -31,7 +31,9 @@ describe('5. Button Component Submission & Loading States', () => {
   it('renders normal children and allows clicks when loading={false}', () => {
     const onClick = vi.fn();
     const html = renderToStaticMarkup(
-      <Button loading={false} onClick={onClick}>Submit Application</Button>
+      <Button loading={false} onClick={onClick}>
+        Submit Application
+      </Button>
     );
 
     expect(html).toContain('Submit Application');

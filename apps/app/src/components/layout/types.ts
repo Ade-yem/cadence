@@ -44,6 +44,8 @@ export interface LayoutNavItem {
   badge?: string | number;
   /** Specific permissions required to view this item. */
   requiredPermissions?: readonly string[];
+  /** At least one of these is required to view this item. */
+  anyPermissions?: readonly string[];
   /** Exact route matching flag. */
   end?: boolean;
 }
@@ -102,6 +104,8 @@ export interface AuthenticatedSidebarProps {
   brandSubtitle?: string;
   /** Brand home link target. */
   brandHomeHref?: string;
+  /** Accessible name of the navigation landmark. */
+  navigationLabel?: string;
   /** Optional footer content slot inside sidebar. */
   footerSlot?: ReactNode;
 }
@@ -148,6 +152,8 @@ export interface AuthenticatedAppLayoutProps {
   brandSubtitle?: string;
   /** Brand home link target. */
   brandHomeHref?: string;
+  /** Accessible name of the navigation landmark. */
+  navigationLabel?: string;
   /** Topbar actions slot. */
   topbarActions?: ReactNode;
   /** Sidebar footer slot. */

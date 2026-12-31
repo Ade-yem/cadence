@@ -26,10 +26,7 @@ describe('1. Standardized EmptyState Component', () => {
   it('renders no-search-results variant with helpful guidance and clear filter context', () => {
     const html = renderToStaticMarkup(
       <MemoryRouter>
-        <EmptyState
-          variant="no-search-results"
-          searchQuery="Nonexistent Bakery"
-        />
+        <EmptyState variant="no-search-results" searchQuery="Nonexistent Bakery" />
       </MemoryRouter>
     );
 
@@ -46,7 +43,9 @@ describe('1. Standardized EmptyState Component', () => {
     );
 
     expect(html).toContain('No matching filters');
-    expect(html).toContain('No records matched your selected criteria. Try adjusting or clearing filters.');
+    expect(html).toContain(
+      'No records matched your selected criteria. Try adjusting or clearing filters.'
+    );
   });
 
   it('renders no-activity variant for audit and history streams', () => {
@@ -129,10 +128,7 @@ describe('1. Standardized EmptyState Component', () => {
   it('does not render empty state when isLoading is true', () => {
     const html = renderToStaticMarkup(
       <MemoryRouter>
-        <EmptyState
-          isLoading={true}
-          title="Should Not Render"
-        />
+        <EmptyState isLoading={true} title="Should Not Render" />
       </MemoryRouter>
     );
 
@@ -142,10 +138,7 @@ describe('1. Standardized EmptyState Component', () => {
   it('supports compact mode for widgets and side panels', () => {
     const html = renderToStaticMarkup(
       <MemoryRouter>
-        <EmptyState
-          variant="no-activity"
-          compact={true}
-        />
+        <EmptyState variant="no-activity" compact={true} />
       </MemoryRouter>
     );
 

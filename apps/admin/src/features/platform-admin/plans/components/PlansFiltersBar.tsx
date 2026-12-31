@@ -26,9 +26,7 @@ export function PlansFiltersBar({
   onOpenMobileFilters,
 }: PlansFiltersBarProps): React.ReactElement {
   const isFiltered =
-    filters.search.trim().length > 0 ||
-    filters.status !== 'all' ||
-    filters.billingPeriod !== 'all';
+    filters.search.trim().length > 0 || filters.status !== 'all' || filters.billingPeriod !== 'all';
 
   const handleClear = () => {
     onChange({
@@ -107,9 +105,7 @@ export function PlansFiltersBar({
         >
           <SlidersHorizontal className="w-4 h-4 text-verdigris" />
           <span>Filters</span>
-          {isFiltered && (
-            <span className="w-2 h-2 rounded-full bg-verdigris" />
-          )}
+          {isFiltered && <span className="w-2 h-2 rounded-full bg-verdigris" />}
         </button>
 
         <button

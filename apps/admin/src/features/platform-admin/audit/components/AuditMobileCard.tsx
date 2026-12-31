@@ -41,9 +41,7 @@ export function AuditMobileCard({
       {/* Header: Action & Status */}
       <div className="flex items-start justify-between gap-2">
         <div>
-          <span className="font-mono text-[11px] font-bold text-verdigris">
-            {record.id}
-          </span>
+          <span className="font-mono text-[11px] font-bold text-verdigris">{record.id}</span>
           <h4 className="text-sm font-bold text-oven-black mt-0.5">{record.action}</h4>
           <p className="text-xs text-oven-black/60">Module: {record.module}</p>
         </div>
@@ -79,9 +77,7 @@ export function AuditMobileCard({
           {record.relatedEntity && (
             <div className="flex justify-between">
               <span className="text-oven-black/60">Target Entity:</span>
-              <span className="font-semibold text-verdigris">
-                {record.relatedEntity.name}
-              </span>
+              <span className="font-semibold text-verdigris">{record.relatedEntity.name}</span>
             </div>
           )}
         </div>
@@ -89,9 +85,7 @@ export function AuditMobileCard({
 
       {/* Footer: Date & Actions */}
       <div className="flex items-center justify-between pt-2 border-t border-rule text-xs">
-        <span className="text-oven-black/60">
-          {new Date(record.timestamp).toLocaleString()}
-        </span>
+        <span className="text-oven-black/60">{new Date(record.timestamp).toLocaleString()}</span>
 
         <div className="flex items-center gap-1.5">
           <button
@@ -100,11 +94,7 @@ export function AuditMobileCard({
             className="p-1 text-oven-black/60 hover:text-oven-black rounded"
             title={isExpanded ? 'Collapse' : 'Expand'}
           >
-            {isExpanded ? (
-              <ChevronUp className="w-4 h-4" />
-            ) : (
-              <ChevronDown className="w-4 h-4" />
-            )}
+            {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
           </button>
 
           <button

@@ -57,15 +57,10 @@ export function Button({
     secondary:
       'bg-ledger text-oven-black hover:bg-rule/60 border border-rule focus-visible:ring-verdigris',
     copper:
-      'bg-copper text-flour hover:bg-copper-lift shadow-sm focus-visible:ring-copper border border-transparent',
+      'bg-copper text-flour hover:bg-[#8f4314] shadow-sm focus-visible:ring-copper border border-transparent',
     ghost:
-      'bg-transparent text-oven-black hover:bg-ledger/70 border border-transparent focus-visible:ring-verdigris',
-    dark:
-      'bg-dark-ground text-dark-paper hover:bg-oven-black border border-dark-verdigris/30 focus-visible:ring-dark-verdigris',
-    outlineLight:
-      'bg-white/5 text-flour hover:bg-white/12 border border-white/25 backdrop-blur-sm focus-visible:ring-dark-verdigris',
-    light:
-      'bg-flour text-verdigris hover:bg-ledger border border-transparent shadow-sm focus-visible:ring-flour',
+      'bg-transparent text-oven-black hover:bg-ledger/50 border border-transparent focus-visible:ring-verdigris',
+    dark: 'bg-[#0C1716] text-[#E9E4D2] hover:bg-oven-black border border-[#52C2C9]/30 focus-visible:ring-[#52C2C9]',
   }[variant];
 
   const combinedClasses = `${baseStyles} ${sizeStyles} ${variantStyles} ${fullWidth ? 'w-full' : ''} ${className}`;
@@ -99,6 +94,20 @@ export function Button({
       <Link to={to} className={combinedClasses} aria-label={ariaLabel}>
         {content}
       </Link>
+    );
+  }
+
+  if (href) {
+    return (
+      <a
+        href={href}
+        className={combinedClasses}
+        aria-label={ariaLabel}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {content}
+      </a>
     );
   }
 

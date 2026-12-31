@@ -28,9 +28,7 @@ export function PlanUsageLimitsSection({
 }: PlanUsageLimitsSectionProps): React.ReactElement {
   return (
     <div className="p-5 rounded-xl border border-rule bg-white space-y-4 font-sans">
-      <h3 className="text-sm font-bold tracking-wider text-verdigris">
-        Usage Limits
-      </h3>
+      <h3 className="text-sm font-bold tracking-wider text-verdigris">Usage Limits</h3>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <div className="flex items-center justify-between mb-1">

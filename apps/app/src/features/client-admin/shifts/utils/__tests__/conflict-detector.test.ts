@@ -3,11 +3,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import {
-  validateTimeRange,
-  doIntervalsOverlap,
-  detectShiftConflicts,
-} from '../conflict-detector';
+import { validateTimeRange, doIntervalsOverlap, detectShiftConflicts } from '../conflict-detector';
 import type { ClientShift } from '../../../types';
 
 describe('Shift Conflict Detection Engine', () => {

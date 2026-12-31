@@ -1,0 +1,102 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "48fbf768-7c49-4c4b-ae40-0181fa86a441",
+  "prevIds": ["cd985cf8-5a25-47d8-ac31-89f9bafd44de"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "staff_invitations", "username"],
+      "writes": [
+        "s|col|public.staff_invitations.username",
+        "n|col|public.staff_invitations.username",
+        "e|col|public.staff_invitations.username"
+      ],
+      "reads": ["n|tbl|public.staff_invitations", "n|sch|public"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "staff_invitations",
+        "staff_invitations_pending_username_unique"
+      ],
+      "writes": [
+        "s|idx|public.staff_invitations_pending_username_unique",
+        "n|idx|public.staff_invitations_pending_username_unique",
+        "e|idx|public.staff_invitations_pending_username_unique",
+        "n|rel|public.staff_invitations_pending_username_unique"
+      ],
+      "reads": ["n|tbl|public.staff_invitations", "n|sch|public"]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": ["table", "public", "staff_invitations"],
+      "writes": [
+        "s|ck|public.staff_invitations.staff_invitations_username_check",
+        "n|ck|public.staff_invitations.staff_invitations_username_check",
+        "e|ck|public.staff_invitations.staff_invitations_username_check",
+        "n|con|public.staff_invitations.staff_invitations_username_check"
+      ],
+      "reads": [
+        "n|tbl|public.staff_invitations",
+        "n|sch|public",
+        "n|col|public.staff_invitations.username"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "staff_invitations",
+        "name": "username",
+        "type": "varchar(30)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "staff_invitations",
+        "name": "staff_invitations_pending_username_unique",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "lower(\"username\")",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"status\" = 'PENDING' AND \"username\" IS NOT NULL",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "staff_invitations",
+        "name": "staff_invitations_username_check",
+        "value": "\"username\" IS NULL OR \"username\" ~ '^[a-z0-9_.]{3,30}$'",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

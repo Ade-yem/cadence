@@ -1,16 +1,39 @@
 /**
  * @file Master layout shell for the Cadence Client Admin Dashboard,
- * wiring dynamic navigation, stateful sidebar collapsing, and the main page content frame.
+ * wiring dynamic navigation and the welcome splash into the shared AppShell.
  */
 
-import React, { useEffect, useRef, useState } from 'react';
-import { Outlet, useLocation } from 'react-router';
-import { BusinessAdminSidebar } from './BusinessAdminSidebar';
-import { BusinessAdminTopbar } from './BusinessAdminTopbar';
+import React, { useEffect, useRef } from 'react';
+import { Outlet, useLocation, useNavigate } from 'react-router';
+import {
+  LayoutDashboard,
+  Building2,
+  Store,
+  FolderTree,
+  Sliders,
+  Users,
+  ShieldCheck,
+  CalendarClock,
+  Package,
+  BadgePercent,
+  BookOpen,
+  ShoppingCart,
+  Truck,
+  Flame,
+  CreditCard,
+  Wallet,
+  FileBarChart,
+  ScrollText,
+  Settings,
+  User,
+  type LucideIcon,
+} from 'lucide-react';
+import { useAuth } from '@repo/ui/auth/auth';
+import { AppShell } from '@repo/ui/kit';
 import { getClientAdminNavGroups } from './nav-config';
-import { useTenant } from '../context/TenantContext';
+import { useTenant } from '../context/tenant-context';
 import { CLIENT_PERMISSIONS, hasClientPermission } from '../permissions';
-import { applyDocumentTitle, getBusinessDisplayName, getGreeting } from '../business-identity';
+import { applyDocumentTitle, formatRoleLabel, getBusinessDisplayName } from '../business-identity';
 import { useWelcomeSplash } from '../overview/useWelcomeSplash';
 import { WelcomeSplash } from '../overview/components/WelcomeSplash';
 import { DASHBOARD_HEADING_ID } from '../overview/components/DashboardHeader';
@@ -19,10 +42,40 @@ export interface BusinessAdminLayoutProps {
   children?: React.ReactNode;
 }
 
-const SIDEBAR_STORAGE_KEY = 'cadence_biz_sidebar_collapsed';
+const ICONS: Record<string, LucideIcon> = {
+  LayoutDashboard,
+  Building2,
+  Store,
+  FolderTree,
+  Sliders,
+  Users,
+  ShieldCheck,
+  CalendarClock,
+  Package,
+  BadgePercent,
+  BookOpen,
+  ShoppingCart,
+  Truck,
+  Flame,
+  CreditCard,
+  Wallet,
+  FileBarChart,
+  ScrollText,
+  Settings,
+  User,
+};
+
+const PHONE_SHORTCUTS = [
+  '/business/dashboard',
+  '/business/operations/orders',
+  '/business/operations/inventory',
+  '/business/operations/expenses',
+];
 
 export function BusinessAdminLayout({ children }: BusinessAdminLayoutProps): React.ReactElement {
-  const { subscription, actor, authStatus, business, businessId } = useTenant();
+  const { subscription, actor, authStatus, business, businessId, enabledModules } = useTenant();
+  const auth = useAuth();
+  const navigate = useNavigate();
   const location = useLocation();
   const onDashboard = /\/business\/dashboard\/?$/.test(location.pathname);
   const splash = useWelcomeSplash({
@@ -34,7 +87,6 @@ export function BusinessAdminLayout({ children }: BusinessAdminLayoutProps): Rea
   });
   const splashActive = splash.phase === 'visible' || splash.phase === 'leaving';
   const previousPhase = useRef(splash.phase);
-  const [splashOpenedAt] = useState(() => new Date());
   const businessName = getBusinessDisplayName(business);
 
   useEffect(() => applyDocumentTitle(document, `${businessName} Dashboard`), [businessName]);
@@ -47,68 +99,61 @@ export function BusinessAdminLayout({ children }: BusinessAdminLayoutProps): Rea
     previousPhase.current = splash.phase;
   }, [splash.phase]);
 
-  const [isCollapsed, setIsCollapsed] = useState<boolean>(() => {
-    if (typeof window !== 'undefined' && window.localStorage) {
-      try {
-        return localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'true';
-      } catch {
-        return false;
-      }
+  const handleSignOut = async () => {
+    try {
+      await auth.signOut();
+      navigate('/login', { replace: true });
+    } catch {
+      // Stay on this page: going to /login with a live session would only bounce back.
     }
-    return false;
-  });
-
-  const [mobileOpen, setMobileOpen] = useState(false);
-
-  const handleToggleCollapse = () => {
-    setIsCollapsed((prev) => {
-      const next = !prev;
-      if (typeof window !== 'undefined' && window.localStorage) {
-        try {
-          localStorage.setItem(SIDEBAR_STORAGE_KEY, String(next));
-        } catch {
-          // ignore
-        }
-      }
-      return next;
-    });
   };
 
   const navGroups = getClientAdminNavGroups({
     subscription,
     permissions: actor?.permissions ?? [],
+    enabledModules,
   });
 
   return (
     <>
-      <div
-        className="flex h-screen overflow-hidden bg-flour font-sans text-oven-black"
-        inert={splashActive || undefined}
-        aria-hidden={splashActive || undefined}
-      >
-        {/* Sidebar Navigation */}
-        <BusinessAdminSidebar
-          groups={navGroups}
-          isCollapsed={isCollapsed}
-          onToggleCollapse={handleToggleCollapse}
-          mobileOpen={mobileOpen}
-          onCloseMobile={() => setMobileOpen(false)}
-        />
-
-        {/* Main Content Viewport */}
-        <div className="flex max-w-full min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto">
-          <BusinessAdminTopbar onToggleSidebar={() => setMobileOpen(true)} />
-
-          <main className="mx-auto w-full max-w-7xl min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
-            {children || <Outlet />}
-          </main>
-        </div>
+      <div inert={splashActive || undefined} aria-hidden={splashActive || undefined}>
+        <AppShell
+          groups={navGroups.map((group) => ({
+            title: group.groupTitle,
+            links: group.items.map((item) => {
+              const Icon = ICONS[String(item.icon)] ?? Package;
+              return {
+                to: item.path,
+                label: item.label,
+                icon: <Icon aria-hidden="true" />,
+                end: item.end,
+              };
+            }),
+          }))}
+          shortcuts={PHONE_SHORTCUTS}
+          navigationLabel="Main"
+          organisation={{ name: businessName, place: 'All branches', logoUrl: business.logoUrl }}
+          person={{ name: actor?.fullName ?? '', role: formatRoleLabel(actor?.designation ?? '') }}
+          accountLinks={
+            hasClientPermission(actor, CLIENT_PERMISSIONS.SETTINGS_VIEW)
+              ? [
+                  {
+                    to: '/business/settings',
+                    label: 'Settings',
+                    icon: <Settings size={18} aria-hidden="true" />,
+                  },
+                ]
+              : []
+          }
+          onSignOut={() => void handleSignOut()}
+        >
+          {children || <Outlet />}
+        </AppShell>
       </div>
       <WelcomeSplash
         phase={splash.phase}
-        businessName={getBusinessDisplayName(business)}
+        businessName={businessName}
         logoUrl={business.logoUrl}
-        greeting={getGreeting(splashOpenedAt, actor?.fullName)}
         onSkip={splash.skip}
         onFadeEnd={splash.finishFade}
       />

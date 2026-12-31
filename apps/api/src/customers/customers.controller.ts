@@ -28,10 +28,7 @@ import { PERMISSION_KEYS } from '../access-control/permissions.js';
 import { OffsetPaginationQueryDto } from '../common/pagination/index.js';
 import { createUuidPipe } from '../common/pipes/parse-uuid.pipe.js';
 import { CustomersService } from './customers.service.js';
-import {
-  CreateCustomerDto,
-  UpdateCustomerDto,
-} from './dto/customer.dto.js';
+import { CreateCustomerDto, UpdateCustomerDto } from './dto/customer.dto.js';
 
 /**
  * Controller exposing endpoints for customer management and credit ceilings.

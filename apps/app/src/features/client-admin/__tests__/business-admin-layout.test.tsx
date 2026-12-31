@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
 import type { LayoutNavGroup } from '../../../components/layout/types';
 
-vi.mock('../context/TenantContext', () => ({
+vi.mock('../context/tenant-context', () => ({
   useTenant: () => ({
     business: {
       id: 'tenant-1',

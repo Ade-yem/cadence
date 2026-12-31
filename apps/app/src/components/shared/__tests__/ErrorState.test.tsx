@@ -38,11 +38,7 @@ describe('4. Standardized ErrorState Component', () => {
     const onRetry = vi.fn();
     const html = renderToStaticMarkup(
       <MemoryRouter>
-        <ErrorState
-          variant="request-failed"
-          onRetry={onRetry}
-          retryLabel="Try Loading Again"
-        />
+        <ErrorState variant="request-failed" onRetry={onRetry} retryLabel="Try Loading Again" />
       </MemoryRouter>
     );
 
@@ -58,16 +54,15 @@ describe('4. Standardized ErrorState Component', () => {
     );
 
     expect(html).toContain('Access Restricted');
-    expect(html).toContain('You do not have permission to view or manage this operational section.');
+    expect(html).toContain(
+      'You do not have permission to view or manage this operational section.'
+    );
   });
 
   it('renders session-expired variant with prompt to sign in again', () => {
     const html = renderToStaticMarkup(
       <MemoryRouter>
-        <ErrorState
-          variant="session-expired"
-          loginPath="/login"
-        />
+        <ErrorState variant="session-expired" loginPath="/login" />
       </MemoryRouter>
     );
 
@@ -77,15 +72,14 @@ describe('4. Standardized ErrorState Component', () => {
   });
 
   it('never exposes raw stack traces or internal exception details in UI', () => {
-    const sensitiveError = new Error('FATAL: Database connection timeout at pool.pg:5432 with secret_key');
+    const sensitiveError = new Error(
+      'FATAL: Database connection timeout at pool.pg:5432 with secret_key'
+    );
     sensitiveError.stack = 'SecretInternalStack: at internal_db.ts:42:13';
 
     const html = renderToStaticMarkup(
       <MemoryRouter>
-        <ErrorState
-          variant="server"
-          error={sensitiveError}
-        />
+        <ErrorState variant="server" error={sensitiveError} />
       </MemoryRouter>
     );
 
@@ -117,10 +111,7 @@ describe('4. Standardized ErrorState Component', () => {
   it('supports compact mode for small widgets and table cells', () => {
     const html = renderToStaticMarkup(
       <MemoryRouter>
-        <ErrorState
-          variant="request-failed"
-          compact={true}
-        />
+        <ErrorState variant="request-failed" compact={true} />
       </MemoryRouter>
     );
 

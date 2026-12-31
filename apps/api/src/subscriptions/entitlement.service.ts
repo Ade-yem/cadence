@@ -12,6 +12,7 @@ import { randomUUID } from 'node:crypto';
 import type { Database } from '../database/database.types.js';
 import * as schema from '../database/schema/index.js';
 import { FALLBACK_ENTITLEMENTS } from './entitlements.js';
+import { deriveEffectiveSubscriptionAccess } from './subscription-billing.js';
 
 export type CapacityKind = 'branches' | 'departments' | 'staff';
 
@@ -58,6 +59,9 @@ export class EntitlementService {
       .select({
         tenantTier: schema.tenants.subscriptionTier,
         subStatus: schema.tenantSubscriptions.status,
+        currentPeriodEnd: schema.tenantSubscriptions.currentPeriodEnd,
+        gracePeriodEnd: schema.tenantSubscriptions.gracePeriodEnd,
+        cancelAtPeriodEnd: schema.tenantSubscriptions.cancelAtPeriodEnd,
         planCode: schema.subscriptionPlans.code,
         planTier: schema.subscriptionPlans.tier,
         maxBranches: schema.subscriptionPlans.maxBranches,
@@ -86,11 +90,21 @@ export class EntitlementService {
       return FALLBACK_ENTITLEMENTS[tier] ?? FALLBACK_ENTITLEMENTS.STARTER;
     }
 
+    const effectiveAccess = row.currentPeriodEnd
+      ? deriveEffectiveSubscriptionAccess({
+          status: row.subStatus as SubscriptionStatus,
+          currentPeriodEnd: row.currentPeriodEnd,
+          gracePeriodEnd: row.gracePeriodEnd ?? null,
+          cancelAtPeriodEnd: Boolean(row.cancelAtPeriodEnd),
+          now: new Date(),
+        })
+      : { effectiveStatus: row.subStatus as SubscriptionStatus };
+
     const maxBranches = row.maxBranches ?? 1;
     return {
       planCode: row.planCode,
       tier: (row.planTier as SubscriptionTier) ?? 'STARTER',
-      subscriptionStatus: row.subStatus as SubscriptionStatus,
+      subscriptionStatus: effectiveAccess.effectiveStatus,
       enabledModules: (row.enabledModules ?? []) as ModuleKey[],
       maxBranches,
       maxDepartments: row.maxDepartments ?? 3,
@@ -156,7 +170,7 @@ export class EntitlementService {
   }
 
   /**
-   * Locks the tenant row `FOR UPDATE`, resolves entitlements, counts current usage,
+   * Locks the tenant row `FOR NO KEY UPDATE`, resolves entitlements, counts current usage,
    * and throws `403 PLAN_LIMIT_REACHED` if adding `extra` items would exceed the limit.
    *
    * @param tenantId - Tenant UUID.
@@ -171,8 +185,9 @@ export class EntitlementService {
     tx: Database,
     extra = 1,
   ): Promise<void> {
+    // Capacity writers must serialize, while concurrent inserts can still reference the tenant.
     await tx.execute(
-      sql`SELECT id FROM public.tenants WHERE id = ${tenantId} FOR UPDATE`,
+      sql`SELECT id FROM public.tenants WHERE id = ${tenantId} FOR NO KEY UPDATE`,
     );
     const [entitlements, usage] = await Promise.all([
       this.resolve(tenantId, tx),

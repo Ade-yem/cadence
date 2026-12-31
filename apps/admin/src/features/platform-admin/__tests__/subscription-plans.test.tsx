@@ -30,10 +30,7 @@ describe('Platform Admin - Subscription Plans Module', () => {
     designation: 'Platform Super Admin',
     roleBadge: 'Super Admin',
     initials: 'AO',
-    permissions: [
-      PLATFORM_PERMISSIONS.PLANS_VIEW,
-      PLATFORM_PERMISSIONS.PLANS_MANAGE,
-    ],
+    permissions: [PLATFORM_PERMISSIONS.PLANS_VIEW, PLATFORM_PERMISSIONS.PLANS_MANAGE],
   };
 
   const readOnlyActor: AuthenticatedActor = {

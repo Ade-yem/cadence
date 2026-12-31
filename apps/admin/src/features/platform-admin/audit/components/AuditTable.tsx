@@ -31,10 +31,7 @@ function getStatusBadge(status: PlatformAuditRecord['status']) {
  * @param {AuditTableProps} props - Component properties.
  * @returns {React.ReactElement} Audit table element.
  */
-export function AuditTable({
-  records,
-  onViewDetails,
-}: AuditTableProps): React.ReactElement {
+export function AuditTable({ records, onViewDetails }: AuditTableProps): React.ReactElement {
   const [visibleCount, setVisibleCount] = useState<number>(10);
 
   if (records.length === 0) {
@@ -72,7 +69,7 @@ export function AuditTable({
             {displayedRecords.map((log) => (
               <tr
                 key={log.id}
-                className="odd:bg-[#EFEBDB] even:bg-flour hover:bg-[#FDFCF7] transition-colors"
+                className="odd:bg-ledger even:bg-flour hover:bg-[#FDFCF7] transition-colors"
               >
                 {/* ID */}
                 <td className="py-3.5 px-4 font-mono text-xs font-bold text-verdigris whitespace-nowrap">

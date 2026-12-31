@@ -13,8 +13,8 @@ import type { ActorContext } from '../auth/actor-context.js';
 
 describe('AccessControlService - Dynamic Factory Role & Department Catalog', () => {
   let service: AccessControlService;
-  let mockDb: any;
-  let mockAuditService: any;
+  let mockDb: Database;
+  let mockAuditService: Pick<AuditService, 'log' | 'logDeniedAttempt'>;
 
   const tenantA = 'tenant-aaa-111';
 
@@ -53,7 +53,7 @@ describe('AccessControlService - Dynamic Factory Role & Department Catalog', () 
           ]),
         }),
       }),
-      transaction: vi.fn(async (cb: (tx: any) => Promise<any>) => {
+      transaction: vi.fn(async (cb: (tx: unknown) => Promise<unknown>) => {
         const tx = {
           insert: vi.fn().mockReturnValue({
             values: vi.fn().mockReturnValue({
@@ -110,7 +110,7 @@ describe('AccessControlService - Dynamic Factory Role & Department Catalog', () 
         code: 'HACKER_ROLE',
         baseRoleKey: 'RECEPTIONIST',
         name: 'Hacker',
-        permissions: ['unauthorized:destroy:world' as any],
+        permissions: ['unauthorized:destroy:world' as never],
       }),
     ).rejects.toThrow(BadRequestException);
   });
@@ -180,7 +180,7 @@ describe('AccessControlService - Dynamic Factory Role & Department Catalog', () 
   it('TEST-DFDR-SCOPE-001: associates role with departments and retrieves assigned departments', async () => {
     const roleId = 'role-123';
     mockDb = {
-      transaction: vi.fn(async (cb: (tx: any) => Promise<any>) => {
+      transaction: vi.fn(async (cb: (tx: unknown) => Promise<unknown>) => {
         const tx = {
           delete: vi.fn().mockReturnValue({
             where: vi.fn().mockResolvedValue(undefined),
@@ -276,9 +276,15 @@ describe('AccessControlService - Dynamic Factory Role & Department Catalog', () 
       membershipId: 'mem-mgr',
       tenantId: tenantA,
       role: 'MANAGER',
+      roleCode: 'MANAGER',
+      baseRoleKey: 'MANAGER',
+      roleName: 'Manager',
       branchIds: [],
       departmentIds: [],
-      permissions: new Set([PERMISSION_KEYS.ROLES_MANAGE, PERMISSION_KEYS.ITEMS_READ]),
+      permissions: new Set([
+        PERMISSION_KEYS.ROLES_MANAGE,
+        PERMISSION_KEYS.ITEMS_READ,
+      ]),
     };
 
     // Missing baseRoleKey -> 400
@@ -361,6 +367,9 @@ describe('AccessControlService - Dynamic Factory Role & Department Catalog', () 
       membershipId: 'mem-owner',
       tenantId: tenantA,
       role: 'OWNER',
+      roleCode: 'OWNER',
+      baseRoleKey: 'OWNER',
+      roleName: 'Owner',
       branchIds: [],
       departmentIds: [],
       permissions: new Set(ROLE_CEILINGS.OWNER),
@@ -429,6 +438,9 @@ describe('AccessControlService - Dynamic Factory Role & Department Catalog', () 
       membershipId: 'mem-ltd',
       tenantId: tenantA,
       role: 'MANAGER',
+      roleCode: 'MANAGER',
+      baseRoleKey: 'MANAGER',
+      roleName: 'Manager',
       branchIds: [],
       departmentIds: [],
       permissions: new Set([PERMISSION_KEYS.ROLES_MANAGE]), // Does not hold RECEPTIONIST defaults
@@ -439,7 +451,7 @@ describe('AccessControlService - Dynamic Factory Role & Department Catalog', () 
       service.updateRole(
         tenantA,
         'role-rec',
-        { resetToDefaults: true } as any,
+        { resetToDefaults: true } as never,
         limitedActor.authUserId,
         limitedActor.membershipId,
         limitedActor,
@@ -479,13 +491,21 @@ describe('AccessControlService - Dynamic Factory Role & Department Catalog', () 
       mockAuditService as AuditService,
     );
 
-    const res = await service.deleteRole(tenantA, 'role-custom', 'user-1', 'mem-1');
+    const res = await service.deleteRole(
+      tenantA,
+      'role-custom',
+      'user-1',
+      'mem-1',
+    );
     expect(res).toEqual({ success: true });
     expect(setMock).toHaveBeenCalledWith(
       expect.objectContaining({ status: 'INACTIVE' }),
     );
     expect(mockAuditService.log).toHaveBeenCalledWith(
-      expect.objectContaining({ action: 'role:deactivate', subjectId: 'role-custom' }),
+      expect.objectContaining({
+        action: 'role:deactivate',
+        subjectId: 'role-custom',
+      }),
     );
   });
 
@@ -500,7 +520,10 @@ describe('AccessControlService - Dynamic Factory Role & Department Catalog', () 
         }),
       }),
     } as unknown as Database;
-    service = new AccessControlService(mockDb, mockAuditService as AuditService);
+    service = new AccessControlService(
+      mockDb,
+      mockAuditService as AuditService,
+    );
 
     await expect(
       service.updateRolePermissions(tenantA, 'RECEPTIONIST', []),
@@ -523,7 +546,10 @@ describe('AccessControlService - Dynamic Factory Role & Department Catalog', () 
         }),
       }),
     } as unknown as Database;
-    service = new AccessControlService(mockDb, mockAuditService as AuditService);
+    service = new AccessControlService(
+      mockDb,
+      mockAuditService as AuditService,
+    );
 
     await expect(
       service.updateRolePermissions(tenantA, 'OWNER', []),
@@ -562,13 +588,19 @@ describe('AccessControlService - Dynamic Factory Role & Department Catalog', () 
       }),
     } as unknown as Database;
 
-    service = new AccessControlService(mockDb, mockAuditService as AuditService);
+    service = new AccessControlService(
+      mockDb,
+      mockAuditService as AuditService,
+    );
     const limitedActor: ActorContext = {
       requestId: 'req-1',
       authUserId: 'user-ltd',
       membershipId: 'mem-ltd',
       tenantId: tenantA,
       role: 'MANAGER',
+      roleCode: 'MANAGER',
+      baseRoleKey: 'MANAGER',
+      roleName: 'Manager',
       branchIds: [],
       departmentIds: [],
       permissions: new Set([PERMISSION_KEYS.ROLES_MANAGE]),
@@ -604,7 +636,10 @@ describe('AccessControlService - Dynamic Factory Role & Department Catalog', () 
         }),
       }),
     } as unknown as Database;
-    service = new AccessControlService(mockDb, mockAuditService as AuditService);
+    service = new AccessControlService(
+      mockDb,
+      mockAuditService as AuditService,
+    );
 
     await expect(
       service.cloneRole(tenantA, {
@@ -651,7 +686,10 @@ describe('AccessControlService - Dynamic Factory Role & Department Catalog', () 
       ),
     } as unknown as Database;
 
-    service = new AccessControlService(mockDb, mockAuditService as AuditService);
+    service = new AccessControlService(
+      mockDb,
+      mockAuditService as AuditService,
+    );
     const cloned = await service.cloneRole(tenantA, {
       sourceRoleKey: 'HEAD_CASHIER',
       newRoleKey: 'JUNIOR_CASHIER',

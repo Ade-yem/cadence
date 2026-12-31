@@ -10,7 +10,15 @@ import { NotFound } from './pages/NotFound';
 
 const Login = lazy(() => import('./pages/Login').then((m) => ({ default: m.Login })));
 const Register = lazy(() => import('./pages/Register').then((m) => ({ default: m.Register })));
-const ForgotPassword = lazy(() => import('./pages/ForgotPassword').then((m) => ({ default: m.ForgotPassword })));
+const ForgotPassword = lazy(() =>
+  import('./pages/ForgotPassword').then((m) => ({ default: m.ForgotPassword }))
+);
+const TermsOfServicePage = lazy(() =>
+  import('./pages/LegalPages').then((m) => ({ default: m.TermsOfServicePage }))
+);
+const PrivacyPolicyPage = lazy(() =>
+  import('./pages/LegalPages').then((m) => ({ default: m.PrivacyPolicyPage }))
+);
 const AdminRoutes = lazy(() =>
   import('./features/platform-admin/AdminRoutes').then((m) => ({
     default: m.AdminRoutes,
@@ -30,6 +38,8 @@ export function AppRoutes(): React.ReactElement {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/terms" element={<TermsOfServicePage />} />
+          <Route path="/privacy" element={<PrivacyPolicyPage />} />
 
           <Route
             path="/admin/*"

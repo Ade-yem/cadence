@@ -98,7 +98,14 @@ export const MOCK_PLATFORM_SUBSCRIPTIONS: PlatformSubscription[] = [
     expiryDate: '2027-01-20T23:59:59Z',
     autoRenew: true,
     nextRenewalDate: '2027-01-20T00:00:00Z',
-    includedModules: ['Shifts', 'Inventory', 'Production', 'Sales', 'Reconciliation', 'Disbursement'],
+    includedModules: [
+      'Shifts',
+      'Inventory',
+      'Production',
+      'Sales',
+      'Reconciliation',
+      'Disbursement',
+    ],
     usageLimits: {
       staffAccounts: 40,
       departments: 8,
@@ -270,7 +277,14 @@ export const MOCK_PLATFORM_SUBSCRIPTIONS: PlatformSubscription[] = [
     startDate: '2025-11-01T00:00:00Z',
     expiryDate: '2025-12-01T23:59:59Z',
     autoRenew: false,
-    includedModules: ['Shifts', 'Inventory', 'Production', 'Sales', 'Reconciliation', 'Disbursement'],
+    includedModules: [
+      'Shifts',
+      'Inventory',
+      'Production',
+      'Sales',
+      'Reconciliation',
+      'Disbursement',
+    ],
     usageLimits: {
       staffAccounts: 40,
       departments: 8,
@@ -383,7 +397,14 @@ export const MOCK_PLATFORM_SUBSCRIPTIONS: PlatformSubscription[] = [
     expiryDate: '2026-02-18T23:59:59Z',
     autoRenew: true,
     nextRenewalDate: '2026-02-18T00:00:00Z',
-    includedModules: ['Shifts', 'Inventory', 'Production', 'Sales', 'Reconciliation', 'Disbursement'],
+    includedModules: [
+      'Shifts',
+      'Inventory',
+      'Production',
+      'Sales',
+      'Reconciliation',
+      'Disbursement',
+    ],
     usageLimits: {
       staffAccounts: 'unlimited',
       departments: 'unlimited',
@@ -460,7 +481,14 @@ export const MOCK_PLATFORM_SUBSCRIPTIONS: PlatformSubscription[] = [
     startDate: '2026-02-15T00:00:00Z',
     expiryDate: '2026-05-15T23:59:59Z',
     autoRenew: false,
-    includedModules: ['Shifts', 'Inventory', 'Production', 'Sales', 'Reconciliation', 'Disbursement'],
+    includedModules: [
+      'Shifts',
+      'Inventory',
+      'Production',
+      'Sales',
+      'Reconciliation',
+      'Disbursement',
+    ],
     usageLimits: {
       staffAccounts: 40,
       departments: 8,

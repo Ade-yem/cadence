@@ -137,14 +137,14 @@ describe('Module 1: Identity, Tenancy, Branch & Access Control (E2E)', () => {
       primaryBranchId = res.body.branch.id;
       ownerMembershipId = res.body.membership.id;
 
-      // Verify baseline departments seeded: Reception, Production, Dispatch, Store
+      // Verify baseline departments seeded: Reception, Production, Dispatch, Store, Manager
       const departments = res.body.departments as Array<{
         id: string;
         name: string;
         code: string;
         type: string;
       }>;
-      expect(departments).toHaveLength(4);
+      expect(departments).toHaveLength(5);
 
       const codes = departments.map((d) => d.code);
       expect(codes).toContain('REC');

@@ -13,11 +13,7 @@
 import { describe, it, expect } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter, Routes, Route } from 'react-router';
-import {
-  PLATFORM_PERMISSIONS,
-  ROUTE_TITLE_MAP,
-  hasPlatformPermission,
-} from '../permissions';
+import { PLATFORM_PERMISSIONS, ROUTE_TITLE_MAP, hasPlatformPermission } from '../permissions';
 import { filterNavGroupsByPermissions } from '../../../components/layout/permission-filter';
 import { PLATFORM_ADMIN_NAV_GROUPS } from '../../../components/layout/role-nav-configs';
 import { AuthenticatedSidebar } from '../../../components/layout/AuthenticatedSidebar';
@@ -76,7 +72,10 @@ describe('TallyBakery Platform Admin Architecture and Access Control Specificati
         expect(hasPlatformPermission(clientBusinessOwner, permission)).toBe(false);
       }
 
-      const filtered = filterNavGroupsByPermissions(PLATFORM_ADMIN_NAV_GROUPS, clientBusinessOwner.permissions);
+      const filtered = filterNavGroupsByPermissions(
+        PLATFORM_ADMIN_NAV_GROUPS,
+        clientBusinessOwner.permissions
+      );
       expect(filtered).toHaveLength(0);
     });
   });
@@ -96,28 +95,53 @@ describe('TallyBakery Platform Admin Architecture and Access Control Specificati
       const overviewGroup = PLATFORM_ADMIN_NAV_GROUPS.find((g) => g.groupTitle === 'Overview');
       expect(overviewGroup?.items.map((i) => i.label)).toEqual(['Dashboard']);
       expect(overviewGroup?.items[0]?.path).toBe('/admin/dashboard');
-      expect(overviewGroup?.items[0]?.requiredPermissions).toContain(PLATFORM_PERMISSIONS.DASHBOARD_VIEW);
+      expect(overviewGroup?.items[0]?.requiredPermissions).toContain(
+        PLATFORM_PERMISSIONS.DASHBOARD_VIEW
+      );
 
-      const platformMgmtGroup = PLATFORM_ADMIN_NAV_GROUPS.find((g) => g.groupTitle === 'Platform Management');
-      expect(platformMgmtGroup?.items.map((i) => i.label)).toEqual(['Businesses', 'Client Admin Accounts']);
+      const platformMgmtGroup = PLATFORM_ADMIN_NAV_GROUPS.find(
+        (g) => g.groupTitle === 'Platform Management'
+      );
+      expect(platformMgmtGroup?.items.map((i) => i.label)).toEqual([
+        'Businesses',
+        'Client Admin Accounts',
+      ]);
       expect(platformMgmtGroup?.items[0]?.path).toBe('/admin/businesses');
-      expect(platformMgmtGroup?.items[0]?.requiredPermissions).toContain(PLATFORM_PERMISSIONS.BUSINESSES_VIEW);
+      expect(platformMgmtGroup?.items[0]?.requiredPermissions).toContain(
+        PLATFORM_PERMISSIONS.BUSINESSES_VIEW
+      );
       expect(platformMgmtGroup?.items[1]?.path).toBe('/admin/client-admins');
-      expect(platformMgmtGroup?.items[1]?.requiredPermissions).toContain(PLATFORM_PERMISSIONS.CLIENT_ADMINS_VIEW);
+      expect(platformMgmtGroup?.items[1]?.requiredPermissions).toContain(
+        PLATFORM_PERMISSIONS.CLIENT_ADMINS_VIEW
+      );
 
-      const billingGroup = PLATFORM_ADMIN_NAV_GROUPS.find((g) => g.groupTitle === 'Billing Management');
-      expect(billingGroup?.items.map((i) => i.label)).toEqual(['Subscription Plans', 'Subscriptions']);
+      const billingGroup = PLATFORM_ADMIN_NAV_GROUPS.find(
+        (g) => g.groupTitle === 'Billing Management'
+      );
+      expect(billingGroup?.items.map((i) => i.label)).toEqual([
+        'Subscription Plans',
+        'Subscriptions',
+      ]);
       expect(billingGroup?.items[0]?.path).toBe('/admin/plans');
-      expect(billingGroup?.items[0]?.requiredPermissions).toContain(PLATFORM_PERMISSIONS.PLANS_VIEW);
+      expect(billingGroup?.items[0]?.requiredPermissions).toContain(
+        PLATFORM_PERMISSIONS.PLANS_VIEW
+      );
       expect(billingGroup?.items[1]?.path).toBe('/admin/subscriptions');
-      expect(billingGroup?.items[1]?.requiredPermissions).toContain(PLATFORM_PERMISSIONS.SUBSCRIPTIONS_VIEW);
+      expect(billingGroup?.items[1]?.requiredPermissions).toContain(
+        PLATFORM_PERMISSIONS.SUBSCRIPTIONS_VIEW
+      );
 
       const systemGroup = PLATFORM_ADMIN_NAV_GROUPS.find((g) => g.groupTitle === 'System');
-      expect(systemGroup?.items.map((i) => i.label)).toEqual(['Audit and Activity', 'Platform Settings']);
+      expect(systemGroup?.items.map((i) => i.label)).toEqual([
+        'Audit and Activity',
+        'Platform Settings',
+      ]);
       expect(systemGroup?.items[0]?.path).toBe('/admin/audit');
       expect(systemGroup?.items[0]?.requiredPermissions).toContain(PLATFORM_PERMISSIONS.AUDIT_VIEW);
       expect(systemGroup?.items[1]?.path).toBe('/admin/settings');
-      expect(systemGroup?.items[1]?.requiredPermissions).toContain(PLATFORM_PERMISSIONS.SETTINGS_VIEW);
+      expect(systemGroup?.items[1]?.requiredPermissions).toContain(
+        PLATFORM_PERMISSIONS.SETTINGS_VIEW
+      );
     });
 
     it('renders all permitted navigation items in AuthenticatedSidebar for Super Admin', () => {
@@ -136,7 +160,7 @@ describe('TallyBakery Platform Admin Architecture and Access Control Specificati
             actor={superAdminActor}
             groups={PLATFORM_ADMIN_NAV_GROUPS}
             isCollapsed={false}
-            onToggleCollapse={() => { }}
+            onToggleCollapse={() => {}}
           />
         </MemoryRouter>
       );
@@ -163,7 +187,10 @@ describe('TallyBakery Platform Admin Architecture and Access Control Specificati
         permissions: [PLATFORM_PERMISSIONS.BUSINESSES_VIEW],
       };
 
-      const filtered = filterNavGroupsByPermissions(PLATFORM_ADMIN_NAV_GROUPS, businessOnlyAdmin.permissions);
+      const filtered = filterNavGroupsByPermissions(
+        PLATFORM_ADMIN_NAV_GROUPS,
+        businessOnlyAdmin.permissions
+      );
       expect(filtered).toHaveLength(1);
       expect(filtered[0]?.groupTitle).toBe('Platform Management');
       expect(filtered[0]?.items).toHaveLength(1);

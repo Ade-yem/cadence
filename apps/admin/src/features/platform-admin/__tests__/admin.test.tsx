@@ -21,7 +21,7 @@ describe('TallyBakery Platform Admin Interface', () => {
     it('renders grouped navigation sections', () => {
       const html = renderToStaticMarkup(
         <MemoryRouter initialEntries={['/admin/dashboard']}>
-          <AdminSidebar isCollapsed={false} onToggle={() => { }} />
+          <AdminSidebar isCollapsed={false} onToggle={() => {}} />
         </MemoryRouter>
       );
       expect(html).toContain('Overview');
@@ -33,7 +33,7 @@ describe('TallyBakery Platform Admin Interface', () => {
     it('renders all official platform admin navigation links', () => {
       const html = renderToStaticMarkup(
         <MemoryRouter initialEntries={['/admin/dashboard']}>
-          <AdminSidebar isCollapsed={false} onToggle={() => { }} />
+          <AdminSidebar isCollapsed={false} onToggle={() => {}} />
         </MemoryRouter>
       );
       expect(html).toContain('Dashboard');
@@ -48,7 +48,7 @@ describe('TallyBakery Platform Admin Interface', () => {
     it('renders badges for business management item', () => {
       const html = renderToStaticMarkup(
         <MemoryRouter initialEntries={['/admin/dashboard']}>
-          <AdminSidebar isCollapsed={false} onToggle={() => { }} />
+          <AdminSidebar isCollapsed={false} onToggle={() => {}} />
         </MemoryRouter>
       );
       expect(html).toContain('48');
@@ -57,7 +57,7 @@ describe('TallyBakery Platform Admin Interface', () => {
     it('renders brand mark and Platform Admin badge', () => {
       const html = renderToStaticMarkup(
         <MemoryRouter initialEntries={['/admin/dashboard']}>
-          <AdminSidebar isCollapsed={false} onToggle={() => { }} />
+          <AdminSidebar isCollapsed={false} onToggle={() => {}} />
         </MemoryRouter>
       );
       expect(html).toContain('CADENCE');
@@ -70,7 +70,7 @@ describe('TallyBakery Platform Admin Interface', () => {
     it('renders page title, health indicator and admin profile', () => {
       const html = renderToStaticMarkup(
         <MemoryRouter initialEntries={['/admin/dashboard']}>
-          <AdminTopbar onToggleSidebar={() => { }} />
+          <AdminTopbar onToggleSidebar={() => {}} />
         </MemoryRouter>
       );
       expect(html).toContain('Dashboard');
@@ -82,7 +82,7 @@ describe('TallyBakery Platform Admin Interface', () => {
     it('renders notifications button with unread count', () => {
       const html = renderToStaticMarkup(
         <MemoryRouter initialEntries={['/admin/dashboard']}>
-          <AdminTopbar onToggleSidebar={() => { }} />
+          <AdminTopbar onToggleSidebar={() => {}} />
         </MemoryRouter>
       );
       expect(html).toContain('aria-label="View notifications"');

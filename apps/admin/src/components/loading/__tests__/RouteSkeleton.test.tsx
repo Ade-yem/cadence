@@ -29,7 +29,7 @@ describe('3. Top-Level Route Loading Skeletons (RouteSkeleton)', () => {
     const html = renderToStaticMarkup(<RouteSkeleton />);
 
     // Uses Ledger background, Flour borders or Oven-black/10 fills
-    expect(html).toContain('bg-[#EFEBDB]');
+    expect(html).toContain('bg-ledger');
   });
 
   describe('Loading Variations', () => {

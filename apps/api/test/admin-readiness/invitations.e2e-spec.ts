@@ -324,6 +324,8 @@ describe('ADM-06 staff invitations', () => {
       inviterName: expect.any(String),
       expiresAt: expect.any(String),
       emailHint: 'j***@cadence.test',
+      displayName: 'Invited Staff',
+      hasAccount: false,
     });
     for (const account of [unverified, unrelated]) {
       const response = await accept(token, account);
@@ -452,6 +454,153 @@ describe('ADM-06 staff invitations', () => {
         )
       ).rowCount,
     ).toBe(1);
+  });
+
+  it('TEST-ADM-INV-016 assigns an owner-chosen username that signs in once the invite is accepted', async () => {
+    const inviteWith = (email: string, username: string, from = owner) =>
+      api('post', '/staff', from)
+        .set('Idempotency-Key', randomUUID())
+        .send({ ...payload(email, from), username });
+    const handle = `Jane.${randomUUID().slice(0, 8)}`;
+    const email = freshEmail();
+
+    const created = assertStatus(await inviteWith(email, ` ${handle} `), 202);
+    expect(created.username).toBe(handle.toLowerCase());
+    expect((await stored(created.id)).username).toBe(handle.toLowerCase());
+    const mail = send.mock.calls
+      .map(([m]) => m)
+      .reverse()
+      .find((m) => m.to === email)!;
+    expect(mail.html).toContain(handle.toLowerCase());
+
+    // A pending invitation reserves the username across every business.
+    assertStatus(
+      await inviteWith(freshEmail(), handle.toUpperCase(), foreign),
+      409,
+      'CONFLICT',
+    );
+    for (const bad of ['ab', 'has space', 'not@allowed', 'x'.repeat(31)]) {
+      assertStatus(await inviteWith(freshEmail(), bad), 400);
+    }
+
+    // Revoking releases the reservation.
+    assertStatus(await revoke(created.id), 204);
+    const reissued = assertStatus(await inviteWith(email, handle), 202);
+
+    // Accepting applies the username to the invitee's account. Read the token
+    // before sign-up, which sends its own verification email to the same address.
+    const token = lastToken(email);
+    const invitee = await identity(email, false);
+    await db.query('UPDATE "user" SET email_verified = true WHERE id = $1', [
+      invitee.userId,
+    ]);
+    assertStatus(await accept(token, invitee), 200);
+    expect(
+      (
+        await db.query('SELECT username FROM "user" WHERE id = $1', [
+          invitee.userId,
+        ])
+      ).rows[0].username,
+    ).toBe(handle.toLowerCase());
+    expect((await stored(reissued.id)).status).toBe('ACCEPTED');
+
+    const login = await request(server())
+      .post('/api/auth/sign-in/username')
+      .send({
+        username: handle.toUpperCase(),
+        password: 'AdmTestPassword123!',
+      });
+    expect(login.status).toBe(200);
+    expect(login.headers['set-cookie']).toBeDefined();
+
+    // The username now belongs to an account, so nobody else can be invited with it.
+    assertStatus(await inviteWith(freshEmail(), handle), 409, 'CONFLICT');
+  });
+
+  const setPassword = (token: string, password = 'FirstPass123!') =>
+    api('post', '/invitations/set-password').send({ token, password });
+  const signIn = (email: string, password: string) =>
+    request(server()).post('/api/auth/sign-in/email').send({ email, password });
+
+  it('TEST-W2R-INV-001 sets a first password, joins and signs in', async () => {
+    const { email, id, token } = await issued();
+    assertStatus(await setPassword(token, 'short'), 400);
+    expect(assertStatus(await setPassword(token), 200)).toEqual({ email });
+    expect((await stored(id)).status).toBe('ACCEPTED');
+    const login = await signIn(email, 'FirstPass123!');
+    expect(login.status).toBe(200);
+    const me = await request(server())
+      .get('/api/v1/me')
+      .set('Cookie', login.headers['set-cookie'] as unknown as string[])
+      .set('x-tenant-id', owner.tenantId);
+    expect(assertStatus(me, 200).activeContext).toMatchObject({
+      departments: [expect.objectContaining({ id: owner.departmentId })],
+    });
+    // The link works once, and cannot be used to change the password later.
+    assertStatus(
+      await setPassword(token, 'OtherPass123!'),
+      410,
+      'INVITATION_UNAVAILABLE',
+    );
+    expect((await signIn(email, 'OtherPass123!')).status).toBe(401);
+  });
+
+  it('TEST-W2R-INV-002 lets one of two simultaneous submissions through', async () => {
+    const { email, token } = await issued();
+    const results = await Promise.all([setPassword(token), setPassword(token)]);
+    expect(results.map((r) => r.status).sort((a, b) => a - b)).toEqual([
+      200, 410,
+    ]);
+    const { rowCount } = await db.query(
+      'SELECT 1 FROM "user" WHERE email = $1',
+      [email],
+    );
+    expect(rowCount).toBe(1);
+  });
+
+  it('TEST-W2R-INV-003 never changes the password of a verified account', async () => {
+    const { email, id, token } = await issued();
+    await identity(email);
+    expect(assertStatus(await preview(token), 200).hasAccount).toBe(true);
+    assertStatus(await setPassword(token), 409, 'CONFLICT');
+    expect((await stored(id)).status).toBe('PENDING');
+    expect((await signIn(email, 'AdmTestPassword123!')).status).toBe(200);
+  });
+
+  it('TEST-W2R-INV-004 discards the password and sessions of an unverified sign-up', async () => {
+    const { email, token } = await issued();
+    const squatter = await identity(email, false);
+    assertStatus(await setPassword(token), 200);
+    assertStatus(await api('get', '/me', squatter), 401);
+    expect((await signIn(email, 'AdmTestPassword123!')).status).toBe(401);
+    expect((await signIn(email, 'FirstPass123!')).status).toBe(200);
+  });
+
+  it('TEST-W2R-INV-005 creates nothing when the invitation cannot be used', async () => {
+    const [expired, revoked, full] = [
+      await issued(),
+      await issued(),
+      await issued(),
+    ];
+    await db.query(
+      "UPDATE staff_invitations SET expires_at = now() - interval '1 day' WHERE id = $1",
+      [expired.id],
+    );
+    assertStatus(await revoke(revoked.id), 204);
+    for (const { token } of [expired, revoked])
+      assertStatus(await setPassword(token), 410, 'INVITATION_UNAVAILABLE');
+    assertStatus(
+      await setPassword(randomBytes(32).toString('base64url')),
+      410,
+      'INVITATION_UNAVAILABLE',
+    );
+    await setPlan(db, owner.tenantId, { maxStaff: 1 });
+    assertStatus(await setPassword(full.token), 403, 'PLAN_LIMIT_REACHED');
+    const { rowCount } = await db.query(
+      'SELECT 1 FROM "user" WHERE email = ANY($1)',
+      [[expired.email, revoked.email, full.email]],
+    );
+    expect(rowCount).toBe(0);
   });
 
   it('TEST-ADM-INV-015 documents the legacy authUserId path as deprecated', async () => {

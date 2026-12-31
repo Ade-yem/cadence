@@ -8,13 +8,7 @@ import type { DepartmentType, SubscriptionTier } from '@repo/shared';
  * Operational modules available across the Cadence platform.
  */
 export type OperationalModuleKey =
-  | 'inventory'
-  | 'sales'
-  | 'orders'
-  | 'procurement'
-  | 'production'
-  | 'payments'
-  | 'credits';
+  'inventory' | 'sales' | 'orders' | 'procurement' | 'production' | 'payments' | 'credits';
 
 /**
  * Client business organization profile.
@@ -40,13 +34,15 @@ export interface BusinessSubscriptionSnapshot {
   planId: string;
   planName: string;
   tier: SubscriptionTier;
-  status: 'active' | 'trialing' | 'past_due' | 'suspended' | 'canceled';
+  status: 'active' | 'trialing' | 'past_due' | 'suspended' | 'canceled' | 'unknown';
   currentPeriodEnd: string;
-  maxBranches: number;
-  maxStaff: number;
-  maxDepartments: number;
-  enabledModules: OperationalModuleKey[];
-  isMultiBranchSupported: boolean;
+  /** Limits are `null` when the server sends no entitlements; never guessed. */
+  maxBranches: number | null;
+  maxStaff: number | null;
+  maxDepartments: number | null;
+  enabledModules: OperationalModuleKey[] | null;
+  isMultiBranchSupported: boolean | null;
+  usage?: { branches: number; departments: number; staff: number };
 }
 
 /**
@@ -63,6 +59,8 @@ export interface ClientBranch {
   managerName?: string;
   managerId?: string;
   status: 'active' | 'inactive';
+  timezone: string;
+  managerMembershipId: string | null;
   isPrimary?: boolean;
   createdAt: string;
   updatedAt: string;
@@ -77,6 +75,8 @@ export interface ClientDepartment {
   branchId?: string;
   code?: string;
   type?: DepartmentType;
+  capabilities?: string[];
+  requiresShift?: boolean;
   name: string;
   description: string;
   managerName?: string;
@@ -119,6 +119,10 @@ export interface ClientDepartmentConfig {
  * Staff member in a business workspace.
  */
 export interface ClientStaffMember {
+  /** Every branch the membership is scoped to. */
+  branchIds: string[];
+  /** Every department the membership is scoped to. */
+  departmentIds: string[];
   id: string;
   businessId: string;
   staffId: string;
@@ -130,6 +134,7 @@ export interface ClientStaffMember {
   departmentName: string;
   roleId: string;
   roleName: string;
+  lastSignInAt?: string | null;
   branchId?: string;
   branchName?: string;
   status: 'active' | 'inactive';
@@ -145,6 +150,7 @@ export interface ClientRole {
   businessId: string;
   name: string;
   code: string;
+  baseRoleKey?: string;
   description: string;
   isSystem: boolean;
   status: 'active' | 'inactive';
@@ -163,7 +169,7 @@ export interface ClientShift {
   name: string;
   shiftType: 'day' | 'evening' | 'night' | 'custom';
   startTime: string; // HH:mm format
-  endTime: string;   // HH:mm format
+  endTime: string; // HH:mm format
   assignedDepartmentId: string;
   assignedBranchId?: string;
   assignedStaffIds: string[];

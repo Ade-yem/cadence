@@ -54,7 +54,7 @@ export function PlatformOverviewCards({
               <span className="text-sm font-semibold text-oven-black/70 group-hover:text-oven-black transition-colors">
                 {metric.label}
               </span>
-              <div className="p-2.5 rounded-xl bg-flour border border-[#E5E0D0] text-verdigris shadow-2xs group-hover:bg-[#EFEBDB] transition-colors">
+              <div className="p-2.5 rounded-xl bg-flour border border-[#E5E0D0] text-verdigris shadow-2xs group-hover:bg-ledger transition-colors">
                 {METRIC_ICON_MAP[metric.iconName] || (
                   <Activity className="w-5 h-5 text-verdigris" />
                 )}
@@ -67,12 +67,13 @@ export function PlatformOverviewCards({
               </div>
               <div className="mt-1.5 flex items-center gap-2 text-xs">
                 <span
-                  className={`font-bold flex items-center px-2 py-0.5 rounded-full ${metric.trend === 'down'
+                  className={`font-bold flex items-center px-2 py-0.5 rounded-full ${
+                    metric.trend === 'down'
                       ? 'text-[#8A5A00] bg-status-open/10'
                       : metric.trend === 'neutral'
                         ? 'text-oven-black/70 bg-oven-black/5'
                         : 'text-status-balanced bg-status-balanced/10'
-                    }`}
+                  }`}
                 >
                   {metric.trend === 'down' ? (
                     <ArrowDownRight className="w-3.5 h-3.5 mr-0.5" />
@@ -81,9 +82,7 @@ export function PlatformOverviewCards({
                   ) : null}
                   {metric.change}
                 </span>
-                <span className="text-oven-black/50 font-medium truncate">
-                  · {metric.subtext}
-                </span>
+                <span className="text-oven-black/50 font-medium truncate">· {metric.subtext}</span>
               </div>
             </div>
           </div>

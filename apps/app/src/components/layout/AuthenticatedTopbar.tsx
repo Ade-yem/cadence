@@ -27,48 +27,56 @@ export function AuthenticatedTopbar({
   profilePath,
 }: AuthenticatedTopbarProps): React.ReactElement {
   return (
-    <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-rule bg-white/95 px-4 font-sans backdrop-blur-xs sm:px-6">
+    <header className="sticky top-0 z-20 py-4 h-20 bg-white/95 backdrop-blur-xs border-b border-[#E5E0D0] px-4 sm:px-6 md:px-8 flex items-center justify-between font-sans">
       {/* Left: Mobile trigger & Page Title / Breadcrumbs */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 min-w-0">
         <button
           type="button"
           onClick={onToggleMobileSidebar}
           aria-label="Open sidebar menu"
-          className="rounded-md p-1.5 text-oven-black/70 transition-colors hover:bg-flour hover:text-oven-black focus:ring-2 focus:ring-verdigris focus:outline-none md:hidden"
+          className="md:hidden p-2 rounded-lg text-oven-black/70 hover:text-oven-black hover:bg-flour transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-verdigris"
         >
           <Menu className="size-5" />
         </button>
 
-        <div>
-          {title && (
-            <h1 className="text-base font-bold tracking-tight text-oven-black sm:text-lg">
-              {title}
-            </h1>
-          )}
-          {breadcrumbs && breadcrumbs.length > 0 && (
-            <nav aria-label="Breadcrumb" className="mt-0.5 flex items-center gap-1.5 text-sm text-oven-black/70">
-              {breadcrumbs.map((crumb, idx) => (
-                <span key={idx} className="flex items-center gap-1.5">
-                  {idx > 0 && <span>/</span>}
-                  {crumb.to ? (
-                    <a href={crumb.to} className="transition-colors hover:text-verdigris">
-                      {crumb.label}
-                    </a>
-                  ) : (
-                    <span className="font-semibold text-oven-black">{crumb.label}</span>
-                  )}
-                </span>
-              ))}
-            </nav>
-          )}
-        </div>
+        {(title || (breadcrumbs && breadcrumbs.length > 0)) && (
+          <div>
+            {title && (
+              <h1 className="text-base sm:text-lg font-bold text-oven-black tracking-tight">
+                {title}
+              </h1>
+            )}
+            {breadcrumbs && breadcrumbs.length > 0 && (
+              <nav
+                aria-label="Breadcrumb"
+                className="flex items-center gap-1.5 text-sm text-oven-black/70 mt-0.5"
+              >
+                {breadcrumbs.map((crumb, idx) => (
+                  <span key={idx} className="flex items-center gap-1.5">
+                    {idx > 0 && <span>/</span>}
+                    {crumb.to ? (
+                      <a href={crumb.to} className="hover:text-verdigris transition-colors">
+                        {crumb.label}
+                      </a>
+                    ) : (
+                      <span className="font-semibold text-oven-black">{crumb.label}</span>
+                    )}
+                  </span>
+                ))}
+              </nav>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Right: Actions Slot & User Account Dropdown */}
-      <div className="flex items-center gap-2 sm:gap-4">
-        {actions && <div className="flex items-center gap-2">{actions}</div>}
-
-        <div className="hidden h-6 w-px bg-[#E5E0D0] sm:block" />
+      <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
+        {actions && (
+          <>
+            <div className="flex items-center gap-2">{actions}</div>
+            <span className="h-8 w-px bg-[#E5E0D0]" aria-hidden="true" />
+          </>
+        )}
 
         <UserAccountDropdown
           actor={actor}

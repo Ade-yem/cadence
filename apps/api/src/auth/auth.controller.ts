@@ -35,6 +35,64 @@ export class AuthController {
     const isEmailSignUp =
       req.method === 'POST' && requestPath === '/api/auth/sign-up/email';
 
+    // Usernames are assigned at sign-up/invitation, never self-assigned during sign-up.
+    // Keep the plugin's availability check closed to avoid username enumeration.
+    if (requestPath === '/api/auth/is-username-available') {
+      return res.status(404).json({
+        code: 'NOT_FOUND',
+        message: 'Not found',
+      });
+    }
+    if (
+      req.method === 'POST' &&
+      requestPath === '/api/auth/sign-up/email' &&
+      body &&
+      typeof body === 'object' &&
+      ('username' in body || 'displayUsername' in body)
+    ) {
+      return res.status(400).json({
+        code: 'USERNAME_NOT_SELF_ASSIGNABLE',
+        message: 'Usernames are assigned by your business owner.',
+      });
+    }
+
+    // ADM-11.1 & ADM-11.4: update-user permits only username changes for the signed-in user.
+    if (
+      req.method === 'POST' &&
+      requestPath === '/api/auth/update-user' &&
+      body &&
+      typeof body === 'object'
+    ) {
+      const blocked = ['name', 'email', 'image', 'displayUsername'].filter(
+        (key) => key in body && body[key] !== undefined,
+      );
+      if (blocked.length > 0) {
+        return res.status(400).json({
+          code: 'PROFILE_FIELD_NOT_EDITABLE',
+          message: `You cannot change your ${blocked.join(', ')}.`,
+        });
+      }
+    }
+
+    // ADM-11.3: change-password requires at least 10 characters and always revokes other sessions.
+    if (
+      req.method === 'POST' &&
+      requestPath === '/api/auth/change-password' &&
+      body &&
+      typeof body === 'object'
+    ) {
+      if (
+        typeof body.newPassword === 'string' &&
+        body.newPassword.length < 10
+      ) {
+        return res.status(400).json({
+          code: 'PASSWORD_TOO_SHORT',
+          message: 'Password must be at least 10 characters.',
+        });
+      }
+      body.revokeOtherSessions = true;
+    }
+
     if (
       isEmailSignUp &&
       typeof body?.email === 'string' &&

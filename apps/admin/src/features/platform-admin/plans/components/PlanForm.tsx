@@ -105,7 +105,7 @@ export function PlanForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-6 font-sans">
       {errorMsg && (
-        <div className="p-3.5 rounded-xl bg-[#A9501A]/10 border border-[#A9501A]/30 text-xs font-bold text-[#A9501A]">
+        <div className="p-3.5 rounded-xl bg-copper/10 border border-copper/30 text-xs font-bold text-copper">
           {errorMsg}
         </div>
       )}
@@ -115,6 +115,7 @@ export function PlanForm({
         name={name}
         description={description}
         price={price}
+        currency={currency}
         billingPeriod={billingPeriod}
         status={status}
         onNameChange={setName}
@@ -125,10 +126,7 @@ export function PlanForm({
       />
 
       {/* 3. Included Modules */}
-      <PlanModulesCheckboxes
-        includedModules={includedModules}
-        onToggle={toggleModule}
-      />
+      <PlanModulesCheckboxes includedModules={includedModules} onToggle={toggleModule} />
 
       {/* 4. Usage Limits */}
       <PlanUsageLimitsSection

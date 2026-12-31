@@ -345,5 +345,3 @@ export interface PlatformSettings {
   lastUpdated: string;
   updatedBy: string;
 }
-
-

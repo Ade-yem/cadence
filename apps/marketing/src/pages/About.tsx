@@ -35,12 +35,17 @@ export function About(): React.ReactElement {
   return (
     <div className="bg-flour font-sans text-oven-black">
       <InnerPageHero
-        eyebrow="About Cadence"
-        heading="Built to End Guesswork on Busy Operational Floors."
-        description="We built Cadence so growing shift-based businesses can trust every stock count, every batch yield, and every closing cash drawer without babysitting the register."
-        backgroundImage="/images/hero-about-team.jpg"
-        primaryCta={{ text: 'Get Started Free', href: getAppUrl('/register') }}
-        secondaryCta={{ text: 'Explore Features', href: '/features' }}
+        heading="Better Operations. Better Business Management."
+        description="Learn how Cadence connects business operations, departments, teams, and records in one centralized platform."
+        backgroundImage="/images/magnific_flatdesignbusinesscommunicationconcept5268376243_lJoFq9sgv9.png"
+        primaryCta={{
+          text: 'Get Started Free',
+          href: import.meta.env.VITE_PUBLIC_APP_URL || '',
+        }}
+        secondaryCta={{
+          text: 'Explore Features',
+          href: '/features',
+        }}
       />
 
       {/* Origin / Why We Built Cadence */}
@@ -61,18 +66,39 @@ export function About(): React.ReactElement {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:col-span-7" data-reveal-group>
-              {PAIN_POINTS.map((point, idx) => (
-                <div
-                  key={point.title}
-                  className="space-y-2 rounded-2xl border border-rule bg-ledger/70 p-6"
-                >
-                  <span className="font-mono text-xs font-bold text-copper">0{idx + 1}</span>
-                  <h3 className="text-lg font-bold text-oven-black">{point.title}</h3>
-                  <p className="text-sm leading-relaxed text-oven-black/75">{point.desc}</p>
-                </div>
-              ))}
-            </div>
+      {/* 3. About Us / Trusted Platform (4 Value Points + Central Specialist Illustration) */}
+      <AboutTrustSection />
+
+      {/* 5. Our Working Process (4 Cards + Character Illustration) */}
+      <HomeWorkingProcess />
+
+      {/* 7. Final Call to Action */}
+      <section className="py-20 sm:py-24 bg-verdigris text-flour">
+        <div className="max-w-4xl mx-auto px-4 text-center space-y-6">
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">
+            Ready to Connect Your Business Operations?
+          </h2>
+          <p className="text-base sm:text-lg text-flour/90 max-w-xl mx-auto leading-relaxed">
+            Join growing businesses across retail, manufacturing, and commerce that maintain clarity
+            across inventory intake, daily production, and sales.
+          </p>
+          <div className="flex flex-wrap justify-center gap-4 pt-2">
+            <Button
+              to={import.meta.env.VITE_PUBLIC_APP_URL || ''}
+              variant="copper"
+              size="lg"
+              icon={<ArrowRight className="w-4 h-4" />}
+            >
+              Get Started Free
+            </Button>
+            <Button
+              to="/contact"
+              variant="secondary"
+              size="lg"
+              className="bg-flour text-verdigris hover:bg-ledger"
+            >
+              Contact Us
+            </Button>
           </div>
         </div>
       </section>

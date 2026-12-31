@@ -1,4 +1,4 @@
-import type { StaffSession, Department, AuthState } from '../../../integration/auth';
+import type { StaffSession, Department, AuthState } from '@repo/ui/auth/auth';
 import type { WorkspaceSnapshot } from '../../../integration/workspace';
 import { productionRecords, productionTasks } from './production';
 import { receptionOrders, receptionProducts } from './reception';

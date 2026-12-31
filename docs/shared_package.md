@@ -16,6 +16,7 @@ The `@repo/shared` package contains client-safe TypeScript types, DTO contracts,
 ### 1. Standard Error Taxonomy
 
 #### `ERROR_CODES` & `ErrorCode`
+
 - **Definition**: Constant dictionary and union type containing all stable Week 1 error codes.
 - **Where to use**:
   - **API**: In exception filters, controllers, and domain services when throwing `HttpException` or building error responses.
@@ -37,6 +38,7 @@ The `@repo/shared` package contains client-safe TypeScript types, DTO contracts,
   - `INTERNAL_ERROR`: Unexpected internal server exception.
 
 #### `StandardErrorResponse`
+
 - **Definition**: Envelope for all non-2xx responses returned by the API.
   ```ts
   interface StandardErrorResponse {
@@ -55,6 +57,7 @@ The `@repo/shared` package contains client-safe TypeScript types, DTO contracts,
 ### 2. Cursor Pagination Contracts
 
 #### `CursorPageMeta`, `CursorPage<T>`, and `CursorPaginationParams`
+
 - **Definition**: Types and models for bounded cursor-based pagination.
   ```ts
   interface CursorPageMeta {
@@ -81,6 +84,7 @@ The `@repo/shared` package contains client-safe TypeScript types, DTO contracts,
 ### 3. Role and Status Enums
 
 #### `ROLE_KEYS` & `RoleKey`
+
 - **Definition**: Fixed system roles defining access tiers.
   - `OWNER`: Full tenant administration, role permission configuration, and branch management.
   - `MANAGER`: Branch management and staff access up to Manager ceiling (cannot elevate to Owner).
@@ -93,6 +97,7 @@ The `@repo/shared` package contains client-safe TypeScript types, DTO contracts,
   - **Client**: Role-based rendering, route guards, and navigation menu filtering.
 
 #### `STATUS_KEYS` & `StatusKey`
+
 - **Definition**: Entity lifecycle status values:
   - `ACTIVE`: Normal operating state.
   - `INACTIVE`: Deactivated / soft-disabled (no hard deletes).
@@ -106,6 +111,7 @@ The `@repo/shared` package contains client-safe TypeScript types, DTO contracts,
 ### 4. Unit of Measure Allowlist
 
 #### `UOM_KEYS` & `UomKey`
+
 - **Definition**: Approved units of measure for raw materials and items:
   - `EACH`, `GRAM`, `KILOGRAM`, `MILLILITRE`, `LITRE`, `BAG`.
 - **Where to use**:
@@ -116,6 +122,7 @@ The `@repo/shared` package contains client-safe TypeScript types, DTO contracts,
 ### 5. DTOs and Data Envelopes
 
 #### `UserDto`
+
 - **Definition**: Safe public projection of a user record:
   ```ts
   interface UserDto {
@@ -128,6 +135,7 @@ The `@repo/shared` package contains client-safe TypeScript types, DTO contracts,
   - Shared identity representation between `/api/auth` or `/me` endpoints and the frontend user header/profile.
 
 #### `ApiResponse<T>`
+
 - **Definition**: Legacy/general response envelope:
   ```ts
   interface ApiResponse<T> {
@@ -145,16 +153,13 @@ The `@repo/shared` package contains client-safe TypeScript types, DTO contracts,
 ## Building and Consuming
 
 To build the shared package:
+
 ```bash
 pnpm --filter @repo/shared build
 ```
 
 To import in API or Client apps:
+
 ```ts
-import {
-  ERROR_CODES,
-  StandardErrorResponse,
-  ROLE_KEYS,
-  CursorPage,
-} from '@repo/shared';
+import { ERROR_CODES, StandardErrorResponse, ROLE_KEYS, CursorPage } from '@repo/shared';
 ```

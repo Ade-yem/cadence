@@ -19,7 +19,9 @@ describe('2. Custom 404 Not Found Page (NotFound)', () => {
 
     expect(html).toContain('404');
     expect(html).toContain('Page not found');
-    expect(html).toContain("The page you&#x27;re looking for doesn&#x27;t exist or has been moved.");
+    expect(html).toContain(
+      'The page you&#x27;re looking for doesn&#x27;t exist or has been moved.'
+    );
   });
 
   it('renders Back to Home button with default root path', () => {

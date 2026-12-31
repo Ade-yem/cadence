@@ -10,12 +10,18 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { ERROR_CODES } from '@repo/shared';
 
 const CADENCE_FAVICON_SVG = readFileSync(
-  new URL('../../../packages/ui/src/assets/cadence-favicon.svg', import.meta.url),
+  new URL(
+    '../../../packages/ui/src/assets/cadence-favicon.svg',
+    import.meta.url,
+  ),
   'utf8',
 );
 
 const CADENCE_LOGO_SVG = readFileSync(
-  new URL('../../../packages/ui/src/assets/cadence-light-mode-logo.svg', import.meta.url),
+  new URL(
+    '../../../packages/ui/src/assets/cadence-light-mode-logo.svg',
+    import.meta.url,
+  ),
   'utf8',
 );
 
@@ -101,22 +107,22 @@ export function configureApp(app: INestApplication): void {
     }),
   );
 
-  app
-    .getHttpAdapter()
-    .get(
-      '/',
-      (
-        _req: unknown,
-        res: { type: (contentType: string) => { send: (body: string) => void } },
-      ) => {
-        res.type('text/html').send(renderApiRootHtml());
+  app.getHttpAdapter().get(
+    '/',
+    (
+      _req: unknown,
+      res: {
+        type: (contentType: string) => { send: (body: string) => void };
       },
-    );
+    ) => {
+      res.type('text/html').send(renderApiRootHtml());
+    },
+  );
 
   const swaggerConfig = new DocumentBuilder()
-    .setTitle('TallyBakery API')
+    .setTitle('Cadence API')
     .setDescription(
-      'Multi-tenant operations and reconciliation API for TallyBakery shift-based bakeries.',
+      'Multi-tenant operations and reconciliation API for Cadence shift-based businesses.',
     )
     .setVersion('1.0')
     .addCookieAuth('better-auth.session_token')

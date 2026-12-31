@@ -4,10 +4,10 @@
 
 import React from 'react';
 import { BrowserRouter } from 'react-router';
-import type { ApiClient } from './features/api/http';
+import type { ApiClient } from '@repo/ui/api/http';
 import type { WorkspaceAdapter } from './features/integration/workspace';
-import type { AuthClient } from './features/integration/auth';
-import { AuthProvider } from './features/integration/AuthProvider';
+import type { AuthClient } from '@repo/ui/auth/auth';
+import { AuthProvider } from '@repo/ui/auth/AuthProvider';
 import { SyncProvider } from './features/sync/SyncProvider';
 import type { SyncAdapter } from './features/sync/types';
 import { AppRoutes } from './AppRoutes';
@@ -31,10 +31,10 @@ export function App({
     <AuthProvider client={authClient}>
       <SyncProvider adapter={syncAdapter}>
         <BrowserRouter>
-          <div className="flex min-h-screen flex-col bg-flour font-sans text-oven-black antialiased selection:bg-verdigris selection:text-flour">
-            <main className="flex-1">
+          <div className="min-h-screen flex flex-col bg-white text-oven-black selection:bg-verdigris selection:text-flour font-sans antialiased">
+            <div className="flex-1">
               <AppRoutes workspaceAdapter={workspaceAdapter} api={api} />
-            </main>
+            </div>
           </div>
         </BrowserRouter>
       </SyncProvider>

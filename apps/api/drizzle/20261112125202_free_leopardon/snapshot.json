@@ -3,102 +3,66 @@
   "version": "9",
   "dialect": "postgres",
   "id": "50d3b269-79f8-41e6-9372-b8fabf9f0537",
-  "prevIds": [
-    "89e1ef3c-c514-47db-bcff-f4f603915a84"
-  ],
+  "prevIds": ["89e1ef3c-c514-47db-bcff-f4f603915a84"],
   "footprints": [
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "billing_interval"
-      ],
+      "statementTarget": ["enum", "public", "billing_interval"],
       "writes": [
         "s|enum|public.billing_interval",
         "n|enum|public.billing_interval",
         "e|enum|public.billing_interval",
         "n|type|public.billing_interval"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "subscription_invoice_status"
-      ],
+      "statementTarget": ["enum", "public", "subscription_invoice_status"],
       "writes": [
         "s|enum|public.subscription_invoice_status",
         "n|enum|public.subscription_invoice_status",
         "e|enum|public.subscription_invoice_status",
         "n|type|public.subscription_invoice_status"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "subscription_status"
-      ],
+      "statementTarget": ["enum", "public", "subscription_status"],
       "writes": [
         "s|enum|public.subscription_status",
         "n|enum|public.subscription_status",
         "e|enum|public.subscription_status",
         "n|type|public.subscription_status"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "subscription_tier"
-      ],
+      "statementTarget": ["enum", "public", "subscription_tier"],
       "writes": [
         "s|enum|public.subscription_tier",
         "n|enum|public.subscription_tier",
         "e|enum|public.subscription_tier",
         "n|type|public.subscription_tier"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "webhook_event_status"
-      ],
+      "statementTarget": ["enum", "public", "webhook_event_status"],
       "writes": [
         "s|enum|public.webhook_event_status",
         "n|enum|public.webhook_event_status",
         "e|enum|public.webhook_event_status",
         "n|type|public.webhook_event_status"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "payment_webhook_events"
-      ],
+      "statementTarget": ["table", "public", "payment_webhook_events"],
       "writes": [
         "s|tbl|public.payment_webhook_events",
         "n|tbl|public.payment_webhook_events",
@@ -107,18 +71,11 @@
         "n|type|public.payment_webhook_events",
         "n|rel|public.payment_webhook_events_pkey"
       ],
-      "reads": [
-        "n|sch|public",
-        "n|enum|public.webhook_event_status"
-      ]
+      "reads": ["n|sch|public", "n|enum|public.webhook_event_status"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "subscription_invoices"
-      ],
+      "statementTarget": ["table", "public", "subscription_invoices"],
       "writes": [
         "s|tbl|public.subscription_invoices",
         "n|tbl|public.subscription_invoices",
@@ -129,18 +86,11 @@
         "n|rel|public.subscription_invoices_invoice_number_unique",
         "n|rel|public.subscription_invoices_tx_ref_unique"
       ],
-      "reads": [
-        "n|sch|public",
-        "n|enum|public.subscription_invoice_status"
-      ]
+      "reads": ["n|sch|public", "n|enum|public.subscription_invoice_status"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "subscription_plans"
-      ],
+      "statementTarget": ["table", "public", "subscription_plans"],
       "writes": [
         "s|tbl|public.subscription_plans",
         "n|tbl|public.subscription_plans",
@@ -158,11 +108,7 @@
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "tenant_subscriptions"
-      ],
+      "statementTarget": ["table", "public", "tenant_subscriptions"],
       "writes": [
         "s|tbl|public.tenant_subscriptions",
         "n|tbl|public.tenant_subscriptions",
@@ -172,10 +118,7 @@
         "n|rel|public.tenant_subscriptions_pkey",
         "n|rel|public.tenant_subscriptions_tenant_id_unique"
       ],
-      "reads": [
-        "n|sch|public",
-        "n|enum|public.subscription_status"
-      ]
+      "reads": ["n|sch|public", "n|enum|public.subscription_status"]
     },
     {
       "statementType": "create_index",
@@ -326,11 +269,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "subscription_invoices"
-      ],
+      "statementTarget": ["table", "public", "subscription_invoices"],
       "writes": [
         "s|fk|public.subscription_invoices.subscription_invoices_tenant_id_tenants_id_fkey",
         "n|fk|public.subscription_invoices.subscription_invoices_tenant_id_tenants_id_fkey",
@@ -349,11 +288,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "subscription_invoices"
-      ],
+      "statementTarget": ["table", "public", "subscription_invoices"],
       "writes": [
         "s|fk|public.subscription_invoices.subscription_invoices_1kivJQNB0RoK_fkey",
         "n|fk|public.subscription_invoices.subscription_invoices_1kivJQNB0RoK_fkey",
@@ -372,11 +307,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "subscription_invoices"
-      ],
+      "statementTarget": ["table", "public", "subscription_invoices"],
       "writes": [
         "s|fk|public.subscription_invoices.subscription_invoices_plan_id_subscription_plans_id_fkey",
         "n|fk|public.subscription_invoices.subscription_invoices_plan_id_subscription_plans_id_fkey",
@@ -395,11 +326,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "tenant_subscriptions"
-      ],
+      "statementTarget": ["table", "public", "tenant_subscriptions"],
       "writes": [
         "s|fk|public.tenant_subscriptions.tenant_subscriptions_tenant_id_tenants_id_fkey",
         "n|fk|public.tenant_subscriptions.tenant_subscriptions_tenant_id_tenants_id_fkey",
@@ -418,11 +345,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "tenant_subscriptions"
-      ],
+      "statementTarget": ["table", "public", "tenant_subscriptions"],
       "writes": [
         "s|fk|public.tenant_subscriptions.tenant_subscriptions_plan_id_subscription_plans_id_fkey",
         "n|fk|public.tenant_subscriptions.tenant_subscriptions_plan_id_subscription_plans_id_fkey",
@@ -482,10 +405,7 @@
       "row": {
         "schema": "public",
         "name": "billing_interval",
-        "values": [
-          "MONTHLY",
-          "YEARLY"
-        ],
+        "values": ["MONTHLY", "YEARLY"],
         "entityType": "enums"
       }
     },
@@ -494,12 +414,7 @@
       "row": {
         "schema": "public",
         "name": "subscription_invoice_status",
-        "values": [
-          "PENDING",
-          "PAID",
-          "FAILED",
-          "REFUNDED"
-        ],
+        "values": ["PENDING", "PAID", "FAILED", "REFUNDED"],
         "entityType": "enums"
       }
     },
@@ -508,13 +423,7 @@
       "row": {
         "schema": "public",
         "name": "subscription_status",
-        "values": [
-          "TRIALING",
-          "ACTIVE",
-          "PAST_DUE",
-          "SUSPENDED",
-          "CANCELED"
-        ],
+        "values": ["TRIALING", "ACTIVE", "PAST_DUE", "SUSPENDED", "CANCELED"],
         "entityType": "enums"
       }
     },
@@ -523,11 +432,7 @@
       "row": {
         "schema": "public",
         "name": "subscription_tier",
-        "values": [
-          "STARTER",
-          "GROWTH",
-          "ENTERPRISE"
-        ],
+        "values": ["STARTER", "GROWTH", "ENTERPRISE"],
         "entityType": "enums"
       }
     },
@@ -536,12 +441,7 @@
       "row": {
         "schema": "public",
         "name": "webhook_event_status",
-        "values": [
-          "RECEIVED",
-          "PROCESSED",
-          "FAILED",
-          "IGNORED"
-        ],
+        "values": ["RECEIVED", "PROCESSED", "FAILED", "IGNORED"],
         "entityType": "enums"
       }
     },
@@ -1649,14 +1549,10 @@
         "table": "subscription_invoices",
         "name": "subscription_invoices_tenant_id_tenants_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "tenant_id"
-        ],
+        "columns": ["tenant_id"],
         "schemaTo": "public",
         "tableTo": "tenants",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -1669,14 +1565,10 @@
         "table": "subscription_invoices",
         "name": "subscription_invoices_1kivJQNB0RoK_fkey",
         "nameExplicit": false,
-        "columns": [
-          "subscription_id"
-        ],
+        "columns": ["subscription_id"],
         "schemaTo": "public",
         "tableTo": "tenant_subscriptions",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "SET NULL",
         "entityType": "fks"
@@ -1689,14 +1581,10 @@
         "table": "subscription_invoices",
         "name": "subscription_invoices_plan_id_subscription_plans_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "plan_id"
-        ],
+        "columns": ["plan_id"],
         "schemaTo": "public",
         "tableTo": "subscription_plans",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "RESTRICT",
         "entityType": "fks"
@@ -1709,14 +1597,10 @@
         "table": "tenant_subscriptions",
         "name": "tenant_subscriptions_tenant_id_tenants_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "tenant_id"
-        ],
+        "columns": ["tenant_id"],
         "schemaTo": "public",
         "tableTo": "tenants",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -1729,14 +1613,10 @@
         "table": "tenant_subscriptions",
         "name": "tenant_subscriptions_plan_id_subscription_plans_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "plan_id"
-        ],
+        "columns": ["plan_id"],
         "schemaTo": "public",
         "tableTo": "subscription_plans",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "RESTRICT",
         "entityType": "fks"
@@ -1748,9 +1628,7 @@
         "schema": "public",
         "table": "payment_webhook_events",
         "name": "payment_webhook_events_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -1761,9 +1639,7 @@
         "schema": "public",
         "table": "subscription_invoices",
         "name": "subscription_invoices_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -1774,9 +1650,7 @@
         "schema": "public",
         "table": "subscription_plans",
         "name": "subscription_plans_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -1787,9 +1661,7 @@
         "schema": "public",
         "table": "tenant_subscriptions",
         "name": "tenant_subscriptions_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -1801,9 +1673,7 @@
         "table": "subscription_invoices",
         "name": "subscription_invoices_invoice_number_unique",
         "nameExplicit": true,
-        "columns": [
-          "invoice_number"
-        ],
+        "columns": ["invoice_number"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -1815,9 +1685,7 @@
         "table": "subscription_invoices",
         "name": "subscription_invoices_tx_ref_unique",
         "nameExplicit": true,
-        "columns": [
-          "tx_ref"
-        ],
+        "columns": ["tx_ref"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -1829,9 +1697,7 @@
         "table": "subscription_plans",
         "name": "subscription_plans_code_unique",
         "nameExplicit": true,
-        "columns": [
-          "code"
-        ],
+        "columns": ["code"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -1843,9 +1709,7 @@
         "table": "tenant_subscriptions",
         "name": "tenant_subscriptions_tenant_id_unique",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id"
-        ],
+        "columns": ["tenant_id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }

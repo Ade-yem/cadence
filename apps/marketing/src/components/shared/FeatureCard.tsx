@@ -78,27 +78,23 @@ export function FeatureCard({
           )}
         </div>
 
-        <h3 className="mb-2 text-xl font-bold tracking-tight text-oven-black">
-          {title}
-        </h3>
+        <h3 className="text-xl font-bold text-oven-black tracking-tight mb-2">{title}</h3>
 
         {shortDescription && (
-          <p className="mb-2 text-xs font-semibold tracking-wider text-[#A9501A]">
+          <p className="text-xs font-semibold text-copper tracking-wider mb-2">
             {shortDescription}
           </p>
         )}
 
-        <p className="mb-5 text-xs leading-relaxed text-oven-black/80">
-          {description}
-        </p>
+        <p className="text-xs text-oven-black/80 leading-relaxed mb-5">{description}</p>
 
         {items && items.length > 0 && (
           <div className="border-t border-rule/60 pt-4">
             <ul className="flex flex-col gap-2">
               {items.map((item) => (
                 <li key={item} className="flex items-start gap-2 text-xs text-oven-black/90">
-                  <span className="mt-0.5 flex shrink-0 items-center justify-center rounded-full bg-verdigris/15 text-verdigris size-4">
-                    <Check className="size-2.5 stroke-3" />
+                  <span className="w-4 h-4 rounded-full bg-verdigris/15 text-verdigris flex items-center justify-center shrink-0 mt-0.5">
+                    <Check className="w-2.5 h-2.5 stroke-3" />
                   </span>
                   <span>{item}</span>
                 </li>

@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import type { Department } from '../integration/auth';
+import type { Department } from '@repo/ui/auth/auth';
 import { canAccessStaffPage, type StaffAccess } from './access';
 export const AssignedAccess = createContext<StaffAccess | null>(null);
 export function useStaffActions() {

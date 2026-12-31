@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createApiClient, ApiError } from './http';
-import { parseCookieSession, parseIdentity } from './contracts';
+import { createApiClient, ApiError } from '@repo/ui/api/http';
+import { parseCookieSession, parseIdentity } from '@repo/ui/api/contracts';
 describe('live API transport', () => {
   it('sends cookie credentials and explicit scope without bearer tokens', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response('[]'));

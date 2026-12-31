@@ -1,0 +1,862 @@
+{
+  "invitationPreview": {
+    "tenantName": "Readiness Bakery 1a3528c0-387d-4132-a053-127679427727",
+    "roleName": "Receptionist (Cashier)",
+    "inviterName": "Readiness Tester",
+    "expiresAt": "2027-01-07T06:57:15.195Z",
+    "emailHint": "c***@cadence.test",
+    "displayName": "Invitee Person",
+    "hasAccount": false
+  },
+  "me": {
+    "user": {
+      "id": "MKCkaJobphNi2cMtwUy9HDKqW9nSfQfg",
+      "email": "adm-bdfc9928-caa2-4c19-84cd-ad5aec653336@cadence.test",
+      "name": "Readiness Tester"
+    },
+    "memberships": [
+      {
+        "id": "96d867d9-7ef6-4f76-aa61-968a9a87bc19",
+        "tenantId": "bc62d898-5060-4540-b612-37c0c15139fa",
+        "tenantName": "Readiness Bakery 1a3528c0-387d-4132-a053-127679427727",
+        "role": "OWNER",
+        "status": "ACTIVE"
+      }
+    ],
+    "activeContext": {
+      "tenantId": "bc62d898-5060-4540-b612-37c0c15139fa",
+      "tenantName": "Readiness Bakery 1a3528c0-387d-4132-a053-127679427727",
+      "tenantLogoUrl": null,
+      "tenantStatus": "ACTIVE",
+      "membershipId": "96d867d9-7ef6-4f76-aa61-968a9a87bc19",
+      "role": "OWNER",
+      "roleDetails": {
+        "code": "OWNER",
+        "name": "Super Admin (Owner)",
+        "baseRoleKey": "OWNER",
+        "isSystem": true
+      },
+      "permissions": [
+        "audit:read",
+        "branches:manage",
+        "branches:read",
+        "customers:contact:read",
+        "customers:credit:manage",
+        "customers:ledger:read",
+        "customers:manage",
+        "customers:read",
+        "departments:manage",
+        "departments:read",
+        "expenses:approve",
+        "expenses:create",
+        "expenses:read",
+        "fulfillment:complete",
+        "fulfillment:read",
+        "incidents:read",
+        "inventory:adjust",
+        "inventory:availability:read",
+        "inventory:count",
+        "inventory:movements:read",
+        "inventory:raw:read",
+        "inventory:read",
+        "items:manage",
+        "items:price:read",
+        "items:read",
+        "ledger:reverse",
+        "orders:cancel",
+        "orders:create",
+        "orders:push",
+        "orders:read",
+        "payments:create",
+        "procurement:create",
+        "procurement:po:cancel",
+        "procurement:read",
+        "production:create",
+        "production:read",
+        "reconciliation:read",
+        "repayments:create",
+        "roles:manage",
+        "roles:read",
+        "settings:manage",
+        "settings:read",
+        "shifts:open",
+        "shifts:read",
+        "shifts:seal",
+        "staff:manage",
+        "staff:read",
+        "subscription:manage",
+        "subscription:read",
+        "suppliers:manage",
+        "suppliers:read",
+        "tenant:read",
+        "tenant:update",
+        "transfer:accept",
+        "transfer:create",
+        "transfer:read"
+      ],
+      "branches": [
+        {
+          "id": "25a0021a-ddd1-4149-9d8f-e79dea49df21",
+          "name": "Main Bakery",
+          "code": "MAIN",
+          "status": "ACTIVE",
+          "timezone": "UTC"
+        }
+      ],
+      "departments": [
+        {
+          "id": "1cd144ee-371b-4603-8af7-8a1be9472320",
+          "branchId": "25a0021a-ddd1-4149-9d8f-e79dea49df21",
+          "name": "Store",
+          "code": "STORE",
+          "type": "STORE",
+          "status": "ACTIVE",
+          "capabilities": [
+            "purchasing",
+            "stock_corrections",
+            "record_money",
+            "manage_catalogue"
+          ],
+          "requiresShift": true
+        },
+        {
+          "id": "51bb4043-9321-4435-9a0e-62cde18766a6",
+          "branchId": "25a0021a-ddd1-4149-9d8f-e79dea49df21",
+          "name": "Dispatch",
+          "code": "DISP",
+          "type": "DISPATCH",
+          "status": "ACTIVE",
+          "capabilities": [
+            "accept_stock",
+            "fulfil_orders",
+            "count_stock"
+          ],
+          "requiresShift": true
+        },
+        {
+          "id": "7b6b19e8-083e-45be-9a60-c2190daaa694",
+          "branchId": "25a0021a-ddd1-4149-9d8f-e79dea49df21",
+          "name": "Manager",
+          "code": "MANAGER",
+          "type": "MANAGER",
+          "status": "ACTIVE",
+          "capabilities": [
+            "purchasing",
+            "stock_corrections",
+            "record_money",
+            "manage_catalogue"
+          ],
+          "requiresShift": true
+        },
+        {
+          "id": "9b21a95f-c2c3-4457-82ec-b203d522d795",
+          "branchId": "25a0021a-ddd1-4149-9d8f-e79dea49df21",
+          "name": "Reception",
+          "code": "REC",
+          "type": "RECEPTION",
+          "status": "ACTIVE",
+          "capabilities": [
+            "take_orders",
+            "take_payments",
+            "sell_on_credit",
+            "record_repayments",
+            "record_cash_out",
+            "send_before_payment",
+            "add_customers"
+          ],
+          "requiresShift": true
+        },
+        {
+          "id": "d02f61ff-8319-4680-82e3-da3d35ff8d20",
+          "branchId": "25a0021a-ddd1-4149-9d8f-e79dea49df21",
+          "name": "Production",
+          "code": "PROD",
+          "type": "PRODUCTION",
+          "status": "ACTIVE",
+          "capabilities": [
+            "record_batches",
+            "record_waste",
+            "send_to_dispatch"
+          ],
+          "requiresShift": true
+        }
+      ],
+      "activeBranchId": null,
+      "activeDepartmentId": null,
+      "selectorErrors": [],
+      "entitlements": {
+        "planCode": "ADM_f2dc7382-693d-46a1-a764-185faf799dce",
+        "tier": "ENTERPRISE",
+        "subscriptionStatus": "ACTIVE",
+        "enabledModules": [
+          "inventory",
+          "sales",
+          "orders",
+          "procurement",
+          "production",
+          "payments",
+          "credits"
+        ],
+        "maxBranches": 100,
+        "maxDepartments": 100,
+        "maxStaff": 100,
+        "isMultiBranchSupported": true
+      }
+    }
+  },
+  "branches": {
+    "data": [
+      {
+        "id": "25a0021a-ddd1-4149-9d8f-e79dea49df21",
+        "tenantId": "bc62d898-5060-4540-b612-37c0c15139fa",
+        "name": "Main Bakery",
+        "code": "MAIN",
+        "timezone": "UTC",
+        "address": null,
+        "contactEmail": null,
+        "contactPhone": null,
+        "managerMembershipId": null,
+        "status": "ACTIVE",
+        "createdAt": "2026-12-31T06:57:15.032Z",
+        "updatedAt": "2026-12-31T06:57:15.032Z"
+      }
+    ],
+    "page": {
+      "page": 1,
+      "pageSize": 25,
+      "totalRecords": 1,
+      "totalPages": 1
+    }
+  },
+  "departments": {
+    "data": [
+      {
+        "id": "d02f61ff-8319-4680-82e3-da3d35ff8d20",
+        "tenantId": "bc62d898-5060-4540-b612-37c0c15139fa",
+        "branchId": "25a0021a-ddd1-4149-9d8f-e79dea49df21",
+        "slug": "production",
+        "name": "Production",
+        "code": "PROD",
+        "type": "PRODUCTION",
+        "capabilities": [
+          "record_batches",
+          "record_waste",
+          "send_to_dispatch"
+        ],
+        "requiresShift": true,
+        "description": "Production floor",
+        "status": "ACTIVE",
+        "createdAt": "2026-12-31T06:57:15.032Z",
+        "updatedAt": "2026-12-31T06:57:15.032Z"
+      },
+      {
+        "id": "9b21a95f-c2c3-4457-82ec-b203d522d795",
+        "tenantId": "bc62d898-5060-4540-b612-37c0c15139fa",
+        "branchId": "25a0021a-ddd1-4149-9d8f-e79dea49df21",
+        "slug": "reception",
+        "name": "Reception",
+        "code": "REC",
+        "type": "RECEPTION",
+        "capabilities": [
+          "take_orders",
+          "take_payments",
+          "sell_on_credit",
+          "record_repayments",
+          "record_cash_out",
+          "send_before_payment",
+          "add_customers"
+        ],
+        "requiresShift": true,
+        "description": "Customer order entry & cash collection",
+        "status": "ACTIVE",
+        "createdAt": "2026-12-31T06:57:15.032Z",
+        "updatedAt": "2026-12-31T06:57:15.032Z"
+      },
+      {
+        "id": "7b6b19e8-083e-45be-9a60-c2190daaa694",
+        "tenantId": "bc62d898-5060-4540-b612-37c0c15139fa",
+        "branchId": "25a0021a-ddd1-4149-9d8f-e79dea49df21",
+        "slug": "manager",
+        "name": "Manager",
+        "code": "MANAGER",
+        "type": "MANAGER",
+        "capabilities": [
+          "purchasing",
+          "stock_corrections",
+          "record_money",
+          "manage_catalogue"
+        ],
+        "requiresShift": true,
+        "description": "Facility & procurement management",
+        "status": "ACTIVE",
+        "createdAt": "2026-12-31T06:57:15.032Z",
+        "updatedAt": "2026-12-31T06:57:15.032Z"
+      },
+      {
+        "id": "51bb4043-9321-4435-9a0e-62cde18766a6",
+        "tenantId": "bc62d898-5060-4540-b612-37c0c15139fa",
+        "branchId": "25a0021a-ddd1-4149-9d8f-e79dea49df21",
+        "slug": "dispatch",
+        "name": "Dispatch",
+        "code": "DISP",
+        "type": "DISPATCH",
+        "capabilities": [
+          "accept_stock",
+          "fulfil_orders",
+          "count_stock"
+        ],
+        "requiresShift": true,
+        "description": "Finished goods fulfillment & staging",
+        "status": "ACTIVE",
+        "createdAt": "2026-12-31T06:57:15.032Z",
+        "updatedAt": "2026-12-31T06:57:15.032Z"
+      },
+      {
+        "id": "1cd144ee-371b-4603-8af7-8a1be9472320",
+        "tenantId": "bc62d898-5060-4540-b612-37c0c15139fa",
+        "branchId": "25a0021a-ddd1-4149-9d8f-e79dea49df21",
+        "slug": "store",
+        "name": "Store",
+        "code": "STORE",
+        "type": "STORE",
+        "capabilities": [
+          "purchasing",
+          "stock_corrections",
+          "record_money",
+          "manage_catalogue"
+        ],
+        "requiresShift": true,
+        "description": "Raw materials & packaging warehouse",
+        "status": "ACTIVE",
+        "createdAt": "2026-12-31T06:57:15.032Z",
+        "updatedAt": "2026-12-31T06:57:15.032Z"
+      }
+    ],
+    "page": {
+      "page": 1,
+      "pageSize": 25,
+      "totalRecords": 5,
+      "totalPages": 1
+    }
+  },
+  "staff": {
+    "data": [
+      {
+        "id": "96d867d9-7ef6-4f76-aa61-968a9a87bc19",
+        "tenantId": "bc62d898-5060-4540-b612-37c0c15139fa",
+        "authUserId": "MKCkaJobphNi2cMtwUy9HDKqW9nSfQfg",
+        "displayName": "Readiness Tester",
+        "roleKey": "OWNER",
+        "status": "ACTIVE",
+        "createdAt": "2026-12-31T06:57:15.032Z",
+        "updatedAt": "2026-12-31T06:57:15.032Z",
+        "lastSignInAt": "2026-12-31T06:57:14.983Z",
+        "branchIds": [
+          "25a0021a-ddd1-4149-9d8f-e79dea49df21"
+        ],
+        "departmentIds": [
+          "1cd144ee-371b-4603-8af7-8a1be9472320",
+          "51bb4043-9321-4435-9a0e-62cde18766a6",
+          "7b6b19e8-083e-45be-9a60-c2190daaa694",
+          "9b21a95f-c2c3-4457-82ec-b203d522d795",
+          "d02f61ff-8319-4680-82e3-da3d35ff8d20"
+        ]
+      }
+    ],
+    "page": {
+      "page": 1,
+      "pageSize": 25,
+      "totalRecords": 1,
+      "totalPages": 1
+    }
+  },
+  "roles": {
+    "data": [
+      {
+        "id": "fdc7c8a1-0346-4258-b890-32a5a87514d8",
+        "tenantId": "bc62d898-5060-4540-b612-37c0c15139fa",
+        "code": "OWNER",
+        "baseRoleKey": "OWNER",
+        "name": "Super Admin (Owner)",
+        "description": "Full organization authority",
+        "isSystem": true,
+        "permissionsCustomized": false,
+        "status": "ACTIVE",
+        "permissions": [
+          "tenant:read",
+          "tenant:update",
+          "branches:read",
+          "branches:manage",
+          "departments:read",
+          "departments:manage",
+          "staff:read",
+          "staff:manage",
+          "roles:read",
+          "roles:manage",
+          "items:read",
+          "items:manage",
+          "items:price:read",
+          "suppliers:read",
+          "suppliers:manage",
+          "customers:read",
+          "customers:manage",
+          "customers:contact:read",
+          "customers:credit:manage",
+          "settings:read",
+          "settings:manage",
+          "audit:read",
+          "subscription:read",
+          "subscription:manage",
+          "procurement:read",
+          "procurement:create",
+          "procurement:po:cancel",
+          "inventory:raw:read",
+          "production:read",
+          "production:create",
+          "transfer:create",
+          "transfer:accept",
+          "fulfillment:read",
+          "fulfillment:complete",
+          "orders:read",
+          "orders:create",
+          "payments:create",
+          "expenses:create",
+          "shifts:read",
+          "shifts:open",
+          "shifts:seal",
+          "reconciliation:read",
+          "transfer:read",
+          "inventory:read",
+          "inventory:availability:read",
+          "inventory:movements:read",
+          "inventory:count",
+          "inventory:adjust",
+          "ledger:reverse",
+          "expenses:read",
+          "expenses:approve",
+          "incidents:read",
+          "orders:push",
+          "orders:cancel",
+          "repayments:create",
+          "customers:ledger:read"
+        ],
+        "departmentIds": [],
+        "createdAt": "2026-12-31T06:57:15.032Z",
+        "updatedAt": "2026-12-31T06:57:15.032Z"
+      },
+      {
+        "id": "a98d1719-16f2-4d12-9193-983c7d2daf01",
+        "tenantId": "bc62d898-5060-4540-b612-37c0c15139fa",
+        "code": "MANAGER",
+        "baseRoleKey": "MANAGER",
+        "name": "Shift / Branch Manager",
+        "description": "Facility & procurement management",
+        "isSystem": true,
+        "permissionsCustomized": false,
+        "status": "ACTIVE",
+        "permissions": [
+          "tenant:read",
+          "branches:read",
+          "branches:manage",
+          "departments:read",
+          "departments:manage",
+          "staff:read",
+          "staff:manage",
+          "roles:read",
+          "items:read",
+          "items:manage",
+          "items:price:read",
+          "suppliers:read",
+          "suppliers:manage",
+          "customers:read",
+          "customers:manage",
+          "customers:contact:read",
+          "customers:credit:manage",
+          "settings:read",
+          "procurement:read",
+          "procurement:create",
+          "procurement:po:cancel",
+          "inventory:raw:read",
+          "production:read",
+          "production:create",
+          "transfer:create",
+          "transfer:accept",
+          "fulfillment:read",
+          "fulfillment:complete",
+          "orders:read",
+          "orders:create",
+          "payments:create",
+          "expenses:create",
+          "shifts:read",
+          "shifts:open",
+          "shifts:seal",
+          "reconciliation:read",
+          "transfer:read",
+          "inventory:read",
+          "inventory:availability:read",
+          "inventory:movements:read",
+          "inventory:count",
+          "inventory:adjust",
+          "ledger:reverse",
+          "expenses:read",
+          "expenses:approve",
+          "incidents:read",
+          "orders:push",
+          "orders:cancel",
+          "repayments:create",
+          "customers:ledger:read"
+        ],
+        "departmentIds": [],
+        "createdAt": "2026-12-31T06:57:15.032Z",
+        "updatedAt": "2026-12-31T06:57:15.032Z"
+      },
+      {
+        "id": "5aa50907-b2c5-4777-91b5-373758d346d9",
+        "tenantId": "bc62d898-5060-4540-b612-37c0c15139fa",
+        "code": "PRODUCTION_SUPERVISOR",
+        "baseRoleKey": "PRODUCTION_SUPERVISOR",
+        "name": "Production Supervisor",
+        "description": "Batch yield and materials consumption",
+        "isSystem": true,
+        "permissionsCustomized": false,
+        "status": "ACTIVE",
+        "permissions": [
+          "tenant:read",
+          "branches:read",
+          "departments:read",
+          "items:read",
+          "production:read",
+          "production:create",
+          "transfer:create",
+          "inventory:raw:read",
+          "shifts:read",
+          "shifts:open",
+          "shifts:seal",
+          "transfer:read"
+        ],
+        "departmentIds": [
+          "d02f61ff-8319-4680-82e3-da3d35ff8d20"
+        ],
+        "createdAt": "2026-12-31T06:57:15.032Z",
+        "updatedAt": "2026-12-31T06:57:15.032Z"
+      },
+      {
+        "id": "34fd4bdd-7d2e-4e0d-8103-5ab7a5a0acb5",
+        "tenantId": "bc62d898-5060-4540-b612-37c0c15139fa",
+        "code": "DISPATCH_OFFICER",
+        "baseRoleKey": "DISPATCH_OFFICER",
+        "name": "Packaging & Dispatch Officer",
+        "description": "Order packing and transfer acceptance",
+        "isSystem": true,
+        "permissionsCustomized": false,
+        "status": "ACTIVE",
+        "permissions": [
+          "tenant:read",
+          "branches:read",
+          "departments:read",
+          "items:read",
+          "transfer:accept",
+          "fulfillment:read",
+          "fulfillment:complete",
+          "orders:read",
+          "shifts:read",
+          "shifts:open",
+          "shifts:seal",
+          "transfer:read",
+          "inventory:read",
+          "inventory:availability:read",
+          "inventory:count"
+        ],
+        "departmentIds": [
+          "1cd144ee-371b-4603-8af7-8a1be9472320",
+          "51bb4043-9321-4435-9a0e-62cde18766a6"
+        ],
+        "createdAt": "2026-12-31T06:57:15.032Z",
+        "updatedAt": "2026-12-31T06:57:15.032Z"
+      },
+      {
+        "id": "2a896d8f-fa42-4b66-a69c-01ff3a1a6f30",
+        "tenantId": "bc62d898-5060-4540-b612-37c0c15139fa",
+        "code": "RECEPTIONIST",
+        "baseRoleKey": "RECEPTIONIST",
+        "name": "Receptionist (Cashier)",
+        "description": "Order billing and customer receipts",
+        "isSystem": true,
+        "permissionsCustomized": false,
+        "status": "ACTIVE",
+        "permissions": [
+          "tenant:read",
+          "branches:read",
+          "departments:read",
+          "items:read",
+          "items:price:read",
+          "customers:read",
+          "customers:manage",
+          "customers:contact:read",
+          "orders:read",
+          "orders:create",
+          "payments:create",
+          "expenses:create",
+          "shifts:read",
+          "shifts:open",
+          "shifts:seal",
+          "inventory:availability:read",
+          "orders:push",
+          "orders:cancel",
+          "repayments:create",
+          "customers:ledger:read"
+        ],
+        "departmentIds": [
+          "9b21a95f-c2c3-4457-82ec-b203d522d795"
+        ],
+        "createdAt": "2026-12-31T06:57:15.032Z",
+        "updatedAt": "2026-12-31T06:57:15.032Z"
+      }
+    ],
+    "page": {
+      "page": 1,
+      "pageSize": 25,
+      "totalRecords": 5,
+      "totalPages": 1
+    }
+  },
+  "items": {
+    "data": [
+      {
+        "id": "0dabd4a9-2dcd-4303-9603-dac61e3a7024",
+        "tenantId": "bc62d898-5060-4540-b612-37c0c15139fa",
+        "itemType": "RAW_MATERIAL",
+        "sku": "RAW-FLOUR",
+        "name": "Flour",
+        "normalizedName": "flour",
+        "category": null,
+        "uom": "KILOGRAM",
+        "sellingPrice": null,
+        "currency": "NGN",
+        "reorderLevel": null,
+        "status": "ACTIVE",
+        "createdAt": "2026-12-31T06:57:15.116Z",
+        "updatedAt": "2026-12-31T06:57:15.116Z"
+      }
+    ],
+    "page": {
+      "page": 1,
+      "pageSize": 25,
+      "totalRecords": 1,
+      "totalPages": 1
+    }
+  },
+  "suppliers": {
+    "data": [
+      {
+        "id": "187b98e9-b244-48af-996f-f478c9977d5b",
+        "tenantId": "bc62d898-5060-4540-b612-37c0c15139fa",
+        "name": "Mill Supplies",
+        "normalizedName": "mill supplies",
+        "externalReference": null,
+        "contactName": null,
+        "contactPhone": null,
+        "contactEmail": null,
+        "status": "ACTIVE",
+        "createdAt": "2026-12-31T06:57:15.140Z",
+        "updatedAt": "2026-12-31T06:57:15.140Z",
+        "lastDeliveryOn": null
+      }
+    ],
+    "page": {
+      "page": 1,
+      "pageSize": 25,
+      "totalRecords": 1,
+      "totalPages": 1
+    }
+  },
+  "customers": {
+    "data": [
+      {
+        "id": "3855ac91-6e22-426f-90fd-e76f18c6c8e1",
+        "tenantId": "bc62d898-5060-4540-b612-37c0c15139fa",
+        "displayName": "Ade Stores",
+        "normalizedName": "ade stores",
+        "externalReference": null,
+        "phone": null,
+        "email": null,
+        "creditCeiling": "0.0000",
+        "currency": "NGN",
+        "status": "ACTIVE",
+        "createdAt": "2026-12-31T06:57:15.158Z",
+        "updatedAt": "2026-12-31T06:57:15.158Z"
+      }
+    ],
+    "page": {
+      "page": 1,
+      "pageSize": 25,
+      "totalRecords": 1,
+      "totalPages": 1
+    }
+  },
+  "auditEvents": {
+    "data": [
+      {
+        "id": "dbddf2eb-40ec-4b93-b37e-71c05dd57627",
+        "action": "staff:invitation:create",
+        "subjectType": "staff_invitation",
+        "actorName": "Readiness Tester",
+        "summary": {
+          "roleKey": "RECEPTIONIST",
+          "branchCount": 1,
+          "departmentCount": 1
+        },
+        "createdAt": "2026-12-31T06:57:15.181Z"
+      },
+      {
+        "id": "aa8b5b23-a281-47b7-83b7-1e631e639f6a",
+        "action": "customers:create",
+        "subjectType": "customer",
+        "actorName": "Readiness Tester",
+        "summary": {
+          "displayName": "Ade Stores"
+        },
+        "createdAt": "2026-12-31T06:57:15.158Z"
+      }
+    ],
+    "page": {
+      "limit": 2,
+      "nextCursor": "eyJjcmVhdGVkQXQiOiIyMDI2LTEyLTMxVDA2OjU3OjE1LjE1OFoiLCJpZCI6ImFhOGI1YjIzLWEyODEtNDdiNy04M2I3LTFlNjMxZTYzOWY2YSJ9"
+    }
+  },
+  "subscription": {
+    "id": "3038e431-7e8c-4f41-a9cf-868cd122aff2",
+    "tenantId": "bc62d898-5060-4540-b612-37c0c15139fa",
+    "planId": "f678a02a-9b64-418a-aa7a-6c53f892066f",
+    "status": "ACTIVE",
+    "currentPeriodStart": "2026-12-31T06:57:15.084Z",
+    "currentPeriodEnd": "2027-01-30T06:57:15.084Z",
+    "gracePeriodEnd": null,
+    "cancelAtPeriodEnd": false,
+    "plan": {
+      "id": "f678a02a-9b64-418a-aa7a-6c53f892066f",
+      "code": "ADM_f2dc7382-693d-46a1-a764-185faf799dce",
+      "name": "ADM_f2dc7382-693d-46a1-a764-185faf799dce",
+      "tier": "ENTERPRISE",
+      "description": null,
+      "priceAmount": "1000.00",
+      "currency": "NGN",
+      "interval": "MONTHLY",
+      "maxBranches": 100,
+      "maxDepartments": 100,
+      "maxStaff": 100,
+      "enabledModules": [
+        "inventory",
+        "sales",
+        "orders",
+        "procurement",
+        "production",
+        "payments",
+        "credits"
+      ],
+      "active": true
+    },
+    "entitlements": {
+      "planCode": "ADM_f2dc7382-693d-46a1-a764-185faf799dce",
+      "tier": "ENTERPRISE",
+      "subscriptionStatus": "ACTIVE",
+      "enabledModules": [
+        "inventory",
+        "sales",
+        "orders",
+        "procurement",
+        "production",
+        "payments",
+        "credits"
+      ],
+      "maxBranches": 100,
+      "maxDepartments": 100,
+      "maxStaff": 100,
+      "isMultiBranchSupported": true
+    },
+    "usage": {
+      "branches": 1,
+      "departments": 5,
+      "staff": 2
+    }
+  },
+  "tenantProfile": {
+    "id": "bc62d898-5060-4540-b612-37c0c15139fa",
+    "name": "Readiness Bakery 1a3528c0-387d-4132-a053-127679427727",
+    "logoUrl": null,
+    "contactEmail": null,
+    "contactPhone": null,
+    "address": null,
+    "businessType": null,
+    "registrationNumber": null,
+    "defaultCurrency": "NGN",
+    "status": "ACTIVE",
+    "createdAt": "2026-12-31T06:57:15.020Z",
+    "updatedAt": "2026-12-31T06:57:15.020Z"
+  },
+  "tenantSettings": {
+    "settingsVersion": 0,
+    "thresholds": {
+      "stockVariancePercent": "2.00",
+      "stockVarianceAbsoluteQty": "0",
+      "cashVarianceAmount": "0.0000",
+      "transferDisputeQty": "0",
+      "expenseApprovalAmount": "0.0000",
+      "lowStockAlertsEnabled": true
+    },
+    "credit": {
+      "defaultCustomerCreditCeiling": "0.0000",
+      "maxCustomerCreditCeiling": "0.0000",
+      "blockSalesOverCeiling": true
+    },
+    "notifications": {
+      "alertChannels": [
+        "IN_APP"
+      ]
+    },
+    "shiftTimes": {
+      "morning": {
+        "from": "06:00",
+        "to": "14:00"
+      },
+      "evening": {
+        "from": "14:00",
+        "to": "22:00"
+      }
+    }
+  },
+  "invitations": {
+    "data": [
+      {
+        "id": "f14b3c54-583c-43f9-8e7b-9b12153ea1d2",
+        "tenantId": "bc62d898-5060-4540-b612-37c0c15139fa",
+        "email": "contract-2484c56f-cf9e-467c-a0bf-283f6638ed1d@cadence.test",
+        "displayName": "Invitee Person",
+        "username": null,
+        "roleKey": "RECEPTIONIST",
+        "branchIds": [
+          "25a0021a-ddd1-4149-9d8f-e79dea49df21"
+        ],
+        "departmentIds": [
+          "9b21a95f-c2c3-4457-82ec-b203d522d795"
+        ],
+        "status": "PENDING",
+        "expiresAt": "2027-01-07T06:57:15.195Z",
+        "resendCount": 0,
+        "lastSentAt": "2026-12-31T06:57:15.195Z",
+        "invitedByMembershipId": "96d867d9-7ef6-4f76-aa61-968a9a87bc19",
+        "acceptedMembershipId": null,
+        "acceptedAt": null,
+        "revokedAt": null,
+        "createdAt": "2026-12-31T06:57:15.181Z",
+        "updatedAt": "2026-12-31T06:57:15.181Z"
+      }
+    ],
+    "page": {
+      "page": 1,
+      "pageSize": 25,
+      "totalRecords": 1,
+      "totalPages": 1
+    }
+  }
+}

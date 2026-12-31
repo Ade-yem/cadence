@@ -50,8 +50,8 @@ export function BusinessOverviewCards({
       value: pending,
       subtext: 'Awaiting activation',
       icon: Clock3,
-      accentColor: 'text-[#A9501A]',
-      bgColor: 'bg-[#A9501A]/10',
+      accentColor: 'text-copper',
+      bgColor: 'bg-copper/10',
     },
     {
       label: 'Suspended Accounts',

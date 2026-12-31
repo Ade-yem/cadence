@@ -18,9 +18,7 @@ import type { ActorContext } from '../actor-context.js';
 export class TenantScopeGuard implements CanActivate {
   private readonly logger = new Logger(TenantScopeGuard.name);
 
-  constructor(
-    private readonly accessContextResolver: AccessContextResolver,
-  ) {}
+  constructor(private readonly accessContextResolver: AccessContextResolver) {}
 
   /**
    * Evaluates whether the request has an active tenant membership and valid selectors.

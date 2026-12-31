@@ -4,7 +4,7 @@ import { type ReceptionOrder } from './orders';
  * @description Separates physical cash from transfer evidence and receivables.
  * @param orders Recorded Reception orders.
  * @param opening Acknowledged opening drawer float in integer kobo.
- * @param expenses Approved petty-cash outflows in integer kobo.
+ * @param expenses Approved outflows in integer kobo.
  * @returns Source amounts and expected physical cash; no shift is sealed.
  * @throws {Error} For invalid or unsafe currency values.
  */

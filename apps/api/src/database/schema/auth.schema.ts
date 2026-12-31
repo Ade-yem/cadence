@@ -4,8 +4,11 @@ export const user = pgTable('user', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),
   email: text('email').notNull().unique(),
+  /** Optional, stored lowercase by Better Auth's username plugin; never contains '@'. */
+  username: text('username').unique(),
   emailVerified: boolean('email_verified').default(false).notNull(),
   image: text('image'),
+  lastSignInAt: timestamp('last_sign_in_at', { withTimezone: true }),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at')
     .defaultNow()

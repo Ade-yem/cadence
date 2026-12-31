@@ -63,43 +63,28 @@ export function HomeHero(): React.ReactElement {
             <span className="text-dark-copper">Zero Blind Spots.</span>
           </h1>
 
-          {/* Clear value proposition */}
-          <p className="max-w-xl text-base leading-relaxed text-dark-paper/85 sm:text-lg">
-            Connect raw materials, production runs, customer orders, dispatch, and cash drawer
-            handovers on one offline-first ledger so every unit and every payment reconciles to
-            the exact shift and person responsible.
-          </p>
+        {/* Description */}
+        <p className="text-base sm:text-lg text-oven-black/85 leading-relaxed max-w-2xl mb-8">
+          Your all-in-one platform for managing business operations, inventory, sales, staff, and
+          finances with better control and accountability.
+        </p>
 
-          {/* Primary + Secondary CTAs */}
-          <div className="flex flex-col gap-3.5 pt-1 sm:flex-row sm:items-center">
-            <Button
-              href={getAppUrl('/register')}
-              variant="copper"
-              size="lg"
-              icon={<ArrowRight className="size-4" />}
-            >
-              Get Started Free
-            </Button>
-            <Button
-              to="/contact?intent=demo"
-              variant="outlineLight"
-              size="lg"
-              icon={<Calendar className="size-4" />}
-              iconPosition="left"
-            >
-              Schedule a Demo
-            </Button>
-          </div>
-
-          {/* Micro Trust Signals */}
-          <div className="flex flex-wrap gap-x-6 gap-y-3 border-t border-white/10 pt-6">
-            {TRUST_SIGNALS.map(({ icon: Icon, label }) => (
-              <div key={label} className="inline-flex items-center gap-2 text-xs font-medium text-dark-paper/80">
-                <Icon className="shrink-0 text-dark-verdigris size-4" aria-hidden="true" />
-                <span>{label}</span>
-              </div>
-            ))}
-          </div>
+        {/* Finview Two Pill Buttons with Angled Arrow ↗ */}
+        <div className="flex flex-wrap items-center justify-center gap-4">
+          <Link
+            to={import.meta.env.VITE_PUBLIC_APP_URL || ''}
+            className="inline-flex items-center gap-1.5 px-7 py-3.5 rounded-full bg-verdigris text-flour text-sm font-semibold hover:bg-verdigris-lift transition-colors shadow-xs"
+          >
+            <span>Get Started</span>
+            <ArrowUpRight className="w-4 h-4" />
+          </Link>
+          <Link
+            to="/about"
+            className="inline-flex items-center gap-1.5 px-7 py-3.5 rounded-full bg-flour/80 backdrop-blur-xs border border-oven-black/30 text-oven-black text-sm font-semibold hover:bg-ledger transition-colors"
+          >
+            <span>About us</span>
+            <ArrowUpRight className="w-4 h-4" />
+          </Link>
         </div>
       </div>
     </section>

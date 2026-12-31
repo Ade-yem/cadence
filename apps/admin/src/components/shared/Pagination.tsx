@@ -74,8 +74,11 @@ export function Pagination({
             <span>0 records</span>
           ) : (
             <span>
-              Showing <strong className="font-bold text-oven-black">{startRecord}–{endRecord}</strong> of{' '}
-              <strong className="font-bold text-oven-black">{totalRecords}</strong> records
+              Showing{' '}
+              <strong className="font-bold text-oven-black">
+                {startRecord}–{endRecord}
+              </strong>{' '}
+              of <strong className="font-bold text-oven-black">{totalRecords}</strong> records
             </span>
           )}
         </span>
@@ -141,10 +144,11 @@ export function Pagination({
                 onClick={() => onPageChange(page)}
                 aria-label={`Page ${page}`}
                 aria-current={isActive ? 'page' : undefined}
-                className={`w-8 h-8 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center justify-center ${isActive
-                  ? 'bg-verdigris text-white shadow-2xs'
-                  : 'text-oven-black hover:bg-flour border border-transparent hover:border-rule'
-                  }`}
+                className={`w-8 h-8 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center justify-center ${
+                  isActive
+                    ? 'bg-verdigris text-white shadow-2xs'
+                    : 'text-oven-black hover:bg-flour border border-transparent hover:border-rule'
+                }`}
               >
                 {page}
               </button>

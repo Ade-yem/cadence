@@ -3,17 +3,11 @@
   "version": "9",
   "dialect": "postgres",
   "id": "52f9b090-ec02-4589-96b2-c0dd946a443b",
-  "prevIds": [
-    "5e8a56fa-161a-4dbc-b6d9-edbb06167d62"
-  ],
+  "prevIds": ["5e8a56fa-161a-4dbc-b6d9-edbb06167d62"],
   "footprints": [
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "audit_events"
-      ],
+      "statementTarget": ["table", "public", "audit_events"],
       "writes": [
         "s|tbl|public.audit_events",
         "n|tbl|public.audit_events",
@@ -22,17 +16,11 @@
         "n|type|public.audit_events",
         "n|rel|public.audit_events_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "catalog_items"
-      ],
+      "statementTarget": ["table", "public", "catalog_items"],
       "writes": [
         "s|tbl|public.catalog_items",
         "n|tbl|public.catalog_items",
@@ -42,17 +30,11 @@
         "n|rel|public.catalog_items_pkey",
         "n|rel|public.catalog_items_tenant_sku_unique"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "customers"
-      ],
+      "statementTarget": ["table", "public", "customers"],
       "writes": [
         "s|tbl|public.customers",
         "n|tbl|public.customers",
@@ -61,17 +43,11 @@
         "n|type|public.customers",
         "n|rel|public.customers_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "idempotency_records"
-      ],
+      "statementTarget": ["table", "public", "idempotency_records"],
       "writes": [
         "s|tbl|public.idempotency_records",
         "n|tbl|public.idempotency_records",
@@ -81,17 +57,11 @@
         "n|rel|public.idempotency_records_pkey",
         "n|rel|public.idempotency_tenant_key_unique"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "suppliers"
-      ],
+      "statementTarget": ["table", "public", "suppliers"],
       "writes": [
         "s|tbl|public.suppliers",
         "n|tbl|public.suppliers",
@@ -100,9 +70,7 @@
         "n|type|public.suppliers",
         "n|rel|public.suppliers_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_index",
@@ -206,11 +174,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "audit_events"
-      ],
+      "statementTarget": ["table", "public", "audit_events"],
       "writes": [
         "s|fk|public.audit_events.audit_events_tenant_id_tenants_id_fkey",
         "n|fk|public.audit_events.audit_events_tenant_id_tenants_id_fkey",
@@ -229,11 +193,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "catalog_items"
-      ],
+      "statementTarget": ["table", "public", "catalog_items"],
       "writes": [
         "s|fk|public.catalog_items.catalog_items_tenant_id_tenants_id_fkey",
         "n|fk|public.catalog_items.catalog_items_tenant_id_tenants_id_fkey",
@@ -252,11 +212,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "customers"
-      ],
+      "statementTarget": ["table", "public", "customers"],
       "writes": [
         "s|fk|public.customers.customers_tenant_id_tenants_id_fkey",
         "n|fk|public.customers.customers_tenant_id_tenants_id_fkey",
@@ -275,11 +231,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "idempotency_records"
-      ],
+      "statementTarget": ["table", "public", "idempotency_records"],
       "writes": [
         "s|fk|public.idempotency_records.idempotency_records_tenant_id_tenants_id_fkey",
         "n|fk|public.idempotency_records.idempotency_records_tenant_id_tenants_id_fkey",
@@ -298,11 +250,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "suppliers"
-      ],
+      "statementTarget": ["table", "public", "suppliers"],
       "writes": [
         "s|fk|public.suppliers.suppliers_tenant_id_tenants_id_fkey",
         "n|fk|public.suppliers.suppliers_tenant_id_tenants_id_fkey",
@@ -1389,14 +1337,10 @@
         "table": "audit_events",
         "name": "audit_events_tenant_id_tenants_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "tenant_id"
-        ],
+        "columns": ["tenant_id"],
         "schemaTo": "public",
         "tableTo": "tenants",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "RESTRICT",
         "entityType": "fks"
@@ -1409,14 +1353,10 @@
         "table": "catalog_items",
         "name": "catalog_items_tenant_id_tenants_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "tenant_id"
-        ],
+        "columns": ["tenant_id"],
         "schemaTo": "public",
         "tableTo": "tenants",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "RESTRICT",
         "entityType": "fks"
@@ -1429,14 +1369,10 @@
         "table": "customers",
         "name": "customers_tenant_id_tenants_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "tenant_id"
-        ],
+        "columns": ["tenant_id"],
         "schemaTo": "public",
         "tableTo": "tenants",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "RESTRICT",
         "entityType": "fks"
@@ -1449,14 +1385,10 @@
         "table": "idempotency_records",
         "name": "idempotency_records_tenant_id_tenants_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "tenant_id"
-        ],
+        "columns": ["tenant_id"],
         "schemaTo": "public",
         "tableTo": "tenants",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "RESTRICT",
         "entityType": "fks"
@@ -1469,14 +1401,10 @@
         "table": "suppliers",
         "name": "suppliers_tenant_id_tenants_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "tenant_id"
-        ],
+        "columns": ["tenant_id"],
         "schemaTo": "public",
         "tableTo": "tenants",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "RESTRICT",
         "entityType": "fks"
@@ -1488,9 +1416,7 @@
         "schema": "public",
         "table": "audit_events",
         "name": "audit_events_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -1501,9 +1427,7 @@
         "schema": "public",
         "table": "catalog_items",
         "name": "catalog_items_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -1514,9 +1438,7 @@
         "schema": "public",
         "table": "customers",
         "name": "customers_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -1527,9 +1449,7 @@
         "schema": "public",
         "table": "idempotency_records",
         "name": "idempotency_records_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -1540,9 +1460,7 @@
         "schema": "public",
         "table": "suppliers",
         "name": "suppliers_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -1554,10 +1472,7 @@
         "table": "catalog_items",
         "name": "catalog_items_tenant_sku_unique",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "sku"
-        ],
+        "columns": ["tenant_id", "sku"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -1569,10 +1484,7 @@
         "table": "idempotency_records",
         "name": "idempotency_tenant_key_unique",
         "nameExplicit": true,
-        "columns": [
-          "tenant_id",
-          "idempotency_key"
-        ],
+        "columns": ["tenant_id", "idempotency_key"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }

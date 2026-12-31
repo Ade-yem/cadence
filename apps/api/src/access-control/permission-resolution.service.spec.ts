@@ -3,12 +3,14 @@ import { PermissionResolutionService } from './permission-resolution.service.js'
 import { DEFAULT_ROLE_PERMISSIONS, PERMISSION_KEYS } from './permissions.js';
 import type { Database } from '../database/database.types.js';
 
-function createMockDb(rows: Array<{
-  roleStatus: string;
-  baseRoleKey: string;
-  permissionsCustomized: boolean;
-  permissionKey: string | null;
-}>) {
+function createMockDb(
+  rows: Array<{
+    roleStatus: string;
+    baseRoleKey: string;
+    permissionsCustomized: boolean;
+    permissionKey: string | null;
+  }>,
+) {
   return {
     select: vi.fn().mockReturnValue({
       from: vi.fn().mockReturnValue({
@@ -29,7 +31,10 @@ describe('PermissionResolutionService (TEST-SEC-ROLE-002 & TEST-SEC-ROLE-006)', 
 
   it('returns empty Set when role does not exist', async () => {
     const service = new PermissionResolutionService(createMockDb([]));
-    const perms = await service.resolveRolePermissions(tenantId, 'MISSING_ROLE');
+    const perms = await service.resolveRolePermissions(
+      tenantId,
+      'MISSING_ROLE',
+    );
     expect(perms.size).toBe(0);
   });
 
@@ -72,7 +77,10 @@ describe('PermissionResolutionService (TEST-SEC-ROLE-002 & TEST-SEC-ROLE-006)', 
       ]),
     );
 
-    const perms = await service.resolveRolePermissions(tenantId, 'CUSTOM_DISPATCH');
+    const perms = await service.resolveRolePermissions(
+      tenantId,
+      'CUSTOM_DISPATCH',
+    );
     expect(Array.from(perms)).toEqual([PERMISSION_KEYS.FULFILLMENT_READ]);
   });
 
@@ -104,8 +112,13 @@ describe('PermissionResolutionService (TEST-SEC-ROLE-002 & TEST-SEC-ROLE-006)', 
       ]),
     );
 
-    const perms = await service.resolveRolePermissions(tenantId, 'PRODUCTION_SUPERVISOR');
-    expect(perms).toEqual(new Set(DEFAULT_ROLE_PERMISSIONS.PRODUCTION_SUPERVISOR));
+    const perms = await service.resolveRolePermissions(
+      tenantId,
+      'PRODUCTION_SUPERVISOR',
+    );
+    expect(perms).toEqual(
+      new Set(DEFAULT_ROLE_PERMISSIONS.PRODUCTION_SUPERVISOR),
+    );
   });
 });
 

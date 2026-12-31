@@ -46,8 +46,8 @@ export function PlansOverviewCards({ plans }: PlansOverviewCardsProps): React.Re
       value: archivedCount,
       subtext: 'Legacy plans preserved',
       icon: Archive,
-      color: 'text-[#A9501A]',
-      bg: 'bg-[#A9501A]/10',
+      color: 'text-copper',
+      bg: 'bg-copper/10',
     },
   ];
 

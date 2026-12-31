@@ -6,12 +6,7 @@
 import React from 'react';
 
 export type OverviewIllustrationType =
-  | 'operations'
-  | 'inventory'
-  | 'sales'
-  | 'staff'
-  | 'finance'
-  | 'reports';
+  'operations' | 'inventory' | 'sales' | 'staff' | 'finance' | 'reports';
 
 export interface OverviewIllustrationProps {
   type: OverviewIllustrationType;

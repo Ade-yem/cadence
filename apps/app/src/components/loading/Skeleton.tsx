@@ -49,10 +49,7 @@ export interface SkeletonChartProps extends BaseSkeletonProps {
  * @param {SkeletonCardProps} props - Configuration.
  * @returns {React.ReactElement} Card skeleton element.
  */
-export function SkeletonCard({
-  count = 1,
-  className = '',
-}: SkeletonCardProps): React.ReactElement {
+export function SkeletonCard({ count = 1, className = '' }: SkeletonCardProps): React.ReactElement {
   const cards = Array.from({ length: count }, (_, i) => i);
 
   return (
@@ -67,14 +64,14 @@ export function SkeletonCard({
         <div
           key={idx}
           data-skeleton="card"
-          className="animate-pulse space-y-3.5 rounded-2xl border border-rule bg-white p-5 font-sans shadow-2xs motion-reduce:animate-none"
+          className="p-5 bg-white rounded-2xl border border-rule space-y-3.5 shadow-2xs animate-pulse motion-reduce:animate-none font-sans"
         >
-          <div className="flex items-center justify-between">
-            <div className="h-3.5 w-24 rounded-md bg-[#EFEBDB]" />
-            <div className="size-9 rounded-xl bg-[#EFEBDB]/70" />
+          <div className="flex justify-between items-center">
+            <div className="h-3.5 w-24 bg-ledger rounded-md" />
+            <div className="w-9 h-9 rounded-xl bg-ledger/70" />
           </div>
-          <div className="h-8 w-28 rounded-lg bg-[#EFEBDB]" />
-          <div className="h-3 w-36 rounded bg-[#EFEBDB]/60" />
+          <div className="h-8 w-28 bg-ledger rounded-lg" />
+          <div className="h-3 w-36 bg-ledger/60 rounded" />
         </div>
       ))}
     </div>
@@ -107,38 +104,27 @@ export function SkeletonTable({
 
       {/* Toolbar skeleton */}
       {hasToolbar && (
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-rule bg-white p-4 shadow-xs">
-          <div className="h-10 w-full max-w-sm rounded-xl bg-[#EFEBDB]/60" />
-          <div className="h-10 w-32 shrink-0 rounded-xl bg-[#EFEBDB]/60" />
+        <div className="bg-white border border-rule rounded-2xl p-4 shadow-xs flex items-center justify-between gap-3">
+          <div className="h-10 w-full max-w-sm bg-ledger/60 rounded-xl" />
+          <div className="h-10 w-32 bg-ledger/60 rounded-xl shrink-0" />
         </div>
       )}
 
       {/* Table container */}
-      <div className="overflow-hidden rounded-2xl border border-rule bg-white shadow-xs">
+      <div className="bg-white border border-rule rounded-2xl overflow-hidden shadow-xs">
         {/* Table Header */}
-        <div className="flex items-center gap-4 border-b border-rule bg-[#EFEBDB]/40 px-4 py-3.5">
+        <div className="bg-ledger/40 border-b border-rule px-4 py-3.5 flex items-center gap-4">
           {colList.map((col) => (
-            <div
-              key={col}
-              data-skeleton-col
-              className="h-3.5 flex-1 rounded bg-[#EFEBDB]"
-            />
+            <div key={col} data-skeleton-col className="h-3.5 bg-ledger rounded flex-1" />
           ))}
         </div>
 
         {/* Table Rows */}
         <div className="divide-y divide-rule/40">
           {rowList.map((row) => (
-            <div
-              key={row}
-              data-skeleton-row
-              className="flex items-center gap-4 px-4 py-3.5"
-            >
+            <div key={row} data-skeleton-row className="px-4 py-3.5 flex items-center gap-4">
               {colList.map((col) => (
-                <div
-                  key={col}
-                  className="h-4 flex-1 rounded bg-[#EFEBDB]/60"
-                />
+                <div key={col} className="h-4 bg-ledger/60 rounded flex-1" />
               ))}
             </div>
           ))}
@@ -166,26 +152,23 @@ export function SkeletonList({
       aria-busy="true"
       aria-label="Loading list items"
       data-skeleton="list"
-      className={`animate-pulse space-y-4 rounded-2xl border border-rule bg-white p-5 font-sans shadow-xs motion-reduce:animate-none ${className}`}
+      className={`bg-white border border-rule rounded-2xl p-5 shadow-xs space-y-4 font-sans animate-pulse motion-reduce:animate-none ${className}`}
     >
       <span className="sr-only">Loading list items...</span>
       {listItems.map((idx) => (
         <div
           key={idx}
           data-skeleton-item
-          className="flex items-center gap-3.5 border-b border-rule/40 pb-3 last:border-b-0 last:pb-0"
+          className="flex items-center gap-3.5 pb-3 border-b border-rule/40 last:border-b-0 last:pb-0"
         >
           {hasAvatar && (
-            <div
-              data-skeleton-avatar
-              className="size-10 shrink-0 rounded-xl bg-[#EFEBDB]"
-            />
+            <div data-skeleton-avatar className="w-10 h-10 rounded-xl bg-ledger shrink-0" />
           )}
           <div className="flex-1 space-y-1.5">
-            <div className="h-4 w-40 rounded bg-[#EFEBDB]" />
-            <div className="h-3 w-56 rounded bg-[#EFEBDB]/60" />
+            <div className="h-4 w-40 bg-ledger rounded" />
+            <div className="h-3 w-56 bg-ledger/60 rounded" />
           </div>
-          <div className="h-3.5 w-16 rounded bg-[#EFEBDB]/50" />
+          <div className="h-3.5 w-16 bg-ledger/50 rounded" />
         </div>
       ))}
     </div>
@@ -215,15 +198,15 @@ export function SkeletonForm({
       <span className="sr-only">Loading form fields...</span>
       {fieldList.map((idx) => (
         <div key={idx} data-skeleton-field className="space-y-1.5">
-          <div className="h-3.5 w-28 rounded bg-[#EFEBDB]" />
-          <div className="h-10 w-full rounded-xl border border-rule/60 bg-[#EFEBDB]/50" />
+          <div className="h-3.5 w-28 bg-ledger rounded" />
+          <div className="h-10 w-full bg-ledger/50 rounded-xl border border-rule/60" />
         </div>
       ))}
 
       {hasButton && (
-        <div data-skeleton-submit className="flex justify-end gap-2.5 pt-2">
-          <div className="h-10 w-24 rounded-full bg-[#EFEBDB]/60" />
-          <div className="h-10 w-32 rounded-full bg-[#EFEBDB]" />
+        <div data-skeleton-submit className="pt-2 flex justify-end gap-2.5">
+          <div className="h-10 w-24 bg-ledger/60 rounded-full" />
+          <div className="h-10 w-32 bg-ledger rounded-full" />
         </div>
       )}
     </div>
@@ -247,26 +230,23 @@ export function SkeletonProfile({ className = '' }: BaseSkeletonProps): React.Re
       <span className="sr-only">Loading profile...</span>
 
       {/* Header & Avatar card */}
-      <div className="flex items-center gap-5 rounded-3xl border border-rule bg-white p-6 shadow-xs">
-        <div
-          data-skeleton-profile-avatar
-          className="size-20 shrink-0 rounded-2xl bg-[#EFEBDB]"
-        />
-        <div className="flex-1 space-y-2">
-          <div className="h-6 w-48 rounded-lg bg-[#EFEBDB]" />
-          <div className="h-4 w-32 rounded bg-[#EFEBDB]/70" />
+      <div className="bg-white border border-rule rounded-3xl p-6 shadow-xs flex items-center gap-5">
+        <div data-skeleton-profile-avatar className="w-20 h-20 rounded-2xl bg-ledger shrink-0" />
+        <div className="space-y-2 flex-1">
+          <div className="h-6 w-48 bg-ledger rounded-lg" />
+          <div className="h-4 w-32 bg-ledger/70 rounded" />
         </div>
       </div>
 
       {/* Metadata grid */}
       <div
         data-skeleton-profile-fields
-        className="grid grid-cols-1 gap-5 rounded-3xl border border-rule bg-white p-6 shadow-xs md:grid-cols-2"
+        className="bg-white border border-rule rounded-3xl p-6 shadow-xs grid grid-cols-1 md:grid-cols-2 gap-5"
       >
         {[1, 2, 3, 4].map((i) => (
           <div key={i} className="space-y-1.5">
-            <div className="h-3 w-20 rounded bg-[#EFEBDB]/70" />
-            <div className="h-5 w-48 rounded-md bg-[#EFEBDB]" />
+            <div className="h-3 w-20 bg-ledger/70 rounded" />
+            <div className="h-5 w-48 bg-ledger rounded-md" />
           </div>
         ))}
       </div>
@@ -292,25 +272,25 @@ export function SkeletonDetail({ className = '' }: BaseSkeletonProps): React.Rea
 
       {/* Breadcrumb & Header */}
       <div data-skeleton-detail-header className="space-y-3">
-        <div className="h-3.5 w-36 rounded bg-[#EFEBDB]" />
-        <div className="flex items-center justify-between">
-          <div className="h-7 w-60 rounded-lg bg-[#EFEBDB]" />
-          <div className="h-9 w-28 rounded-full bg-[#EFEBDB]" />
+        <div className="h-3.5 w-36 bg-ledger rounded" />
+        <div className="flex justify-between items-center">
+          <div className="h-7 w-60 bg-ledger rounded-lg" />
+          <div className="h-9 w-28 bg-ledger rounded-full" />
         </div>
       </div>
 
       {/* Detail Content Boxes */}
-      <div data-skeleton-detail-content className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="space-y-4 rounded-3xl border border-rule bg-white p-6 shadow-xs lg:col-span-2">
-          <div className="h-5 w-40 rounded bg-[#EFEBDB]" />
+      <div data-skeleton-detail-content className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 bg-white border border-rule rounded-3xl p-6 shadow-xs space-y-4">
+          <div className="h-5 w-40 bg-ledger rounded" />
           <div className="space-y-2">
-            <div className="h-4 w-full rounded bg-[#EFEBDB]/60" />
-            <div className="h-4 w-5/6 rounded bg-[#EFEBDB]/60" />
+            <div className="h-4 w-full bg-ledger/60 rounded" />
+            <div className="h-4 w-5/6 bg-ledger/60 rounded" />
           </div>
         </div>
-        <div className="space-y-4 rounded-3xl border border-rule bg-white p-6 shadow-xs">
-          <div className="h-5 w-28 rounded bg-[#EFEBDB]" />
-          <div className="h-10 w-full rounded-xl bg-[#EFEBDB]/60" />
+        <div className="bg-white border border-rule rounded-3xl p-6 shadow-xs space-y-4">
+          <div className="h-5 w-28 bg-ledger rounded" />
+          <div className="h-10 w-full bg-ledger/60 rounded-xl" />
         </div>
       </div>
     </div>
@@ -332,23 +312,19 @@ export function SkeletonChart({
       aria-busy="true"
       aria-label="Loading chart"
       data-skeleton="chart"
-      className={`animate-pulse space-y-4 rounded-2xl border border-rule bg-white p-6 font-sans shadow-xs motion-reduce:animate-none ${className}`}
+      className={`bg-white border border-rule rounded-2xl p-6 shadow-xs space-y-4 font-sans animate-pulse motion-reduce:animate-none ${className}`}
     >
       <span className="sr-only">Loading chart data...</span>
-      <div className="flex items-center justify-between">
-        <div className="h-5 w-40 rounded bg-[#EFEBDB]" />
-        <div className="h-7 w-24 rounded-full bg-[#EFEBDB]/70" />
+      <div className="flex justify-between items-center">
+        <div className="h-5 w-40 bg-ledger rounded" />
+        <div className="h-7 w-24 bg-ledger/70 rounded-full" />
       </div>
       <div
         style={{ height: `${height}px` }}
-        className="flex w-full items-end justify-between gap-3 rounded-xl border border-dashed border-rule bg-[#EFEBDB]/30 p-6"
+        className="w-full bg-ledger/30 rounded-xl border border-dashed border-rule flex items-end justify-between p-6 gap-3"
       >
         {[40, 70, 45, 90, 60, 80, 50].map((h, i) => (
-          <div
-            key={i}
-            style={{ height: `${h}%` }}
-            className="w-full rounded-t-md bg-[#EFEBDB]/60"
-          />
+          <div key={i} style={{ height: `${h}%` }} className="w-full bg-ledger/60 rounded-t-md" />
         ))}
       </div>
     </div>

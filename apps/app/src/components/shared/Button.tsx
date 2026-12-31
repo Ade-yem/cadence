@@ -22,6 +22,8 @@ export interface ButtonProps {
   icon?: React.ReactNode;
   iconPosition?: 'left' | 'right';
   'aria-label'?: string;
+  /** For toggle buttons such as filter chips. */
+  'aria-pressed'?: boolean;
 }
 
 /**
@@ -45,6 +47,7 @@ export function Button({
   icon,
   iconPosition = 'right',
   'aria-label': ariaLabel,
+  'aria-pressed': ariaPressed,
 }: ButtonProps): React.ReactElement {
   const isActionDisabled = disabled || loading;
 
@@ -63,11 +66,10 @@ export function Button({
     secondary:
       'bg-ledger text-oven-black hover:bg-ledger/70 border border-rule focus-visible:ring-verdigris',
     copper:
-      'bg-[#A9501A] text-flour hover:bg-[#8f4314] shadow-sm focus-visible:ring-[#A9501A] border border-transparent',
+      'bg-copper text-flour hover:bg-[#8f4314] shadow-sm focus-visible:ring-copper border border-transparent',
     ghost:
       'bg-transparent text-oven-black hover:bg-ledger/50 border border-transparent focus-visible:ring-verdigris',
-    dark:
-      'bg-[#0C1716] text-[#E9E4D2] hover:bg-oven-black border border-[#52C2C9]/30 focus-visible:ring-[#52C2C9]',
+    dark: 'bg-[#0C1716] text-[#E9E4D2] hover:bg-oven-black border border-[#52C2C9]/30 focus-visible:ring-[#52C2C9]',
   }[variant];
 
   const widthStyle = fullWidth ? 'w-full' : '';
@@ -96,7 +98,13 @@ export function Button({
 
   if (href && !loading) {
     return (
-      <a href={href} className={combinedClasses} aria-label={ariaLabel} target="_blank" rel="noopener noreferrer">
+      <a
+        href={href}
+        className={combinedClasses}
+        aria-label={ariaLabel}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
         {content}
       </a>
     );
@@ -110,6 +118,7 @@ export function Button({
       disabled={isActionDisabled}
       aria-busy={loading ? 'true' : undefined}
       aria-label={ariaLabel}
+      aria-pressed={ariaPressed}
     >
       {content}
     </button>

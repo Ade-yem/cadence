@@ -51,7 +51,15 @@ describe('Client Admin Permissions & Subscription Gates', () => {
     maxBranches: 5,
     maxStaff: 40,
     maxDepartments: 8,
-    enabledModules: ['inventory', 'sales', 'orders', 'production', 'procurement', 'payments', 'credits'],
+    enabledModules: [
+      'inventory',
+      'sales',
+      'orders',
+      'production',
+      'procurement',
+      'payments',
+      'credits',
+    ],
     isMultiBranchSupported: true,
   };
 

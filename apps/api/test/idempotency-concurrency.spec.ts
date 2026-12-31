@@ -2,7 +2,15 @@ import { ConflictException, HttpException } from '@nestjs/common';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { and, eq, sql } from 'drizzle-orm';
 import { Pool } from 'pg';
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 import * as schema from '../src/database/schema/index.js';
 import { TenantDbService } from '../src/database/tenant-db.service.js';
 import { IdempotencyService } from '../src/common/idempotency/idempotency.service.js';
@@ -96,9 +104,7 @@ describe('Real-DB Idempotency & Mode B Concurrency (TEST-SEC-IDEMP-002..006)', (
     await db
       .delete(schema.idempotencyRecords)
       .where(eq(schema.idempotencyRecords.tenantId, tenantId));
-    await db
-      .delete(schema.tenants)
-      .where(eq(schema.tenants.id, tenantId));
+    await db.delete(schema.tenants).where(eq(schema.tenants.id, tenantId));
     await db
       .delete(schema.subscriptionPlans)
       .where(eq(schema.subscriptionPlans.id, planId));
@@ -196,7 +202,9 @@ describe('Real-DB Idempotency & Mode B Concurrency (TEST-SEC-IDEMP-002..006)', (
 
     const [r1, r2] = await Promise.all([run(), run()]);
     expect(execCount).toBe(1);
-    expect([r1.replayed, r2.replayed].sort()).toEqual([false, true]);
+    expect(
+      [r1.replayed, r2.replayed].sort((a, b) => Number(a) - Number(b)),
+    ).toEqual([false, true]);
     expect(r1.body).toEqual({ ok: true, execCount: 1 });
     expect(r2.body).toEqual({ ok: true, execCount: 1 });
   });
@@ -339,7 +347,12 @@ describe('Real-DB Idempotency & Mode B Concurrency (TEST-SEC-IDEMP-002..006)', (
     expect(createMock).toHaveBeenCalledTimes(1);
     expect(res.txRef).not.toBe(prevTxRef);
     expect(res.txRef).toBe(
-      idempotencyService.deriveTxRef(tenantId, actorA.authUserId, keyStarted, 2),
+      idempotencyService.deriveTxRef(
+        tenantId,
+        actorA.authUserId,
+        keyStarted,
+        2,
+      ),
     );
 
     // (b) Expired COMPLETED row (>24h) -> skips verifyTransactionByReference, starts gen 2 with new txRef

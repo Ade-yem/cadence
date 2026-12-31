@@ -46,7 +46,10 @@ export function AuthenticatedTopbar({
             </h1>
           )}
           {breadcrumbs && breadcrumbs.length > 0 && (
-            <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-oven-black/70 mt-0.5">
+            <nav
+              aria-label="Breadcrumb"
+              className="flex items-center gap-1.5 text-sm text-oven-black/70 mt-0.5"
+            >
               {breadcrumbs.map((crumb, idx) => (
                 <span key={idx} className="flex items-center gap-1.5">
                   {idx > 0 && <span>/</span>}

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Cadence one-command development environment launcher.
-# Usage: ./scripts/setup.sh [options...] <api|app|marketing|admin|all>
+# Usage: ./scripts/setup.sh [options...] <api|app|marketing|admin|all|down>
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$SCRIPT_DIR"
@@ -38,6 +38,7 @@ Targets (specify one or more):
   marketing     Launch the marketing website (marketing)
   admin         Launch the admin web app (@repo/admin)
   all           Launch all of the above (api, app, marketing, admin)
+  down          Stop all running Cadence processes and Docker Compose services
   help          Show this help message and exit
 
 Options:
@@ -58,6 +59,7 @@ Examples:
   ./scripts/$(basename "$0") api app
   ./scripts/$(basename "$0") app marketing admin
   ./scripts/$(basename "$0") all
+  ./scripts/$(basename "$0") down
   ./scripts/$(basename "$0") help
 
 Alias Examples (after running ./scripts/install.sh):
@@ -65,12 +67,14 @@ Alias Examples (after running ./scripts/install.sh):
   cadence api app
   cadence app marketing admin
   cadence all
+  cadence down
   cadence help
 EOF
 }
 
 # Parse arguments
 TARGETS=()
+DO_DOWN=0
 if [[ $# -eq 0 ]]; then
   usage
   exit 1
@@ -93,6 +97,9 @@ for arg in "$@"; do
       usage
       exit 0
       ;;
+    down)
+      DO_DOWN=1
+      ;;
     api|app|marketing|admin)
       add_target "$arg"
       ;;
@@ -111,7 +118,7 @@ for arg in "$@"; do
   esac
 done
 
-if [[ ${#TARGETS[@]} -eq 0 ]]; then
+if [[ $DO_DOWN -eq 0 && ${#TARGETS[@]} -eq 0 ]]; then
   log_error "No valid targets specified."
   usage
   exit 1
@@ -400,8 +407,103 @@ launch_in_terminal() {
 }
 
 # ---------------------------------------------------------------------------
+# Shutdown helper (`down`)
+# ---------------------------------------------------------------------------
+stop_target_processes() {
+  local target="$1"
+  local app_dir="$SCRIPT_DIR/apps/$target"
+  local pids=()
+
+  if [[ -d /proc ]]; then
+    local pid cwd
+    for pid in $(pgrep -f "(vite|nest|node)" 2>/dev/null || true); do
+      [[ "$pid" == "$$" || "$pid" == "$PPID" ]] && continue
+      cwd="$(readlink -f "/proc/$pid/cwd" 2>/dev/null || true)"
+      if [[ "$cwd" == "$app_dir" || "$cwd" == "$app_dir/"* ]]; then
+        pids+=("$pid")
+      fi
+    done
+  fi
+
+  local pnpm_pid
+  for pnpm_pid in $(pgrep -f "pnpm.*dev:${target}" 2>/dev/null || true); do
+    [[ "$pnpm_pid" == "$$" || "$pnpm_pid" == "$PPID" ]] && continue
+    pids+=("$pnpm_pid")
+  done
+
+  if [[ ${#pids[@]} -eq 0 ]]; then
+    log_info "No running processes found for $target."
+    return 0
+  fi
+
+  # Deduplicate PIDs
+  local unique_pids=()
+  local seen=" "
+  local p
+  for p in "${pids[@]}"; do
+    if [[ "$seen" != *" $p "* ]]; then
+      seen+="$p "
+      unique_pids+=("$p")
+    fi
+  done
+
+  log_info "Stopping $target processes: ${unique_pids[*]}"
+  kill -TERM "${unique_pids[@]}" 2>/dev/null || true
+
+  local i still_alive
+  for ((i = 0; i < 10; i++)); do
+    still_alive=()
+    for p in "${unique_pids[@]}"; do
+      if kill -0 "$p" 2>/dev/null; then
+        still_alive+=("$p")
+      fi
+    done
+    if [[ ${#still_alive[@]} -eq 0 ]]; then
+      break
+    fi
+    sleep 0.3
+  done
+
+  if [[ ${#still_alive[@]} -gt 0 ]]; then
+    log_warn "Force-stopping remaining $target processes: ${still_alive[*]}"
+    kill -KILL "${still_alive[@]}" 2>/dev/null || true
+  fi
+
+  log_ok "Stopped $target."
+}
+
+shutdown_all() {
+  log_info "Shutting down Cadence processes..."
+  local target
+  for target in api app marketing admin; do
+    stop_target_processes "$target"
+  done
+
+  local compose_cmd
+  compose_cmd="$(get_compose_cmd)"
+  if [[ -n "$compose_cmd" && -f "$SCRIPT_DIR/docker-compose.yml" ]]; then
+    if docker info >/dev/null 2>&1; then
+      log_info "Stopping Docker Compose services..."
+      $compose_cmd -f "$SCRIPT_DIR/docker-compose.yml" down
+      log_ok "Docker Compose services stopped."
+    else
+      log_warn "Docker daemon is not running — skipping Docker Compose shutdown."
+    fi
+  else
+    log_warn "Docker Compose or docker-compose.yml not found — skipping Docker shutdown."
+  fi
+
+  log_ok "Cadence shutdown complete."
+}
+
+# ---------------------------------------------------------------------------
 # Main execution
 # ---------------------------------------------------------------------------
+if [[ $DO_DOWN -eq 1 ]]; then
+  shutdown_all
+  exit 0
+fi
+
 ensure_project_setup
 
 TERMINAL_BIN="$(detect_terminal || true)"

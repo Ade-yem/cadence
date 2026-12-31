@@ -2,6 +2,7 @@
  * @file Plan Details page displaying comprehensive terms, included modules, and limits.
  */
 
+import { formatCurrency } from '@repo/shared';
 import React from 'react';
 import { useParams, Link } from 'react-router';
 import { ArrowLeft, Edit2, Users, Layers, ShieldCheck, HardDrive } from 'lucide-react';
@@ -67,10 +68,11 @@ export function PlanDetailsPage({
             <div className="flex items-center gap-2.5">
               <h1 className="text-2xl font-extrabold text-oven-black">{plan.name}</h1>
               <span
-                className={`inline-flex items-center px-2.5 py-0.5 rounded text-xs font-bold tracking-wider ${isArchived
-                  ? 'bg-[#A9501A]/10 text-[#A9501A] border border-[#A9501A]/20'
-                  : 'bg-[#2C571D]/10 text-[#2C571D] border border-[#2C571D]/20'
-                  }`}
+                className={`inline-flex items-center px-2.5 py-0.5 rounded text-xs font-bold tracking-wider ${
+                  isArchived
+                    ? 'bg-copper/10 text-copper border border-copper/20'
+                    : 'bg-[#2C571D]/10 text-[#2C571D] border border-[#2C571D]/20'
+                }`}
               >
                 {plan.status}
               </span>
@@ -93,11 +95,9 @@ export function PlanDetailsPage({
       {/* Pricing & Subscribers Overview */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="p-4 rounded-xl border border-rule bg-white">
-          <p className="text-xs font-bold text-oven-black/60 tracking-wider">
-            Price & Billing
-          </p>
+          <p className="text-xs font-bold text-oven-black/60 tracking-wider">Price & Billing</p>
           <p className="text-2xl font-extrabold text-oven-black mt-1">
-            ₦{plan.price.toLocaleString()}
+            {formatCurrency(plan.price, plan.currency)}
           </p>
           <p className="text-xs text-oven-black/60 capitalize">Billed {plan.billingPeriod}</p>
         </div>
@@ -108,17 +108,13 @@ export function PlanDetailsPage({
           </p>
           <div className="flex items-center gap-2 mt-1">
             <Users className="w-5 h-5 text-verdigris" />
-            <p className="text-2xl font-extrabold text-oven-black">
-              {plan.subscribersCount}
-            </p>
+            <p className="text-2xl font-extrabold text-oven-black">{plan.subscribersCount}</p>
           </div>
           <p className="text-xs text-oven-black/60">Active tenant deployments</p>
         </div>
 
         <div className="p-4 rounded-xl border border-rule bg-white">
-          <p className="text-xs font-bold text-oven-black/60 tracking-wider">
-            Date Configured
-          </p>
+          <p className="text-xs font-bold text-oven-black/60 tracking-wider">Date Configured</p>
           <p className="text-sm font-bold text-oven-black mt-2">
             {new Date(plan.createdAt).toLocaleDateString()}
           </p>
@@ -130,9 +126,7 @@ export function PlanDetailsPage({
       <div className="p-5 rounded-xl border border-rule bg-white space-y-3">
         <div className="flex items-center gap-2 text-verdigris">
           <Layers className="w-4 h-4" />
-          <h2 className="text-sm font-bold tracking-wider text-oven-black">
-            Included Modules
-          </h2>
+          <h2 className="text-sm font-bold tracking-wider text-oven-black">Included Modules</h2>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
           {plan.includedModules.map((mod) => (
@@ -151,9 +145,7 @@ export function PlanDetailsPage({
       <div className="p-5 rounded-xl border border-rule bg-white space-y-3">
         <div className="flex items-center gap-2 text-verdigris">
           <HardDrive className="w-4 h-4" />
-          <h2 className="text-sm font-bold tracking-wider text-oven-black">
-            Usage Limits
-          </h2>
+          <h2 className="text-sm font-bold tracking-wider text-oven-black">Usage Limits</h2>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <div className="p-3 rounded-lg border border-rule bg-[#FDFCF7] flex justify-between items-center">
@@ -182,9 +174,7 @@ export function PlanDetailsPage({
           </div>
           <div className="p-3 rounded-lg border border-rule bg-[#FDFCF7] flex justify-between items-center">
             <span className="text-oven-black/70">Storage Allowance:</span>
-            <span className="font-bold text-oven-black">
-              {plan.usageLimits.storageAllowance}
-            </span>
+            <span className="font-bold text-oven-black">{plan.usageLimits.storageAllowance}</span>
           </div>
         </div>
       </div>

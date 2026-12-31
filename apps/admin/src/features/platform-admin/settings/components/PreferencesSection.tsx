@@ -1,3 +1,4 @@
+import { CURRENCY_LIST } from '@repo/shared';
 /**
  * @file Platform preferences configuration section: currency, timezone, and formats.
  */
@@ -26,9 +27,7 @@ export function PreferencesSection({
     <div className="p-5 rounded-xl border border-rule bg-white space-y-4 font-sans">
       <div className="flex items-center gap-2 text-verdigris">
         <Sliders className="w-4 h-4" />
-        <h2 className="text-sm font-bold tracking-wider text-oven-black">
-          Platform Preferences
-        </h2>
+        <h2 className="text-sm font-bold tracking-wider text-oven-black">Platform Preferences</h2>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -43,12 +42,11 @@ export function PreferencesSection({
             onChange={(e) => onChange('defaultCurrency', e.target.value)}
             className="w-full px-3 py-2 text-sm rounded-lg border border-rule bg-[#FDFCF7] text-oven-black disabled:bg-flour disabled:text-oven-black/60 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-verdigris"
           >
-            <option value="NGN">NGN (₦) - Nigerian Naira</option>
-            <option value="USD">USD ($) - US Dollar</option>
-            <option value="EUR">EUR (€) - Euro</option>
-            <option value="GBP">GBP (£) - British Pound</option>
-            <option value="GHS">GHS (₵) - Ghanaian Cedi</option>
-            <option value="KES">KES (KSh) - Kenyan Shilling</option>
+            {CURRENCY_LIST.map((c) => (
+              <option key={c.code} value={c.code}>
+                {c.code} ({c.symbol}) - {c.name}
+              </option>
+            ))}
           </select>
         </div>
 
@@ -73,9 +71,7 @@ export function PreferencesSection({
 
         {/* Date Format */}
         <div>
-          <label className="block text-xs font-bold text-oven-black/80 mb-1">
-            Date Format *
-          </label>
+          <label className="block text-xs font-bold text-oven-black/80 mb-1">Date Format *</label>
           <select
             disabled={disabled}
             value={settings.dateFormat}
@@ -90,9 +86,7 @@ export function PreferencesSection({
 
         {/* Time Format */}
         <div>
-          <label className="block text-xs font-bold text-oven-black/80 mb-1">
-            Time Format *
-          </label>
+          <label className="block text-xs font-bold text-oven-black/80 mb-1">Time Format *</label>
           <select
             disabled={disabled}
             value={settings.timeFormat}

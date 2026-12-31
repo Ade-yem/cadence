@@ -23,6 +23,8 @@ describe('SubscriptionsService (Unit)', () => {
     currency: 'NGN',
     interval: 'MONTHLY',
     maxBranches: 1,
+    maxDepartments: 3,
+    enabledModules: ['inventory'],
     maxStaff: 5,
     active: true,
   };
@@ -80,7 +82,11 @@ describe('SubscriptionsService (Unit)', () => {
 
     const plans = await service.listPlans();
     expect(plans).toHaveLength(1);
-    expect(plans[0].code).toBe('STARTER_MONTHLY');
+    expect(plans[0]).toMatchObject({
+      code: 'STARTER_MONTHLY',
+      maxDepartments: 3,
+      enabledModules: ['inventory'],
+    });
   });
 
   // TEST-SUB-SVC-002 — Checkout Initiation & Pending Invoice Creation
@@ -128,6 +134,9 @@ describe('SubscriptionsService (Unit)', () => {
       .calls[0][0];
     expect(flwPayload.amount).toBe('15000.00');
     expect(flwPayload.currency).toBe('NGN');
+    expect(flwPayload.redirect_url).toMatch(
+      /\/business\/subscriptions\/callback$/,
+    );
     expect(flwPayload.customer.email).toBe('owner@bakery.com');
   });
 
@@ -200,7 +209,9 @@ describe('SubscriptionsService (Unit)', () => {
     // Mock invoice update
     mockDb.update.mockReturnValue({
       set: vi.fn().mockReturnValue({
-        where: vi.fn().mockResolvedValue([]),
+        where: vi.fn().mockReturnValue({
+          returning: vi.fn().mockResolvedValue([{ id: pendingInvoice.id }]),
+        }),
       }),
     });
 

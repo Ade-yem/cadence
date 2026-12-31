@@ -82,7 +82,7 @@ describe('Tenant admin access contracts', () => {
         ts.ScriptTarget.Latest,
         true,
       );
-      function visit(node: ts.Node) {
+      const visit = (node: ts.Node): void => {
         if (
           ts.isBinaryExpression(node) &&
           operators.includes(node.operatorToken.kind) &&
@@ -97,7 +97,7 @@ describe('Tenant admin access contracts', () => {
           );
         }
         ts.forEachChild(node, visit);
-      }
+      };
       visit(source);
     }
     expect(offenders).toEqual([]);
@@ -105,7 +105,14 @@ describe('Tenant admin access contracts', () => {
 
   it('TEST-ADM-ENT-005 maps each valid module grant exactly once and preserves foundation permissions', () => {
     const expected = {
-      inventory: ['inventory:raw:read'],
+      inventory: [
+        'inventory:raw:read',
+        'inventory:read',
+        'inventory:availability:read',
+        'inventory:movements:read',
+        'inventory:count',
+        'inventory:adjust',
+      ],
       sales: ['reconciliation:read'],
       orders: [
         'orders:read',
@@ -113,11 +120,27 @@ describe('Tenant admin access contracts', () => {
         'fulfillment:read',
         'fulfillment:complete',
         'transfer:accept',
+        'transfer:read',
+        'orders:push',
+        'orders:cancel',
       ],
-      procurement: ['procurement:read', 'procurement:create'],
+      procurement: [
+        'procurement:read',
+        'procurement:create',
+        'procurement:po:cancel',
+      ],
       production: ['production:read', 'production:create', 'transfer:create'],
-      payments: ['payments:create', 'expenses:create'],
-      credits: ['customers:credit:manage'],
+      payments: [
+        'payments:create',
+        'expenses:create',
+        'expenses:read',
+        'expenses:approve',
+      ],
+      credits: [
+        'customers:credit:manage',
+        'customers:ledger:read',
+        'repayments:create',
+      ],
     };
     expect(contracts.MODULE_PERMISSIONS).toBeDefined();
     const map = contracts.MODULE_PERMISSIONS!;

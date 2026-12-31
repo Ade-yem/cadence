@@ -2,9 +2,9 @@
  * @file Staff Management page backed by `/api/v1/staff`.
  */
 
-import React, { useState, useMemo, useEffect } from 'react';
-import { Plus, Edit2, Power, Trash2, Users } from 'lucide-react';
-import { useTenant } from '../context/TenantContext';
+import React, { useState, useCallback } from 'react';
+import { Plus, Edit2, KeyRound, Power, Trash2, Users } from 'lucide-react';
+import { useTenant } from '../context/tenant-context';
 import type { ClientStaffMember } from '../types';
 import { SearchFilterBar } from '../components/SearchFilterBar';
 import { StatusBadge } from '../components/StatusBadge';
@@ -15,7 +15,9 @@ import { CLIENT_PERMISSIONS, hasClientPermission } from '../permissions';
 import { AdminPageHeader } from '../components/AdminPageHeader';
 import { EmptyState, ErrorState, Pagination } from '../../../components/shared';
 import { SkeletonTable } from '../../../components/loading/Skeleton';
-import { usePagination, paginateArray } from '../../../hooks/usePagination';
+import { InvitationsPanel } from './components/InvitationsPanel';
+import { useServerList } from '../../../hooks/useServerList';
+import { fetchStaffPage, sendStaffPasswordLink } from '../services/client-admin-api';
 
 /**
  * @description Renders tenant staff directory with add, access update, status toggle, removal, and pagination.
@@ -23,15 +25,15 @@ import { usePagination, paginateArray } from '../../../hooks/usePagination';
  */
 export function StaffManagementPage(): React.ReactElement {
   const {
-    staff,
     subscription,
     actor,
-    resourceStates,
-    refreshStaff,
     addStaff,
     updateStaff,
     updateStaffStatus,
     deleteStaff,
+    api,
+    businessId,
+    revisions,
   } = useTenant();
 
   const canView = hasClientPermission(actor, CLIENT_PERMISSIONS.STAFF_VIEW);
@@ -42,43 +44,31 @@ export function StaffManagementPage(): React.ReactElement {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingStaff, setEditingStaff] = useState<ClientStaffMember | null>(null);
   const [confirmRemove, setConfirmRemove] = useState<ClientStaffMember | null>(null);
-  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(
+    null
+  );
   const [busyId, setBusyId] = useState<string | null>(null);
 
-  const filteredStaff = useMemo(() => {
-    return staff.filter((s) => {
-      if (search.trim()) {
-        const q = search.toLowerCase();
-        const matchesName = s.fullName.toLowerCase().includes(q);
-        const matchesEmail = s.email.toLowerCase().includes(q);
-        const matchesRole = s.roleName.toLowerCase().includes(q);
-        if (!matchesName && !matchesEmail && !matchesRole) return false;
-      }
-      if (statusFilter !== 'all' && s.status !== statusFilter) return false;
-      return true;
-    });
-  }, [staff, search, statusFilter]);
-
-  const pagination = usePagination({
-    initialPage: 1,
-    initialPageSize: 10,
-    totalRecords: filteredStaff.length,
+  const fetchPage = useCallback(
+    (query: Parameters<typeof fetchStaffPage>[2]) => fetchStaffPage(api, businessId, query),
+    [api, businessId]
+  );
+  const list = useServerList({
+    fetchPage,
+    search,
+    status: statusFilter === 'all' ? undefined : statusFilter.toUpperCase(),
+    revision: revisions.staff,
+    enabled: canView,
+    errorMessage: 'Failed to load staff members.',
   });
-
-  useEffect(() => {
-    pagination.resetPage();
-  }, [search, statusFilter]);
-
-  const paginatedStaff = useMemo(() => {
-    return paginateArray(filteredStaff, pagination.currentPage, pagination.pageSize).data;
-  }, [filteredStaff, pagination.currentPage, pagination.pageSize]);
 
   if (!canView) {
     return <PermissionGate permission={CLIENT_PERMISSIONS.STAFF_VIEW} />;
   }
 
-  const state = resourceStates.staff;
-  const maxStaffReached = subscription ? staff.length >= subscription.maxStaff : false;
+  const state = { status: list.status, error: list.error };
+  const maxStaffReached =
+    subscription?.maxStaff != null && (subscription.usage?.staff ?? 0) >= subscription.maxStaff;
   const hasFilters = Boolean(search.trim()) || statusFilter !== 'all';
 
   const handleSave = async (data: StaffModalSubmitPayload) => {
@@ -94,9 +84,19 @@ export function StaffManagementPage(): React.ReactElement {
       return res;
     }
 
-    const res = await addStaff(data);
+    const res = await addStaff(
+      {
+        email: data.email,
+        displayName: data.displayName,
+        ...(data.username ? { username: data.username } : {}),
+        roleKey: data.roleKey,
+        branchIds: data.branchIds,
+        departmentIds: data.departmentIds,
+      },
+      data.idempotencyKey
+    );
     if (res.success) {
-      setFeedback({ type: 'success', message: 'Staff membership added.' });
+      setFeedback({ type: 'success', message: 'Invitation sent. They join once they accept it.' });
     }
     return res;
   };
@@ -104,16 +104,35 @@ export function StaffManagementPage(): React.ReactElement {
   const handleToggleStatus = async (member: ClientStaffMember) => {
     setBusyId(member.id);
     setFeedback(null);
-    const nextStatus = member.status === 'active' ? 'INACTIVE' : 'ACTIVE';
+    const nextStatus = member.status === 'active' ? 'SUSPENDED' : 'ACTIVE';
     const res = await updateStaffStatus(member.id, nextStatus);
     setBusyId(null);
     if (res.success) {
       setFeedback({
         type: 'success',
-        message: `${member.fullName} marked ${nextStatus.toLowerCase()}.`,
+        message: `${member.fullName} ${nextStatus === 'SUSPENDED' ? 'paused' : 'restored'}.`,
       });
     } else {
       setFeedback({ type: 'error', message: res.error || 'Failed to update staff status.' });
+    }
+  };
+
+  const handleSendPasswordLink = async (member: ClientStaffMember) => {
+    setBusyId(member.id);
+    setFeedback(null);
+    try {
+      await sendStaffPasswordLink(api, businessId, member.id);
+      setFeedback({
+        type: 'success',
+        message: `Password reset link sent to ${member.fullName}.`,
+      });
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        message: err instanceof Error ? err.message : 'Could not send password reset link.',
+      });
+    } finally {
+      setBusyId(null);
     }
   };
 
@@ -147,8 +166,8 @@ export function StaffManagementPage(): React.ReactElement {
               disabled={maxStaffReached || state.status === 'loading'}
               className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-verdigris px-5 py-2.5 text-sm font-semibold text-flour shadow-xs transition-colors hover:bg-verdigris-lift focus:outline-none focus-visible:ring-2 focus-visible:ring-verdigris disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <Plus className="size-4" />
-              <span>Add Staff</span>
+              <Plus className="w-4 h-4" />
+              <span>Invite Staff</span>
             </button>
           ) : undefined
         }
@@ -157,10 +176,11 @@ export function StaffManagementPage(): React.ReactElement {
       {feedback && (
         <div
           role="status"
-          className={`rounded-2xl border px-4 py-3 text-xs font-semibold ${feedback.type === 'success'
-            ? 'border-[#CBE2C4] bg-[#EBF3E8] text-status-balanced'
-            : 'border-[#8C1D18]/20 bg-[#8C1D18]/10 text-[#8C1D18]'
-            }`}
+          className={`px-4 py-3 rounded-2xl text-xs font-semibold border ${
+            feedback.type === 'success'
+              ? 'bg-[#EBF3E8] border-[#CBE2C4] text-status-balanced'
+              : 'bg-[#8C1D18]/10 border-[#8C1D18]/20 text-[#8C1D18]'
+          }`}
         >
           {feedback.message}
         </div>
@@ -169,7 +189,7 @@ export function StaffManagementPage(): React.ReactElement {
       <SearchFilterBar
         search={search}
         onSearchChange={setSearch}
-        searchPlaceholder="Search staff by name, email, or role..."
+        searchPlaceholder="Search staff by name..."
         statusFilter={statusFilter}
         onStatusFilterChange={setStatusFilter}
         statusOptions={[
@@ -199,10 +219,10 @@ export function StaffManagementPage(): React.ReactElement {
               variant={state.status === 'unauthorized' ? 'unauthorized' : 'server'}
               title="Failed to Load Staff"
               description={state.error || 'Unable to retrieve staff memberships from the API.'}
-              onRetry={refreshStaff}
+              onRetry={list.reload}
             />
           </div>
-        ) : filteredStaff.length === 0 ? (
+        ) : list.rows.length === 0 ? (
           <EmptyState
             variant={hasFilters ? 'no-search-results' : 'no-data'}
             icon={<Users className="size-6" />}
@@ -210,19 +230,19 @@ export function StaffManagementPage(): React.ReactElement {
             description={
               hasFilters
                 ? 'No staff memberships match your search or status filter.'
-                : 'Add staff memberships to assign operational roles across your branches and departments.'
+                : 'Invite staff to assign operational roles across your branches and departments.'
             }
             action={
               hasFilters
                 ? {
-                  label: 'Clear Filters',
-                  onClick: () => {
-                    setSearch('');
-                    setStatusFilter('all');
-                  },
-                }
+                    label: 'Clear Filters',
+                    onClick: () => {
+                      setSearch('');
+                      setStatusFilter('all');
+                    },
+                  }
                 : canManage
-                  ? { label: 'Add Staff', onClick: () => setIsModalOpen(true) }
+                  ? { label: 'Invite Staff', onClick: () => setIsModalOpen(true) }
                   : undefined
             }
           />
@@ -232,21 +252,31 @@ export function StaffManagementPage(): React.ReactElement {
               <table className="w-full border-collapse text-left">
                 <thead>
                   <tr className="border-b border-[#E5E0D0] bg-flour/50 text-xs font-bold tracking-wider text-oven-black/60">
-                    <th className="px-5 py-3.5">Staff Member</th>
-                    <th className="px-5 py-3.5">Role</th>
-                    <th className="px-5 py-3.5">Status</th>
-                    {canManage && <th className="px-5 py-3.5 text-right">Actions</th>}
+                    <th className="py-3.5 px-5">Staff Member</th>
+                    <th className="py-3.5 px-5">Role</th>
+                    <th className="py-3.5 px-5">Last sign-in</th>
+                    <th className="py-3.5 px-5">Status</th>
+                    {canManage && <th className="py-3.5 px-5 text-right">Actions</th>}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E5E0D0] text-sm">
-                  {paginatedStaff.map((member) => (
-                    <tr key={member.id} className="transition-colors hover:bg-flour/40">
-                      <td className="px-5 py-4">
+                  {list.rows.map((member) => (
+                    <tr key={member.id} className="hover:bg-flour/40 transition-colors">
+                      <td className="py-4 px-5">
                         <div className="font-semibold text-oven-black">{member.fullName}</div>
-                        <div className="text-xs text-oven-black/60">{member.email || member.staffId}</div>
+                        <div className="text-xs text-oven-black/60">
+                          {member.email || member.staffId}
+                        </div>
                       </td>
-                      <td className="px-5 py-4 text-xs font-semibold text-verdigris">{member.roleName}</td>
-                      <td className="px-5 py-4">
+                      <td className="py-4 px-5 text-xs font-semibold text-verdigris">
+                        {member.roleName}
+                      </td>
+                      <td className="py-4 px-5 text-xs text-oven-black/70">
+                        {member.lastSignInAt
+                          ? new Date(member.lastSignInAt).toLocaleString()
+                          : 'Never'}
+                      </td>
+                      <td className="py-4 px-5">
                         <StatusBadge status={member.status} />
                       </td>
                       {canManage && (
@@ -259,17 +289,26 @@ export function StaffManagementPage(): React.ReactElement {
                                 setFeedback(null);
                                 setIsModalOpen(true);
                               }}
-                              aria-label={`Edit ${member.fullName}`}
-                              className="cursor-pointer rounded-xl p-2 text-oven-black/70 transition-colors hover:bg-verdigris/10 hover:text-verdigris"
+                              aria-label={`Edit access for ${member.fullName}`}
+                              className="p-2 rounded-xl text-oven-black/70 hover:text-verdigris hover:bg-verdigris/10 transition-colors cursor-pointer"
                             >
                               <Edit2 className="size-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void handleSendPasswordLink(member)}
+                              disabled={busyId === member.id}
+                              aria-label={`Send password link to ${member.fullName}`}
+                              className="p-2 rounded-xl text-oven-black/70 hover:text-verdigris hover:bg-verdigris/10 transition-colors cursor-pointer disabled:opacity-50"
+                            >
+                              <KeyRound className="w-4 h-4" />
                             </button>
                             <button
                               type="button"
                               onClick={() => handleToggleStatus(member)}
                               disabled={busyId === member.id}
                               aria-label={`Toggle status for ${member.fullName}`}
-                              className="cursor-pointer rounded-xl p-2 text-oven-black/70 transition-colors hover:bg-[#A9501A]/10 hover:text-[#A9501A] disabled:opacity-50"
+                              className="p-2 rounded-xl text-oven-black/70 hover:text-copper hover:bg-copper/10 transition-colors cursor-pointer disabled:opacity-50"
                             >
                               <Power className="size-4" />
                             </button>
@@ -292,16 +331,18 @@ export function StaffManagementPage(): React.ReactElement {
             </div>
 
             <Pagination
-              currentPage={pagination.currentPage}
-              totalPages={pagination.totalPages}
-              pageSize={pagination.pageSize}
-              totalRecords={pagination.totalRecords}
-              onPageChange={pagination.setPage}
-              onPageSizeChange={pagination.setPageSize}
+              currentPage={list.page}
+              totalPages={list.totalPages}
+              pageSize={list.pageSize}
+              totalRecords={list.totalRecords}
+              onPageChange={list.setPage}
+              onPageSizeChange={list.setPageSize}
             />
           </>
         )}
       </div>
+
+      <InvitationsPanel canManage={canManage} />
 
       <StaffModal
         isOpen={isModalOpen}

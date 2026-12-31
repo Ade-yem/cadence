@@ -7,8 +7,23 @@ import {
   Optional,
 } from '@nestjs/common';
 import { getDrizzleToken } from '@nestjs/drizzle';
-import { BASE_ROLE_KEYS, ERROR_CODES, type BranchDto, type OffsetPage } from '@repo/shared';
-import { and, asc, count, desc, eq, ilike, inArray, or, type SQL } from 'drizzle-orm';
+import {
+  BASE_ROLE_KEYS,
+  ERROR_CODES,
+  type BranchDto,
+  type OffsetPage,
+} from '@repo/shared';
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  ilike,
+  inArray,
+  or,
+  type SQL,
+} from 'drizzle-orm';
 import type { ActorContext } from '../auth/actor-context.js';
 import { AuditService } from '../audit/audit.service.js';
 import {
@@ -22,7 +37,9 @@ import { TenantDbService } from '../database/tenant-db.service.js';
 import { EntitlementService } from '../subscriptions/entitlement.service.js';
 import type { UpdateBranchDto } from './dto/update-branch.dto.js';
 
-export function toBranchDto(row: typeof schema.branches.$inferSelect): BranchDto {
+export function toBranchDto(
+  row: typeof schema.branches.$inferSelect,
+): BranchDto {
   return {
     id: row.id,
     tenantId: row.tenantId,

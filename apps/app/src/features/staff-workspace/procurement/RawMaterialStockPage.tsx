@@ -23,10 +23,10 @@ export function RawMaterialStockPage({ materials, suppliers, onReorder }: Props)
   const filtered = materials.filter((material) =>
     `${material.sku} ${material.name} ${getStockStatus(material.currentStock, material.minThreshold)}`
       .toLowerCase()
-      .includes(query.trim().toLowerCase()),
+      .includes(query.trim().toLowerCase())
   );
   const needsRestock = materials.filter(
-    (m) => getStockStatus(m.currentStock, m.minThreshold) !== 'OK',
+    (m) => getStockStatus(m.currentStock, m.minThreshold) !== 'OK'
   ).length;
 
   return (
@@ -74,7 +74,8 @@ export function RawMaterialStockPage({ materials, suppliers, onReorder }: Props)
                     <td>
                       <strong>{material.name}</strong>
                       <span>
-                        {material.sku} · {supplierById.get(material.preferredSupplierId) ?? 'Unassigned'}
+                        {material.sku} ·{' '}
+                        {supplierById.get(material.preferredSupplierId) ?? 'Unassigned'}
                       </span>
                     </td>
                     <td>

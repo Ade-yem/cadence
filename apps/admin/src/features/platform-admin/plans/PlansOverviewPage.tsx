@@ -58,10 +58,7 @@ export function PlansOverviewPage({
       if (filters.status !== 'all' && plan.status !== filters.status) {
         return false;
       }
-      if (
-        filters.billingPeriod !== 'all' &&
-        plan.billingPeriod !== filters.billingPeriod
-      ) {
+      if (filters.billingPeriod !== 'all' && plan.billingPeriod !== filters.billingPeriod) {
         return false;
       }
       return true;
@@ -85,9 +82,7 @@ export function PlansOverviewPage({
     plan: PlatformSubscriptionPlan,
     nextStatus: 'active' | 'archived'
   ) => {
-    setPlansList((prev) =>
-      prev.map((p) => (p.id === plan.id ? { ...p, status: nextStatus } : p))
-    );
+    setPlansList((prev) => prev.map((p) => (p.id === plan.id ? { ...p, status: nextStatus } : p)));
     setSelectedPlanForStatus(null);
   };
 
@@ -130,9 +125,7 @@ export function PlansOverviewPage({
         onClose={() => setIsMobileFiltersOpen(false)}
         filters={filters}
         onChange={setFilters}
-        onReset={() =>
-          setFilters({ search: '', status: 'all', billingPeriod: 'all' })
-        }
+        onReset={() => setFilters({ search: '', status: 'all', billingPeriod: 'all' })}
       />
 
       {/* Directory Records: Desktop Table & Mobile Stacked Cards */}

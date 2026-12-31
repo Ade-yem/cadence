@@ -54,10 +54,7 @@ export function SubscriptionsDirectoryPage({
   const canCancel =
     hasPlatformPermission(actor, PLATFORM_PERMISSIONS.SUBSCRIPTIONS_CANCEL) || canManage;
 
-  const planNames = useMemo(
-    () => Array.from(new Set(subsList.map((s) => s.planName))),
-    [subsList]
-  );
+  const planNames = useMemo(() => Array.from(new Set(subsList.map((s) => s.planName))), [subsList]);
 
   const filteredSubs = useMemo(() => {
     return subsList.filter((sub) => {
@@ -67,16 +64,10 @@ export function SubscriptionsDirectoryPage({
         const matchesId = sub.id.toLowerCase().includes(query);
         if (!matchesName && !matchesId) return false;
       }
-      if (
-        filters.subscriptionStatus !== 'all' &&
-        sub.status !== filters.subscriptionStatus
-      ) {
+      if (filters.subscriptionStatus !== 'all' && sub.status !== filters.subscriptionStatus) {
         return false;
       }
-      if (
-        filters.paymentStatus !== 'all' &&
-        sub.paymentStatus !== filters.paymentStatus
-      ) {
+      if (filters.paymentStatus !== 'all' && sub.paymentStatus !== filters.paymentStatus) {
         return false;
       }
       if (filters.plan !== 'all' && sub.planName !== filters.plan) {
@@ -106,14 +97,14 @@ export function SubscriptionsDirectoryPage({
       prev.map((s) =>
         s.id === sub.id
           ? {
-            ...s,
-            planId: plan.id,
-            planName: plan.name,
-            price: plan.price,
-            billingPeriod: plan.billingPeriod,
-            includedModules: plan.includedModules,
-            usageLimits: plan.usageLimits,
-          }
+              ...s,
+              planId: plan.id,
+              planName: plan.name,
+              price: plan.price,
+              billingPeriod: plan.billingPeriod,
+              includedModules: plan.includedModules,
+              usageLimits: plan.usageLimits,
+            }
           : s
       )
     );
@@ -133,9 +124,7 @@ export function SubscriptionsDirectoryPage({
   };
 
   const handleCancel = (sub: PlatformSubscription, _reason: string) => {
-    setSubsList((prev) =>
-      prev.map((s) => (s.id === sub.id ? { ...s, status: 'cancelled' } : s))
-    );
+    setSubsList((prev) => prev.map((s) => (s.id === sub.id ? { ...s, status: 'cancelled' } : s)));
     setActiveModal({ sub: null, type: null });
   };
 

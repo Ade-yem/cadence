@@ -1,3 +1,4 @@
+import { tenantCurrency } from '../common/currency.js';
 import {
   ConflictException,
   ForbiddenException,
@@ -215,6 +216,7 @@ export class CatalogService {
       uom: string;
       sellingPrice?: string;
       currency?: string;
+      reorderLevel?: string;
     },
   ) {
     return this.withTenant(tenantId, async (client) => {
@@ -236,6 +238,9 @@ export class CatalogService {
         });
       }
 
+      const currency =
+        input.currency || (await tenantCurrency(client, tenantId));
+
       const [item] = await client
         .insert(schema.catalogItems)
         .values({
@@ -247,7 +252,8 @@ export class CatalogService {
           category: input.category,
           uom: input.uom,
           sellingPrice: input.sellingPrice,
-          currency: input.currency || 'USD',
+          reorderLevel: input.reorderLevel,
+          currency,
           status: 'ACTIVE',
         })
         .returning();
@@ -362,6 +368,14 @@ export class CatalogService {
       if (dto.category !== undefined && dto.category !== current.category) {
         updates.category = dto.category;
         changedFields.push('category');
+      }
+
+      if (
+        dto.reorderLevel !== undefined &&
+        dto.reorderLevel !== current.reorderLevel
+      ) {
+        updates.reorderLevel = dto.reorderLevel;
+        changedFields.push('reorderLevel');
       }
 
       let priceChange: { from: string | null; to: string | null } | undefined;

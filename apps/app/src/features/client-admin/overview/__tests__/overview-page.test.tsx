@@ -6,8 +6,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
-import { AuthContext, type AuthState, type AuthenticatedSession } from '../../../integration/auth';
-import type { ApiClient } from '../../../api/http';
+import { AuthContext, type AuthState, type AuthenticatedSession } from '@repo/ui/auth/auth';
+import type { ApiClient } from '@repo/ui/api/http';
 import { TenantProvider } from '../../context/TenantContext';
 import { BusinessAdminLayout } from '../../layout/BusinessAdminLayout';
 import { BusinessOverviewPage } from '../BusinessOverviewPage';
@@ -230,17 +230,17 @@ describe('Recent activity (ODX-05)', () => {
 describe('Welcome splash (ODX-03)', () => {
   const props = {
     businessName: 'Grand Flourish Bakery',
-    greeting: 'Good morning, Adeyemi',
     onSkip: () => undefined,
     onFadeEnd: () => undefined,
   };
 
-  it('TEST-ODX-UI-SPL-001/002: shows the mark first, then the welcome message', () => {
+  it('TEST-ODX-UI-SPL-001/002: shows the mark first, then the business name and what is happening', () => {
     const html = renderToStaticMarkup(<WelcomeSplashView {...props} phase="visible" />);
     expect(html).toContain('role="status"');
-    expect(html).toContain('Good morning, Adeyemi');
-    expect(html).toContain('Welcome to Grand Flourish Bakery');
-    expect(html.indexOf('GF')).toBeLessThan(html.indexOf('Welcome to Grand Flourish Bakery'));
+    expect(html).toContain('Opening your workspace…');
+    expect(html.indexOf('GF')).toBeGreaterThan(-1);
+    expect(html.indexOf('GF')).toBeLessThan(html.indexOf('Grand Flourish Bakery'));
+    expect(html.indexOf('Grand Flourish Bakery')).toBeLessThan(html.indexOf('<b>Cadence</b>'));
   });
 
   it('TEST-ODX-UI-SPL-003: fades with an opacity transition that respects reduced motion', () => {
@@ -257,11 +257,14 @@ describe('Welcome splash (ODX-03)', () => {
     const html = renderToStaticMarkup(
       <WelcomeSplashView {...props} phase="visible" logoUrl="https://cdn.example.com/logo.png" />
     );
-    expect(html).toContain('alt="Grand Flourish Bakery logo"');
+    // The name is written beside it, so the picture itself stays silent.
+    expect(html).toContain('src="https://cdn.example.com/logo.png"');
+    expect(html).toContain('Grand Flourish Bakery');
   });
 
   it('TEST-ODX-UI-SPL-007: renders no splash during server render or before the session resolves', () => {
     const html = renderDashboard(ownerSession);
-    expect(html).not.toContain('Welcome to Grand Flourish Bakery');
+    expect(html).not.toContain('welcome-splash');
+    expect(html).not.toContain('Opening your workspace');
   });
 });

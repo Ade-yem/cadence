@@ -32,10 +32,10 @@ export function PricingCard({
 
   return (
     <div
-      className={`relative flex flex-col justify-between rounded-3xl p-7 transition-all duration-200 sm:p-8 ${
+      className={`relative rounded-2xl flex flex-col justify-between p-6 sm:p-8 transition-all duration-200 ${
         isPopular
-          ? 'border-2 border-dark-verdigris bg-dark-ground text-dark-paper shadow-xl lg:-translate-y-2'
-          : 'border border-rule bg-flour text-oven-black shadow-xs hover:border-verdigris/50'
+          ? 'bg-ledger border-2 border-verdigris shadow-md scale-100 lg:-translate-y-2'
+          : 'bg-ledger border border-rule hover:border-verdigris/50'
       } ${className}`}
     >
       {isPopular && (
@@ -60,13 +60,7 @@ export function PricingCard({
           </span>
         </div>
 
-        <p
-          className={`mb-6 min-h-[40px] text-xs leading-relaxed sm:text-sm ${
-            isPopular ? 'text-dark-paper/75' : 'text-oven-black/70'
-          }`}
-        >
-          {plan.tagline}
-        </p>
+        <p className="text-xs text-oven-black/70 leading-relaxed mb-5 min-h-9">{plan.tagline}</p>
 
         <div
           className={`mb-6 rounded-2xl border p-5 ${
@@ -74,11 +68,7 @@ export function PricingCard({
           }`}
         >
           <div className="flex items-baseline gap-1.5">
-            <span
-              className={`font-mono text-4xl font-extrabold tracking-tight tabular-nums ${
-                isPopular ? 'text-dark-copper' : 'text-copper'
-              }`}
-            >
+            <span className="text-4xl font-extrabold text-copper tracking-tight font-sans">
               {formatCurrency(currentPrice)}
             </span>
             <span className={`text-xs font-semibold ${isPopular ? 'text-dark-paper/65' : 'text-oven-black/60'}`}>
@@ -100,20 +90,9 @@ export function PricingCard({
           </span>
           <ul className="space-y-2.5">
             {plan.features.map((feature) => (
-              <li
-                key={feature}
-                className={`flex items-start gap-2.5 text-xs sm:text-[13px] ${
-                  isPopular ? 'text-dark-paper/90' : 'text-oven-black/85'
-                }`}
-              >
-                <span
-                  className={`mt-0.5 flex shrink-0 items-center justify-center rounded-full size-4 ${
-                    isPopular
-                      ? 'bg-dark-rye/20 text-dark-rye'
-                      : 'bg-verdigris/15 text-verdigris'
-                  }`}
-                >
-                  <Check className="size-2.5 stroke-3" aria-hidden="true" />
+              <li key={feature} className="flex items-start gap-2.5 text-xs text-oven-black/90">
+                <span className="w-4 h-4 rounded-full bg-verdigris/15 text-verdigris flex items-center justify-center shrink-0 mt-0.5">
+                  <Check className="w-2.5 h-2.5 stroke-3" />
                 </span>
                 <span>{feature}</span>
               </li>

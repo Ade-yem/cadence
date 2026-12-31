@@ -28,12 +28,17 @@ export function Contact(): React.ReactElement {
   return (
     <div className="bg-flour font-sans text-oven-black">
       <InnerPageHero
-        eyebrow="Contact & Support"
-        heading="Let's Walk Through Your Shift Workflow."
-        description="Reach our team directly on WhatsApp, phone, email or schedule a tailored demo for your branches and departments."
-        backgroundImage="/images/hero-contact-studio.jpg"
-        primaryCta={{ text: 'Get Started Free', href: getAppUrl('/register') }}
-        secondaryCta={{ text: 'WhatsApp Live Chat', href: CONTACT_INFO.whatsappHref }}
+        heading="Let's Talk About Your Business."
+        description="Have questions about Cadence? Contact our team for product information, assistance, and support."
+        backgroundImage="/images/4880311.jpg"
+        primaryCta={{
+          text: 'Get Started Free',
+          href: import.meta.env.VITE_PUBLIC_APP_URL || '',
+        }}
+        secondaryCta={{
+          text: 'Explore Features',
+          href: '/features',
+        }}
       />
 
       <section className="border-b border-rule bg-ledger/40 py-20 sm:py-28">

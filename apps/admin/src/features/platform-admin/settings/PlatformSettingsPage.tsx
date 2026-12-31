@@ -68,12 +68,16 @@ export function PlatformSettingsPage({ actor }: PlatformSettingsPageProps): Reac
   if (!hasView) {
     return (
       <div className="p-8 text-center rounded-xl border border-rule bg-white font-sans max-w-xl mx-auto space-y-3">
-        <div className="w-12 h-12 rounded-full bg-[#A9501A]/10 text-[#A9501A] flex items-center justify-center mx-auto">
+        <div className="w-12 h-12 rounded-full bg-copper/10 text-copper flex items-center justify-center mx-auto">
           <ShieldAlert className="w-6 h-6" />
         </div>
         <h2 className="text-lg font-bold text-oven-black">Access Restricted</h2>
         <p className="text-xs text-oven-black/70">
-          You require the <code className="font-mono bg-flour px-1.5 py-0.5 rounded text-verdigris">platform.settings.view</code> permission to inspect platform configuration.
+          You require the{' '}
+          <code className="font-mono bg-flour px-1.5 py-0.5 rounded text-verdigris">
+            platform.settings.view
+          </code>{' '}
+          permission to inspect platform configuration.
         </p>
       </div>
     );
@@ -88,7 +92,8 @@ export function PlatformSettingsPage({ actor }: PlatformSettingsPageProps): Reac
             Platform Settings
           </h1>
           <p className="text-xs sm:text-sm text-oven-black/70 mt-1">
-            Global configuration, operational preferences, notification triggers, and security policies.
+            Global configuration, operational preferences, notification triggers, and security
+            policies.
           </p>
         </div>
 
@@ -121,7 +126,8 @@ export function PlatformSettingsPage({ actor }: PlatformSettingsPageProps): Reac
       {!canManage && (
         <div className="p-3.5 rounded-xl border border-rule bg-flour text-xs flex items-center justify-between">
           <span className="font-bold text-oven-black">
-            Read-Only Mode: You possess view-only permissions. Contact a Super Admin to update platform settings.
+            Read-Only Mode: You possess view-only permissions. Contact a Super Admin to update
+            platform settings.
           </span>
           <span className="text-[11px] font-mono text-oven-black/60">settings.view</span>
         </div>
@@ -129,7 +135,7 @@ export function PlatformSettingsPage({ actor }: PlatformSettingsPageProps): Reac
 
       {/* Unsaved Changes Indicator */}
       {canManage && isDirty && (
-        <div className="p-3 rounded-xl border border-[#D9822B]/40 bg-[#D9822B]/10 text-xs font-semibold text-[#A9501A] flex items-center justify-between">
+        <div className="p-3 rounded-xl border border-[#D9822B]/40 bg-[#D9822B]/10 text-xs font-semibold text-copper flex items-center justify-between">
           <span>You have unsaved changes in your platform configuration.</span>
           <span className="text-[11px] font-bold uppercase">Unsaved Draft</span>
         </div>
@@ -144,17 +150,9 @@ export function PlatformSettingsPage({ actor }: PlatformSettingsPageProps): Reac
       )}
 
       {/* Form Sections */}
-      <GeneralInfoSection
-        settings={formState}
-        onChange={handleFieldChange}
-        disabled={!canManage}
-      />
+      <GeneralInfoSection settings={formState} onChange={handleFieldChange} disabled={!canManage} />
 
-      <PreferencesSection
-        settings={formState}
-        onChange={handleFieldChange}
-        disabled={!canManage}
-      />
+      <PreferencesSection settings={formState} onChange={handleFieldChange} disabled={!canManage} />
 
       <NotificationsSection
         settings={formState}
@@ -162,11 +160,7 @@ export function PlatformSettingsPage({ actor }: PlatformSettingsPageProps): Reac
         disabled={!canManage}
       />
 
-      <SecuritySection
-        settings={formState}
-        onChange={handleFieldChange}
-        disabled={!canManage}
-      />
+      <SecuritySection settings={formState} onChange={handleFieldChange} disabled={!canManage} />
 
       {/* Confirmation Dialog */}
       <SettingsConfirmModal

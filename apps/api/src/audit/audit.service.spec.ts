@@ -59,7 +59,9 @@ describe('AuditService.list', () => {
     const { db } = createMockDb([{ event, actorName: null }]);
     const service = new AuditService(db);
 
-    const { data: [dto] } = await service.list('tenant-1', 50);
+    const {
+      data: [dto],
+    } = await service.list('tenant-1', 50);
 
     expect(dto!.actorName).toBeNull();
   });

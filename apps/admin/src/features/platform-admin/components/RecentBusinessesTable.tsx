@@ -39,10 +39,7 @@ export function RecentBusinessesTable({
   businesses = MOCK_TENANT_BUSINESSES,
   actor,
 }: RecentBusinessesTableProps): React.ReactElement {
-  const canViewBusinesses = hasPlatformPermission(
-    actor,
-    PLATFORM_PERMISSIONS.BUSINESSES_VIEW
-  );
+  const canViewBusinesses = hasPlatformPermission(actor, PLATFORM_PERMISSIONS.BUSINESSES_VIEW);
 
   return (
     <div className="rounded-2xl bg-white border border-rule shadow-2xs overflow-hidden flex flex-col justify-between">
@@ -55,9 +52,7 @@ export function RecentBusinessesTable({
             </div>
             <div>
               <h2 className="text-base font-bold text-oven-black">Recent Businesses</h2>
-              <p className="text-xs text-oven-black/60">
-                Latest enterprise tenant registrations
-              </p>
+              <p className="text-xs text-oven-black/60">Latest enterprise tenant registrations</p>
             </div>
           </div>
 
@@ -76,9 +71,7 @@ export function RecentBusinessesTable({
         {businesses.length === 0 ? (
           <div className="text-center py-12 px-4 flex flex-col items-center">
             <Building2 className="w-8 h-8 text-oven-black/30 mb-2" />
-            <p className="text-sm font-semibold text-oven-black">
-              No businesses registered yet
-            </p>
+            <p className="text-sm font-semibold text-oven-black">No businesses registered yet</p>
             <p className="text-xs text-oven-black/60 max-w-xs mt-0.5">
               New business registrations through the onboarding portal will display here.
             </p>
@@ -103,7 +96,10 @@ export function RecentBusinessesTable({
                   <th scope="col" className="py-3 px-3 font-bold tracking-wider text-[11px]">
                     Status
                   </th>
-                  <th scope="col" className="py-3 px-4 font-bold tracking-wider text-[11px] text-right">
+                  <th
+                    scope="col"
+                    className="py-3 px-4 font-bold tracking-wider text-[11px] text-right"
+                  >
                     Action
                   </th>
                 </tr>
@@ -121,9 +117,7 @@ export function RecentBusinessesTable({
                         {biz.email}
                       </div>
                     </td>
-                    <td className="py-3.5 px-3 font-medium text-oven-black/70">
-                      {biz.joinedDate}
-                    </td>
+                    <td className="py-3.5 px-3 font-medium text-oven-black/70">{biz.joinedDate}</td>
                     <td className="py-3.5 px-3">
                       <span
                         className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold border ${PLAN_BADGE_STYLE[biz.plan]}`}

@@ -133,7 +133,7 @@ export class IdempotencyService {
     return `SUB-${digest}`;
   }
 
-  private capResponseBody(body: unknown): unknown | null {
+  private capResponseBody(body: unknown): unknown {
     if (body === undefined || body === null) {
       return null;
     }
@@ -325,8 +325,7 @@ export class IdempotencyService {
       }>(priorRes)[0];
 
       if (prior) {
-        const isUnexpired =
-          new Date(prior.expires_at).getTime() > Date.now();
+        const isUnexpired = new Date(prior.expires_at).getTime() > Date.now();
 
         if (isUnexpired) {
           if (prior.request_fingerprint !== params.fingerprint) {

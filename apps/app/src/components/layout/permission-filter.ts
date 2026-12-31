@@ -32,10 +32,10 @@ export function filterNavGroupsByPermissions(
     .map((group) => {
       // Filter items within the group
       const permittedItems: LayoutNavItem[] = group.items.filter((item) => {
-        if (!item.requiredPermissions || item.requiredPermissions.length === 0) {
-          return true;
+        if (item.anyPermissions?.length && !item.anyPermissions.some((perm) => permSet.has(perm))) {
+          return false;
         }
-        return item.requiredPermissions.every((perm) => permSet.has(perm));
+        return (item.requiredPermissions ?? []).every((perm) => permSet.has(perm));
       });
 
       return {

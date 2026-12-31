@@ -2,6 +2,7 @@ import {
   boolean,
   char,
   check,
+  customType,
   foreignKey,
   index,
   integer,
@@ -69,6 +70,24 @@ export const tenants = pgTable(
   ],
 );
 
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({
+  dataType() {
+    return 'bytea';
+  },
+});
+
+export const tenantLogos = pgTable('tenant_logos', {
+  tenantId: uuid('tenant_id')
+    .primaryKey()
+    .references(() => tenants.id, { onDelete: 'cascade' }),
+  contentType: varchar('content_type', { length: 50 }).notNull(),
+  bytes: bytea('bytes').notNull(),
+  sha256: char('sha256', { length: 64 }).notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
+
 export const branches = pgTable(
   'branches',
   {
@@ -107,6 +126,11 @@ export const departments = pgTable(
     name: varchar('name', { length: 160 }).notNull(),
     code: varchar('code', { length: 50 }).notNull(),
     type: varchar('type', { length: 100 }).default('PRODUCTION').notNull(),
+    capabilities: text('capabilities')
+      .array()
+      .default(sql`'{}'::text[]`)
+      .notNull(),
+    requiresShift: boolean('requires_shift').default(true).notNull(),
     description: text('description'),
     status: recordStatusEnum('status').default('ACTIVE').notNull(),
     ...timestamps,
@@ -326,6 +350,8 @@ export const staffInvitations = pgTable(
       .references(() => tenants.id, { onDelete: 'cascade' }),
     email: varchar('email', { length: 255 }).notNull(),
     displayName: varchar('display_name', { length: 160 }).notNull(),
+    /** Optional sign-in username the owner assigns; applied to the account on acceptance. */
+    username: varchar('username', { length: 30 }),
     roleKey: varchar('role_key', { length: 100 }).notNull(),
     branchIds: uuid('branch_ids')
       .array()
@@ -351,6 +377,17 @@ export const staffInvitations = pgTable(
     uniqueIndex('staff_invitations_one_pending')
       .on(table.tenantId, table.email)
       .where(sql`${table.status} = 'PENDING'`),
+    // Usernames are global (one auth user table), so a pending invitation reserves
+    // its username across all businesses until it is accepted or revoked.
+    uniqueIndex('staff_invitations_pending_username_unique')
+      .on(sql`lower(${table.username})`)
+      .where(
+        sql`${table.status} = 'PENDING' AND ${table.username} IS NOT NULL`,
+      ),
+    check(
+      'staff_invitations_username_check',
+      sql`${table.username} IS NULL OR ${table.username} ~ '^[a-z0-9_.]{3,30}$'`,
+    ),
     index('staff_invitations_tenant_status_created_at_id_idx').on(
       table.tenantId,
       table.status,
@@ -393,3 +430,5 @@ export type RoleDepartment = typeof roleDepartments.$inferSelect;
 export type NewRoleDepartment = typeof roleDepartments.$inferInsert;
 export type StaffInvitation = typeof staffInvitations.$inferSelect;
 export type NewStaffInvitation = typeof staffInvitations.$inferInsert;
+export type TenantLogo = typeof tenantLogos.$inferSelect;
+export type NewTenantLogo = typeof tenantLogos.$inferInsert;

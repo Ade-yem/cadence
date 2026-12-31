@@ -4,13 +4,16 @@
  */
 
 import React, { Suspense, lazy } from 'react';
-import { Routes, Route, Navigate, Link } from 'react-router';
-import type { ApiClient } from '../api/http';
-import { useAuth } from '../integration/auth';
-import { TenantProvider, useTenant } from './context/TenantContext';
+import { Routes, Route, Navigate, Link, useLocation } from 'react-router';
+import type { ApiClient } from '@repo/ui/api/http';
+import { useAuth } from '@repo/ui/auth/auth';
+import { TenantProvider } from './context/TenantContext';
+import { useTenant } from './context/tenant-context';
 import { BusinessAdminLayout } from './layout/BusinessAdminLayout';
 import { RouteSkeleton } from '../../components/loading/RouteSkeleton';
 import { ErrorState } from '../../components/shared/ErrorState';
+import { canAccessBusinessAdmin } from './permissions';
+import { subscriptionCallbackPath } from './subscriptions/subscriptions-api';
 
 // Lazy-loaded Client Admin Views
 const BusinessOverviewPage = lazy(() =>
@@ -19,20 +22,34 @@ const BusinessOverviewPage = lazy(() =>
 const BusinessProfilePage = lazy(() =>
   import('./profile/BusinessProfilePage').then((m) => ({ default: m.BusinessProfilePage }))
 );
+const YourProfilePage = lazy(() =>
+  import('./profile/YourProfilePage').then((m) => ({ default: m.YourProfilePage }))
+);
+const SubscriptionsPage = lazy(() =>
+  import('./subscriptions/SubscriptionsPage').then((m) => ({ default: m.SubscriptionsPage }))
+);
+const SubscriptionCallbackPage = lazy(() =>
+  import('./subscriptions/SubscriptionCallbackPage').then((m) => ({
+    default: m.SubscriptionCallbackPage,
+  }))
+);
 const BranchManagementPage = lazy(() =>
   import('./branches/BranchManagementPage').then((m) => ({ default: m.BranchManagementPage }))
 );
 const DepartmentBuilderPage = lazy(() =>
   import('./departments/DepartmentBuilderPage').then((m) => ({ default: m.DepartmentBuilderPage }))
 );
-const DepartmentConfigPage = lazy(() =>
-  import('./departments/DepartmentConfigPage').then((m) => ({ default: m.DepartmentConfigPage }))
-);
 const StaffManagementPage = lazy(() =>
   import('./staff/StaffManagementPage').then((m) => ({ default: m.StaffManagementPage }))
 );
+const InviteStaffPage = lazy(() =>
+  import('./staff/InviteStaffPage').then((m) => ({ default: m.InviteStaffPage }))
+);
 const RolesPermissionsPage = lazy(() =>
   import('./roles/RolesPermissionsPage').then((m) => ({ default: m.RolesPermissionsPage }))
+);
+const RoleFormPage = lazy(() =>
+  import('./roles/RoleFormPage').then((m) => ({ default: m.RoleFormPage }))
 );
 const ShiftSchedulingPage = lazy(() =>
   import('./shifts/ShiftSchedulingPage').then((m) => ({ default: m.ShiftSchedulingPage }))
@@ -42,6 +59,12 @@ const BusinessOperationsPage = lazy(() =>
 );
 const ReportsHistoryPage = lazy(() =>
   import('./reports/ReportsHistoryPage').then((m) => ({ default: m.ReportsHistoryPage }))
+);
+const BusinessLogsPage = lazy(() =>
+  import('./logs/BusinessLogsPage').then((m) => ({ default: m.BusinessLogsPage }))
+);
+const AdminCataloguePage = lazy(() =>
+  import('./catalogue/AdminCataloguePage').then((m) => ({ default: m.AdminCataloguePage }))
 );
 const BusinessSettingsPage = lazy(() =>
   import('./settings/BusinessSettingsPage').then((m) => ({ default: m.BusinessSettingsPage }))
@@ -81,8 +104,13 @@ function BusinessNotFound(): React.ReactElement {
 }
 
 function TenantSessionGate({ children }: { children: React.ReactNode }): React.ReactElement {
-  const { authStatus, authError } = useTenant();
+  const { authStatus, authError, actor } = useTenant();
   const auth = useAuth();
+  const { pathname, search } = useLocation();
+  const signInPath =
+    pathname === subscriptionCallbackPath
+      ? `/login?${new URLSearchParams({ returnTo: pathname + search })}`
+      : '/login';
 
   if (authStatus === 'loading') {
     return (
@@ -102,21 +130,26 @@ function TenantSessionGate({ children }: { children: React.ReactNode }): React.R
     const message =
       authStatus === 'no_tenant'
         ? 'Your account does not currently have an active tenant workspace selected.'
-        : authError || 'Please sign in with an authorized business account to access the Client Admin dashboard.';
+        : authError ||
+          'Please sign in with an authorized business account to access the Client Admin dashboard.';
 
     return (
       <div className="flex min-h-screen items-center justify-center bg-flour p-6">
         <div className="w-full max-w-lg space-y-4">
           <ErrorState
-            variant={authStatus === 'unauthenticated' || authStatus === 'no_tenant' ? 'unauthorized' : 'server'}
+            variant={
+              authStatus === 'unauthenticated' || authStatus === 'no_tenant'
+                ? 'unauthorized'
+                : 'server'
+            }
             title={title}
             description={message}
             onRetry={auth.refresh}
           />
           <div className="text-center">
             <Link
-              to="/login"
-              className="inline-flex items-center justify-center rounded-full bg-verdigris px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#0F7480]"
+              to={signInPath}
+              className="inline-flex items-center justify-center px-5 py-2 rounded-full bg-verdigris text-white text-xs font-semibold hover:bg-[#0F7480] transition-colors"
             >
               Go to Sign In
             </Link>
@@ -124,6 +157,13 @@ function TenantSessionGate({ children }: { children: React.ReactNode }): React.R
         </div>
       </div>
     );
+  }
+
+  if (!canAccessBusinessAdmin(actor)) {
+    const fallback = auth.session?.departmentId
+      ? `/workspace/${auth.session.departmentId}`
+      : '/workspace';
+    return <Navigate to={fallback} replace />;
   }
 
   return <>{children}</>;
@@ -145,13 +185,28 @@ export function BusinessAdminRoutes({ api }: { api?: ApiClient } = {}): React.Re
               <Route index element={<Navigate to="dashboard" replace />} />
               <Route path="dashboard" element={<BusinessOverviewPage />} />
               <Route path="profile" element={<BusinessProfilePage />} />
+              <Route path="me" element={<YourProfilePage />} />
+              <Route path="subscriptions" element={<SubscriptionsPage />} />
+              <Route path="subscriptions/callback" element={<SubscriptionCallbackPage />} />
               <Route path="branches" element={<BranchManagementPage />} />
               <Route path="departments" element={<DepartmentBuilderPage />} />
-              <Route path="departments/config" element={<DepartmentConfigPage />} />
+              <Route
+                path="departments/config"
+                element={<Navigate to="/business/departments" replace />}
+              />
               <Route path="staff" element={<StaffManagementPage />} />
+              <Route path="staff/new" element={<InviteStaffPage />} />
               <Route path="roles" element={<RolesPermissionsPage />} />
+              <Route path="roles/new" element={<RoleFormPage />} />
+              <Route path="roles/:roleId/edit" element={<RoleFormPage />} />
               <Route path="shifts" element={<ShiftSchedulingPage />} />
+              <Route
+                path="operations/payments"
+                element={<Navigate to="/business/operations/expenses" replace />}
+              />
+              <Route path="operations/catalogue" element={<AdminCataloguePage />} />
               <Route path="operations/:moduleKey" element={<BusinessOperationsPage />} />
+              <Route path="logs" element={<BusinessLogsPage />} />
               <Route path="reports" element={<ReportsHistoryPage />} />
               <Route path="settings" element={<BusinessSettingsPage />} />
               <Route path="*" element={<BusinessNotFound />} />

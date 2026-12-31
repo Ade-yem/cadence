@@ -66,12 +66,17 @@ export function Pricing(): React.ReactElement {
   return (
     <div className="bg-flour font-sans text-oven-black">
       <InnerPageHero
-        eyebrow="Transparent Pricing"
-        heading="Plans That Scale With Every Shift & Branch."
-        description="No hidden per-terminal fees. Run Cadence on the phones and tablets your team already owns."
-        backgroundImage="/images/hero-pricing-workspace.jpg"
-        primaryCta={{ text: 'Get Started Free', href: getAppUrl('/register') }}
-        secondaryCta={{ text: 'Schedule a Demo', href: '/contact?intent=demo' }}
+        heading="The Right Plan for Your Business."
+        description="Choose a plan that supports your operational needs and gives your team the tools to work efficiently."
+        backgroundImage="/images/4880311.jpg"
+        primaryCta={{
+          text: 'Get Started',
+          href: import.meta.env.VITE_PUBLIC_APP_URL || '',
+        }}
+        secondaryCta={{
+          text: 'Contact Sales',
+          href: '/contact',
+        }}
       />
 
       <section className="border-b border-rule bg-ledger/40 py-20 sm:py-24">
@@ -79,7 +84,7 @@ export function Pricing(): React.ReactElement {
           {/* Fixed Billing Switch" zero wrap & crisp centered thumb */}
           <div className="mb-14 flex flex-wrap items-center justify-center gap-3">
             <span
-              className={`text-sm font-semibold whitespace-nowrap ${
+              className={`text-sm font-semibold ${
                 !isAnnual ? 'text-oven-black' : 'text-oven-black/60'
               }`}
             >
@@ -94,18 +99,18 @@ export function Pricing(): React.ReactElement {
               className="relative inline-flex h-7 w-13 shrink-0 cursor-pointer items-center rounded-full bg-verdigris p-0.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-verdigris focus-visible:ring-offset-2"
             >
               <span
-                className={`inline-block size-6 transform rounded-full bg-flour shadow-sm transition-transform duration-200 ${
-                  isAnnual ? 'translate-x-6' : 'translate-x-0'
+                className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-flour shadow-md ring-0 transition duration-200 ease-in-out ${
+                  isAnnual ? 'translate-x-7' : 'translate-x-0'
                 }`}
               />
             </button>
             <span
-              className={`inline-flex items-center gap-2 text-sm font-semibold whitespace-nowrap ${
+              className={`text-sm font-semibold flex items-center gap-1.5 ${
                 isAnnual ? 'text-oven-black' : 'text-oven-black/60'
               }`}
             >
-              <span>Annual</span>
-              <span className="rounded-full border border-copper/25 bg-copper/10 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-copper">
+              <span>Annual Billing</span>
+              <span className="px-2.5 py-0.5 rounded-full bg-copper/10 text-copper text-xs font-bold border border-copper/30">
                 Save 20%
               </span>
             </span>
@@ -124,41 +129,33 @@ export function Pricing(): React.ReactElement {
         </div>
       </section>
 
-      {/* Full Comparison Matrix */}
-      <section className="border-b border-rule bg-flour py-20 sm:py-24">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-12 text-center" data-reveal>
-            <p className="mb-2 text-xs font-bold tracking-widest text-verdigris uppercase">
-              Compare Plans
-            </p>
-            <h2 className="text-3xl font-extrabold tracking-tight text-oven-black sm:text-4xl">
-              Side-by-Side Capability Matrix
-            </h2>
-          </div>
-
-          <div className="overflow-x-auto rounded-2xl border border-rule">
-            <table className="w-full min-w-[600px] text-left text-sm">
-              <thead className="border-b border-rule bg-ledger text-xs tracking-wider text-oven-black/75 uppercase">
-                <tr>
-                  <th className="px-5 py-4 font-bold">Feature</th>
-                  <th className="text-center font-bold p-4">Starter</th>
-                  <th className="text-center font-bold text-verdigris p-4">Growth</th>
-                  <th className="text-center font-bold p-4">Business</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-rule bg-flour">
-                {COMPARISON_ROWS.map((row) => (
-                  <tr key={row.label}>
-                    <td className="px-5 py-3.5 font-medium text-oven-black/90">{row.label}</td>
-                    <td className="px-4 py-3.5 text-center">{renderCellValue(row.starter)}</td>
-                    <td className="bg-ledger/35 px-4 py-3.5 text-center">
-                      {renderCellValue(row.growth)}
-                    </td>
-                    <td className="px-4 py-3.5 text-center">{renderCellValue(row.business)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+      {/* 4. CTA */}
+      <section className="py-20 sm:py-24 bg-verdigris text-flour">
+        <div className="max-w-4xl mx-auto px-4 text-center space-y-6">
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">
+            Ready to Empower Your Operations Team?
+          </h2>
+          <p className="text-base sm:text-lg text-flour/90 max-w-xl mx-auto leading-relaxed">
+            Choose the plan that suits your operational volume and start gaining clarity across all
+            shifts.
+          </p>
+          <div className="flex flex-wrap justify-center gap-4 pt-2">
+            <Button
+              to={import.meta.env.VITE_PUBLIC_APP_URL || ''}
+              variant="copper"
+              size="lg"
+              icon={<ArrowRight className="w-4 h-4" />}
+            >
+              Get Started Now
+            </Button>
+            <Button
+              to="/contact"
+              variant="secondary"
+              size="lg"
+              className="bg-flour text-verdigris hover:bg-ledger"
+            >
+              Contact Sales
+            </Button>
           </div>
         </div>
       </section>

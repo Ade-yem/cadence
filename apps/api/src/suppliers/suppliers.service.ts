@@ -7,7 +7,18 @@ import {
 } from '@nestjs/common';
 import { getDrizzleToken } from '@nestjs/drizzle';
 import { ERROR_CODES, type OffsetPage } from '@repo/shared';
-import { and, asc, count, desc, eq, ilike, type SQL } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  getColumns,
+  ilike,
+  or,
+  sql,
+  type SQL,
+} from 'drizzle-orm';
 import type { ActorContext } from '../auth/actor-context.js';
 import { AuditService } from '../audit/audit.service.js';
 import {
@@ -53,7 +64,7 @@ export class SuppliersService {
   async list(
     tenantId: string,
     query: OffsetPaginationQueryDto = {},
-  ): Promise<OffsetPage<SupplierRow>> {
+  ): Promise<OffsetPage<SupplierRow & { lastDeliveryOn: string | null }>> {
     const norm = normalizeOffsetPagination(query, [
       'createdAt',
       'name',
@@ -67,7 +78,13 @@ export class SuppliersService {
         conditions.push(eq(schema.suppliers.status, norm.status));
       }
       if (norm.search) {
-        conditions.push(ilike(schema.suppliers.name, `%${norm.search}%`));
+        const pattern = `%${norm.search}%`;
+        conditions.push(
+          or(
+            ilike(schema.suppliers.name, pattern),
+            ilike(schema.suppliers.contactName, pattern),
+          )!,
+        );
       }
 
       const whereClause = and(...conditions);
@@ -82,7 +99,13 @@ export class SuppliersService {
       return paginate(
         () =>
           client
-            .select()
+            .select({
+              ...getColumns(schema.suppliers),
+              lastDeliveryOn: sql<string | null>`(
+                SELECT max(r.received_on)::text FROM public.procurement_receipts r
+                 WHERE r.tenant_id = suppliers.tenant_id AND r.supplier_id = suppliers.id
+                   AND r.status = 'POSTED' AND r.reverses_receipt_id IS NULL)`,
+            })
             .from(schema.suppliers)
             .where(whereClause)
             .orderBy(orderFn(sortCol), orderFn(schema.suppliers.id))
@@ -104,7 +127,10 @@ export class SuppliersService {
   /**
    * Retrieves a single supplier by ID within the caller's tenant.
    */
-  async findById(actor: ActorContext, supplierId: string): Promise<SupplierRow> {
+  async findById(
+    actor: ActorContext,
+    supplierId: string,
+  ): Promise<SupplierRow> {
     return this.withTenant(actor.tenantId, async (client) => {
       const [supplier] = await client
         .select()

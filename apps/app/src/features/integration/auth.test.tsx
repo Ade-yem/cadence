@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
 import { WorkspaceRoute } from '../staff-workspace/WorkspaceRoute';
-import { requireAuthClient, validateSession } from './auth';
+import { requireAuthClient, validateSession } from '@repo/ui/auth/auth';
 
 describe('production authentication boundary', () => {
   it('does not accept browser-created sessions when authentication is unavailable', () => {

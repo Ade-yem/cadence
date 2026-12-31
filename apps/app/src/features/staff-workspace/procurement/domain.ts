@@ -1,3 +1,4 @@
+import { formatCurrency } from '@repo/shared';
 /** @file Pure deterministic domain logic for E-Procurement workflows. */
 import type {
   CreatePoInput,
@@ -31,16 +32,13 @@ export function parseMoney(text: string): number | null {
 }
 
 /**
- * @description Formats an integer kobo amount as an NGN currency string.
- * @param kobo Nonnegative integer amount in kobo.
- * @returns Formatted Naira string (e.g., "₦152,500.00").
+ * @description Formats an integer minor-unit amount with its currency symbol.
+ * @param kobo Nonnegative integer amount in the currency's minor unit.
+ * @param currency ISO code of the record. Defaults to NGN.
+ * @returns For example "₦152,500.00".
  */
-export function formatMoney(kobo: number): string {
-  const naira = kobo / 100;
-  return `₦${naira.toLocaleString('en-NG', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
+export function formatMoney(kobo: number, currency?: string): string {
+  return formatCurrency(kobo / 100, currency);
 }
 
 /**

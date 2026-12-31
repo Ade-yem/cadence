@@ -44,24 +44,6 @@ export function ContactForm({
   const [errors, setErrors] = useState<Partial<Record<keyof ContactFormValues, string>>>({});
   const [submittedNotice, setSubmittedNotice] = useState<string | null>(null);
 
-  if (prevIntent !== initialIntent) {
-    setPrevIntent(initialIntent);
-    if (initialIntent) {
-      const matched = TOPICS.find((t) => t.id === initialIntent);
-      if (matched) {
-        setSelectedTopic(matched.id);
-        setValues((prev) => ({ ...prev, subject: matched.subject }));
-      }
-    }
-  }
-
-  const handleTopicSelect = (topicId: string, subjectText: string) => {
-    setSelectedTopic(topicId);
-    setValues((prev) => ({ ...prev, subject: subjectText }));
-    setErrors((prev) => ({ ...prev, subject: undefined }));
-    setSubmittedNotice(null);
-  };
-
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setValues((prev) => ({ ...prev, [name]: value }));
@@ -86,11 +68,13 @@ export function ContactForm({
     );
   };
 
-  const mailtoUrl = `mailto:${CONTACT_INFO.email}?subject=${encodeURIComponent(
-    values.subject || 'Cadence Inquiry'
-  )}&body=${encodeURIComponent(
-    `Name: ${values.name}\nEmail: ${values.email}\n\n${values.message}`
-  )}`;
+  return (
+    <div className={`bg-ledger p-6 sm:p-8 rounded-2xl border border-rule font-sans ${className}`}>
+      <h3 className="text-xl font-bold text-oven-black mb-1">Send an Inquiry</h3>
+      <p className="text-xs text-oven-black/70 mb-6">
+        Have questions about scaling across departments or shifts? Our team responds within 24
+        hours.
+      </p>
 
   const whatsappPrefilled = `https://wa.me/2349056333625?text=${encodeURIComponent(
     `Hello Cadence Team, my name is ${values.name || '...'} (${values.email || '...'}). Topic: ${
@@ -165,58 +149,67 @@ export function ContactForm({
       )}
 
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="contact-name" className="mb-1.5 block text-xs font-semibold text-oven-black">
-              Full Name <span className="text-status-unbalanced">*</span>
-            </label>
-            <input
-              id="contact-name"
-              name="name"
-              type="text"
-              value={values.name}
-              onChange={handleChange}
-              placeholder="Amaka Okafor"
-              aria-invalid={!!errors.name}
-              aria-describedby={errors.name ? 'contact-name-err' : undefined}
-              className={`w-full rounded-xl border bg-ledger/40 px-4 py-2.5 text-sm text-oven-black placeholder-oven-black/40 focus:ring-2 focus:ring-verdigris focus:outline-none ${
-                errors.name ? 'border-status-unbalanced' : 'border-rule'
-              }`}
-            />
-            {errors.name && (
-              <p id="contact-name-err" className="mt-1 text-xs text-status-unbalanced">
-                {errors.name}
-              </p>
-            )}
-          </div>
-
-          <div>
-            <label htmlFor="contact-email" className="mb-1.5 block text-xs font-semibold text-oven-black">
-              Work Email <span className="text-status-unbalanced">*</span>
-            </label>
-            <input
-              id="contact-email"
-              name="email"
-              type="email"
-              value={values.email}
-              onChange={handleChange}
-              placeholder="amaka@company.com"
-              aria-invalid={!!errors.email}
-              aria-describedby={errors.email ? 'contact-email-err' : undefined}
-              className={`w-full rounded-xl border bg-ledger/40 px-4 py-2.5 text-sm text-oven-black placeholder-oven-black/40 focus:ring-2 focus:ring-verdigris focus:outline-none ${
-                errors.email ? 'border-status-unbalanced' : 'border-rule'
-              }`}
-            />
-            {errors.email && (
-              <p id="contact-email-err" className="mt-1 text-xs text-status-unbalanced">
-                {errors.email}
-              </p>
-            )}
-          </div>
+        {/* Name */}
+        <div>
+          <label
+            htmlFor="contact-name"
+            className="block text-xs font-semibold text-oven-black mb-1"
+          >
+            Full Name <span className="text-status-unbalanced">*</span>
+          </label>
+          <input
+            id="contact-name"
+            name="name"
+            type="text"
+            value={values.name}
+            onChange={handleChange}
+            placeholder="Sarah Jenkins"
+            aria-invalid={!!errors.name}
+            aria-describedby={errors.name ? 'contact-name-err' : undefined}
+            className={`w-full px-3.5 py-2.5 rounded-lg bg-flour border text-sm text-oven-black placeholder-oven-black/40 focus:outline-none focus:ring-2 focus:ring-verdigris ${
+              errors.name ? 'border-status-unbalanced' : 'border-rule'
+            }`}
+          />
+          {errors.name && (
+            <p id="contact-name-err" className="text-xs text-status-unbalanced mt-1">
+              {errors.name}
+            </p>
+          )}
         </div>
 
         <div>
-          <label htmlFor="contact-subject" className="mb-1.5 block text-xs font-semibold text-oven-black">
+          <label
+            htmlFor="contact-email"
+            className="block text-xs font-semibold text-oven-black mb-1"
+          >
+            Email Address <span className="text-status-unbalanced">*</span>
+          </label>
+          <input
+            id="contact-email"
+            name="email"
+            type="email"
+            value={values.email}
+            onChange={handleChange}
+            placeholder="sarah@company.com"
+            aria-invalid={!!errors.email}
+            aria-describedby={errors.email ? 'contact-email-err' : undefined}
+            className={`w-full px-3.5 py-2.5 rounded-lg bg-flour border text-sm text-oven-black placeholder-oven-black/40 focus:outline-none focus:ring-2 focus:ring-verdigris ${
+              errors.email ? 'border-status-unbalanced' : 'border-rule'
+            }`}
+          />
+          {errors.email && (
+            <p id="contact-email-err" className="text-xs text-status-unbalanced mt-1">
+              {errors.email}
+            </p>
+          )}
+        </div>
+
+        {/* Subject */}
+        <div>
+          <label
+            htmlFor="contact-subject"
+            className="block text-xs font-semibold text-oven-black mb-1"
+          >
             Subject <span className="text-status-unbalanced">*</span>
           </label>
           <input
@@ -228,20 +221,23 @@ export function ContactForm({
             placeholder="Request to schedule a live product demo"
             aria-invalid={!!errors.subject}
             aria-describedby={errors.subject ? 'contact-subject-err' : undefined}
-            className={`w-full rounded-xl border bg-ledger/40 px-4 py-2.5 text-sm text-oven-black placeholder-oven-black/40 focus:ring-2 focus:ring-verdigris focus:outline-none ${
+            className={`w-full px-3.5 py-2.5 rounded-lg bg-flour border text-sm text-oven-black placeholder-oven-black/40 focus:outline-none focus:ring-2 focus:ring-verdigris ${
               errors.subject ? 'border-status-unbalanced' : 'border-rule'
             }`}
           />
           {errors.subject && (
-            <p id="contact-subject-err" className="mt-1 text-xs text-status-unbalanced">
+            <p id="contact-subject-err" className="text-xs text-status-unbalanced mt-1">
               {errors.subject}
             </p>
           )}
         </div>
 
         <div>
-          <label htmlFor="contact-message" className="mb-1.5 block text-xs font-semibold text-oven-black">
-            Tell us about your operations <span className="text-status-unbalanced">*</span>
+          <label
+            htmlFor="contact-message"
+            className="block text-xs font-semibold text-oven-black mb-1"
+          >
+            Message <span className="text-status-unbalanced">*</span>
           </label>
           <textarea
             id="contact-message"
@@ -252,12 +248,12 @@ export function ContactForm({
             placeholder="Share your industry, number of branches/departments, daily shift count, and preferred demo time..."
             aria-invalid={!!errors.message}
             aria-describedby={errors.message ? 'contact-message-err' : undefined}
-            className={`w-full resize-none rounded-xl border bg-ledger/40 px-4 py-2.5 text-sm text-oven-black placeholder-oven-black/40 focus:ring-2 focus:ring-verdigris focus:outline-none ${
+            className={`w-full px-3.5 py-2.5 rounded-lg bg-flour border text-sm text-oven-black placeholder-oven-black/40 focus:outline-none focus:ring-2 focus:ring-verdigris resize-none ${
               errors.message ? 'border-status-unbalanced' : 'border-rule'
             }`}
           />
           {errors.message && (
-            <p id="contact-message-err" className="mt-1 text-xs text-status-unbalanced">
+            <p id="contact-message-err" className="text-xs text-status-unbalanced mt-1">
               {errors.message}
             </p>
           )}

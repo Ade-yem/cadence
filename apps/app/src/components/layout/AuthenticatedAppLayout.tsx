@@ -2,8 +2,8 @@
  * @file Master authenticated application layout unifying sidebar, topbar, and page content frame.
  */
 
-import React, { useState } from 'react';
-import { Outlet } from 'react-router';
+import React, { useEffect, useRef, useState } from 'react';
+import { Outlet, useLocation } from 'react-router';
 import { AuthenticatedSidebar } from './AuthenticatedSidebar';
 import { AuthenticatedTopbar } from './AuthenticatedTopbar';
 import type { AuthenticatedAppLayoutProps } from './types';
@@ -27,9 +27,10 @@ export function AuthenticatedAppLayout({
   children,
   title,
   breadcrumbs,
-  brandTitle = 'TALLYBAKERY',
+  brandTitle = 'CADENCE',
   brandSubtitle,
   brandHomeHref = '/',
+  navigationLabel,
   topbarActions,
   sidebarFooterSlot,
   onSignOut,
@@ -47,6 +48,14 @@ export function AuthenticatedAppLayout({
     return false;
   });
   const [mobileOpen, setMobileOpen] = useState(false);
+  const mainRef = useRef<HTMLElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    mainRef.current?.focus({ preventScroll: true });
+    if (scrollContainerRef.current) scrollContainerRef.current.scrollTop = 0;
+  }, [pathname]);
 
   const handleToggleCollapse = () => {
     setIsCollapsed((prev) => {
@@ -63,7 +72,13 @@ export function AuthenticatedAppLayout({
   };
 
   return (
-    <div className="flex h-screen overflow-hidden bg-flour font-sans text-oven-black">
+    <div className="flex h-screen bg-flour text-oven-black overflow-hidden font-sans">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-2 focus:rounded-lg focus:bg-white focus:text-oven-black focus:shadow-lg focus:ring-2 focus:ring-verdigris"
+      >
+        Skip to workspace content
+      </a>
       {/* Shared Responsive Sidebar */}
       <AuthenticatedSidebar
         actor={actor}
@@ -75,11 +90,15 @@ export function AuthenticatedAppLayout({
         brandTitle={brandTitle}
         brandSubtitle={brandSubtitle}
         brandHomeHref={brandHomeHref}
+        navigationLabel={navigationLabel}
         footerSlot={sidebarFooterSlot}
       />
 
       {/* Main Content Area */}
-      <div className="flex max-w-full min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto">
+      <div
+        ref={scrollContainerRef}
+        className="flex-1 flex flex-col min-w-0 max-w-full overflow-y-auto overflow-x-hidden"
+      >
         <AuthenticatedTopbar
           actor={actor}
           title={title}
@@ -91,7 +110,12 @@ export function AuthenticatedAppLayout({
           profilePath={profilePath}
         />
 
-        <main className="mx-auto w-full max-w-7xl min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
+        <main
+          ref={mainRef}
+          id="main-content"
+          tabIndex={-1}
+          className="flex-1 p-4 sm:p-6 lg:p-8 max-w-380 mx-auto w-full min-w-0 focus:outline-none"
+        >
           {children || <Outlet />}
         </main>
       </div>

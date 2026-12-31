@@ -17,7 +17,10 @@ export interface KeysetCursor {
  * @param id - Row UUID.
  * @returns Opaque base64url cursor string.
  */
-export function encodeKeysetCursor(createdAt: Date | string, id: string): string {
+export function encodeKeysetCursor(
+  createdAt: Date | string,
+  id: string,
+): string {
   const iso =
     createdAt instanceof Date ? createdAt.toISOString() : String(createdAt);
   return Buffer.from(JSON.stringify({ createdAt: iso, id }), 'utf8').toString(

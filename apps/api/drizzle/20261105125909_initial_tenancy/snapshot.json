@@ -3,85 +3,55 @@
   "version": "9",
   "dialect": "postgres",
   "id": "7ee28980-5006-4be9-90df-5822b5bf4f25",
-  "prevIds": [
-    "00000000-0000-0000-0000-000000000000"
-  ],
+  "prevIds": ["00000000-0000-0000-0000-000000000000"],
   "footprints": [
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "department_type"
-      ],
+      "statementTarget": ["enum", "public", "department_type"],
       "writes": [
         "s|enum|public.department_type",
         "n|enum|public.department_type",
         "e|enum|public.department_type",
         "n|type|public.department_type"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "membership_status"
-      ],
+      "statementTarget": ["enum", "public", "membership_status"],
       "writes": [
         "s|enum|public.membership_status",
         "n|enum|public.membership_status",
         "e|enum|public.membership_status",
         "n|type|public.membership_status"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "record_status"
-      ],
+      "statementTarget": ["enum", "public", "record_status"],
       "writes": [
         "s|enum|public.record_status",
         "n|enum|public.record_status",
         "e|enum|public.record_status",
         "n|type|public.record_status"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "tenant_status"
-      ],
+      "statementTarget": ["enum", "public", "tenant_status"],
       "writes": [
         "s|enum|public.tenant_status",
         "n|enum|public.tenant_status",
         "e|enum|public.tenant_status",
         "n|type|public.tenant_status"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "branches"
-      ],
+      "statementTarget": ["table", "public", "branches"],
       "writes": [
         "s|tbl|public.branches",
         "n|tbl|public.branches",
@@ -92,18 +62,11 @@
         "n|rel|public.branches_tenant_code_unique",
         "n|rel|public.branches_tenant_id_id_unique"
       ],
-      "reads": [
-        "n|sch|public",
-        "n|enum|public.record_status"
-      ]
+      "reads": ["n|sch|public", "n|enum|public.record_status"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "departments"
-      ],
+      "statementTarget": ["table", "public", "departments"],
       "writes": [
         "s|tbl|public.departments",
         "n|tbl|public.departments",
@@ -122,11 +85,7 @@
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "membership_branches"
-      ],
+      "statementTarget": ["table", "public", "membership_branches"],
       "writes": [
         "s|tbl|public.membership_branches",
         "n|tbl|public.membership_branches",
@@ -135,17 +94,11 @@
         "n|type|public.membership_branches",
         "n|rel|public.membership_branches_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "membership_departments"
-      ],
+      "statementTarget": ["table", "public", "membership_departments"],
       "writes": [
         "s|tbl|public.membership_departments",
         "n|tbl|public.membership_departments",
@@ -154,17 +107,11 @@
         "n|type|public.membership_departments",
         "n|rel|public.membership_departments_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "role_permissions"
-      ],
+      "statementTarget": ["table", "public", "role_permissions"],
       "writes": [
         "s|tbl|public.role_permissions",
         "n|tbl|public.role_permissions",
@@ -173,17 +120,11 @@
         "n|type|public.role_permissions",
         "n|rel|public.role_permissions_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "tenant_memberships"
-      ],
+      "statementTarget": ["table", "public", "tenant_memberships"],
       "writes": [
         "s|tbl|public.tenant_memberships",
         "n|tbl|public.tenant_memberships",
@@ -194,18 +135,11 @@
         "n|rel|public.tenant_memberships_tenant_user_unique",
         "n|rel|public.tenant_memberships_tenant_id_id_unique"
       ],
-      "reads": [
-        "n|sch|public",
-        "n|enum|public.membership_status"
-      ]
+      "reads": ["n|sch|public", "n|enum|public.membership_status"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "tenants"
-      ],
+      "statementTarget": ["table", "public", "tenants"],
       "writes": [
         "s|tbl|public.tenants",
         "n|tbl|public.tenants",
@@ -214,10 +148,7 @@
         "n|type|public.tenants",
         "n|rel|public.tenants_pkey"
       ],
-      "reads": [
-        "n|sch|public",
-        "n|enum|public.tenant_status"
-      ]
+      "reads": ["n|sch|public", "n|enum|public.tenant_status"]
     },
     {
       "statementType": "create_index",
@@ -370,11 +301,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "branches"
-      ],
+      "statementTarget": ["table", "public", "branches"],
       "writes": [
         "s|fk|public.branches.branches_tenant_id_tenants_id_fkey",
         "n|fk|public.branches.branches_tenant_id_tenants_id_fkey",
@@ -393,11 +320,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "departments"
-      ],
+      "statementTarget": ["table", "public", "departments"],
       "writes": [
         "s|fk|public.departments.departments_tenant_branch_fk",
         "n|fk|public.departments.departments_tenant_branch_fk",
@@ -418,11 +341,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "membership_branches"
-      ],
+      "statementTarget": ["table", "public", "membership_branches"],
       "writes": [
         "s|fk|public.membership_branches.membership_branches_membership_fk",
         "n|fk|public.membership_branches.membership_branches_membership_fk",
@@ -443,11 +362,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "membership_branches"
-      ],
+      "statementTarget": ["table", "public", "membership_branches"],
       "writes": [
         "s|fk|public.membership_branches.membership_branches_branch_fk",
         "n|fk|public.membership_branches.membership_branches_branch_fk",
@@ -468,11 +383,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "membership_departments"
-      ],
+      "statementTarget": ["table", "public", "membership_departments"],
       "writes": [
         "s|fk|public.membership_departments.membership_departments_membership_fk",
         "n|fk|public.membership_departments.membership_departments_membership_fk",
@@ -493,11 +404,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "membership_departments"
-      ],
+      "statementTarget": ["table", "public", "membership_departments"],
       "writes": [
         "s|fk|public.membership_departments.membership_departments_department_fk",
         "n|fk|public.membership_departments.membership_departments_department_fk",
@@ -518,11 +425,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "role_permissions"
-      ],
+      "statementTarget": ["table", "public", "role_permissions"],
       "writes": [
         "s|fk|public.role_permissions.role_permissions_tenant_id_tenants_id_fkey",
         "n|fk|public.role_permissions.role_permissions_tenant_id_tenants_id_fkey",
@@ -541,11 +444,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "tenant_memberships"
-      ],
+      "statementTarget": ["table", "public", "tenant_memberships"],
       "writes": [
         "s|fk|public.tenant_memberships.tenant_memberships_tenant_id_tenants_id_fkey",
         "n|fk|public.tenant_memberships.tenant_memberships_tenant_id_tenants_id_fkey",
@@ -609,42 +508,25 @@
     {
       "schema": "public",
       "name": "department_type",
-      "values": [
-        "RECEPTION",
-        "PRODUCTION",
-        "DISPATCH",
-        "STORE"
-      ],
+      "values": ["RECEPTION", "PRODUCTION", "DISPATCH", "STORE"],
       "entityType": "enums"
     },
     {
       "schema": "public",
       "name": "membership_status",
-      "values": [
-        "INVITED",
-        "ACTIVE",
-        "SUSPENDED",
-        "INACTIVE"
-      ],
+      "values": ["INVITED", "ACTIVE", "SUSPENDED", "INACTIVE"],
       "entityType": "enums"
     },
     {
       "schema": "public",
       "name": "record_status",
-      "values": [
-        "ACTIVE",
-        "INACTIVE"
-      ],
+      "values": ["ACTIVE", "INACTIVE"],
       "entityType": "enums"
     },
     {
       "schema": "public",
       "name": "tenant_status",
-      "values": [
-        "ACTIVE",
-        "SUSPENDED",
-        "INACTIVE"
-      ],
+      "values": ["ACTIVE", "SUSPENDED", "INACTIVE"],
       "entityType": "enums"
     },
     {
@@ -1447,14 +1329,10 @@
       "table": "branches",
       "name": "branches_tenant_id_tenants_id_fkey",
       "nameExplicit": false,
-      "columns": [
-        "tenant_id"
-      ],
+      "columns": ["tenant_id"],
       "schemaTo": "public",
       "tableTo": "tenants",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "RESTRICT",
       "entityType": "fks"
@@ -1464,16 +1342,10 @@
       "table": "departments",
       "name": "departments_tenant_branch_fk",
       "nameExplicit": true,
-      "columns": [
-        "tenant_id",
-        "branch_id"
-      ],
+      "columns": ["tenant_id", "branch_id"],
       "schemaTo": "public",
       "tableTo": "branches",
-      "columnsTo": [
-        "tenant_id",
-        "id"
-      ],
+      "columnsTo": ["tenant_id", "id"],
       "onUpdate": "NO ACTION",
       "onDelete": "RESTRICT",
       "entityType": "fks"
@@ -1483,16 +1355,10 @@
       "table": "membership_branches",
       "name": "membership_branches_membership_fk",
       "nameExplicit": true,
-      "columns": [
-        "tenant_id",
-        "membership_id"
-      ],
+      "columns": ["tenant_id", "membership_id"],
       "schemaTo": "public",
       "tableTo": "tenant_memberships",
-      "columnsTo": [
-        "tenant_id",
-        "id"
-      ],
+      "columnsTo": ["tenant_id", "id"],
       "onUpdate": "NO ACTION",
       "onDelete": "RESTRICT",
       "entityType": "fks"
@@ -1502,16 +1368,10 @@
       "table": "membership_branches",
       "name": "membership_branches_branch_fk",
       "nameExplicit": true,
-      "columns": [
-        "tenant_id",
-        "branch_id"
-      ],
+      "columns": ["tenant_id", "branch_id"],
       "schemaTo": "public",
       "tableTo": "branches",
-      "columnsTo": [
-        "tenant_id",
-        "id"
-      ],
+      "columnsTo": ["tenant_id", "id"],
       "onUpdate": "NO ACTION",
       "onDelete": "RESTRICT",
       "entityType": "fks"
@@ -1521,16 +1381,10 @@
       "table": "membership_departments",
       "name": "membership_departments_membership_fk",
       "nameExplicit": true,
-      "columns": [
-        "tenant_id",
-        "membership_id"
-      ],
+      "columns": ["tenant_id", "membership_id"],
       "schemaTo": "public",
       "tableTo": "tenant_memberships",
-      "columnsTo": [
-        "tenant_id",
-        "id"
-      ],
+      "columnsTo": ["tenant_id", "id"],
       "onUpdate": "NO ACTION",
       "onDelete": "RESTRICT",
       "entityType": "fks"
@@ -1540,16 +1394,10 @@
       "table": "membership_departments",
       "name": "membership_departments_department_fk",
       "nameExplicit": true,
-      "columns": [
-        "tenant_id",
-        "department_id"
-      ],
+      "columns": ["tenant_id", "department_id"],
       "schemaTo": "public",
       "tableTo": "departments",
-      "columnsTo": [
-        "tenant_id",
-        "id"
-      ],
+      "columnsTo": ["tenant_id", "id"],
       "onUpdate": "NO ACTION",
       "onDelete": "RESTRICT",
       "entityType": "fks"
@@ -1559,14 +1407,10 @@
       "table": "role_permissions",
       "name": "role_permissions_tenant_id_tenants_id_fkey",
       "nameExplicit": false,
-      "columns": [
-        "tenant_id"
-      ],
+      "columns": ["tenant_id"],
       "schemaTo": "public",
       "tableTo": "tenants",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "RESTRICT",
       "entityType": "fks"
@@ -1576,14 +1420,10 @@
       "table": "tenant_memberships",
       "name": "tenant_memberships_tenant_id_tenants_id_fkey",
       "nameExplicit": false,
-      "columns": [
-        "tenant_id"
-      ],
+      "columns": ["tenant_id"],
       "schemaTo": "public",
       "tableTo": "tenants",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "RESTRICT",
       "entityType": "fks"
@@ -1592,11 +1432,7 @@
       "schema": "public",
       "table": "membership_branches",
       "name": "membership_branches_pkey",
-      "columns": [
-        "tenant_id",
-        "membership_id",
-        "branch_id"
-      ],
+      "columns": ["tenant_id", "membership_id", "branch_id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
@@ -1604,11 +1440,7 @@
       "schema": "public",
       "table": "membership_departments",
       "name": "membership_departments_pkey",
-      "columns": [
-        "tenant_id",
-        "membership_id",
-        "department_id"
-      ],
+      "columns": ["tenant_id", "membership_id", "department_id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
@@ -1616,11 +1448,7 @@
       "schema": "public",
       "table": "role_permissions",
       "name": "role_permissions_pkey",
-      "columns": [
-        "tenant_id",
-        "role_key",
-        "permission_key"
-      ],
+      "columns": ["tenant_id", "role_key", "permission_key"],
       "nameExplicit": false,
       "entityType": "pks"
     },
@@ -1628,9 +1456,7 @@
       "schema": "public",
       "table": "branches",
       "name": "branches_pkey",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
@@ -1638,9 +1464,7 @@
       "schema": "public",
       "table": "departments",
       "name": "departments_pkey",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
@@ -1648,9 +1472,7 @@
       "schema": "public",
       "table": "tenant_memberships",
       "name": "tenant_memberships_pkey",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
@@ -1658,9 +1480,7 @@
       "schema": "public",
       "table": "tenants",
       "name": "tenants_pkey",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
@@ -1669,10 +1489,7 @@
       "table": "branches",
       "name": "branches_tenant_code_unique",
       "nameExplicit": true,
-      "columns": [
-        "tenant_id",
-        "code"
-      ],
+      "columns": ["tenant_id", "code"],
       "nullsNotDistinct": false,
       "entityType": "uniques"
     },
@@ -1681,10 +1498,7 @@
       "table": "branches",
       "name": "branches_tenant_id_id_unique",
       "nameExplicit": true,
-      "columns": [
-        "tenant_id",
-        "id"
-      ],
+      "columns": ["tenant_id", "id"],
       "nullsNotDistinct": false,
       "entityType": "uniques"
     },
@@ -1693,10 +1507,7 @@
       "table": "departments",
       "name": "departments_tenant_id_id_unique",
       "nameExplicit": true,
-      "columns": [
-        "tenant_id",
-        "id"
-      ],
+      "columns": ["tenant_id", "id"],
       "nullsNotDistinct": false,
       "entityType": "uniques"
     },
@@ -1705,11 +1516,7 @@
       "table": "departments",
       "name": "departments_branch_name_unique",
       "nameExplicit": true,
-      "columns": [
-        "tenant_id",
-        "branch_id",
-        "name"
-      ],
+      "columns": ["tenant_id", "branch_id", "name"],
       "nullsNotDistinct": false,
       "entityType": "uniques"
     },
@@ -1718,10 +1525,7 @@
       "table": "tenant_memberships",
       "name": "tenant_memberships_tenant_user_unique",
       "nameExplicit": true,
-      "columns": [
-        "tenant_id",
-        "auth_user_id"
-      ],
+      "columns": ["tenant_id", "auth_user_id"],
       "nullsNotDistinct": false,
       "entityType": "uniques"
     },
@@ -1730,10 +1534,7 @@
       "table": "tenant_memberships",
       "name": "tenant_memberships_tenant_id_id_unique",
       "nameExplicit": true,
-      "columns": [
-        "tenant_id",
-        "id"
-      ],
+      "columns": ["tenant_id", "id"],
       "nullsNotDistinct": false,
       "entityType": "uniques"
     }

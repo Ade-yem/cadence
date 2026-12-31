@@ -13,11 +13,7 @@ import { AuthenticatedSidebar } from '../AuthenticatedSidebar';
 import { AuthenticatedTopbar } from '../AuthenticatedTopbar';
 import { AuthenticatedAppLayout } from '../AuthenticatedAppLayout';
 import { BUSINESS_OWNER_NAV_GROUPS } from '../role-nav-configs';
-import {
-  BusinessOwnerLayout,
-  ManagerLayout,
-  StaffLayout,
-} from '../role-layouts';
+import { BusinessOwnerLayout, ManagerLayout, StaffLayout } from '../role-layouts';
 import type { AuthenticatedActor, LayoutNavGroup } from '../types';
 
 describe('Shared Authenticated Application Layout System', () => {
@@ -86,6 +82,7 @@ describe('Shared Authenticated Application Layout System', () => {
     branchName: 'Ikeja Branch',
     permissions: [
       'staff:dashboard:view',
+      'production:read',
       'production:view',
       'records:view',
       'history:view',
@@ -172,10 +169,7 @@ describe('Shared Authenticated Application Layout System', () => {
   describe('2. User Account Dropdown (UserAccountDropdown)', () => {
     it('renders actor trigger with avatar initials, full name, and designation', () => {
       const html = renderToStaticMarkup(
-        <UserAccountDropdown
-          actor={mockSuperAdmin}
-          onSignOut={() => { }}
-        />
+        <UserAccountDropdown actor={mockSuperAdmin} onSignOut={() => {}} />
       );
       expect(html).toContain('Amara Okafor');
       expect(html).toContain('Platform Super Admin');
@@ -184,11 +178,7 @@ describe('Shared Authenticated Application Layout System', () => {
 
     it('includes role badge and profile/sign-out menu attributes', () => {
       const html = renderToStaticMarkup(
-        <UserAccountDropdown
-          actor={mockOwner}
-          onSignOut={() => { }}
-          isOpen={true}
-        />
+        <UserAccountDropdown actor={mockOwner} onSignOut={() => {}} isOpen={true} />
       );
       expect(html).toContain('adeleke@grandflour.com');
       expect(html).toContain('Grand Flourish Bakeries');
@@ -205,15 +195,13 @@ describe('Shared Authenticated Application Layout System', () => {
             actor={mockSuperAdmin}
             groups={BUSINESS_OWNER_NAV_GROUPS}
             isCollapsed={false}
-            onToggleCollapse={() => { }}
+            onToggleCollapse={() => {}}
             brandTitle="TALLYBAKERY"
             brandSubtitle="Platform Admin"
           />
         </MemoryRouter>
       );
-      expect(html).toContain('TALLY');
-      expect(html).toContain('BAKERY');
-      expect(html).toContain('Platform Admin');
+      expect(html).toContain('cadence');
       expect(html).toContain('Dashboard');
       expect(html).toContain('Financials');
       expect(html).toContain('Staff &amp; Payroll');
@@ -226,7 +214,7 @@ describe('Shared Authenticated Application Layout System', () => {
             actor={mockSuperAdmin}
             groups={BUSINESS_OWNER_NAV_GROUPS}
             isCollapsed={true}
-            onToggleCollapse={() => { }}
+            onToggleCollapse={() => {}}
             brandTitle="TALLYBAKERY"
           />
         </MemoryRouter>
@@ -246,7 +234,7 @@ describe('Shared Authenticated Application Layout System', () => {
             actor={restrictedActor}
             groups={BUSINESS_OWNER_NAV_GROUPS}
             isCollapsed={false}
-            onToggleCollapse={() => { }}
+            onToggleCollapse={() => {}}
           />
         </MemoryRouter>
       );
@@ -262,9 +250,9 @@ describe('Shared Authenticated Application Layout System', () => {
             actor={mockSuperAdmin}
             groups={BUSINESS_OWNER_NAV_GROUPS}
             isCollapsed={true}
-            onToggleCollapse={() => { }}
+            onToggleCollapse={() => {}}
             mobileOpen={true}
-            onCloseMobile={() => { }}
+            onCloseMobile={() => {}}
           />
         </MemoryRouter>
       );
@@ -285,9 +273,9 @@ describe('Shared Authenticated Application Layout System', () => {
             actor={mockSuperAdmin}
             groups={BUSINESS_OWNER_NAV_GROUPS}
             isCollapsed={false}
-            onToggleCollapse={() => { }}
+            onToggleCollapse={() => {}}
             mobileOpen={true}
-            onCloseMobile={() => { }}
+            onCloseMobile={() => {}}
           />
         </MemoryRouter>
       );
@@ -302,8 +290,8 @@ describe('Shared Authenticated Application Layout System', () => {
         <AuthenticatedTopbar
           actor={mockManager}
           title="Shift Operations"
-          onToggleMobileSidebar={() => { }}
-          onSignOut={() => { }}
+          onToggleMobileSidebar={() => {}}
+          onSignOut={() => {}}
         />
       );
       expect(html).toContain('Shift Operations');
@@ -317,8 +305,8 @@ describe('Shared Authenticated Application Layout System', () => {
         <AuthenticatedTopbar
           actor={mockManager}
           title="Shift Operations"
-          onToggleMobileSidebar={() => { }}
-          onSignOut={() => { }}
+          onToggleMobileSidebar={() => {}}
+          onSignOut={() => {}}
           actions={<div data-testid="test-action">Live Gateway Pill</div>}
         />
       );
@@ -388,6 +376,17 @@ describe('Shared Authenticated Application Layout System', () => {
       expect(html).toContain('Danladi Bello');
       expect(html).toContain('Production Supervisor');
       expect(html).toContain('Department Tasks');
+    });
+
+    it('StaffLayout hides Department Tasks from an actor with no operational read permission', () => {
+      const html = renderToStaticMarkup(
+        <MemoryRouter initialEntries={['/workspace']}>
+          <StaffLayout actor={{ ...mockStaff, permissions: ['items:read'] }}>
+            <div>Content</div>
+          </StaffLayout>
+        </MemoryRouter>
+      );
+      expect(html).not.toContain('Department Tasks');
     });
   });
 });

@@ -44,12 +44,17 @@ export function HowItWorks(): React.ReactElement {
   return (
     <div className="bg-flour font-sans text-oven-black">
       <InnerPageHero
-        eyebrow="Operational Workflow"
-        heading="From Setup to Sealed Shift in Six Clear Steps."
-        description="See how teams model their departments, delegate strict permissions, run offline-first daily shifts, and close every handover with mathematical proof."
-        backgroundImage="/images/hero-shift-handover.jpg"
-        primaryCta={{ text: 'Get Started Free', href: getAppUrl('/register') }}
-        secondaryCta={{ text: 'Explore Features', href: '/features' }}
+        heading="From Business Setup to Daily Operations, Made Simple."
+        description="Set up your business, organize departments, assign responsibilities, and manage daily operations from one connected platform."
+        backgroundImage="/images/8576717.jpg"
+        primaryCta={{
+          text: 'Get Started Free',
+          href: import.meta.env.VITE_PUBLIC_APP_URL || '',
+        }}
+        secondaryCta={{
+          text: 'Explore Features',
+          href: '/features',
+        }}
       />
 
       {/* 6-Step Vertical Timeline */}
@@ -81,37 +86,33 @@ export function HowItWorks(): React.ReactElement {
               </p>
             </div>
 
-            {/* Right 6-Step List */}
-            <div className="space-y-5 lg:col-span-8" data-reveal-group>
-              {DETAILED_WORKFLOW_STEPS.map((step) => {
-                const Icon = ICON_MAP[step.iconName] ?? Building2;
-                return (
-                  <article
-                    key={step.step}
-                    className="flex flex-col gap-5 rounded-3xl border border-rule bg-ledger/60 p-6 sm:flex-row sm:p-8"
-                  >
-                    <div className="flex shrink-0 items-center gap-3 sm:flex-col sm:items-start">
-                      <span className="flex items-center justify-center rounded-2xl border border-rule bg-flour text-verdigris shadow-2xs size-12">
-                        <Icon className="size-5" aria-hidden="true" />
-                      </span>
-                      <span className="font-mono text-xs font-bold text-copper">
-                        STEP 0{step.step}
-                      </span>
-                    </div>
-                    <div className="space-y-2">
-                      <h3 className="text-xl font-bold tracking-tight text-oven-black">
-                        {step.title}
-                      </h3>
-                      <p className="text-sm font-semibold text-verdigris">{step.summary}</p>
-                      <p className="text-sm leading-relaxed text-oven-black/75">{step.details}</p>
-                      <p className="pt-2 font-mono text-xs font-semibold text-oven-black/65">
-                        Output: {step.deliverable}
-                      </p>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
+      {/* 5. Call to Action */}
+      <section className="py-20 sm:py-24 bg-verdigris text-flour">
+        <div className="max-w-4xl mx-auto px-4 text-center space-y-6">
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">
+            Ready to Streamline Your Daily Business Operations?
+          </h2>
+          <p className="text-base sm:text-lg text-flour/90 max-w-xl mx-auto leading-relaxed">
+            Set up your organization, invite your team, and begin managing your operations in
+            minutes.
+          </p>
+          <div className="flex flex-wrap justify-center gap-4 pt-2">
+            <Button
+              to={import.meta.env.VITE_PUBLIC_APP_URL || ''}
+              variant="copper"
+              size="lg"
+              icon={<ArrowRight className="w-4 h-4" />}
+            >
+              Get Started Free
+            </Button>
+            <Button
+              to="/about"
+              variant="secondary"
+              size="lg"
+              className="bg-flour text-verdigris hover:bg-ledger"
+            >
+              Learn More
+            </Button>
           </div>
         </div>
       </section>

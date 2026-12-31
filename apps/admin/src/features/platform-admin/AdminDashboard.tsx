@@ -62,10 +62,7 @@ export function AdminDashboard({
   businesses = MOCK_TENANT_BUSINESSES,
   activities = MOCK_PLATFORM_ACTIVITIES,
 }: AdminDashboardProps): React.ReactElement {
-  const canManageBusinesses = hasPlatformPermission(
-    actor,
-    PLATFORM_PERMISSIONS.BUSINESSES_MANAGE
-  );
+  const canManageBusinesses = hasPlatformPermission(actor, PLATFORM_PERMISSIONS.BUSINESSES_MANAGE);
 
   return (
     <div className="space-y-6 font-sans">
@@ -91,16 +88,14 @@ export function AdminDashboard({
         role="status"
         className="p-4 rounded-r-xl rounded-l-md border-l-4 text-sm flex items-start gap-3 shadow-xs bg-status-balanced/8 border-status-balanced text-[#2C571D]"
       >
-        <CheckCircle2
-          className="w-5 h-5 shrink-0 mt-0.5 text-status-balanced"
-          aria-hidden="true"
-        />
+        <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5 text-status-balanced" aria-hidden="true" />
         <div className="flex-1">
           <p className="font-bold text-sm text-[#2C571D]">
             All Cadence platform services operational & synchronized
           </p>
           <p className="text-xs text-[#2C571D]/90 mt-0.5 leading-relaxed">
-            Multi-tenant billing gateways, offline synchronization nodes, and database connections are operating with 99.98% uptime.
+            Multi-tenant billing gateways, offline synchronization nodes, and database connections
+            are operating with 99.98% uptime.
           </p>
         </div>
       </div>

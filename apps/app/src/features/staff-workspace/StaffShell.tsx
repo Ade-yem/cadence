@@ -1,23 +1,34 @@
-import { AssignedAccess, canOpenStaffPath } from './policy';
-import { useAuth, type Department } from '../integration/auth';
 /** @file Shared staff shell; department pages supply only their own authorized UI. */
-import { useContext, useEffect, useState, type ReactNode } from 'react';
-import { NavLink, useLocation } from 'react-router';
+import { useContext, type ReactNode } from 'react';
 import {
   LayoutDashboard,
   ClipboardList,
   Files,
   History,
   CalendarDays,
+  CircleUserRound,
   UserRound,
-  Menu,
-  X,
-  LogOut,
   ShieldCheck,
+  PackagePlus,
+  BookOpen,
+  Wallet,
+  ShoppingBasket,
+  Boxes,
+  Truck,
+  Users,
+  ReceiptText,
+  ClipboardCheck,
+  AlertTriangle,
+  Clock3,
+  CookingPot,
+  Store,
+  type LucideIcon,
 } from 'lucide-react';
-import { GlobalSyncStatus } from '../sync/SyncStatus';
-import { Logo } from '@repo/ui/component/Logo';
+import { useAuth, type Department } from '@repo/ui/auth/auth';
+import { AppShell, type ShellGroup, type ShellLink } from '@repo/ui/kit';
+import { AssignedAccess, canOpenStaffPath } from './policy';
 import { getStaffNavigation, type StaffAccess } from './access';
+
 interface Props {
   base: string;
   department: string;
@@ -26,8 +37,10 @@ interface Props {
   extraLinks?: { path: string; label: string }[];
   navigationLabels?: Record<string, string>;
   navigationLinks?: { path: string; label: string }[];
-  showSyncStatus?: boolean;
+  /** Hide the pending-work link where no sync queue exists yet. */
+  showSyncLink?: boolean;
 }
+
 const navigationIcons = {
   '/workspace': LayoutDashboard,
   '/workspace/tasks': ClipboardList,
@@ -36,8 +49,106 @@ const navigationIcons = {
   '/workspace/schedule': CalendarDays,
   '/workspace/profile': UserRound,
 };
+
+type NavGroup = '' | 'Work' | 'Set up' | 'Records';
+
+const linkMeta: Record<string, { Icon: LucideIcon; group: NavGroup }> = {
+  '': { Icon: LayoutDashboard, group: '' },
+  '/batches/new': { Icon: PackagePlus, group: 'Work' },
+  '/orders/new': { Icon: ReceiptText, group: 'Work' },
+  '/records': { Icon: BookOpen, group: 'Work' },
+  '/purchase-orders': { Icon: Truck, group: 'Work' },
+  '/batches': { Icon: CookingPot, group: 'Work' },
+  '/finances': { Icon: Wallet, group: 'Work' },
+  '/shifts': { Icon: Clock3, group: 'Work' },
+  '/transfers': { Icon: Truck, group: 'Work' },
+  '/fulfilment': { Icon: ReceiptText, group: 'Work' },
+  '/counts': { Icon: ClipboardCheck, group: 'Work' },
+  '/credits': { Icon: Wallet, group: 'Work' },
+  '/customers': { Icon: Users, group: 'Work' },
+  '/stock': { Icon: Boxes, group: 'Work' },
+  '/incidents': { Icon: AlertTriangle, group: 'Work' },
+  '/shift': { Icon: Clock3, group: 'Work' },
+  '/tasks': { Icon: ClipboardList, group: 'Work' },
+  '/catalogue': { Icon: ShoppingBasket, group: 'Set up' },
+  '/suppliers': { Icon: Store, group: 'Set up' },
+  '/history': { Icon: History, group: 'Records' },
+  '/schedule': { Icon: CalendarDays, group: 'Records' },
+};
+
+const shortLabels: Record<string, string> = {
+  '/transfers': 'Incoming',
+  '/fulfilment': 'Fulfil',
+  '/batches/new': 'New batch',
+  '/counts': 'Count',
+  '/catalogue': 'Catalogue',
+};
+
+/** What the phone shortcut bar shows: the first four of these that the person has. */
+const shortcutOrder = [
+  '',
+  '/purchase-orders',
+  '/transfers',
+  '/fulfilment',
+  '/stock',
+  '/batches/new',
+  '/finances',
+  '/records',
+  '/customers',
+  '/shift',
+  '/counts',
+  '/catalogue',
+];
+
+/** Pages reached from another page, which stays marked in the navigation. */
+const ALSO: Record<string, string[]> = {
+  '/records': ['/orders/new'],
+  '/purchase-orders': ['/deliveries'],
+  '/shifts': ['/shift'],
+};
+
+const groupOrder: NavGroup[] = ['', 'Work', 'Set up', 'Records'];
+
+/** Groups supplied links by purpose, keeping their order within each group. */
+function buildNavGroups(
+  base: string,
+  managesCatalogue: boolean,
+  links: { path: string; label: string }[]
+): ShellGroup[] {
+  const withMeta = links
+    .map((link) => ({ ...link, page: link.path.slice(base.length) }))
+    // Your profile is in the account menu.
+    .filter(({ page }) => page !== '/profile')
+    .map((link) => ({
+      ...link,
+      ...(linkMeta[link.page] ?? { Icon: Files, group: 'Work' as const }),
+    }))
+    // The manager sets these up; for everyone else they are where the work is.
+    .map((link) =>
+      ['/catalogue', '/customers'].includes(link.page)
+        ? { ...link, group: managesCatalogue ? ('Set up' as const) : ('Work' as const) }
+        : link
+    );
+  return groupOrder
+    .map((group) => ({
+      title: group,
+      links: withMeta
+        .filter((link) => link.group === group)
+        .map(({ path, page, label, Icon }) => ({
+          to: path,
+          label,
+          short: shortLabels[page] ?? (label === 'Batch records' ? 'Batches' : undefined),
+          icon: <Icon aria-hidden="true" />,
+          end: path === base,
+          also: ALSO[page]?.map((other) => `${base}${other}`),
+        })),
+    }))
+    .filter((entry) => entry.links.length > 0);
+}
+
 /**
- * @description Keeps the approved navigation, typography and layout identical across staff departments.
+ * @description Keeps the approved navigation, typography and layout identical across staff departments
+ * by delegating to the shared AppShell.
  * @param props Department-specific identity, access hints and page content; no auth is established here.
  * @returns Shared responsive staff presentation shell.
  */
@@ -49,159 +160,97 @@ export function StaffShell({
   extraLinks = [],
   navigationLabels = {},
   navigationLinks,
-  showSyncStatus = true,
+  showSyncLink = true,
 }: Props) {
   const auth = useAuth();
-  const [logoutError, setLogoutError] = useState('');
   const assigned = useContext(AssignedAccess);
   const effectiveAccess: StaffAccess = assigned ?? { enabledModules: [], permissions: [] };
-  const name = auth.session?.displayName ?? '';
-  const role = auth.session?.role ?? '';
-  const initials = name
-    .split(/\s+/)
-    .map((part) => part[0])
-    .slice(0, 2)
-    .join('');
-  const [menuOpen, setMenuOpen] = useState(false);
-  const { pathname } = useLocation();
-  useEffect(() => {
-    document.getElementById('staff-content')?.focus({ preventScroll: true });
-    window.scrollTo(0, 0);
-  }, [pathname]);
-  return (
-    <div className="sw-root">
-      <a className="sw-skip" href="#staff-content">
-        Skip to workspace content
-      </a>
-      {menuOpen && (
-        <button
-          className="sw-menu-backdrop"
-          aria-label="Close navigation"
-          onClick={() => setMenuOpen(false)}
-        />
-      )}
-      <aside className={`sw-sidebar ${menuOpen ? 'is-open' : ''}`}>
-        <Logo variant="dark" to={base} className="sw-brand" />
-        <div className="sw-workspace-id">
-          <span className="sw-workspace-symbol">
-            <ClipboardList size={20} />
-          </span>
-          <div>
-            <strong>{department}</strong>
-            <p>{auth.session?.tenantName ?? 'Business workspace'}</p>
-          </div>
-        </div>
-        <p className="sw-nav-caption">My workspace</p>
-        <nav aria-label="Staff navigation" onClick={() => setMenuOpen(false)}>
-          {navigationLinks
-            ? navigationLinks.map((item) => (
-              <NavLink end={item.path === base} key={item.path} to={item.path}>
-                <Files size={18} strokeWidth={1.6} />
-                <span>{item.label}</span>
-              </NavLink>
-            ))
-            : getStaffNavigation(effectiveAccess)
-              .filter(
-                (item) =>
-                  !assigned ||
-                  canOpenStaffPath(
-                    department.toLowerCase() as Department,
-                    item.path.replace('/workspace', ''),
-                    effectiveAccess
-                  )
-              )
-              .map((item) => {
-                const Icon = navigationIcons[item.path as keyof typeof navigationIcons];
-                return (
-                  <NavLink
-                    end={item.path === '/workspace'}
-                    key={item.path}
-                    to={item.path.replace('/workspace', base)}
-                  >
-                    <Icon size={18} strokeWidth={1.6} />
-                    <span>{navigationLabels[item.path] ?? item.label}</span>
-                  </NavLink>
-                );
-              })}
-          {effectiveAccess.enabledModules.length > 0 && (
-            <NavLink to={`${base}/sync`}>
-              <ShieldCheck size={18} />
-              <span>Pending work & conflicts</span>
-            </NavLink>
-          )}
-          {extraLinks
+
+  const canManageCatalogue = !!navigationLinks?.some((link) => link.path === `${base}/suppliers`);
+  const navGroups: ShellGroup[] = navigationLinks
+    ? buildNavGroups(base, canManageCatalogue, navigationLinks)
+    : [
+        {
+          title: 'My workspace',
+          links: getStaffNavigation(effectiveAccess)
             .filter(
               (item) =>
                 !assigned ||
                 canOpenStaffPath(
                   department.toLowerCase() as Department,
-                  item.path.slice(base.length),
+                  item.path.replace('/workspace', ''),
                   effectiveAccess
                 )
             )
-            .map((item) => (
-              <NavLink key={item.path} to={item.path}>
-                <UserRound size={18} strokeWidth={1.6} />
-                <span>{item.label}</span>
-              </NavLink>
-            ))}
-        </nav>
-        <div className="sw-sidebar-bottom">
-          <div className="sw-scope-note">
-            <ShieldCheck size={17} />
-            <span>{department} access only</span>
-          </div>
-          <div className="sw-person">
-            <span className="sw-avatar">{initials}</span>
-            <div>
-              <strong>{name}</strong>
-              <p>{role}</p>
-            </div>
-          </div>
-          <button
-            className="sw-exit"
-            onClick={async () => {
-              setLogoutError('');
-              try {
-                await auth.signOut();
-              } catch {
-                setLogoutError('Sign-out failed. Please retry.');
-              }
-            }}
-          >
-            <LogOut size={16} />
-            Log out
-          </button>
-          {logoutError && <p role="alert">{logoutError}</p>}
-        </div>
-      </aside>
-      <div className="w-min">
-        <header className="sw-topbar">
-          <div>
-            <button
-              className="sw-icon-button sw-menu"
-              aria-label={menuOpen ? 'Close staff navigation' : 'Open staff navigation'}
-              aria-expanded={menuOpen}
-              onClick={() => setMenuOpen(!menuOpen)}
-            >
-              {menuOpen ? <X size={20} /> : <Menu size={20} />}
-            </button>
-            <span>{auth.session?.branchName}</span>
-            <span className="sw-top-divider">/</span>
-            <span className="sw-muted">Staff workspace</span>
-          </div>
-          <span className="sw-muted">{department}</span>
-        </header>
-        {showSyncStatus && <GlobalSyncStatus />}
-        <div className="box-content" id="staff-content" tabIndex={-1}>
-          {children}
-          <footer className="sw-footer">
-            <span>Cadence · Staff workspace</span>
-            <span>Every shift, accounted for.</span>
-          </footer>
-        </div>
-      </div>
+            .map((item): ShellLink => {
+              const Icon = navigationIcons[item.path as keyof typeof navigationIcons] ?? Files;
+              const targetPath = item.path.replace('/workspace', base);
+              return {
+                label: navigationLabels[item.path] ?? item.label,
+                to: targetPath,
+                icon: <Icon aria-hidden="true" />,
+                end: item.path === '/workspace',
+              };
+            }),
+        },
+      ];
+
+  const extraItems: ShellLink[] = [];
+  if (showSyncLink && effectiveAccess.enabledModules.length > 0) {
+    extraItems.push({
+      label: 'Pending work & conflicts',
+      to: `${base}/sync`,
+      icon: <ShieldCheck aria-hidden="true" />,
+    });
+  }
+  for (const item of extraLinks) {
+    if (
+      !assigned ||
+      canOpenStaffPath(
+        department.toLowerCase() as Department,
+        item.path.slice(base.length),
+        effectiveAccess
+      )
+    ) {
+      extraItems.push({
+        label: item.label,
+        to: item.path,
+        icon: <UserRound aria-hidden="true" />,
+      });
+    }
+  }
+  if (extraItems.length > 0) {
+    navGroups.push({
+      title: 'Workspace',
+      links: extraItems,
+    });
+  }
+
+  return (
+    <>
+      <AppShell
+        groups={navGroups}
+        shortcuts={shortcutOrder.map((page) => `${base}${page}`)}
+        navigationLabel="Staff navigation"
+        organisation={{
+          name: auth.session?.tenantName ?? 'Business workspace',
+          place: auth.session?.branchName,
+        }}
+        person={{ name: auth.session?.displayName ?? '', role: department }}
+        accountLinks={[
+          {
+            to: `${base}/profile`,
+            label: 'Your profile',
+            icon: <CircleUserRound size={18} aria-hidden="true" />,
+          },
+        ]}
+        onSignOut={() => {
+          void auth.signOut();
+        }}
+      >
+        {children}
+      </AppShell>
       {dialog}
-    </div>
+    </>
   );
 }

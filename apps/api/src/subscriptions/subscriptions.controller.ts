@@ -8,9 +8,11 @@ import {
   Query,
   UseGuards,
   HttpCode,
+  Header,
   HttpStatus,
 } from '@nestjs/common';
 import { ERROR_CODES } from '@repo/shared';
+import { validate as isUuid } from 'uuid';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { SessionGuard } from '../auth/guards/session.guard.js';
 import { TenantScopeGuard } from '../auth/guards/tenant-scope.guard.js';
@@ -23,6 +25,7 @@ import { PERMISSION_KEYS } from '../access-control/permissions.js';
 import type {
   CreateCheckoutDto,
   CheckoutSessionDto,
+  CheckoutStatusDto,
   SubscriptionPlanDto,
   TenantSubscriptionDto,
   SubscriptionInvoiceDto,
@@ -82,17 +85,58 @@ export class SubscriptionsController {
     @Body() body: CreateCheckoutDto,
     @Headers('idempotency-key') idempotencyKey?: string,
   ): Promise<CheckoutSessionDto> {
-    if (!idempotencyKey) {
+    if (
+      typeof idempotencyKey !== 'string' ||
+      !/^[A-Za-z0-9_.:-]{1,255}$/.test(idempotencyKey)
+    ) {
       throw new BadRequestException({
         code: ERROR_CODES.VALIDATION_FAILED,
-        message: 'Idempotency-Key header is required',
+        message: 'A valid Idempotency-Key header is required',
+      });
+    }
+    if (!body || typeof body.planId !== 'string' || !isUuid(body.planId)) {
+      throw new BadRequestException({
+        code: ERROR_CODES.VALIDATION_FAILED,
+        message: 'A valid plan ID is required',
+      });
+    }
+    const { planId, interval } = body;
+    if (
+      interval !== undefined &&
+      interval !== 'MONTHLY' &&
+      interval !== 'YEARLY'
+    ) {
+      throw new BadRequestException({
+        code: ERROR_CODES.VALIDATION_FAILED,
+        message: 'Invalid billing interval',
       });
     }
     return this.subscriptionsService.initiateCheckout(
       actor,
-      body,
+      { planId, ...(interval ? { interval } : {}) },
       idempotencyKey,
     );
+  }
+
+  @Get('checkout/status')
+  @RequirePermission(PERMISSION_KEYS.SUBSCRIPTION_READ)
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({ summary: 'Read the current status of a tenant checkout' })
+  getCheckoutStatus(
+    @CurrentActor() actor: ActorContext,
+    @Query('tx_ref') txRef: string,
+  ): Promise<CheckoutStatusDto> {
+    this.validateReference(txRef);
+    return this.subscriptionsService.getCheckoutStatus(actor.tenantId, txRef);
+  }
+
+  private validateReference(txRef: string): void {
+    if (typeof txRef !== 'string' || !/^[A-Za-z0-9_-]{1,100}$/.test(txRef)) {
+      throw new BadRequestException({
+        code: ERROR_CODES.VALIDATION_FAILED,
+        message: 'A valid transaction reference is required',
+      });
+    }
   }
 
   /**
@@ -110,6 +154,16 @@ export class SubscriptionsController {
     @Query('transaction_id') transactionId: string,
     @Query('tx_ref') txRef: string,
   ): Promise<TenantSubscriptionDto> {
+    this.validateReference(txRef);
+    if (
+      typeof transactionId !== 'string' ||
+      !/^\d{1,30}$/.test(transactionId)
+    ) {
+      throw new BadRequestException({
+        code: ERROR_CODES.VALIDATION_FAILED,
+        message: 'A valid transaction ID is required',
+      });
+    }
     return this.subscriptionsService.verifyPayment(actor, {
       transactionId,
       txRef,

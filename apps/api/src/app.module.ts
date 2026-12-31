@@ -20,6 +20,19 @@ import { IdempotencyModule } from './common/idempotency/idempotency.module.js';
 import { MailModule } from './common/mail/mail.module.js';
 import { SubscriptionsModule } from './subscriptions/subscriptions.module.js';
 import { WebhooksModule } from './webhooks/webhooks.module.js';
+import { LedgerModule } from './ledger/ledger.module.js';
+import { ProcurementModule } from './procurement/procurement.module.js';
+import { ExpensesModule } from './expenses/expenses.module.js';
+import { FinancesModule } from './finances/finances.module.js';
+import { ProductionModule } from './production/production.module.js';
+import { TransfersModule } from './transfers/transfers.module.js';
+import { IncidentsModule } from './incidents/incidents.module.js';
+import { OrdersModule } from './orders/orders.module.js';
+import { CreditModule } from './credit/credit.module.js';
+import { InventoryModule } from './inventory/inventory.module.js';
+import { ActivityModule } from './activity/activity.module.js';
+import { ReportsModule } from './reports/reports.module.js';
+import { ShiftsModule } from './shifts/shifts.module.js';
 
 @Module({
   imports: [
@@ -44,6 +57,19 @@ import { WebhooksModule } from './webhooks/webhooks.module.js';
     MailModule,
     SubscriptionsModule,
     WebhooksModule,
+    LedgerModule,
+    ProcurementModule,
+    ExpensesModule,
+    FinancesModule,
+    ProductionModule,
+    TransfersModule,
+    IncidentsModule,
+    OrdersModule,
+    CreditModule,
+    InventoryModule,
+    ActivityModule,
+    ReportsModule,
+    ShiftsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -3,6 +3,7 @@
  * filtering sections by subscription features, branch limits, and user permissions.
  */
 
+import { PERMISSION_KEYS } from '@repo/shared';
 import type { LayoutNavGroup, LayoutNavItem } from '../../../components/layout/types';
 import type { BusinessSubscriptionSnapshot, OperationalModuleKey } from '../types';
 import { CLIENT_PERMISSIONS, hasAllClientPermissions } from '../permissions';
@@ -11,6 +12,8 @@ export interface DynamicNavOptions {
   subscription: BusinessSubscriptionSnapshot | undefined;
   permissions: readonly string[];
   unreadNotificationsCount?: number;
+  /** Modules from `/me`; when given they take precedence over the subscription summary. */
+  enabledModules?: readonly string[];
 }
 
 /**
@@ -31,13 +34,6 @@ const ALL_OPERATIONAL_MODULES: OperationalNavSpec[] = [
     path: '/business/operations/inventory',
     icon: 'Package',
     requiredPermission: CLIENT_PERMISSIONS.INVENTORY_VIEW,
-  },
-  {
-    key: 'sales',
-    label: 'Sales',
-    path: '/business/operations/sales',
-    icon: 'BadgePercent',
-    requiredPermission: CLIENT_PERMISSIONS.SALES_VIEW,
   },
   {
     key: 'orders',
@@ -62,8 +58,8 @@ const ALL_OPERATIONAL_MODULES: OperationalNavSpec[] = [
   },
   {
     key: 'payments',
-    label: 'Payments',
-    path: '/business/operations/payments',
+    label: 'Expenses',
+    path: '/business/operations/expenses',
     icon: 'CreditCard',
     requiredPermission: CLIENT_PERMISSIONS.PAYMENTS_VIEW,
   },
@@ -84,7 +80,9 @@ const ALL_OPERATIONAL_MODULES: OperationalNavSpec[] = [
 export function getClientAdminNavGroups({
   subscription,
   permissions,
+  enabledModules,
 }: DynamicNavOptions): LayoutNavGroup[] {
+  const modules = enabledModules ?? subscription?.enabledModules;
   const actorLike = {
     id: '',
     fullName: '',
@@ -108,10 +106,26 @@ export function getClientAdminNavGroups({
       icon: 'Building2',
       requiredPermissions: [CLIENT_PERMISSIONS.PROFILE_VIEW],
     },
+    {
+      label: 'Your profile',
+      path: '/business/me',
+      icon: 'User',
+      requiredPermissions: [],
+    },
+    {
+      label: 'Subscriptions',
+      path: '/business/subscriptions',
+      icon: 'CreditCard',
+      requiredPermissions: [PERMISSION_KEYS.SUBSCRIPTION_READ],
+    },
   ];
 
   // Only show Branches when multi-branch is supported under the subscription (or when subscription is not yet loaded)
-  if (!subscription || (subscription.isMultiBranchSupported && subscription.maxBranches > 1)) {
+  if (
+    !subscription ||
+    subscription.isMultiBranchSupported === null ||
+    (subscription.isMultiBranchSupported && (subscription.maxBranches ?? 2) > 1)
+  ) {
     workspaceItems.push({
       label: 'Branches',
       path: '/business/branches',
@@ -127,12 +141,6 @@ export function getClientAdminNavGroups({
       path: '/business/departments',
       icon: 'FolderTree',
       requiredPermissions: [CLIENT_PERMISSIONS.DEPARTMENTS_VIEW],
-    },
-    {
-      label: 'Department Config',
-      path: '/business/departments/config',
-      icon: 'Sliders',
-      requiredPermissions: [CLIENT_PERMISSIONS.DEPARTMENTS_CONFIG_VIEW],
     },
     {
       label: 'Staff',
@@ -156,7 +164,7 @@ export function getClientAdminNavGroups({
 
   // 3. Operations Group (strictly filtered by subscription features when loaded)
   const operationItems: LayoutNavItem[] = ALL_OPERATIONAL_MODULES.filter((mod) =>
-    subscription ? subscription.enabledModules.includes(mod.key) : true
+    modules ? modules.includes(mod.key) : true
   ).map((mod) => ({
     label: mod.label,
     path: mod.path,
@@ -166,6 +174,18 @@ export function getClientAdminNavGroups({
 
   // 4. Management Group
   const managementItems: LayoutNavItem[] = [
+    {
+      label: 'Catalogue',
+      path: '/business/operations/catalogue',
+      icon: 'BookOpen',
+      requiredPermissions: [CLIENT_PERMISSIONS.INVENTORY_VIEW],
+    },
+    {
+      label: 'Logs',
+      path: '/business/logs',
+      icon: 'ScrollText',
+      requiredPermissions: [CLIENT_PERMISSIONS.REPORTS_VIEW],
+    },
     {
       label: 'Reports & History',
       path: '/business/reports',
@@ -180,22 +200,41 @@ export function getClientAdminNavGroups({
     },
   ];
 
+  const pick = (items: LayoutNavItem[], ...paths: string[]) =>
+    paths.flatMap((path) => items.find((item) => item.path === `/business/${path}`) ?? []);
   const rawGroups: LayoutNavGroup[] = [
-    {
-      groupTitle: 'Workspace',
-      items: workspaceItems,
-    },
-    {
-      groupTitle: 'Business Structure',
-      items: structureItems,
-    },
+    { groupTitle: '', items: pick(workspaceItems, 'dashboard') },
     {
       groupTitle: 'Operations',
-      items: operationItems,
+      items: [
+        ...pick(
+          operationItems,
+          'operations/orders',
+          'operations/inventory',
+          'operations/procurement',
+          'operations/production',
+          'operations/expenses',
+          'operations/credits'
+        ),
+        ...pick(structureItems, 'shifts'),
+        ...pick(managementItems, 'logs', 'reports'),
+      ],
     },
     {
-      groupTitle: 'Management',
-      items: managementItems,
+      groupTitle: 'Set up',
+      items: [
+        ...pick(managementItems, 'operations/catalogue'),
+        ...pick(structureItems, 'staff', 'roles', 'departments'),
+        ...pick(workspaceItems, 'branches'),
+      ],
+    },
+    {
+      groupTitle: 'Business',
+      items: [
+        ...pick(workspaceItems, 'me', 'profile'),
+        ...pick(managementItems, 'settings'),
+        ...pick(workspaceItems, 'subscriptions'),
+      ],
     },
   ];
 

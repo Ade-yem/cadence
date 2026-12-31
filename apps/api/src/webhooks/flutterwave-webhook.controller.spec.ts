@@ -36,7 +36,7 @@ describe('FlutterwaveWebhookController (Unit)', () => {
     );
   });
 
-  it('TEST-SUB-WHK-001: acknowledges valid webhook event immediately with HTTP 200', async () => {
+  it('TEST-SUB-WHK-001: verifies a successful charge before acknowledging it', async () => {
     // Mock check for existing event id (not duplicate) and invoice lookup
     mockDb.select
       .mockReturnValueOnce({
@@ -75,6 +75,10 @@ describe('FlutterwaveWebhookController (Unit)', () => {
 
     expect(response).toEqual({ status: 'acknowledged' });
     expect(mockDb.insert).toHaveBeenCalledTimes(1);
+    expect(mockSubscriptionsService.verifyPayment).toHaveBeenCalledWith(
+      expect.objectContaining({ tenantId: 'tenant-123' }),
+      { transactionId: '1234567', txRef: 'SUB-tenant-starter-123' },
+    );
   });
 
   it('TEST-SUB-WHK-003: ignores duplicate webhook delivery idempotently', async () => {

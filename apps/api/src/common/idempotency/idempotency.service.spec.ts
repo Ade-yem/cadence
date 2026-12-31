@@ -19,7 +19,9 @@ describe('IdempotencyService (Unit: TEST-SEC-IDEMP-001..003)', () => {
     mockTenantDb = {
       withTenantTransaction: vi.fn(),
     };
-    service = new IdempotencyService(mockTenantDb as unknown as TenantDbService);
+    service = new IdempotencyService(
+      mockTenantDb as unknown as TenantDbService,
+    );
   });
 
   it('TEST-SEC-IDEMP-001: rejects invalid Idempotency-Key (>255 chars or bad chars) with 400 VALIDATION_FAILED', () => {

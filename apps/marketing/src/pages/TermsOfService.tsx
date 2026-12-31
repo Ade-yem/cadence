@@ -72,16 +72,50 @@ export function TermsOfService(): React.ReactElement {
             </ul>
           </aside>
 
-          <article className="max-w-[65ch] space-y-8 text-sm leading-relaxed text-oven-black/80 sm:text-base lg:col-span-8">
-            {SECTIONS.map((s) => (
-              <section key={s.id} id={s.id} className="scroll-mt-28">
-                <h2 className="mb-2 text-xl font-bold text-oven-black sm:text-2xl">{s.title}</h2>
-                <p>{s.body}</p>
-              </section>
-            ))}
+          <article className="prose prose-sm max-w-none space-y-6 text-sm text-oven-black/80 leading-relaxed">
+            <section>
+              <h2 className="text-xl font-bold text-oven-black mb-2">1. Acceptance of Terms</h2>
+              <p>
+                By accessing or registering for the Cadence platform, you agree to comply with these
+                Terms of Service. If you are registering on behalf of a commercial enterprise,
+                retailer, manufacturer, or corporate entity, you represent that you possess the
+                authority to bind that entity.
+              </p>
+            </section>
 
-            <section id="contact" className="scroll-mt-28 rounded-2xl border border-rule bg-ledger p-6">
-              <h2 className="mb-2 text-xl font-bold text-oven-black">5. Contact Information</h2>
+            <section>
+              <h2 className="text-xl font-bold text-oven-black mb-2">
+                2. Operational Ledger Responsibility
+              </h2>
+              <p>
+                Cadence provides mathematical reconciliation tools for inventory, production, and
+                cash drawers. Users remain responsible for accurate physical inventory counts,
+                correct bill-of-materials ratios, and genuine staff credential management.
+              </p>
+            </section>
+
+            <section>
+              <h2 className="text-xl font-bold text-oven-black mb-2">
+                3. Role Governance & Access Boundaries
+              </h2>
+              <p>
+                Business owners and managers are responsible for designating appropriate operational
+                roles (Owner, Manager, Staff) and maintaining departmental permissions so that
+                sensitive financial records remain restricted to authorized individuals.
+              </p>
+            </section>
+
+            <section>
+              <h2 className="text-xl font-bold text-oven-black mb-2">4. Service Availability</h2>
+              <p>
+                While Cadence incorporates an offline-first architecture to sustain operations
+                during local network interruptions, cloud sync and remote reporting depend on
+                internet connectivity. We commit to maintaining high service availability standards.
+              </p>
+            </section>
+
+            <section>
+              <h2 className="text-xl font-bold text-oven-black mb-2">5. Contact Information</h2>
               <p>
                 For questions regarding terms or enterprise licensing agreements, please contact{' '}
                 <a

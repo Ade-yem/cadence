@@ -13,6 +13,7 @@ import {
   type TenantOperationsNotifications,
   type TenantOperationsThresholds,
   type TenantSettingsDto,
+  type TenantShiftTimes,
 } from '@repo/shared';
 import { and, count, eq, gt, sql } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
@@ -40,6 +41,10 @@ export const DEFAULT_OPERATIONS_SETTINGS: Omit<TenantSettingsDto, 'meta'> = {
   },
   notifications: {
     alertChannels: ['IN_APP'],
+  },
+  shiftTimes: {
+    morning: { from: '06:00', to: '14:00' },
+    evening: { from: '14:00', to: '22:00' },
   },
 };
 
@@ -82,6 +87,10 @@ export function extractOperationsSettings(
     typeof ops.notifications === 'object' && ops.notifications !== null
       ? (ops.notifications as Partial<TenantOperationsNotifications>)
       : {};
+  const shiftTimes =
+    typeof ops.shiftTimes === 'object' && ops.shiftTimes !== null
+      ? (ops.shiftTimes as Partial<TenantShiftTimes>)
+      : {};
 
   return {
     settingsVersion:
@@ -93,10 +102,16 @@ export function extractOperationsSettings(
     credit: {
       ...DEFAULT_OPERATIONS_SETTINGS.credit,
       ...credit,
+      // ADM-12.5: Sales over the credit limit are always stopped.
+      blockSalesOverCeiling: true,
     },
     notifications: {
       ...DEFAULT_OPERATIONS_SETTINGS.notifications,
       ...notifications,
+    },
+    shiftTimes: {
+      morning: shiftTimes.morning ?? DEFAULT_OPERATIONS_SETTINGS.shiftTimes!.morning,
+      evening: shiftTimes.evening ?? DEFAULT_OPERATIONS_SETTINGS.shiftTimes!.evening,
     },
   };
 }
@@ -191,6 +206,15 @@ export class TenantSettingsService {
         });
       }
 
+      // ADM-12.5: Sales over the credit limit are always stopped.
+      if (dto.credit?.blockSalesOverCeiling === false) {
+        throw new BadRequestException({
+          code: ERROR_CODES.VALIDATION_FAILED,
+          message: 'Sales over the credit limit are always stopped.',
+          requestId: actor.requestId,
+        });
+      }
+
       const nextThresholds: TenantOperationsThresholds = {
         ...current.thresholds,
         ...stripUndefined(dto.thresholds),
@@ -198,10 +222,15 @@ export class TenantSettingsService {
       const nextCredit: TenantOperationsCreditSettings = {
         ...current.credit,
         ...stripUndefined(dto.credit),
+        blockSalesOverCeiling: true,
       };
       const nextNotifications: TenantOperationsNotifications = {
         ...current.notifications,
         ...stripUndefined(dto.notifications),
+      };
+      const nextShiftTimes: TenantShiftTimes = {
+        morning: dto.shiftTimes?.morning ?? current.shiftTimes!.morning,
+        evening: dto.shiftTimes?.evening ?? current.shiftTimes!.evening,
       };
 
       if (
@@ -221,6 +250,7 @@ export class TenantSettingsService {
         thresholds: nextThresholds,
         credit: nextCredit,
         notifications: nextNotifications,
+        shiftTimes: nextShiftTimes,
       };
 
       const updateRes = await client.execute(sql`
@@ -243,9 +273,9 @@ export class TenantSettingsService {
       }
 
       const changes: Array<{ field: string; from: unknown; to: unknown }> = [];
-      for (const key of Object.keys(
-        nextThresholds,
-      ) as Array<keyof TenantOperationsThresholds>) {
+      for (const key of Object.keys(nextThresholds) as Array<
+        keyof TenantOperationsThresholds
+      >) {
         if (nextThresholds[key] !== current.thresholds[key]) {
           changes.push({
             field: `thresholds.${key}`,
@@ -254,9 +284,9 @@ export class TenantSettingsService {
           });
         }
       }
-      for (const key of Object.keys(
-        nextCredit,
-      ) as Array<keyof TenantOperationsCreditSettings>) {
+      for (const key of Object.keys(nextCredit) as Array<
+        keyof TenantOperationsCreditSettings
+      >) {
         if (nextCredit[key] !== current.credit[key]) {
           changes.push({
             field: `credit.${key}`,

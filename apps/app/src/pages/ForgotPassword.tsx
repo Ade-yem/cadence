@@ -4,7 +4,7 @@
 
 import React from 'react';
 import { Logo } from '@repo/ui/component/Logo';
-import { ForgotPasswordForm } from '../components/auth/ForgotPasswordForm';
+import { ForgotPasswordForm } from '@repo/ui/component/ForgotPasswordForm';
 
 /**
  * @description Forgot Password view featuring looping video background and card layout matching Login/Register.
@@ -25,13 +25,13 @@ export function ForgotPassword(): React.ReactElement {
       </video>
 
       {/* Translucent Soft Overlay */}
-      <div className="pointer-events-none absolute inset-0 z-0 bg-linear-to-b from-flour/85 via-flour/75 to-oven-black/80 backdrop-blur-[2px]" />
+      <div className="absolute inset-0 bg-linear-to-b from-flour/85 via-flour/75 to-oven-black/80 backdrop-blur-[2px] z-0 pointer-events-none" />
 
       {/* Spacer to push card towards optical center */}
       <div className="z-10 h-2 w-full" />
 
       {/* Floating Center Card (Matching Reference Layout) */}
-      <div className="animate-fade-in relative z-10 my-auto w-full max-w-[420px] overflow-hidden rounded-xl border border-white/60 bg-white shadow-2xl">
+      <div className="relative z-10 w-full max-w-105 bg-white rounded-xl shadow-2xl border border-white/60 overflow-hidden my-auto animate-fade-in">
         {/* Top Logo Badge Matching Brand Header */}
         <div className="flex flex-col items-center px-8 pt-8 pb-3 text-center">
           <Logo showTagline={true} />
@@ -44,7 +44,7 @@ export function ForgotPassword(): React.ReactElement {
             <h1 className="text-xl font-bold tracking-tight text-oven-black">
               Reset your password
             </h1>
-            <div className="mt-1.5 h-1 w-10 rounded-full bg-[#A9501A]" />
+            <div className="w-10 h-1 bg-copper mt-1.5 rounded-full" />
           </div>
 
           {/* Form */}
@@ -53,7 +53,7 @@ export function ForgotPassword(): React.ReactElement {
       </div>
 
       {/* Bottom Ribbon Banner (Matching Reference) */}
-      <div className="relative z-10 mt-6 flex w-full max-w-md items-center justify-center gap-2 rounded-md border-l-4 border-[#A9501A] bg-verdigris px-4 py-2.5 text-xs font-medium tracking-wide text-white/95 shadow-md">
+      <div className="relative z-10 mt-6 w-full max-w-md bg-verdigris text-white/95 text-xs py-2.5 px-4 rounded-md shadow-md flex items-center justify-center gap-2 border-l-4 border-copper font-medium tracking-wide">
         <span>2026 © Cadence Operations & Reconciliation Platform</span>
       </div>
     </div>

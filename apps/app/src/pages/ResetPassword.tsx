@@ -6,7 +6,7 @@ import React, { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Lock, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { Logo } from '@repo/ui/component/Logo';
-import { requireAuthClient, useAuth } from '../features/integration/auth';
+import { requireAuthClient, useAuth } from '@repo/ui/auth/auth';
 
 /**
  * @description Allows a user with a valid reset token to set a new password.

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
-import { AuthContext, validateSession } from './auth';
+import { AuthContext, validateSession } from '@repo/ui/auth/auth';
 import { WorkspaceRoute } from '../staff-workspace/WorkspaceRoute';
 import { validateWorkspaceScope } from './workspace';
 import { authState, sessionFor, dataFor } from '../staff-workspace/__tests__/fixtures/data';

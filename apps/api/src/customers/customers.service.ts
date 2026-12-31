@@ -1,3 +1,4 @@
+import { tenantCurrency } from '../common/currency.js';
 import {
   BadRequestException,
   ConflictException,
@@ -185,6 +186,17 @@ export class CustomersService {
       currency?: string;
     },
   ) {
+    if (
+      input.creditCeiling !== undefined &&
+      !actor.permissions.has(PERMISSION_KEYS.CUSTOMERS_CREDIT_MANAGE)
+    )
+      throw new ForbiddenException({
+        code: ERROR_CODES.SCOPE_FORBIDDEN,
+        message:
+          'Setting creditCeiling requires customers:credit:manage permission.',
+        requestId: actor.requestId,
+      });
+
     return this.withTenant(tenantId, async (client) => {
       let creditCeiling = input.creditCeiling;
       if (creditCeiling === undefined) {
@@ -197,6 +209,9 @@ export class CustomersService {
         creditCeiling = settings.credit.defaultCustomerCreditCeiling;
       }
 
+      const currency =
+        input.currency || (await tenantCurrency(client, tenantId));
+
       const [customer] = await client
         .insert(schema.customers)
         .values({
@@ -207,7 +222,7 @@ export class CustomersService {
           phone: input.phone,
           email: input.email,
           creditCeiling,
-          currency: input.currency || 'USD',
+          currency,
           status: 'ACTIVE',
         })
         .returning();

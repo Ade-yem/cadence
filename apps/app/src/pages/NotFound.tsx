@@ -56,7 +56,6 @@ export function NotFound({
           />
         </div>
 
-
         {/* Subtle decorative brand badge */}
         <div className="mb-2.5 inline-flex items-center gap-1.5 rounded-full border border-verdigris/20 bg-verdigris/10 px-3 py-1 text-xs font-bold tracking-wider text-verdigris">
           <Compass className="size-3.5" aria-hidden="true" />

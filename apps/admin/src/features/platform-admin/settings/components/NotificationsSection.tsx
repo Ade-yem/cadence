@@ -26,9 +26,7 @@ export function NotificationsSection({
     <div className="p-5 rounded-xl border border-rule bg-white space-y-4 font-sans">
       <div className="flex items-center gap-2 text-verdigris">
         <Bell className="w-4 h-4" />
-        <h2 className="text-sm font-bold tracking-wider text-oven-black">
-          Notification Settings
-        </h2>
+        <h2 className="text-sm font-bold tracking-wider text-oven-black">Notification Settings</h2>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -99,9 +97,7 @@ export function NotificationsSection({
             className="mt-0.5 rounded border-rule text-verdigris focus:ring-verdigris disabled:opacity-50"
           />
           <div>
-            <span className="text-xs font-bold text-oven-black block">
-              Administrative Alerts
-            </span>
+            <span className="text-xs font-bold text-oven-black block">Administrative Alerts</span>
             <span className="text-[11px] text-oven-black/60">
               Notify on significant platform actions and security events.
             </span>

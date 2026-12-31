@@ -2,6 +2,8 @@ import {
   BadRequestException,
   Controller,
   Get,
+  HttpCode,
+  HttpStatus,
   Post,
   Put,
   Patch,
@@ -158,12 +160,21 @@ export class StaffController {
         {
           email: body.email,
           displayName: body.displayName,
+          ...(body.username ? { username: body.username } : {}),
           roleKey: body.roleKey,
           branchIds: body.branchIds ?? [],
           departmentIds: body.departmentIds ?? [],
         },
         idempotencyKey,
       );
+    }
+
+    if (body.username) {
+      throw new BadRequestException({
+        code: ERROR_CODES.VALIDATION_FAILED,
+        message: 'A username can only be assigned with an email invitation.',
+        requestId: actor.requestId ?? randomUUID(),
+      });
     }
 
     if (!body.authUserId) {
@@ -272,6 +283,28 @@ export class StaffController {
       actor.tenantId,
       membershipId,
       body.status,
+      actor,
+    );
+  }
+
+  /**
+   * Sends a password reset link to a staff member without returning the link or token.
+   */
+  @Post(':membershipId/password-link')
+  @HttpCode(HttpStatus.OK)
+  @RequirePermission(PERMISSION_KEYS.STAFF_MANAGE)
+  @ApiOperation({
+    summary: 'Send password reset link to staff member',
+    description:
+      'Triggers a password reset email for the staff member without exposing the reset link.',
+  })
+  async sendPasswordLink(
+    @CurrentActor() actor: ActorContext,
+    @Param('membershipId') membershipId: string,
+  ) {
+    return this.staffService.sendPasswordLink(
+      actor.tenantId,
+      membershipId,
       actor,
     );
   }

@@ -8,27 +8,27 @@ import { Layers, ShieldCheck, Scale, Award, ArrowRight } from 'lucide-react';
 
 const TRUST_POINTS = [
   {
-    title: 'Append-Only Truth',
+    title: 'Expertise & Objectivity',
     description:
-      'Every stock movement and payment is recorded as an immutable ledger entry corrected only with linked adjustments.',
-    icon: Scale,
-  },
-  {
-    title: 'Zero-Trust Role Isolation',
-    description:
-      'Production crews focus on yields, cashiers handle tenders, and dispatch handles fulfillment strictly enforced on the server.',
-    icon: ShieldCheck,
-  },
-  {
-    title: 'Floor-First Simplicity',
-    description:
-      'Designed around real storerooms, counters, and handheld devices rather than bloated ERP menus.',
+      'Designed around real-world business floors, inventory warehouses, and fulfillment workflows.',
     icon: Layers,
   },
   {
-    title: 'Calm Exception Monitoring',
+    title: 'Isolated Station Roles',
     description:
-      'Owners are alerted immediately when a shift closes unbalanced, keeping daily dashboards noise-free.',
+      'Operators manage production yields; sales teams handle orders and registers with security.',
+    icon: ShieldCheck,
+  },
+  {
+    title: 'Immutable Ledgers',
+    description:
+      'Every stock movement and cash transaction is recorded with tamper-evident audit trails.',
+    icon: Scale,
+  },
+  {
+    title: 'Verifiable Reconciliation',
+    description:
+      'End-of-shift drawer handovers balance to the exact currency unit before sign-off.',
     icon: Award,
   },
 ] as const;
@@ -39,19 +39,42 @@ const TRUST_POINTS = [
  */
 export function AboutTrustSection(): React.ReactElement {
   return (
-    <section className="border-b border-rule bg-ledger/50 py-20 sm:py-28">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
-          <div className="space-y-6 lg:col-span-7" data-reveal>
-            <p className="text-xs font-bold tracking-widest text-verdigris uppercase">
-              Our Principles
-            </p>
-            <h2 className="text-3xl leading-[1.16] font-extrabold tracking-tight text-oven-black sm:text-4xl">
-              Ledger-Grade Accountability Built for Real Operations
+    <section className="relative py-24 sm:py-32 bg-ledger/40 border-b border-rule overflow-hidden">
+      {/* Decorative top-right watermark circle */}
+      <div
+        className="hidden md:flex absolute top-12 right-12 w-14 h-14 rounded-full border border-rule items-center justify-center text-oven-black/20 select-none pointer-events-none"
+        aria-hidden="true"
+      >
+        <span className="text-2xl font-serif">§</span>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+          {/* Left: Content & 4 Feature Rows (7 cols) */}
+          <div className="lg:col-span-7 space-y-6">
+            {/* Finview 4-dot star badge */}
+            <div className="inline-flex items-center gap-2">
+              <svg
+                className="w-4 h-4 text-copper"
+                viewBox="0 0 16 16"
+                fill="none"
+                aria-hidden="true"
+              >
+                <circle cx="8" cy="2" r="1.5" fill="#A9501A" />
+                <circle cx="14" cy="8" r="1.5" fill="#0B5C63" />
+                <circle cx="8" cy="14" r="1.5" fill="#A9501A" />
+                <circle cx="2" cy="8" r="1.5" fill="#0B5C63" />
+              </svg>
+              <span className="text-sm font-semibold text-verdigris tracking-wide">About Us</span>
+            </div>
+
+            <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-oven-black tracking-tight leading-[1.18]">
+              Your Trusted Platform for Business Operations & Reconciliation
             </h2>
-            <p className="max-w-2xl text-base leading-relaxed text-oven-black/75">
-              We treat physical inventory and shift cash with the same rigor financial teams apply
-              to bank ledgers while keeping daily workflows fast enough for a four-minute handover.
+
+            <p className="text-base sm:text-lg text-oven-black/75 leading-relaxed font-normal max-w-2xl">
+              We are dedicated to providing businesses with a reliable, ledger-backed platform that
+              eliminates discrepancies between warehouses, production units, and sales registers.
             </p>
 
             <div className="grid grid-cols-1 gap-5 pt-2 sm:grid-cols-2">
@@ -90,9 +113,9 @@ export function AboutTrustSection(): React.ReactElement {
           <div className="lg:col-span-5">
             <div className="overflow-hidden rounded-3xl border border-rule shadow-lg">
               <img
-                src="/images/editorial-warehouse-control.jpg"
-                alt="Operations lead auditing organized raw-material stock bins"
-                className="aspect-4/3 h-auto w-full object-cover"
+                src="/images/about_illustration_transparent.svg"
+                alt="Bakery trust and operations specialist illustration"
+                className="w-full h-auto max-h-110 object-contain drop-shadow-sm transition-transform duration-500 hover:scale-105"
                 loading="lazy"
               />
             </div>

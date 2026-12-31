@@ -12,17 +12,15 @@ export interface PermissionGateProps {
 
 export function PermissionGate({ permission }: PermissionGateProps): React.ReactElement {
   return (
-    <div className="mx-auto my-8 max-w-2xl p-6 md:p-12">
-      <div className="space-y-5 rounded-3xl border border-rule bg-white p-8 text-center font-sans shadow-xs">
-        <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-[#8C1D18]/10 text-[#8C1D18]">
+    <div className="p-6 md:p-12 max-w-2xl mx-auto my-8">
+      <div className="bg-white rounded-3xl border border-rule p-8 shadow-xs text-center space-y-5 font-sans">
+        <div className="w-14 h-14 rounded-2xl bg-[#8C1D18]/10 text-[#8C1D18] flex items-center justify-center mx-auto">
           <ShieldX size={28} />
         </div>
 
         <div className="space-y-2">
-          <h2 className="text-xl font-extrabold text-oven-black">
-            Permission Denied
-          </h2>
-          <p className="mx-auto max-w-md text-xs leading-relaxed text-oven-black/70 sm:text-sm">
+          <h2 className="text-xl font-extrabold text-oven-black">Permission Denied</h2>
+          <p className="text-xs sm:text-sm text-oven-black/70 max-w-md mx-auto leading-relaxed">
             Your user account does not hold the authorized permission (
             <code className="rounded bg-[#8C1D18]/10 px-1.5 py-0.5 font-mono text-xs font-semibold text-[#8C1D18]">
               {permission}

@@ -2,9 +2,9 @@
  * @file Department Builder page backed by `/api/v1/departments`.
  */
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useCallback } from 'react';
 import { Plus, Edit2, Power, FolderTree } from 'lucide-react';
-import { useTenant } from '../context/TenantContext';
+import { useTenant } from '../context/tenant-context';
 import type { ClientDepartment } from '../types';
 import { SearchFilterBar } from '../components/SearchFilterBar';
 import { StatusBadge } from '../components/StatusBadge';
@@ -14,22 +14,16 @@ import { CLIENT_PERMISSIONS, hasClientPermission } from '../permissions';
 import { AdminPageHeader } from '../components/AdminPageHeader';
 import { EmptyState, ErrorState, Pagination } from '../../../components/shared';
 import { SkeletonTable } from '../../../components/loading/Skeleton';
-import { usePagination, paginateArray } from '../../../hooks/usePagination';
+import { useServerList } from '../../../hooks/useServerList';
+import { fetchDepartmentsPage } from '../services/client-admin-api';
 
 /**
  * @description Renders tenant departments list with create, edit, status toggle, search, filter, and pagination.
  * @returns {React.ReactElement} Department Builder page.
  */
 export function DepartmentBuilderPage(): React.ReactElement {
-  const {
-    departments,
-    branches,
-    actor,
-    resourceStates,
-    refreshDepartments,
-    addDepartment,
-    updateDepartment,
-  } = useTenant();
+  const { branches, actor, addDepartment, updateDepartment, api, businessId, revisions } =
+    useTenant();
 
   const canView = hasClientPermission(actor, CLIENT_PERMISSIONS.DEPARTMENTS_VIEW);
   const canManage = hasClientPermission(actor, CLIENT_PERMISSIONS.DEPARTMENTS_MANAGE);
@@ -38,42 +32,30 @@ export function DepartmentBuilderPage(): React.ReactElement {
   const [statusFilter, setStatusFilter] = useState('all');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingDepartment, setEditingDepartment] = useState<ClientDepartment | null>(null);
-  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(
+    null
+  );
   const [togglingId, setTogglingId] = useState<string | null>(null);
 
-  const filteredDepartments = useMemo(() => {
-    return departments.filter((d) => {
-      if (search.trim()) {
-        const q = search.toLowerCase();
-        const matchesName = d.name.toLowerCase().includes(q);
-        const matchesCode = (d.code ?? '').toLowerCase().includes(q);
-        const matchesDesc = d.description.toLowerCase().includes(q);
-        if (!matchesName && !matchesCode && !matchesDesc) return false;
-      }
-      if (statusFilter !== 'all' && d.status !== statusFilter) return false;
-      return true;
-    });
-  }, [departments, search, statusFilter]);
-
-  const pagination = usePagination({
-    initialPage: 1,
-    initialPageSize: 10,
-    totalRecords: filteredDepartments.length,
+  const fetchPage = useCallback(
+    (query: Parameters<typeof fetchDepartmentsPage>[2]) =>
+      fetchDepartmentsPage(api, businessId, query),
+    [api, businessId]
+  );
+  const list = useServerList({
+    fetchPage,
+    search,
+    status: statusFilter === 'all' ? undefined : statusFilter.toUpperCase(),
+    revision: revisions.departments,
+    enabled: canView,
+    errorMessage: 'Failed to load departments.',
   });
-
-  useEffect(() => {
-    pagination.resetPage();
-  }, [search, statusFilter]);
-
-  const paginatedDepartments = useMemo(() => {
-    return paginateArray(filteredDepartments, pagination.currentPage, pagination.pageSize).data;
-  }, [filteredDepartments, pagination.currentPage, pagination.pageSize]);
 
   if (!canView) {
     return <PermissionGate permission={CLIENT_PERMISSIONS.DEPARTMENTS_VIEW} />;
   }
 
-  const state = resourceStates.departments;
+  const state = { status: list.status, error: list.error };
   const hasFilters = Boolean(search.trim()) || statusFilter !== 'all';
 
   const handleSave = async (data: DepartmentModalSubmitPayload) => {
@@ -82,6 +64,8 @@ export function DepartmentBuilderPage(): React.ReactElement {
         name: data.name,
         code: data.code,
         type: data.type,
+        capabilities: data.capabilities,
+        requiresShift: data.requiresShift,
         description: data.description,
       });
       if (res.success) {
@@ -149,10 +133,11 @@ export function DepartmentBuilderPage(): React.ReactElement {
       {feedback && (
         <div
           role="status"
-          className={`rounded-2xl border px-4 py-3 text-xs font-semibold ${feedback.type === 'success'
-            ? 'border-[#CBE2C4] bg-[#EBF3E8] text-status-balanced'
-            : 'border-[#8C1D18]/20 bg-[#8C1D18]/10 text-[#8C1D18]'
-            }`}
+          className={`px-4 py-3 rounded-2xl text-xs font-semibold border ${
+            feedback.type === 'success'
+              ? 'bg-[#EBF3E8] border-[#CBE2C4] text-status-balanced'
+              : 'bg-[#8C1D18]/10 border-[#8C1D18]/20 text-[#8C1D18]'
+          }`}
         >
           {feedback.message}
         </div>
@@ -190,10 +175,10 @@ export function DepartmentBuilderPage(): React.ReactElement {
               variant={state.status === 'unauthorized' ? 'unauthorized' : 'server'}
               title="Failed to Load Departments"
               description={state.error || 'Unable to retrieve departments from the API.'}
-              onRetry={refreshDepartments}
+              onRetry={list.reload}
             />
           </div>
-        ) : filteredDepartments.length === 0 ? (
+        ) : list.rows.length === 0 ? (
           <EmptyState
             variant={hasFilters ? 'no-search-results' : 'no-data'}
             icon={<FolderTree className="size-6" />}
@@ -206,20 +191,20 @@ export function DepartmentBuilderPage(): React.ReactElement {
             action={
               hasFilters
                 ? {
-                  label: 'Clear Filters',
-                  onClick: () => {
-                    setSearch('');
-                    setStatusFilter('all');
-                  },
-                }
-                : canManage
-                  ? {
-                    label: 'Add Department',
+                    label: 'Clear Filters',
                     onClick: () => {
-                      setEditingDepartment(null);
-                      setIsModalOpen(true);
+                      setSearch('');
+                      setStatusFilter('all');
                     },
                   }
+                : canManage
+                  ? {
+                      label: 'Add Department',
+                      onClick: () => {
+                        setEditingDepartment(null);
+                        setIsModalOpen(true);
+                      },
+                    }
                   : undefined
             }
           />
@@ -238,17 +223,19 @@ export function DepartmentBuilderPage(): React.ReactElement {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E5E0D0] text-sm">
-                  {paginatedDepartments.map((dept) => (
-                    <tr key={dept.id} className="transition-colors hover:bg-flour/40">
-                      <td className="px-5 py-4 font-semibold text-oven-black">{dept.name}</td>
-                      <td className="px-5 py-4 font-mono text-xs text-verdigris">
-                        {dept.code || '-'}
+                  {list.rows.map((dept) => (
+                    <tr key={dept.id} className="hover:bg-flour/40 transition-colors">
+                      <td className="py-4 px-5 font-semibold text-oven-black">{dept.name}</td>
+                      <td className="py-4 px-5 font-mono text-xs text-verdigris">
+                        {dept.code || '—'}
                       </td>
                       <td className="px-5 py-4 font-mono text-xs text-oven-black/80">
                         {dept.type || '-'}
                       </td>
-                      <td className="px-5 py-4 text-xs text-oven-black/70">{dept.description || '-'}</td>
-                      <td className="px-5 py-4">
+                      <td className="py-4 px-5 text-xs text-oven-black/70">
+                        {dept.description || '—'}
+                      </td>
+                      <td className="py-4 px-5">
                         <StatusBadge status={dept.status} />
                       </td>
                       {canManage && (
@@ -271,7 +258,7 @@ export function DepartmentBuilderPage(): React.ReactElement {
                               onClick={() => handleToggleStatus(dept)}
                               disabled={togglingId === dept.id}
                               aria-label={`Toggle status for ${dept.name}`}
-                              className="cursor-pointer rounded-xl p-2 text-oven-black/70 transition-colors hover:bg-[#A9501A]/10 hover:text-[#A9501A] disabled:opacity-50"
+                              className="p-2 rounded-xl text-oven-black/70 hover:text-copper hover:bg-copper/10 transition-colors cursor-pointer disabled:opacity-50"
                             >
                               <Power className="size-4" />
                             </button>
@@ -285,12 +272,12 @@ export function DepartmentBuilderPage(): React.ReactElement {
             </div>
 
             <Pagination
-              currentPage={pagination.currentPage}
-              totalPages={pagination.totalPages}
-              pageSize={pagination.pageSize}
-              totalRecords={pagination.totalRecords}
-              onPageChange={pagination.setPage}
-              onPageSizeChange={pagination.setPageSize}
+              currentPage={list.page}
+              totalPages={list.totalPages}
+              pageSize={list.pageSize}
+              totalRecords={list.totalRecords}
+              onPageChange={list.setPage}
+              onPageSizeChange={list.setPageSize}
             />
           </>
         )}

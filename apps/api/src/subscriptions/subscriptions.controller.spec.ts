@@ -44,6 +44,7 @@ describe('SubscriptionsController (Unit)', () => {
         currentPeriodEnd: new Date(),
         cancelAtPeriodEnd: false,
       }),
+      getCheckoutStatus: vi.fn().mockResolvedValue({ status: 'PENDING' }),
       initiateCheckout: vi.fn().mockResolvedValue({
         paymentLink: 'https://checkout.flutterwave.com/pay/mock',
         txRef: 'SUB-11111111-STARTER_MONTHLY-12345',
@@ -87,7 +88,7 @@ describe('SubscriptionsController (Unit)', () => {
     const res = await controller.createCheckout(
       mockActor,
       {
-        planId: 'plan-1',
+        planId: '22222222-2222-4222-8222-222222222222',
         interval: 'MONTHLY',
       },
       'idemp-key-1',
@@ -96,10 +97,22 @@ describe('SubscriptionsController (Unit)', () => {
     expect(mockService.initiateCheckout).toHaveBeenCalledWith(
       mockActor,
       {
-        planId: 'plan-1',
+        planId: '22222222-2222-4222-8222-222222222222',
         interval: 'MONTHLY',
       },
       'idemp-key-1',
+    );
+  });
+
+  it('reads checkout status only for the authenticated tenant', async () => {
+    await expect(
+      controller.getCheckoutStatus(mockActor, 'SUB-test'),
+    ).resolves.toEqual({
+      status: 'PENDING',
+    });
+    expect(mockService.getCheckoutStatus).toHaveBeenCalledWith(
+      mockActor.tenantId,
+      'SUB-test',
     );
   });
 

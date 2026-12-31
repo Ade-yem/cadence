@@ -190,7 +190,7 @@ export function ReceiptDetail({ receipt, base }: { receipt?: Receipt; base: stri
             [
               'Recorded',
               new Date(receipt.recordedAt).toLocaleString('en-GB', { timeZone: 'Africa/Lagos' }) +
-              ' WAT',
+                ' WAT',
             ],
           ].map(([label, value]) => (
             <div key={label}>

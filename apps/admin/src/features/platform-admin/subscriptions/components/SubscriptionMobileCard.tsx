@@ -2,6 +2,7 @@
  * @file Mobile responsive card representation of a single client business subscription.
  */
 
+import { formatCurrency } from '@repo/shared';
 import React from 'react';
 import { Link } from 'react-router';
 import { Eye, RefreshCw, CalendarPlus } from 'lucide-react';
@@ -37,7 +38,7 @@ export function SubscriptionMobileCard({
       case 'pending':
         return 'bg-[#D9822B]/10 text-[#D9822B] border-[#D9822B]/20';
       case 'expired':
-        return 'bg-[#A9501A]/10 text-[#A9501A] border-[#A9501A]/20';
+        return 'bg-copper/10 text-copper border-copper/20';
       case 'cancelled':
       default:
         return 'bg-oven-black/10 text-oven-black/70 border-oven-black/20';
@@ -51,7 +52,7 @@ export function SubscriptionMobileCard({
       case 'pending':
         return 'bg-[#D9822B]/10 text-[#D9822B] border-[#D9822B]/20';
       case 'failed':
-        return 'bg-[#A9501A]/10 text-[#A9501A] border-[#A9501A]/20';
+        return 'bg-copper/10 text-copper border-copper/20';
       case 'refunded':
       default:
         return 'bg-verdigris/10 text-verdigris border-verdigris/20';
@@ -63,9 +64,7 @@ export function SubscriptionMobileCard({
       {/* Header: Business & Sub ID */}
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h4 className="text-base font-bold text-oven-black">
-            {subscription.businessName}
-          </h4>
+          <h4 className="text-base font-bold text-oven-black">{subscription.businessName}</h4>
           <p className="text-xs font-mono text-verdigris mt-0.5">{subscription.id}</p>
         </div>
         <div className="flex flex-col items-end gap-1">
@@ -90,12 +89,10 @@ export function SubscriptionMobileCard({
       <div className="flex items-center justify-between text-xs py-2 border-y border-rule/60 bg-[#FDFCF7] -mx-4 px-4">
         <div>
           <span className="font-bold text-oven-black">{subscription.planName}</span>
-          <span className="text-oven-black/60 ml-1 capitalize">
-            ({subscription.billingPeriod})
-          </span>
+          <span className="text-oven-black/60 ml-1 capitalize">({subscription.billingPeriod})</span>
         </div>
         <div className="font-extrabold text-oven-black">
-          ₦{subscription.price.toLocaleString()}
+          {formatCurrency(subscription.price, subscription.currency)}
         </div>
       </div>
 

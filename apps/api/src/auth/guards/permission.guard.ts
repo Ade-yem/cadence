@@ -43,7 +43,9 @@ export class PermissionGuard implements CanActivate {
           subjectType: 'route',
           subjectId: request.path || request.url || 'unknown',
           requestId: actorContext.requestId,
-          summary: { reason: `Missing required permission: ${requiredPermission}` },
+          summary: {
+            reason: `Missing required permission: ${requiredPermission}`,
+          },
         });
       }
       throw new ForbiddenException({

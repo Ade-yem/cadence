@@ -1,6 +1,6 @@
 import { useStaffActions } from '../policy';
 import { useDepartmentData, useWorkspace } from '../../integration/workspace';
-import { useAuth } from '../../integration/auth';
+import { useAuth } from '@repo/ui/auth/auth';
 import { HandoverPage } from '../handover/HandoverPage';
 import { balances, type Product } from './model';
 import { DisbursementStock } from './DisbursementStock';

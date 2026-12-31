@@ -9,7 +9,7 @@ import { MemoryRouter } from 'react-router';
 import { AppRoutes } from '../AppRoutes';
 import { AdminRoutes } from '../features/platform-admin/AdminRoutes';
 import { PLATFORM_PERMISSIONS } from '../features/platform-admin/permissions';
-import { AuthProvider } from '../features/integration/AuthProvider';
+import { AuthProvider } from '@repo/ui/auth/AuthProvider';
 import type { AuthenticatedActor } from '../components/layout/types';
 
 const TEST_ADMIN_ACTOR: AuthenticatedActor = {

@@ -5,7 +5,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router';
 import { Activity, ArrowRight } from 'lucide-react';
-import { useTenant } from '../../context/TenantContext';
+import { useTenant } from '../../context/tenant-context';
 import { getBusinessDisplayName } from '../../business-identity';
 import { describeActivity, formatRelativeTime } from '../activity-copy';
 import { getActivityIcon } from '../activity-icons';

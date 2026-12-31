@@ -27,10 +27,7 @@ export function SubscriptionDistributionCard({
   actor,
 }: SubscriptionDistributionCardProps): React.ReactElement {
   const total =
-    distribution.active +
-    distribution.pending +
-    distribution.expired +
-    distribution.cancelled || 1;
+    distribution.active + distribution.pending + distribution.expired + distribution.cancelled || 1;
 
   const activePct = Math.round((distribution.active / total) * 100);
   const pendingPct = Math.round((distribution.pending / total) * 100);
@@ -52,9 +49,7 @@ export function SubscriptionDistributionCard({
               <Layers className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-oven-black">
-                Subscription Distribution
-              </h2>
+              <h2 className="text-base font-bold text-oven-black">Subscription Distribution</h2>
               <p className="text-xs text-oven-black/60">
                 Portfolio distribution across billing statuses
               </p>

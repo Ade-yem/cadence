@@ -2,6 +2,7 @@
  * @file Basic information and pricing inputs subsection for the PlanForm.
  */
 
+import { getCurrencySymbol } from '@repo/shared';
 import React from 'react';
 import type { PlatformSubscriptionPlan } from '../../types';
 
@@ -9,6 +10,8 @@ export interface PlanBasicPricingSectionProps {
   name: string;
   description: string;
   price: number | string;
+  /** ISO code shown in the price label. Defaults to NGN. */
+  currency?: string;
   billingPeriod: PlatformSubscriptionPlan['billingPeriod'];
   status: PlatformSubscriptionPlan['status'];
   onNameChange: (val: string) => void;
@@ -27,6 +30,7 @@ export function PlanBasicPricingSection({
   name,
   description,
   price,
+  currency,
   billingPeriod,
   status,
   onNameChange,
@@ -38,14 +42,10 @@ export function PlanBasicPricingSection({
   return (
     <div className="space-y-4 font-sans">
       <div className="p-5 rounded-xl border border-rule bg-white space-y-4">
-        <h3 className="text-sm font-bold tracking-wider text-verdigris">
-          Basic Information
-        </h3>
+        <h3 className="text-sm font-bold tracking-wider text-verdigris">Basic Information</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-bold text-oven-black/80 mb-1">
-              Plan Name *
-            </label>
+            <label className="block text-xs font-bold text-oven-black/80 mb-1">Plan Name *</label>
             <input
               type="text"
               value={name}
@@ -86,7 +86,7 @@ export function PlanBasicPricingSection({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-bold text-oven-black/80 mb-1">
-              Subscription Price (₦) *
+              Subscription Price ({getCurrencySymbol(currency)}) *
             </label>
             <input
               type="number"

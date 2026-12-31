@@ -2,6 +2,7 @@
  * @file Data table presenting subscription plans with alternating row colors and pagination.
  */
 
+import { formatCurrency } from '@repo/shared';
 import React, { useState } from 'react';
 import { Link } from 'react-router';
 import { Eye, Edit2, Archive, CheckCircle2 } from 'lucide-react';
@@ -53,7 +54,7 @@ export function PlansTable({
               return (
                 <tr
                   key={plan.id}
-                  className="odd:bg-[#EFEBDB] even:bg-flour hover:bg-[#FDFCF7] transition-colors"
+                  className="odd:bg-ledger even:bg-flour hover:bg-[#FDFCF7] transition-colors"
                 >
                   {/* Plan Name & Description */}
                   <td className="py-3.5 px-4 max-w-xs">
@@ -70,7 +71,7 @@ export function PlansTable({
 
                   {/* Price */}
                   <td className="py-3.5 px-4 font-bold text-oven-black whitespace-nowrap">
-                    ₦{plan.price.toLocaleString()}
+                    {formatCurrency(plan.price, plan.currency)}
                   </td>
 
                   {/* Billing Period */}
@@ -100,10 +101,11 @@ export function PlansTable({
                   {/* Status */}
                   <td className="py-3.5 px-4 whitespace-nowrap">
                     <span
-                      className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-bold tracking-wider ${isArchived
-                        ? 'bg-[#A9501A]/10 text-[#A9501A] border border-[#A9501A]/20'
-                        : 'bg-[#2C571D]/10 text-[#2C571D] border border-[#2C571D]/20'
-                        }`}
+                      className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-bold tracking-wider ${
+                        isArchived
+                          ? 'bg-copper/10 text-copper border border-copper/20'
+                          : 'bg-[#2C571D]/10 text-[#2C571D] border border-[#2C571D]/20'
+                      }`}
                     >
                       {plan.status}
                     </span>
@@ -136,14 +138,13 @@ export function PlansTable({
                             type="button"
                             onClick={() => onToggleStatus(plan)}
                             aria-label={
-                              isArchived
-                                ? `Activate ${plan.name}`
-                                : `Archive ${plan.name}`
+                              isArchived ? `Activate ${plan.name}` : `Archive ${plan.name}`
                             }
-                            className={`p-1.5 rounded-md transition-colors ${isArchived
-                              ? 'text-[#2C571D] hover:bg-[#2C571D]/10'
-                              : 'text-[#A9501A] hover:bg-[#A9501A]/10'
-                              }`}
+                            className={`p-1.5 rounded-md transition-colors ${
+                              isArchived
+                                ? 'text-[#2C571D] hover:bg-[#2C571D]/10'
+                                : 'text-copper hover:bg-copper/10'
+                            }`}
                             title={isArchived ? 'Activate Plan' : 'Archive Plan'}
                           >
                             {isArchived ? (

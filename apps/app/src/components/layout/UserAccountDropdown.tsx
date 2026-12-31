@@ -5,7 +5,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { User, LogOut, ChevronDown, ShieldCheck, Building, MapPin } from 'lucide-react';
 import type { UserAccountDropdownProps } from './types';
-import { useAuth } from '../../features/integration/auth';
+import { useAuth } from '@repo/ui/auth/auth';
 
 /**
  * @description Accessible user dropdown menu displaying authenticated actor profile and session actions.
@@ -55,7 +55,12 @@ export function UserAccountDropdown({
 
   const initials =
     actor.initials ||
-    actor.fullName.split(' ').map((n) => n[0]).slice(0, 2).join('').toUpperCase();
+    actor.fullName
+      .split(' ')
+      .map((n) => n[0])
+      .slice(0, 2)
+      .join('')
+      .toUpperCase();
 
   const handleSignOutClick = async () => {
     setInternalIsOpen(false);
@@ -110,8 +115,8 @@ export function UserAccountDropdown({
         </div>
 
         {/* Actor Info (Hidden on small mobile) */}
-        <div className="hidden max-w-[180px] flex-col text-left sm:flex md:max-w-[220px]">
-          <span className="truncate text-xs leading-tight font-semibold text-oven-black sm:text-sm">
+        <div className="hidden sm:flex flex-col text-left max-w-45 md:max-w-55">
+          <span className="text-xs sm:text-sm font-semibold text-oven-black leading-tight truncate">
             {actor.fullName}
           </span>
           <span className="mt-0.5 truncate text-[11px] leading-tight font-medium text-oven-black/60">
@@ -124,8 +129,9 @@ export function UserAccountDropdown({
 
         {showChevron && (
           <ChevronDown
-            className={`hidden size-4 text-oven-black/50 transition-transform duration-150 sm:block ${isDropdownOpen ? 'rotate-180 text-verdigris' : ''
-              }`}
+            className={`w-4 h-4 text-oven-black/50 transition-transform duration-150 hidden sm:block ${
+              isDropdownOpen ? 'rotate-180 text-verdigris' : ''
+            }`}
           />
         )}
       </button>
@@ -135,7 +141,7 @@ export function UserAccountDropdown({
         <div
           role="menu"
           aria-labelledby="user-menu-button"
-          className="animate-fade-in absolute right-0 z-50 mt-2 w-64 max-w-[calc(100vw-1.5rem)] rounded-xl border border-rule bg-white py-2 shadow-lg focus:outline-none"
+          className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-1.5rem)] rounded-xl bg-white border border-rule shadow-lg py-2 z-50 animate-fade-in focus:outline-none"
         >
           {/* Header Profile Section */}
           <div className="border-b border-[#E5E0D0] bg-[#F9F7F1]/50 px-4 py-3.5">
@@ -162,7 +168,7 @@ export function UserAccountDropdown({
               <div className="mt-2.5 space-y-1 border-t border-[#E5E0D0]/60 pt-2 text-xs text-oven-black/80">
                 {actor.tenantName && (
                   <div className="flex items-center gap-1.5 truncate">
-                    <Building className="size-3.5 shrink-0 text-[#A9501A]" />
+                    <Building className="w-3.5 h-3.5 text-copper shrink-0" />
                     <span className="truncate">{actor.tenantName}</span>
                   </div>
                 )}
@@ -195,9 +201,9 @@ export function UserAccountDropdown({
               type="button"
               role="menuitem"
               onClick={handleSignOutClick}
-              className="flex w-full cursor-pointer items-center gap-2.5 px-4 py-2.5 text-left text-sm font-semibold text-[#B3261E] transition-colors hover:bg-[#FDF2F2]"
+              className="w-full text-left px-4 py-2.5 text-sm text-status-unbalanced hover:bg-[#FDF2F2] flex items-center gap-2.5 transition-colors cursor-pointer font-semibold"
             >
-              <LogOut className="size-4 text-[#B3261E]" />
+              <LogOut className="w-4 h-4 text-status-unbalanced" />
               <span>Sign Out</span>
             </button>
           </div>

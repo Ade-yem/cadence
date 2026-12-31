@@ -1,4 +1,4 @@
-import { useAuth } from '../integration/auth';
+import { useAuth } from '@repo/ui/auth/auth';
 import { useWorkspace } from '../integration/workspace';
 import { StaffHeading } from './StaffPages';
 export function StaffPersonal({ page }: { page: 'profile' | 'schedule' }) {

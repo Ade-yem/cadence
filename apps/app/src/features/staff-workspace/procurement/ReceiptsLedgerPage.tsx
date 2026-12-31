@@ -41,7 +41,8 @@ export function ReceiptsLedgerPage({
           <p className="sw-eyebrow">Append-only ledger</p>
           <h1 id="receipts-heading">Receipts &amp; Ledger</h1>
           <p>
-            Posted supplier deliveries are immutable and automatically linked to inbound stock movements.
+            Posted supplier deliveries are immutable and automatically linked to inbound stock
+            movements.
           </p>
         </div>
         <Button icon={<FileCheck2 size={16} />} onClick={onRecordDirectReceipt}>

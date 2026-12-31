@@ -64,14 +64,14 @@
 
 <!-- Report exact pass/fail counts and scope from running checks after the final edit. -->
 
-| Check | Command | Status | Notes / Scope |
-| --- | --- | --- | --- |
-| API Unit Tests | `pnpm --filter @repo/api test` | [ ] Pass / [ ] Fail | |
-| API E2E Tests | `pnpm --filter @repo/api test:e2e` | [ ] Pass / [ ] Fail | |
-| API Build | `pnpm --filter @repo/api build` | [ ] Pass / [ ] Fail | |
-| Shared Package Build | `pnpm --filter @repo/shared build` | [ ] Pass / [ ] Fail | |
-| App Build | `pnpm --filter @repo/app build` | [ ] Pass / [ ] Fail | |
-| Lint | `pnpm --filter @repo/api lint` / `pnpm lint` | [ ] Pass / [ ] Fail | |
+| Check                | Command                                      | Status              | Notes / Scope |
+| -------------------- | -------------------------------------------- | ------------------- | ------------- |
+| API Unit Tests       | `pnpm --filter @repo/api test`               | [ ] Pass / [ ] Fail |               |
+| API E2E Tests        | `pnpm --filter @repo/api test:e2e`           | [ ] Pass / [ ] Fail |               |
+| API Build            | `pnpm --filter @repo/api build`              | [ ] Pass / [ ] Fail |               |
+| Shared Package Build | `pnpm --filter @repo/shared build`           | [ ] Pass / [ ] Fail |               |
+| App Build            | `pnpm --filter @repo/app build`              | [ ] Pass / [ ] Fail |               |
+| Lint                 | `pnpm --filter @repo/api lint` / `pnpm lint` | [ ] Pass / [ ] Fail |               |
 
 ---
 

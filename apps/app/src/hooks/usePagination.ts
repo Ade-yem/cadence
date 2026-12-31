@@ -54,11 +54,7 @@ export interface UsePaginationReturn {
  * const result = paginateArray(staffList, page, pageSize);
  * ```
  */
-export function paginateArray<T>(
-  items: T[],
-  page: number,
-  pageSize: number
-): PaginatedResult<T> {
+export function paginateArray<T>(items: T[], page: number, pageSize: number): PaginatedResult<T> {
   const safePageSize = Math.max(1, pageSize);
   const totalRecords = items.length;
 

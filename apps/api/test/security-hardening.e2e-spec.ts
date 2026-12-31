@@ -1,7 +1,7 @@
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { drizzle } from 'drizzle-orm/node-postgres';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { Pool } from 'pg';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -86,11 +86,13 @@ describe('Security Hardening HTTP E2E Suite (cadence_app)', () => {
 
     const server = app.getHttpServer();
 
-    const signupA = await request(server).post('/api/auth/sign-up/email').send({
-      email: `sec-owner-a-${ts}@cadence.test`,
-      password: 'Password123!',
-      name: 'Owner A',
-    });
+    const signupA = await request(server)
+      .post('/api/auth/sign-up/email')
+      .send({
+        email: `sec-owner-a-${ts}@cadence.test`,
+        password: 'Password123!',
+        name: 'Owner A',
+      });
     cookieA = signupA.headers['set-cookie']?.[0] || '';
 
     const onboardA = await request(server)
@@ -103,11 +105,13 @@ describe('Security Hardening HTTP E2E Suite (cadence_app)', () => {
     expect(onboardA.status).toBe(201);
     tenantAId = onboardA.body.tenant.id as string;
 
-    const signupB = await request(server).post('/api/auth/sign-up/email').send({
-      email: `sec-owner-b-${ts}@cadence.test`,
-      password: 'Password123!',
-      name: 'Owner B',
-    });
+    const signupB = await request(server)
+      .post('/api/auth/sign-up/email')
+      .send({
+        email: `sec-owner-b-${ts}@cadence.test`,
+        password: 'Password123!',
+        name: 'Owner B',
+      });
     cookieB = signupB.headers['set-cookie']?.[0] || '';
 
     const onboardB = await request(server)
@@ -277,7 +281,21 @@ describe('Security Hardening HTTP E2E Suite (cadence_app)', () => {
     expect(checkoutRes.status).toBe(200);
     const txRef = checkoutRes.body.txRef as string;
 
-    mockFlwService.verifyTransaction.mockResolvedValueOnce({
+    const readCheckout = (cookie: string, tenantId: string) =>
+      request(server)
+        .get('/api/v1/subscriptions/checkout/status')
+        .query({ tx_ref: txRef })
+        .set('Cookie', cookie)
+        .set('x-tenant-id', tenantId);
+
+    const pending = await readCheckout(cookieA, tenantAId);
+    expect(pending.status).toBe(200);
+    expect(pending.body).toEqual({ status: 'PENDING' });
+
+    const otherTenant = await readCheckout(cookieB, tenantBId);
+    expect(otherTenant.status).toBe(404);
+
+    mockFlwService.verifyTransaction.mockResolvedValue({
       id: 991122,
       tx_ref: txRef,
       flw_ref: 'FLW-SEC-E2E',
@@ -288,26 +306,40 @@ describe('Security Hardening HTTP E2E Suite (cadence_app)', () => {
       card: { token: 'tok-sec-e2e' },
     });
 
-    const webhookRes = await request(server)
-      .post('/api/v1/webhooks/flutterwave')
-      .set('verif-hash', 'sec-e2e-webhook-hash')
-      .send({
-        event: 'charge.completed',
-        data: {
-          id: 991122,
-          tx_ref: txRef,
-          status: 'successful',
-        },
-      });
-    expect(webhookRes.status).toBe(200);
+    const deliverWebhook = () =>
+      request(server)
+        .post('/api/v1/webhooks/flutterwave')
+        .set('verif-hash', 'sec-e2e-webhook-hash')
+        .send({
+          event: 'charge.completed',
+          data: {
+            id: 991122,
+            tx_ref: txRef,
+            status: 'successful',
+          },
+        });
+    const deliveries = await Promise.all([deliverWebhook(), deliverWebhook()]);
+    expect(deliveries.map((response) => response.status)).toEqual([200, 200]);
 
-    // Wait briefly for async webhook processing to commit
-    await new Promise((r) => setTimeout(r, 400));
+    const paid = await readCheckout(cookieA, tenantAId);
+    expect(paid.status).toBe(200);
+    expect(paid.body).toEqual({ status: 'PAID' });
 
     const [inv] = await ownerDb
       .select()
       .from(schema.subscriptionInvoices)
       .where(eq(schema.subscriptionInvoices.txRef, txRef));
     expect(inv?.status).toBe('PAID');
+
+    const activations = await ownerDb
+      .select({ id: schema.auditEvents.id })
+      .from(schema.auditEvents)
+      .where(
+        and(
+          eq(schema.auditEvents.tenantId, tenantAId),
+          eq(schema.auditEvents.action, 'TENANT_SUBSCRIPTION_ACTIVATED'),
+        ),
+      );
+    expect(activations).toHaveLength(1);
   });
 });

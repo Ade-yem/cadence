@@ -19,9 +19,9 @@ export function SubscriptionGate({
   description = 'This operational capability is not included in your business subscription tier. Upgrade your workspace plan to unlock multi-branch management and automated workflows.',
 }: SubscriptionGateProps): React.ReactElement {
   return (
-    <div className="mx-auto my-8 max-w-3xl p-6 md:p-12">
-      <div className="space-y-6 rounded-3xl border border-rule bg-white p-8 text-center font-sans shadow-xs md:p-10">
-        <div className="mx-auto flex size-16 items-center justify-center rounded-3xl bg-verdigris/10 text-verdigris shadow-2xs">
+    <div className="p-6 md:p-12 max-w-3xl mx-auto my-8">
+      <div className="bg-white rounded-3xl border border-rule p-8 md:p-10 shadow-xs text-center space-y-6 font-sans">
+        <div className="w-16 h-16 rounded-3xl bg-verdigris/10 text-verdigris flex items-center justify-center mx-auto shadow-2xs">
           <Sparkles size={32} />
         </div>
 
@@ -32,12 +32,10 @@ export function SubscriptionGate({
           <h2 className="text-2xl font-black tracking-tight text-oven-black">
             Unlock {featureName}
           </h2>
-          <p className="text-sm leading-relaxed text-oven-black/70">
-            {description}
-          </p>
+          <p className="text-sm text-oven-black/70 leading-relaxed">{description}</p>
         </div>
 
-        <div className="mx-auto flex max-w-md items-center justify-between rounded-2xl border border-rule/60 bg-flour p-4 text-xs text-oven-black/80">
+        <div className="p-4 rounded-2xl bg-flour border border-rule/60 max-w-md mx-auto text-xs text-oven-black/80 flex items-center justify-between">
           <span>Required Plan Tier:</span>
           <span className="font-bold text-verdigris">{requiredTier}</span>
         </div>
@@ -52,11 +50,7 @@ export function SubscriptionGate({
           >
             View Subscription & Profile
           </Button>
-          <Button
-            variant="ghost"
-            size="md"
-            to="/business/dashboard"
-          >
+          <Button variant="ghost" size="md" to="/business/dashboard">
             Back to Dashboard
           </Button>
         </div>
