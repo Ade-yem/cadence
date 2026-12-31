@@ -39,13 +39,13 @@ export function HomeWhyChoose(): React.ReactElement {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-          {/* Left: Seamless Editorial Vector Illustration without enclosing box (5 cols) */}
+          {/* Left: Cohesive Warehouse Control Editorial Photo (5 cols) */}
           <div className="lg:col-span-5 flex justify-center lg:justify-start">
-            <div className="relative w-full max-w-lg lg:max-w-none flex items-center justify-center">
+            <div className="w-full rounded-3xl overflow-hidden border border-rule shadow-lg">
               <img
-                src="/images/magnific_flatdesignbusinesscommunicationconcept5268376243_lJoFq9sgv9.png"
-                alt="Business team consultation and operational communication"
-                className="w-full h-auto max-h-105 object-contain mix-blend-multiply transition-transform duration-500 hover:scale-105 select-none"
+                src="/images/editorial-warehouse-control.jpg"
+                alt="Inventory lead scanning neatly organized raw materials on steel shelving"
+                className="w-full h-auto aspect-4/3 object-cover"
                 loading="lazy"
               />
             </div>
