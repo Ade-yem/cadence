@@ -43,7 +43,7 @@ export function Navbar(): React.ReactElement {
 
           {/* Desktop Navigation Links */}
           <nav className="hidden lg:flex items-center gap-1 xl:gap-2" aria-label="Main Navigation">
-            {PUBLIC_NAV_LINKS.map((item) => (
+            {PRIMARY_NAV_ITEMS.map((item) => (
               <NavLink
                 key={item.href}
                 to={item.href}
@@ -60,10 +60,19 @@ export function Navbar(): React.ReactElement {
             ))}
           </nav>
 
-          <div className="hidden shrink-0 items-center gap-2 lg:flex">
+          <div className="hidden lg:flex items-center gap-2 shrink-0">
             <Link
-              to={import.meta.env.VITE_PUBLIC_APP_URL || ''}
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-verdigris text-flour text-sm font-semibold hover:bg-verdigris-lift transition-colors shadow-xs"
+              to="/contact?intent=demo"
+              className="inline-flex items-center gap-1.5 px-3 xl:px-4 py-2.5 rounded-full text-oven-black/85 hover:text-verdigris hover:bg-ledger text-sm font-semibold whitespace-nowrap transition-colors"
+            >
+              <Calendar className="w-3.5 h-3.5" />
+              <span>Book Demo</span>
+            </Link>
+            <a
+              href={appHomeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-4 xl:px-5 py-2.5 rounded-full bg-verdigris text-flour text-sm font-semibold whitespace-nowrap hover:bg-verdigris-lift transition-colors shadow-xs"
             >
               <span>Launch App</span>
               <ArrowUpRight className="size-4" />
@@ -124,11 +133,13 @@ export function Navbar(): React.ReactElement {
                 className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-rule bg-flour px-5 py-3 text-sm font-semibold text-oven-black"
               >
                 <span>Sign In</span>
-                <ArrowUpRight className="w-4 h-4" />
-              </Link>
-              <Link
-                to={import.meta.env.VITE_PUBLIC_APP_URL || '/'}
-                className="w-full inline-flex items-center justify-center gap-1 px-5 py-3 rounded-full bg-verdigris text-sm font-semibold text-flour"
+                <ArrowUpRight className="size-4" />
+              </a>
+              <a
+                href={appHomeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full inline-flex items-center justify-center gap-1.5 px-5 py-3 rounded-full bg-verdigris text-sm font-semibold text-flour"
               >
                 <span>Launch App</span>
                 <ArrowUpRight className="size-4" />

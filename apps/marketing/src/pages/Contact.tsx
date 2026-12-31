@@ -31,10 +31,7 @@ export function Contact(): React.ReactElement {
         heading="Let's Talk About Your Business."
         description="Have questions about Cadence? Contact our team for product information, assistance, and support."
         backgroundImage="/images/4880311.jpg"
-        primaryCta={{
-          text: 'Get Started Free',
-          href: import.meta.env.VITE_PUBLIC_APP_URL || '',
-        }}
+        primaryCta={{ text: 'Get Started Free', href: getAppUrl('/register') }}
         secondaryCta={{
           text: 'Explore Features',
           href: '/features',

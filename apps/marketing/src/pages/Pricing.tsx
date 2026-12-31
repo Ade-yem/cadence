@@ -9,7 +9,6 @@ import { PricingCard } from '../components/shared/PricingCard';
 import { FaqAccordion, type FaqItem } from '../components/shared/FaqAccordion';
 import { FinalCtaBand } from '../components/shared/FinalCtaBand';
 import { PRICING_PLANS } from '../data/pricing';
-import { getAppUrl } from '../utils/appUrl';
 
 const COMPARISON_ROWS = [
   { label: 'Departments & work centers', starter: 'Up to 2', growth: 'Up to 6', business: 'Unlimited' },
@@ -129,33 +128,41 @@ export function Pricing(): React.ReactElement {
         </div>
       </section>
 
-      {/* 4. CTA */}
-      <section className="py-20 sm:py-24 bg-verdigris text-flour">
-        <div className="max-w-4xl mx-auto px-4 text-center space-y-6">
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">
-            Ready to Empower Your Operations Team?
-          </h2>
-          <p className="text-base sm:text-lg text-flour/90 max-w-xl mx-auto leading-relaxed">
-            Choose the plan that suits your operational volume and start gaining clarity across all
-            shifts.
-          </p>
-          <div className="flex flex-wrap justify-center gap-4 pt-2">
-            <Button
-              to={import.meta.env.VITE_PUBLIC_APP_URL || ''}
-              variant="copper"
-              size="lg"
-              icon={<ArrowRight className="w-4 h-4" />}
-            >
-              Get Started Now
-            </Button>
-            <Button
-              to="/contact"
-              variant="secondary"
-              size="lg"
-              className="bg-flour text-verdigris hover:bg-ledger"
-            >
-              Contact Sales
-            </Button>
+      {/* Full Comparison Matrix */}
+      <section className="py-20 sm:py-24 bg-flour border-b border-rule">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12" data-reveal>
+            <p className="text-xs font-bold uppercase tracking-widest text-verdigris mb-2">
+              Compare Plans
+            </p>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-oven-black tracking-tight">
+              Side-by-Side Capability Matrix
+            </h2>
+          </div>
+
+          <div className="overflow-x-auto rounded-2xl border border-rule">
+            <table className="w-full min-w-[600px] text-left text-sm">
+              <thead className="bg-ledger border-b border-rule text-xs uppercase tracking-wider text-oven-black/75">
+                <tr>
+                  <th className="py-4 px-5 font-bold">Feature</th>
+                  <th className="py-4 px-4 text-center font-bold">Starter</th>
+                  <th className="py-4 px-4 text-center font-bold text-verdigris">Growth</th>
+                  <th className="py-4 px-4 text-center font-bold">Business</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-rule bg-flour">
+                {COMPARISON_ROWS.map((row) => (
+                  <tr key={row.label}>
+                    <td className="py-3.5 px-5 font-medium text-oven-black/90">{row.label}</td>
+                    <td className="py-3.5 px-4 text-center">{renderCellValue(row.starter)}</td>
+                    <td className="py-3.5 px-4 text-center bg-ledger/35">
+                      {renderCellValue(row.growth)}
+                    </td>
+                    <td className="py-3.5 px-4 text-center">{renderCellValue(row.business)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
       </section>

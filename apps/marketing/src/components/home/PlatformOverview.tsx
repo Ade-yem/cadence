@@ -108,38 +108,22 @@ export function HomePlatformOverview(): React.ReactElement {
           </p>
         </div>
 
-      {/* Infinite Self-Smooth Marquee Slider Track with Gradient Masks */}
-      <div className="relative mt-16 sm:mt-20 overflow-hidden w-full">
-        {/* Edge fade gradients for elegant seamless transition */}
-        <div
-          className="pointer-events-none absolute left-0 top-0 bottom-0 w-16 sm:w-28 bg-linear-to-r from-flour to-transparent z-10"
-          aria-hidden="true"
-        />
-        <div
-          className="pointer-events-none absolute right-0 top-0 bottom-0 w-16 sm:w-28 bg-linear-to-l from-flour to-transparent z-10"
-          aria-hidden="true"
-        />
-
-        {/* Continuous Animated Marquee Track */}
-        <div className="animate-marquee-scroll flex gap-6 px-4 py-4">
-          {MARQUEE_ITEMS.map((item, idx) => (
-            <TiltCard key={`${item.id}-${idx}`}>
-              <div className="shrink-0 w-75 sm:w-87.5 lg:w-95 group bg-ledger/60 hover:bg-ledger rounded-3xl p-8 border border-rule/90 hover:border-verdigris/60 transition-all duration-300 flex flex-col justify-between items-center text-center shadow-xs hover:shadow-md cursor-grab active:cursor-grabbing select-none h-full">
-                <div>
-                  {/* Visual Vector Illustration in Circular Badge */}
-                  <div className="mb-7">
-                    <OverviewIllustrationBadge type={item.illustrationType} />
-                  </div>
-
-                  {/* Card Title with Clear Typography */}
-                  <h3 className="text-xl font-bold text-oven-black tracking-tight group-hover:text-verdigris transition-colors min-h-14 flex items-center justify-center">
-                    {item.title}
-                  </h3>
-
-                  {/* Description with readable font size and high contrast */}
-                  <p className="mt-3.5 text-sm sm:text-[15px] leading-relaxed text-oven-black/75">
-                    {item.description}
-                  </p>
+        <div data-reveal-group className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {OVERVIEW_FEATURES.map((item) => (
+            <Link
+              key={item.id}
+              to={item.link}
+              className="group rounded-3xl p-7 bg-flour border border-rule hover:border-verdigris/60 hover:shadow-md transition-all duration-200 flex flex-col justify-between focus:outline-none focus-visible:ring-2 focus-visible:ring-verdigris"
+            >
+              <div>
+                <div className="flex items-start justify-between gap-4 mb-5">
+                  <OverviewIllustrationBadge
+                    type={item.illustrationType}
+                    className="!mx-0 !w-16 !h-16 !p-3"
+                  />
+                  <span className="w-9 h-9 rounded-full border border-rule bg-ledger/60 group-hover:bg-verdigris group-hover:border-verdigris group-hover:text-flour flex items-center justify-center text-oven-black/60 transition-colors shrink-0">
+                    <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                  </span>
                 </div>
 
                 <h3 className="text-lg font-bold tracking-tight text-oven-black transition-colors group-hover:text-verdigris">

@@ -61,6 +61,10 @@ export function Button({
     ghost:
       'bg-transparent text-oven-black hover:bg-ledger/50 border border-transparent focus-visible:ring-verdigris',
     dark: 'bg-[#0C1716] text-[#E9E4D2] hover:bg-oven-black border border-[#52C2C9]/30 focus-visible:ring-[#52C2C9]',
+    outlineLight:
+      'bg-white/5 text-flour hover:bg-white/12 border border-white/25 backdrop-blur-sm focus-visible:ring-dark-verdigris',
+    light:
+      'bg-flour text-verdigris hover:bg-ledger border border-transparent shadow-sm focus-visible:ring-flour',
   }[variant];
 
   const combinedClasses = `${baseStyles} ${sizeStyles} ${variantStyles} ${fullWidth ? 'w-full' : ''} ${className}`;

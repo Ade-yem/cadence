@@ -47,10 +47,7 @@ export function HowItWorks(): React.ReactElement {
         heading="From Business Setup to Daily Operations, Made Simple."
         description="Set up your business, organize departments, assign responsibilities, and manage daily operations from one connected platform."
         backgroundImage="/images/8576717.jpg"
-        primaryCta={{
-          text: 'Get Started Free',
-          href: import.meta.env.VITE_PUBLIC_APP_URL || '',
-        }}
+        primaryCta={{ text: 'Get Started Free', href: getAppUrl('/register') }}
         secondaryCta={{
           text: 'Explore Features',
           href: '/features',
@@ -86,33 +83,37 @@ export function HowItWorks(): React.ReactElement {
               </p>
             </div>
 
-      {/* 5. Call to Action */}
-      <section className="py-20 sm:py-24 bg-verdigris text-flour">
-        <div className="max-w-4xl mx-auto px-4 text-center space-y-6">
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">
-            Ready to Streamline Your Daily Business Operations?
-          </h2>
-          <p className="text-base sm:text-lg text-flour/90 max-w-xl mx-auto leading-relaxed">
-            Set up your organization, invite your team, and begin managing your operations in
-            minutes.
-          </p>
-          <div className="flex flex-wrap justify-center gap-4 pt-2">
-            <Button
-              to={import.meta.env.VITE_PUBLIC_APP_URL || ''}
-              variant="copper"
-              size="lg"
-              icon={<ArrowRight className="w-4 h-4" />}
-            >
-              Get Started Free
-            </Button>
-            <Button
-              to="/about"
-              variant="secondary"
-              size="lg"
-              className="bg-flour text-verdigris hover:bg-ledger"
-            >
-              Learn More
-            </Button>
+            {/* Right 6-Step List */}
+            <div className="lg:col-span-8 space-y-5" data-reveal-group>
+              {DETAILED_WORKFLOW_STEPS.map((step) => {
+                const Icon = ICON_MAP[step.iconName] ?? Building2;
+                return (
+                  <article
+                    key={step.step}
+                    className="rounded-3xl bg-ledger/60 border border-rule p-6 sm:p-8 flex flex-col sm:flex-row gap-5"
+                  >
+                    <div className="flex sm:flex-col items-center sm:items-start gap-3 shrink-0">
+                      <span className="w-12 h-12 rounded-2xl bg-flour border border-rule text-verdigris flex items-center justify-center shadow-2xs">
+                        <Icon className="w-5 h-5" aria-hidden="true" />
+                      </span>
+                      <span className="font-mono text-xs font-bold text-copper">
+                        STEP 0{step.step}
+                      </span>
+                    </div>
+                    <div className="space-y-2">
+                      <h3 className="text-xl font-bold text-oven-black tracking-tight">
+                        {step.title}
+                      </h3>
+                      <p className="text-sm font-semibold text-verdigris">{step.summary}</p>
+                      <p className="text-sm text-oven-black/75 leading-relaxed">{step.details}</p>
+                      <p className="pt-2 text-xs font-mono font-semibold text-oven-black/65">
+                        Output: {step.deliverable}
+                      </p>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
           </div>
         </div>
       </section>

@@ -69,22 +69,36 @@ export function HomeHero(): React.ReactElement {
           finances with better control and accountability.
         </p>
 
-        {/* Finview Two Pill Buttons with Angled Arrow ↗ */}
-        <div className="flex flex-wrap items-center justify-center gap-4">
-          <Link
-            to={import.meta.env.VITE_PUBLIC_APP_URL || ''}
-            className="inline-flex items-center gap-1.5 px-7 py-3.5 rounded-full bg-verdigris text-flour text-sm font-semibold hover:bg-verdigris-lift transition-colors shadow-xs"
-          >
-            <span>Get Started</span>
-            <ArrowUpRight className="w-4 h-4" />
-          </Link>
-          <Link
-            to="/about"
-            className="inline-flex items-center gap-1.5 px-7 py-3.5 rounded-full bg-flour/80 backdrop-blur-xs border border-oven-black/30 text-oven-black text-sm font-semibold hover:bg-ledger transition-colors"
-          >
-            <span>About us</span>
-            <ArrowUpRight className="w-4 h-4" />
-          </Link>
+          {/* Primary + Secondary CTAs */}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3.5 pt-1">
+            <Button
+              href={getAppUrl('/register')}
+              variant="copper"
+              size="lg"
+              icon={<ArrowRight className="w-4 h-4" />}
+            >
+              Get Started Free
+            </Button>
+            <Button
+              to="/contact?intent=demo"
+              variant="outlineLight"
+              size="lg"
+              icon={<Calendar className="w-4 h-4" />}
+              iconPosition="left"
+            >
+              Schedule a Demo
+            </Button>
+          </div>
+
+          {/* Micro Trust Signals */}
+          <div className="pt-6 border-t border-white/10 flex flex-wrap gap-x-6 gap-y-3">
+            {TRUST_SIGNALS.map(({ icon: Icon, label }) => (
+              <div key={label} className="inline-flex items-center gap-2 text-xs font-medium text-dark-paper/80">
+                <Icon className="w-4 h-4 text-dark-verdigris shrink-0" aria-hidden="true" />
+                <span>{label}</span>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>
