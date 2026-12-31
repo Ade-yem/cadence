@@ -67,7 +67,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
    * @param {ErrorInfo} errorInfo - Component stack trace information.
    */
   override componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
-    if (process.env.NODE_ENV !== 'production') {
+    if (import.meta.env.DEV) {
       console.error('[ErrorBoundary caught an error]:', error, errorInfo);
     }
 
