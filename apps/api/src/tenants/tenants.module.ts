@@ -4,6 +4,7 @@ import { TenantsCurrentController } from './tenants-current.controller.js';
 import { TenantsService } from './tenants.service.js';
 import { TenantProfileService } from './tenant-profile.service.js';
 import { TenantSettingsService } from './tenant-settings.service.js';
+import { TenantLogoService } from './tenant-logo.service.js';
 import { TenantTemplateSeederService } from './tenant-template-seeder.service.js';
 import { DatabaseModule } from '../database/database.module.js';
 import { AuditModule } from '../audit/audit.module.js';
@@ -15,12 +16,14 @@ import { AuditModule } from '../audit/audit.module.js';
     TenantsService,
     TenantProfileService,
     TenantSettingsService,
+    TenantLogoService,
     TenantTemplateSeederService,
   ],
   exports: [
     TenantsService,
     TenantProfileService,
     TenantSettingsService,
+    TenantLogoService,
     TenantTemplateSeederService,
   ],
 })

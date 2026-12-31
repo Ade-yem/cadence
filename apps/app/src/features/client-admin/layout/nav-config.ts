@@ -107,6 +107,12 @@ export function getClientAdminNavGroups({
       requiredPermissions: [CLIENT_PERMISSIONS.PROFILE_VIEW],
     },
     {
+      label: 'Your profile',
+      path: '/business/me',
+      icon: 'User',
+      requiredPermissions: [],
+    },
+    {
       label: 'Subscriptions',
       path: '/business/subscriptions',
       icon: 'CreditCard',
@@ -135,12 +141,6 @@ export function getClientAdminNavGroups({
       path: '/business/departments',
       icon: 'FolderTree',
       requiredPermissions: [CLIENT_PERMISSIONS.DEPARTMENTS_VIEW],
-    },
-    {
-      label: 'Department Config',
-      path: '/business/departments/config',
-      icon: 'Sliders',
-      requiredPermissions: [CLIENT_PERMISSIONS.DEPARTMENTS_CONFIG_VIEW],
     },
     {
       label: 'Staff',
@@ -175,6 +175,18 @@ export function getClientAdminNavGroups({
   // 4. Management Group
   const managementItems: LayoutNavItem[] = [
     {
+      label: 'Catalogue',
+      path: '/business/operations/catalogue',
+      icon: 'BookOpen',
+      requiredPermissions: [CLIENT_PERMISSIONS.INVENTORY_VIEW],
+    },
+    {
+      label: 'Logs',
+      path: '/business/logs',
+      icon: 'ScrollText',
+      requiredPermissions: [CLIENT_PERMISSIONS.REPORTS_VIEW],
+    },
+    {
       label: 'Reports & History',
       path: '/business/reports',
       icon: 'FileBarChart',
@@ -188,22 +200,41 @@ export function getClientAdminNavGroups({
     },
   ];
 
+  const pick = (items: LayoutNavItem[], ...paths: string[]) =>
+    paths.flatMap((path) => items.find((item) => item.path === `/business/${path}`) ?? []);
   const rawGroups: LayoutNavGroup[] = [
-    {
-      groupTitle: 'Workspace',
-      items: workspaceItems,
-    },
-    {
-      groupTitle: 'Business Structure',
-      items: structureItems,
-    },
+    { groupTitle: '', items: pick(workspaceItems, 'dashboard') },
     {
       groupTitle: 'Operations',
-      items: operationItems,
+      items: [
+        ...pick(
+          operationItems,
+          'operations/orders',
+          'operations/inventory',
+          'operations/procurement',
+          'operations/production',
+          'operations/expenses',
+          'operations/credits'
+        ),
+        ...pick(structureItems, 'shifts'),
+        ...pick(managementItems, 'logs', 'reports'),
+      ],
     },
     {
-      groupTitle: 'Management',
-      items: managementItems,
+      groupTitle: 'Set up',
+      items: [
+        ...pick(managementItems, 'operations/catalogue'),
+        ...pick(structureItems, 'staff', 'roles', 'departments'),
+        ...pick(workspaceItems, 'branches'),
+      ],
+    },
+    {
+      groupTitle: 'Business',
+      items: [
+        ...pick(workspaceItems, 'me', 'profile'),
+        ...pick(managementItems, 'settings'),
+        ...pick(workspaceItems, 'subscriptions'),
+      ],
     },
   ];
 

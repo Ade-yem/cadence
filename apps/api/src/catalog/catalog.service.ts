@@ -216,6 +216,7 @@ export class CatalogService {
       uom: string;
       sellingPrice?: string;
       currency?: string;
+      reorderLevel?: string;
     },
   ) {
     return this.withTenant(tenantId, async (client) => {
@@ -251,6 +252,7 @@ export class CatalogService {
           category: input.category,
           uom: input.uom,
           sellingPrice: input.sellingPrice,
+          reorderLevel: input.reorderLevel,
           currency,
           status: 'ACTIVE',
         })
@@ -366,6 +368,14 @@ export class CatalogService {
       if (dto.category !== undefined && dto.category !== current.category) {
         updates.category = dto.category;
         changedFields.push('category');
+      }
+
+      if (
+        dto.reorderLevel !== undefined &&
+        dto.reorderLevel !== current.reorderLevel
+      ) {
+        updates.reorderLevel = dto.reorderLevel;
+        changedFields.push('reorderLevel');
       }
 
       let priceChange: { from: string | null; to: string | null } | undefined;

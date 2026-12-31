@@ -12,6 +12,7 @@ import {
   type OffsetPage,
   type PurchaseOrderDto,
   type PurchaseOrderReceiptSummaryDto,
+  type PurchasingSummaryDto,
 } from '@repo/shared';
 import {
   and,
@@ -33,6 +34,7 @@ import {
   paginate,
 } from '../common/pagination/index.js';
 import type { Database } from '../database/database.types.js';
+import { extractRows } from '../database/database.types.js';
 import * as schema from '../database/schema/index.js';
 import {
   TenantDbService,
@@ -43,6 +45,7 @@ import { LedgerMutationService } from '../ledger/ledger-mutation.service.js';
 import { LocationService } from '../ledger/location.service.js';
 import {
   fromScaled,
+  multiply,
   parseAmount,
   parseQuantity,
   toScaled,
@@ -51,11 +54,20 @@ import type {
   CancelPurchaseOrderDto,
   CreatePurchaseOrderDto,
   ListPurchaseOrdersQueryDto,
+  PurchasingSummaryQueryDto,
 } from './purchase-orders.dto.js';
+import { loadNames } from './names.js';
 import { computePurchaseOrderStatus } from './purchase-orders.rules.js';
 
 type PoRow = typeof schema.purchaseOrders.$inferSelect;
 type PoLineRow = typeof schema.purchaseOrderLines.$inferSelect;
+
+type Bare = Omit<
+  PurchaseOrderDto,
+  'supplierName' | 'createdByName' | 'totalAmount' | 'lines'
+> & {
+  lines: Omit<PurchaseOrderDto['lines'][number], 'itemName' | 'uom'>[];
+};
 
 const invalid = (message: string) =>
   new BadRequestException({ code: ERROR_CODES.VALIDATION_FAILED, message });
@@ -183,7 +195,11 @@ export class PurchaseOrdersService {
           summary: { number: po!.number, lineCount: savedLines.length },
         });
 
-        return this.toDto(po!, savedLines, new Map());
+        return (
+          await this.named(tx, actor.tenantId, [
+            this.toDto(po!, savedLines, new Map()),
+          ])
+        )[0]!;
       },
     );
   }
@@ -259,13 +275,116 @@ export class PurchaseOrdersService {
 
       return {
         page: page.page,
-        data: page.data.map((po) =>
-          this.toDto(
-            po,
-            lines.filter((l) => l.purchaseOrderId === po.id),
-            receivedByPo.get(po.id) ?? new Map(),
+        data: await this.named(
+          tx,
+          actor.tenantId,
+          page.data.map((po) =>
+            this.toDto(
+              po,
+              lines.filter((l) => l.purchaseOrderId === po.id),
+              receivedByPo.get(po.id) ?? new Map(),
+            ),
           ),
         ),
+      };
+    });
+  }
+
+  /** Totals since a date, and what suppliers still owe from every order. */
+  summary(
+    actor: ActorContext,
+    query: PurchasingSummaryQueryDto,
+  ): Promise<PurchasingSummaryDto> {
+    const { purchaseOrders: po, procurementReceipts: receipt } = schema;
+    const since = sql`${query.from}::timestamptz`;
+    return this.tenantDb.withTenantTransaction(actor.tenantId, async (tx) => {
+      const orderScope = and(
+        eq(po.tenantId, actor.tenantId),
+        this.locations.scope(actor, po.branchId, po.departmentId),
+      );
+      const ids = tx.select({ id: po.id }).from(po).where(orderScope);
+      const [ordered] = extractRows<{ count: string; amount: string }>(
+        await tx.execute(sql`
+          SELECT count(DISTINCT o.id) AS count,
+                 COALESCE(SUM(round(l.quantity * l.expected_unit_cost, 4)), 0)::numeric(19,4)::text AS amount
+            FROM public.purchase_orders o
+            JOIN public.purchase_order_lines l ON l.tenant_id = o.tenant_id AND l.purchase_order_id = o.id
+           WHERE o.tenant_id = ${actor.tenantId}::uuid AND o.id IN ${ids}
+             AND o.status <> 'CANCELLED' AND o.created_at >= ${since}`),
+      );
+      const [delivered] = await tx
+        .select({
+          count: count(),
+          amount: sql<string>`COALESCE(SUM(${receipt.totalAmount}), 0)::numeric(19,4)::text`,
+        })
+        .from(receipt)
+        .where(
+          and(
+            eq(receipt.tenantId, actor.tenantId),
+            this.locations.scope(actor, receipt.branchId, receipt.departmentId),
+            eq(receipt.status, 'POSTED'),
+            isNull(receipt.reversesReceiptId),
+            sql`${receipt.createdAt} >= ${since}`,
+          ),
+        );
+      const toCome = extractRows<{
+        id: string;
+        number: string;
+        supplier: string;
+        item_id: string;
+        item: string;
+        uom: string;
+        left: string;
+        amount: string;
+        expected_on: string | null;
+      }>(
+        await tx.execute(sql`
+          SELECT * FROM (
+            SELECT o.id, o.number, s.name AS supplier, i.id AS item_id, i.name AS item, i.uom,
+                   o.expected_on::text AS expected_on, o.created_at,
+                   (l.quantity - COALESCE(got.quantity, 0))::numeric(19,4)::text AS left,
+                   round((l.quantity - COALESCE(got.quantity, 0)) * l.expected_unit_cost, 4)::text AS amount
+              FROM public.purchase_orders o
+              JOIN public.purchase_order_lines l ON l.tenant_id = o.tenant_id AND l.purchase_order_id = o.id
+              JOIN public.suppliers s ON s.tenant_id = o.tenant_id AND s.id = o.supplier_id
+              JOIN public.catalog_items i ON i.tenant_id = o.tenant_id AND i.id = l.item_id
+              LEFT JOIN LATERAL (
+                SELECT SUM(rl.quantity) AS quantity
+                  FROM public.procurement_receipts r
+                  JOIN public.procurement_receipt_lines rl ON rl.tenant_id = r.tenant_id AND rl.receipt_id = r.id
+                 WHERE r.tenant_id = o.tenant_id AND r.purchase_order_id = o.id AND rl.item_id = l.item_id
+                   AND r.status = 'POSTED' AND r.reverses_receipt_id IS NULL) got ON TRUE
+             WHERE o.tenant_id = ${actor.tenantId}::uuid AND o.id IN ${ids}
+               AND o.status IN ('OPEN', 'PARTIALLY_RECEIVED')) due
+           WHERE due.left::numeric > 0
+           ORDER BY due.expected_on NULLS LAST, due.created_at, due.item`),
+      );
+      return {
+        currency: await tenantCurrency(
+          tx as unknown as Database,
+          actor.tenantId,
+        ),
+        ordered: { count: Number(ordered!.count), amount: ordered!.amount },
+        delivered: {
+          count: Number(delivered!.count),
+          amount: delivered!.amount,
+        },
+        outstanding: {
+          count: new Set(toCome.map((row) => row.id)).size,
+          amount: fromScaled(
+            toCome.reduce((sum, row) => sum + toScaled(row.amount), 0n),
+          ),
+        },
+        toCome: toCome.slice(0, 50).map((row) => ({
+          purchaseOrderId: row.id,
+          number: row.number,
+          supplierName: row.supplier,
+          itemId: row.item_id,
+          itemName: row.item,
+          uom: row.uom,
+          quantity: row.left,
+          expectedOn: row.expected_on,
+        })),
       };
     });
   }
@@ -306,7 +425,11 @@ export class PurchaseOrdersService {
       );
 
       return {
-        ...this.toDto(po, lines, receivedByPo.get(id) ?? new Map()),
+        ...(
+          await this.named(tx, actor.tenantId, [
+            this.toDto(po, lines, receivedByPo.get(id) ?? new Map()),
+          ])
+        )[0]!,
         receipts,
       };
     });
@@ -334,28 +457,12 @@ export class PurchaseOrdersService {
             message: 'This purchase order changed. Reload and try again.',
           });
         }
-        const [receiptCountRow] = await tx
-          .select({ value: count() })
-          .from(schema.procurementReceipts)
-          .where(
-            and(
-              eq(schema.procurementReceipts.tenantId, actor.tenantId),
-              eq(schema.procurementReceipts.purchaseOrderId, id),
-              eq(schema.procurementReceipts.status, 'POSTED'),
-              isNull(schema.procurementReceipts.reversesReceiptId),
-            ),
-          );
-        if (Number(receiptCountRow?.value ?? 0) > 0) {
-          throw new ConflictException({
-            code: ERROR_CODES.PO_HAS_RECEIPTS,
-            message:
-              'A purchase order with posted deliveries cannot be cancelled.',
-          });
-        }
-        if (po.status !== 'OPEN') {
+        // What was delivered stays in the store; only the rest is no longer expected.
+        if (po.status !== 'OPEN' && po.status !== 'PARTIALLY_RECEIVED') {
           throw new ConflictException({
             code: ERROR_CODES.INVALID_STATUS_TRANSITION,
-            message: 'Only an open purchase order can be cancelled.',
+            message:
+              'Only a purchase order with something still to come can be cancelled.',
           });
         }
 
@@ -392,7 +499,12 @@ export class PurchaseOrdersService {
           summary: { number: po.number, reason: dto.reason },
         });
 
-        return this.toDto(updated!, lines, new Map());
+        const received = await this.receivedMap(tx, actor.tenantId, [id]);
+        return (
+          await this.named(tx, actor.tenantId, [
+            this.toDto(updated!, lines, received.get(id) ?? new Map()),
+          ])
+        )[0]!;
       },
     );
   }
@@ -590,11 +702,37 @@ export class PurchaseOrdersService {
     return result;
   }
 
+  private async named(
+    tx: TenantTx,
+    tenantId: string,
+    orders: Bare[],
+  ): Promise<PurchaseOrderDto[]> {
+    const names = await loadNames(tx, tenantId, {
+      suppliers: orders.map((o) => o.supplierId),
+      members: orders.map((o) => o.createdByMembershipId),
+      items: orders.flatMap((o) => o.lines.map((l) => l.itemId)),
+    });
+    return orders.map((order) => ({
+      ...order,
+      supplierName: names.supplier(order.supplierId),
+      createdByName: names.member(order.createdByMembershipId),
+      totalAmount: fromScaled(
+        order.lines.reduce(
+          (sum, l) =>
+            sum +
+            multiply(toScaled(l.orderedQuantity), toScaled(l.expectedUnitCost)),
+          0n,
+        ),
+      ),
+      lines: order.lines.map((l) => ({ ...l, ...names.item(l.itemId) })),
+    }));
+  }
+
   private toDto(
     po: PoRow,
     lines: PoLineRow[],
     receivedByItem: Map<string, bigint>,
-  ): PurchaseOrderDto {
+  ): Bare {
     return {
       id: po.id,
       number: po.number,

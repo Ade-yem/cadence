@@ -8,6 +8,7 @@ export const user = pgTable('user', {
   username: text('username').unique(),
   emailVerified: boolean('email_verified').default(false).notNull(),
   image: text('image'),
+  lastSignInAt: timestamp('last_sign_in_at', { withTimezone: true }),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at')
     .defaultNow()

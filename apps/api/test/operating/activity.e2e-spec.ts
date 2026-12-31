@@ -63,12 +63,45 @@ describe('Department activity (MWP-06)', () => {
     ).toBe(false);
   });
 
-  it('TEST-MWP-ACT-002: records in another department are never returned', async () => {
+  it('TEST-W2R-REC-009: a purchase order names who raised it and shows no amount', async () => {
+    assertStatus(
+      await post('/procurement/purchase-orders', manager, {
+        supplierId: op.supplierId,
+        departmentId: op.departments.store,
+        expectedOn: '2026-12-20',
+        lines: [
+          {
+            itemId: op.items.flour,
+            quantity: '5',
+            expectedUnitCost: '850.00',
+          },
+        ],
+      }),
+      201,
+    );
+    const feed = assertStatus(
+      await api('get', '/activity?types=PO_RAISED', manager),
+      200,
+    );
+    expect(feed.data[0].actorName).toMatch(/^MANAGER /);
+    expect(feed.data[0].amount).toBeUndefined();
+    expect(feed.data[0].currency).toBeUndefined();
+  });
+
+  it('TEST-MWP-ACT-002: records in another branch are never returned', async () => {
     const feedB = assertStatus(
       await api('get', '/activity', storeBManager),
       200,
     );
     expect(feedB.data).toEqual([]);
+  });
+
+  it('TEST-MWP-ACT-002b: a manager sees every department of their own branch', async () => {
+    const elsewhere = await actor(op, 'MANAGER', [op.departments.dispatch]);
+    const feed = assertStatus(await api('get', '/activity', elsewhere), 200);
+    expect(
+      feed.data.some((i: { type: string }) => i.type === 'RECEIPT_POSTED'),
+    ).toBe(true);
   });
 
   it('TEST-MWP-ACT-003: pages through 250 items with keyset cursor with no gaps or duplicates', async () => {

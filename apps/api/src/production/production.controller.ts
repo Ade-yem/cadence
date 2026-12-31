@@ -16,10 +16,14 @@ import { RequirePermission } from '../auth/decorators/require-permission.decorat
 import { PermissionGuard } from '../auth/guards/permission.guard.js';
 import { SessionGuard } from '../auth/guards/session.guard.js';
 import { TenantScopeGuard } from '../auth/guards/tenant-scope.guard.js';
-import { OffsetPaginationQueryDto } from '../common/pagination/index.js';
 import { createUuidPipe } from '../common/pipes/parse-uuid.pipe.js';
 import { ReasonDto } from '../procurement/procurement.dto.js';
-import { CreateBatchDto } from './production.dto.js';
+import {
+  BatchSummaryQueryDto,
+  CreateBatchDto,
+  ListBatchesQueryDto,
+  SendBatchDto,
+} from './production.dto.js';
 import { ProductionService } from './production.service.js';
 
 @ApiTags('Production')
@@ -37,7 +41,7 @@ export class ProductionController {
   }
 
   @ApiOperation({
-    summary: 'Record a production batch and its pending transfer',
+    summary: 'Record a production batch; it stays in Production until sent',
   })
   @Post('batches')
   @RequirePermission(PERMISSION_KEYS.PRODUCTION_CREATE)
@@ -54,9 +58,19 @@ export class ProductionController {
   @RequirePermission(PERMISSION_KEYS.PRODUCTION_READ)
   list(
     @CurrentActor() actor: ActorContext,
-    @Query() query: OffsetPaginationQueryDto,
+    @Query() query: ListBatchesQueryDto,
   ) {
     return this.production.list(actor, query);
+  }
+
+  @ApiOperation({ summary: 'What was made and wasted since a moment' })
+  @Get('summary')
+  @RequirePermission(PERMISSION_KEYS.PRODUCTION_READ)
+  summary(
+    @CurrentActor() actor: ActorContext,
+    @Query() query: BatchSummaryQueryDto,
+  ) {
+    return this.production.summary(actor, query);
   }
 
   @ApiOperation({ summary: 'Get one batch' })
@@ -69,7 +83,19 @@ export class ProductionController {
     return this.production.get(actor, id);
   }
 
-  @ApiOperation({ summary: 'Reverse a batch whose transfer is still pending' })
+  @ApiOperation({ summary: 'Send a recorded batch to Dispatch to be counted' })
+  @Post('batches/:id/send')
+  @RequirePermission(PERMISSION_KEYS.TRANSFER_CREATE)
+  send(
+    @CurrentActor() actor: ActorContext,
+    @Param('id', createUuidPipe()) id: string,
+    @Body() body: SendBatchDto,
+    @Headers('idempotency-key') key?: string,
+  ) {
+    return this.production.send(actor, id, body, key);
+  }
+
+  @ApiOperation({ summary: 'Reverse a batch Dispatch has not accepted' })
   @Post('batches/:id/reverse')
   @RequirePermission(PERMISSION_KEYS.LEDGER_REVERSE)
   reverse(

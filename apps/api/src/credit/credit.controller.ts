@@ -22,6 +22,21 @@ import { CustomerLedgerService } from './customer-ledger.service.js';
 
 @ApiTags('Customer credit')
 @ApiCookieAuth('better-auth.session_token')
+@Controller('credit')
+@UseGuards(SessionGuard, TenantScopeGuard, PermissionGuard)
+export class CreditAccountsController {
+  constructor(private readonly ledger: CustomerLedgerService) {}
+
+  @ApiOperation({ summary: 'Who owes the business, how much and since when' })
+  @Get('accounts')
+  @RequirePermission(PERMISSION_KEYS.CUSTOMERS_LEDGER_READ)
+  accounts(@CurrentActor() actor: ActorContext) {
+    return this.ledger.accounts(actor);
+  }
+}
+
+@ApiTags('Customer credit')
+@ApiCookieAuth('better-auth.session_token')
 @Controller('customers/:id')
 @UseGuards(SessionGuard, TenantScopeGuard, PermissionGuard)
 export class CreditController {

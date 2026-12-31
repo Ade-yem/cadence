@@ -30,10 +30,17 @@ export default defineConfig({
   },
   projects: [
     { name: 'setup', testMatch: /auth\.setup\.ts/ },
+    { name: 'data', testMatch: /data\.setup\.ts/, dependencies: ['setup'] },
     {
-      name: 'reception',
-      testMatch: /reception\/.*\.spec\.ts/,
-      dependencies: ['setup'],
+      name: 'workspaces',
+      testMatch: /(reception|production|dispatch|manager)\/.*\.spec\.ts/,
+      dependencies: ['data'],
+      use: { ...devices['Desktop Chrome'], channel },
+    },
+    {
+      name: 'admin',
+      testMatch: /admin\/.*\.spec\.ts/,
+      dependencies: ['data'],
       use: { ...devices['Desktop Chrome'], channel },
     },
   ],

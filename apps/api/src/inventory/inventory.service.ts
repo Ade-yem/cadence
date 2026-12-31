@@ -17,7 +17,9 @@ import {
   type KeysetPage,
   type MovementType,
   type OffsetPage,
+  type StockChangeDto,
   type StockCountDto,
+  type StockHistoryRowDto,
 } from '@repo/shared';
 import {
   and,
@@ -27,8 +29,10 @@ import {
   eq,
   gt,
   gte,
+  ilike,
   inArray,
   lt,
+  lte,
   or,
   sql,
   type SQL,
@@ -44,11 +48,14 @@ import {
   OffsetPaginationQueryDto,
   paginate,
 } from '../common/pagination/index.js';
+import { extractRows } from '../database/database.types.js';
 import * as schema from '../database/schema/index.js';
 import {
   TenantDbService,
   type TenantTx,
 } from '../database/tenant-db.service.js';
+import { Optional } from '@nestjs/common';
+import { CapabilityService } from '../ledger/capability.service.js';
 import { DocumentNumberService } from '../ledger/document-number.service.js';
 import { InventoryLedgerService } from '../ledger/inventory-ledger.service.js';
 import { LedgerMutationService } from '../ledger/ledger-mutation.service.js';
@@ -59,10 +66,26 @@ import type {
   CreateAdjustmentDto,
   CreateCountDto,
   MovementQueryDto,
+  StockHistoryQueryDto,
 } from './inventory.dto.js';
 
 const invalid = (message: string) =>
   new BadRequestException({ code: ERROR_CODES.VALIDATION_FAILED, message });
+
+/** The number on the record behind a movement `m`. */
+const sourceNumber = sql`CASE m.source_type
+  WHEN 'order' THEN (SELECT o.number FROM public.orders o
+    WHERE o.tenant_id = m.tenant_id AND o.id = m.source_id)
+  WHEN 'stock_transfer' THEN (SELECT t.number FROM public.stock_transfers t
+    WHERE t.tenant_id = m.tenant_id AND t.id = m.source_id)
+  WHEN 'procurement_receipt' THEN (SELECT r.number FROM public.procurement_receipts r
+    WHERE r.tenant_id = m.tenant_id AND r.id = m.source_id)
+  WHEN 'production_batch' THEN (SELECT b.number FROM public.production_batches b
+    WHERE b.tenant_id = m.tenant_id AND b.id = m.source_id)
+  WHEN 'inventory_adjustment' THEN (SELECT a.number FROM public.inventory_adjustments a
+    WHERE a.tenant_id = m.tenant_id AND a.id = m.source_id)
+END`;
+const iso = (value: Date | string) => new Date(value).toISOString();
 
 @Injectable()
 export class InventoryService {
@@ -73,6 +96,7 @@ export class InventoryService {
     private readonly locations: LocationService,
     private readonly numbers: DocumentNumberService,
     private readonly audit: AuditService,
+    @Optional() private readonly capabilities?: CapabilityService,
   ) {}
 
   balances(
@@ -114,6 +138,7 @@ export class InventoryService {
       ...(finished ? ['FINISHED_GOOD'] : []),
     ];
 
+    const search = norm.search?.trim().replace(/[\\%_]/g, '\\$&');
     return this.tenantDb.withTenantTransaction(actor.tenantId, async (tx) => {
       const where = and(
         eq(balance.tenantId, actor.tenantId),
@@ -123,8 +148,10 @@ export class InventoryService {
           ? eq(balance.departmentId, query.departmentId)
           : undefined,
         query.itemType ? eq(item.itemType, query.itemType) : undefined,
+        search ? ilike(item.name, `%${search}%`) : undefined,
+        query.low ? lte(balance.quantity, item.reorderLevel) : undefined,
       );
-      return paginate(
+      const page = await paginate(
         () =>
           tx
             .select({
@@ -135,6 +162,7 @@ export class InventoryService {
               itemType: item.itemType,
               uom: item.uom,
               quantity: balance.quantity,
+              reorderLevel: item.reorderLevel,
             })
             .from(balance)
             .innerJoin(item, eq(item.id, balance.itemId))
@@ -155,6 +183,145 @@ export class InventoryService {
         norm.page,
         norm.pageSize,
       );
+      const changes = await this.lastChanges(tx, actor.tenantId, page.data);
+      return {
+        page: page.page,
+        data: page.data.map((row) => ({
+          ...row,
+          low:
+            row.reorderLevel !== null &&
+            toScaled(row.quantity) <= toScaled(row.reorderLevel),
+          lastChange: changes.get(`${row.departmentId}:${row.itemId}`) ?? null,
+        })),
+      };
+    });
+  }
+
+  private async lastChanges(
+    tx: TenantTx,
+    tenantId: string,
+    rows: { departmentId: string; itemId: string }[],
+  ): Promise<Map<string, StockChangeDto>> {
+    if (!rows.length) return new Map();
+    const keys = sql.join(
+      rows.map((r) => sql`(${r.departmentId}::uuid, ${r.itemId}::uuid)`),
+      sql`, `,
+    );
+    const found = extractRows<{
+      department_id: string;
+      item_id: string;
+      movement_type: string;
+      created_at: Date | string;
+      source_number: string | null;
+    }>(
+      await tx.execute(sql`
+        SELECT m.department_id, m.item_id, m.movement_type, m.created_at,
+               ${sourceNumber} AS source_number
+          FROM (VALUES ${keys}) AS k(department_id, item_id)
+         CROSS JOIN LATERAL (
+           SELECT * FROM public.inventory_movements i
+            WHERE i.tenant_id = ${tenantId}::uuid
+              AND i.department_id = k.department_id AND i.item_id = k.item_id
+            ORDER BY i.created_at DESC, i.id DESC
+            LIMIT 1) m
+      `),
+    );
+    return new Map(
+      found.map((row) => [
+        `${row.department_id}:${row.item_id}`,
+        {
+          movementType: row.movement_type as MovementType,
+          sourceNumber: row.source_number,
+          at: iso(row.created_at),
+        },
+      ]),
+    );
+  }
+
+  /** One item in one department: every movement, latest first, with what was left after it. */
+  history(
+    actor: ActorContext,
+    query: StockHistoryQueryDto,
+  ): Promise<KeysetPage<StockHistoryRowDto>> {
+    const limit = query.limit ?? 20;
+    const after = query.cursor ? decodeKeysetCursor(query.cursor) : null;
+    return this.tenantDb.withTenantTransaction(actor.tenantId, async (tx) => {
+      const location = await this.locations.assert(
+        tx,
+        actor,
+        query.departmentId,
+        null,
+      );
+      const [item] = await tx
+        .select({ type: schema.catalogItems.itemType })
+        .from(schema.catalogItems)
+        .where(
+          and(
+            eq(schema.catalogItems.tenantId, actor.tenantId),
+            eq(schema.catalogItems.id, query.itemId),
+          ),
+        );
+      if (!item) throw invalid('That item does not exist.');
+      if (
+        item.type !== 'FINISHED_GOOD' &&
+        !actor.permissions.has(PERMISSION_KEYS.INVENTORY_RAW_READ)
+      )
+        throw new ForbiddenException({
+          code: ERROR_CODES.SCOPE_FORBIDDEN,
+          message: 'You cannot view this stock.',
+        });
+      const rows = extractRows<{
+        id: string;
+        movement_type: string;
+        source_number: string | null;
+        quantity_delta: string;
+        balance: string;
+        display_name: string | null;
+        moment: Date | string;
+      }>(
+        await tx.execute(sql`
+          SELECT m.id::text, m.movement_type, ${sourceNumber} AS source_number,
+                 m.quantity_delta::text, m.balance, m.moment, p.display_name
+            FROM (
+              SELECT i.*, date_trunc('milliseconds', i.created_at) AS moment,
+                     (SUM(i.quantity_delta) OVER (
+                       ORDER BY date_trunc('milliseconds', i.created_at), i.id
+                     ))::numeric(19,4)::text AS balance
+                FROM public.inventory_movements i
+               WHERE i.tenant_id = ${actor.tenantId}::uuid
+                 AND i.department_id = ${location.departmentId}::uuid
+                 AND i.item_id = ${query.itemId}::uuid) m
+            LEFT JOIN public.tenant_memberships p
+              ON p.tenant_id = m.tenant_id AND p.id = m.created_by_membership_id
+           WHERE ${
+             after
+               ? sql`(m.moment, m.id) < (${after.createdAt}::timestamptz, ${after.id}::uuid)`
+               : sql`TRUE`
+           }
+           ORDER BY m.moment DESC, m.id DESC
+           LIMIT ${limit + 1}
+        `),
+      );
+      const shown = rows.slice(0, limit);
+      const last = shown.at(-1);
+      return {
+        data: shown.map((row) => ({
+          id: row.id,
+          movementType: row.movement_type as MovementType,
+          sourceNumber: row.source_number,
+          quantityDelta: row.quantity_delta,
+          balance: row.balance,
+          createdByName: row.display_name ?? 'Staff',
+          createdAt: iso(row.moment),
+        })),
+        page: {
+          limit,
+          nextCursor:
+            rows.length > limit && last
+              ? encodeKeysetCursor(new Date(last.moment), last.id)
+              : null,
+        },
+      };
     });
   }
 
@@ -301,6 +468,14 @@ export class InventoryService {
           dto.departmentId,
           null,
         );
+        if (this.capabilities && location.type === 'DISPATCH') {
+          await this.capabilities.assert(
+            tx,
+            actor,
+            location.departmentId,
+            'count_stock',
+          );
+        }
         const items = await this.items(
           tx,
           actor.tenantId,
@@ -454,6 +629,17 @@ export class InventoryService {
           dto.departmentId,
           null,
         );
+        if (
+          this.capabilities &&
+          (location.type === 'STORE' || location.type === 'MANAGER')
+        ) {
+          await this.capabilities.assert(
+            tx,
+            actor,
+            location.departmentId,
+            'stock_corrections',
+          );
+        }
         const [item] = await this.items(tx, actor.tenantId, [dto.itemId]);
         if (!item) throw invalid('That item does not exist.');
         const quantity = fromScaled(

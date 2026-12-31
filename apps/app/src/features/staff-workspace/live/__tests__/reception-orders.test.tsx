@@ -1,14 +1,23 @@
 // @vitest-environment jsdom
 /**
- * @file Integration tests for the Reception order pages: the list, new order, and order detail
- * with payments, push to Dispatch, cancellation and logs, driven through the live workspace.
+ * @file Integration tests for the Reception order pages: the list, new order, and one order with
+ * payment, sending to Dispatch, cancelling and history, driven through the live workspace.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ApiError } from '@repo/ui/api/http';
-import { open, page, setOnline } from './harness';
-import { RECEPTIONIST, customer, order, paidOrder, payment, product } from './reception-fixtures';
+import { open, page, savedToast, setOnline, type Call } from './harness';
+import {
+  RECEPTIONIST,
+  availability,
+  customer,
+  ledger,
+  order,
+  paidOrder,
+  payment,
+  product,
+} from './reception-fixtures';
 
 beforeEach(() => {
   localStorage.clear();
@@ -22,130 +31,128 @@ const base = {
     product({ id: 'free', name: 'Unpriced', sellingPrice: null }),
   ]),
   'GET /api/v1/customers': page([customer()]),
+  'GET /api/v1/customers/ade/ledger': ledger('10000.0000'),
+  'GET /api/v1/inventory/availability': availability([['loaf', 'Family Loaf', '24.0000']]),
 };
+const without = (...permissions: string[]) => RECEPTIONIST.filter((p) => !permissions.includes(p));
+const disabled = (element: HTMLElement) => (element as HTMLButtonElement).disabled;
 
 describe('Reception orders list', () => {
-  const today = new Date().toISOString();
-  const list = async (orders: object[], permissions = RECEPTIONIST) => {
+  const list = async (
+    orders: object[] | ((call: Call) => unknown),
+    permissions = RECEPTIONIST,
+    path = '/records'
+  ) => {
     const view = open({
       type: 'RECEPTION',
-      path: '/records',
+      path,
       permissions,
-      routes: { ...base, 'GET /api/v1/orders': page(orders) },
+      routes: { ...base, 'GET /api/v1/orders': Array.isArray(orders) ? page(orders) : orders },
     });
     await screen.findByRole('heading', { name: 'Orders' });
-    return view;
+    const asked = () =>
+      view.calls.filter((c) => c.url.pathname === '/api/v1/orders').at(-1)!.url.searchParams;
+    return { ...view, asked };
   };
 
-  it('shows each order with its customer, payment, progress and total', async () => {
+  it('shows each order with its customer, items, payment, status and total', async () => {
     await list([
-      order({ id: 'a', number: 'ORD-000001', customerName: 'Grand Café', createdAt: today }),
-      paidOrder({ id: 'b', number: 'ORD-000002', createdAt: today }),
+      order({ id: 'a', number: 'ORD-000001', customerName: 'Grand Café' }),
+      paidOrder({ id: 'b', number: 'ORD-000002' }),
     ]);
-    const row = (await screen.findByRole('link', { name: 'ORD-000001' })).closest('tr')!;
-    expect(within(row).getByText('Grand Café')).toBeTruthy();
-    expect(within(row).getByText('Unpaid')).toBeTruthy();
-    expect(within(row).getByText('Awaiting payment')).toBeTruthy();
-    expect(within(row).getByText('₦3,600.00 due')).toBeTruthy();
-    const paid = screen.getByRole('link', { name: 'ORD-000002' }).closest('tr')!;
-    expect(within(paid).getByText('Paid')).toBeTruthy();
-    expect(within(paid).getByText('At Reception')).toBeTruthy();
-    expect(within(paid).getByText('Walk-in customer')).toBeTruthy();
+    const row = (await screen.findByRole('link', { name: /ORD-000001/ })).closest('tr')!;
+    for (const text of ['Grand Café', '3 Family Loaf', 'Unpaid', 'Awaiting payment', '₦3,600.00'])
+      expect(within(row).getByText(text)).toBeTruthy();
+    const paid = screen.getByRole('link', { name: /ORD-000002/ }).closest('tr')!;
+    for (const text of ['Paid', 'Ready to send', 'Walk-in customer'])
+      expect(within(paid).getByText(text)).toBeTruthy();
+    expect(within(paid).getByRole('link').getAttribute('href')).toBe('/workspace/dep-1/records/b');
   });
 
-  it('links each row to its order', async () => {
-    await list([order({ createdAt: today })]);
-    expect(
-      (await screen.findByRole('link', { name: 'Open ORD-000001' })).getAttribute('href')
-    ).toBe('/workspace/dep-1/records/o1');
+  it('asks the server for the chosen status, date and search', async () => {
+    const { asked } = await list([order()]);
+    await screen.findByRole('link', { name: /ORD-000001/ });
+    expect(asked().getAll('status')).toEqual([]);
+    await userEvent.click(screen.getByRole('button', { name: 'Ready to send' }));
+    expect(asked().getAll('status')).toEqual([
+      'PAID_PENDING_DISPATCH',
+      'CREDIT_APPROVED_PENDING_DISPATCH',
+    ]);
+    expect(screen.getByRole('button', { name: 'Ready to send' }).getAttribute('aria-pressed')).toBe(
+      'true'
+    );
+    await userEvent.selectOptions(screen.getByLabelText('Date'), 'today');
+    expect(new Date(asked().get('from')!).getHours()).toBe(0);
+    await userEvent.type(screen.getByLabelText('Order number or customer'), 'grand');
+    await waitFor(() => expect(asked().get('search')).toBe('grand'));
   });
 
-  it('announces orders ready for Dispatch and filters to them', async () => {
-    await list([
-      paidOrder({ id: 'b', number: 'ORD-000002', createdAt: today }),
-      order({ id: 'a', number: 'ORD-000001', createdAt: today }),
-    ]);
-    expect(await screen.findByText('1 order ready to send to Dispatch')).toBeTruthy();
-    await userEvent.click(screen.getByRole('button', { name: /view orders/i }));
-    expect(
-      screen.getByRole('button', { name: 'Awaiting dispatch' }).getAttribute('aria-pressed')
-    ).toBe('true');
-    expect(screen.queryByRole('link', { name: 'ORD-000001' })).toBeNull();
-    expect(screen.getByRole('link', { name: 'ORD-000002' })).toBeTruthy();
+  it('opens on the filters in the address, so Back returns to the same list', async () => {
+    const { asked } = await list([order()], RECEPTIONIST, '/records?tab=unpaid&q=grand');
+    expect(asked().getAll('status')).toEqual(['PENDING_SETTLEMENT']);
+    expect(asked().get('search')).toBe('grand');
   });
 
-  it('filters by stage and searches by order number or customer', async () => {
-    await list([
-      order({ id: 'a', number: 'ORD-000001', customerName: 'Grand Café', createdAt: today }),
-      order({
-        id: 'c',
-        number: 'ORD-000003',
-        status: 'PUSHED',
-        customerName: 'Maple Kitchen',
-        createdAt: today,
-      }),
-      order({ id: 'd', number: 'ORD-000004', status: 'FULFILLED', createdAt: today }),
-    ]);
-    await userEvent.click(await screen.findByRole('button', { name: 'In dispatch' }));
-    expect(screen.getAllByRole('link', { name: /^ORD-/ }).map((l) => l.textContent)).toEqual([
-      'ORD-000003',
-    ]);
-    await userEvent.click(screen.getByRole('button', { name: 'All orders' }));
-    await userEvent.type(screen.getByLabelText('Search orders'), 'grand cafe');
-    expect(screen.getAllByRole('link', { name: /^ORD-/ }).map((l) => l.textContent)).toEqual([
-      'ORD-000001',
-    ]);
-    await userEvent.clear(screen.getByLabelText('Search orders'));
-    await userEvent.type(screen.getByLabelText('Search orders'), 'zzz');
-    expect(screen.getByText('No orders match this view.')).toBeTruthy();
+  it('explains a search with no match and clears it', async () => {
+    const { asked } = await list(({ url }) =>
+      page(url.searchParams.get('search') ? [] : [order()])
+    );
+    await userEvent.type(await screen.findByLabelText('Order number or customer'), 'zzz');
+    expect(await screen.findByText('No orders match “zzz”')).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: 'Show all orders' }));
+    expect(await screen.findByRole('link', { name: /ORD-000001/ })).toBeTruthy();
+    await waitFor(() => expect(asked().get('search')).toBeNull());
   });
 
-  it('keeps earlier orders that Reception must still handle but hides finished ones', async () => {
-    const earlier = '2026-12-01T10:00:00.000Z';
-    await list([
-      order({ id: 'a', number: 'ORD-000001', createdAt: earlier }),
-      order({ id: 'b', number: 'ORD-000002', status: 'FULFILLED', createdAt: earlier }),
-    ]);
-    expect(await screen.findByRole('link', { name: 'ORD-000001' })).toBeTruthy();
-    expect(screen.queryByRole('link', { name: 'ORD-000002' })).toBeNull();
+  it('pages through a long list', async () => {
+    const { asked } = await list(({ url }) => ({
+      data: [order()],
+      page: {
+        page: Number(url.searchParams.get('page')),
+        pageSize: 25,
+        totalRecords: 40,
+        totalPages: 2,
+      },
+    }));
+    expect(await screen.findByText('1 to 25 of 40')).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(await screen.findByText('26 to 40 of 40')).toBeTruthy();
+    expect(asked().get('page')).toBe('2');
   });
 
   it('offers New order only with orders:create', async () => {
-    const { unmount } = await list([order({ createdAt: today })]);
-    expect(screen.getByRole('link', { name: /new order/i }).getAttribute('href')).toBe(
+    await list([order()]);
+    expect(screen.getByRole('link', { name: 'New order' }).getAttribute('href')).toBe(
       '/workspace/dep-1/orders/new'
     );
-    unmount();
     cleanup();
-    await list(
-      [order({ createdAt: today })],
-      RECEPTIONIST.filter((p) => p !== 'orders:create')
-    );
-    expect(screen.queryByRole('link', { name: /new order/i })).toBeNull();
+    await list([order()], without('orders:create'));
+    expect(screen.queryByRole('link', { name: 'New order' })).toBeNull();
   });
 
-  it('says so when the orders cannot be loaded', async () => {
-    open({
-      type: 'RECEPTION',
-      path: '/records',
-      permissions: RECEPTIONIST,
-      routes: {
-        ...base,
-        'GET /api/v1/orders': () => {
-          throw new ApiError(500, 'INTERNAL', 'Orders are unavailable.');
-        },
-      },
+  it('says so when the orders cannot be loaded, and tries again', async () => {
+    let fail = true;
+    await list(() => {
+      if (fail) throw new ApiError(500, 'INTERNAL', 'Orders are unavailable.');
+      return page([order()]);
     });
-    expect(await screen.findByText('Orders are unavailable.')).toBeTruthy();
+    expect((await screen.findByRole('alert')).textContent).toContain('Orders are unavailable.');
+    fail = false;
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('link', { name: /ORD-000001/ })).toBeTruthy();
   });
 });
 
 describe('Reception new order', () => {
   const created = order({ id: 'o9', number: 'ORD-000009' });
-  const form = async (routes: Record<string, unknown> = {}, permissions = RECEPTIONIST) => {
+  const form = async (
+    routes: Record<string, unknown> = {},
+    permissions = RECEPTIONIST,
+    path = '/orders/new'
+  ) => {
     const view = open({
       type: 'RECEPTION',
-      path: '/orders/new',
+      path,
       permissions,
       routes: {
         ...base,
@@ -156,43 +163,74 @@ describe('Reception new order', () => {
       },
     });
     await screen.findByRole('heading', { name: 'New order' });
+    await screen.findByText(/24 left/).catch(() => undefined);
     return view;
   };
-  const addLoaf = (times = 1) =>
-    (async () => {
-      for (let i = 0; i < times; i += 1)
-        await userEvent.click(await screen.findByRole('button', { name: 'Add Family Loaf' }));
-    })();
-  const continueButton = () => screen.getByRole('button', { name: /continue to payment/i });
+  const quantity = () => screen.getByLabelText<HTMLInputElement>('Quantity of Family Loaf');
+  const type = (value: string) => fireEvent.change(quantity(), { target: { value } });
+  const next = () => screen.getByRole('button', { name: 'Continue to payment' });
+  const who = () => screen.getByRole<HTMLInputElement>('combobox', { name: /customer/i });
 
-  it('lists only priced products and filters them by name or SKU', async () => {
+  it('lists only priced products with what is left, and finds them by name or code', async () => {
     await form();
-    expect(screen.getByText('Family Loaf')).toBeTruthy();
+    expect(screen.getByText('each, 24 left')).toBeTruthy();
     expect(screen.queryByText('Unpriced')).toBeNull();
-    await userEvent.type(screen.getByLabelText('Search products'), 'zzz');
-    expect(screen.getByText('No products found.')).toBeTruthy();
-    await userEvent.clear(screen.getByLabelText('Search products'));
-    await userEvent.type(screen.getByLabelText('Search products'), 'br-001');
+    const search = screen.getByLabelText('Product name or code');
+    await userEvent.type(search, 'zzz');
+    expect(screen.getByText('No products match “zzz”')).toBeTruthy();
+    await userEvent.clear(search);
+    await userEvent.type(search, 'br-001');
     expect(screen.getByText('Family Loaf')).toBeTruthy();
   });
 
-  it('keeps Continue disabled until a product is chosen, then totals with steppers', async () => {
+  it('takes a typed quantity and totals it', async () => {
     await form();
-    expect((continueButton() as HTMLButtonElement).disabled).toBe(true);
-    await addLoaf(3);
-    expect(screen.getAllByText('₦3,600.00').length).toBeGreaterThan(0);
-    await userEvent.click(screen.getByRole('button', { name: 'Remove one Family Loaf' }));
-    expect(screen.getByLabelText('Family Loaf quantity').textContent).toBe('2');
-    await userEvent.click(screen.getByRole('button', { name: 'Remove one Family Loaf' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Remove one Family Loaf' }));
-    expect(screen.getByText('Select a product to start the order.')).toBeTruthy();
-    expect((continueButton() as HTMLButtonElement).disabled).toBe(true);
+    expect(disabled(next())).toBe(true);
+    type('12');
+    expect(screen.getAllByText('₦14,400.00').length).toBeGreaterThan(0);
+    expect(disabled(next())).toBe(false);
+    await userEvent.click(screen.getByRole('button', { name: 'One less Family Loaf' }));
+    expect(quantity().value).toBe('11');
+    type('');
+    expect(disabled(next())).toBe(true);
   });
 
-  it('creates a walk-in order with products only and opens it for payment', async () => {
+  it.each([
+    ['25', 'Only 24 left'],
+    ['2.5', 'Whole numbers only'],
+    ['abc', 'Whole numbers only'],
+  ])('stops a quantity of %s beside the product', async (value, message) => {
     const { posts } = await form();
-    await addLoaf(3);
-    await userEvent.click(continueButton());
+    type(value);
+    expect(screen.getByText(message)).toBeTruthy();
+    await userEvent.click(next());
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'Fix the quantity for Family Loaf to continue.'
+    );
+    expect(posts()).toHaveLength(0);
+  });
+
+  it('will not sell what Dispatch does not have', async () => {
+    await form({ 'GET /api/v1/inventory/availability': availability([]) });
+    expect(await screen.findByText('Not available today')).toBeTruthy();
+    expect(quantity().disabled).toBe(true);
+  });
+
+  it('still sells when the stock figures cannot be read', async () => {
+    await form({
+      'GET /api/v1/inventory/availability': () => {
+        throw new ApiError(500, 'INTERNAL', 'Down');
+      },
+    });
+    type('200');
+    expect(disabled(next())).toBe(false);
+    expect(screen.queryByText(/left$/)).toBeNull();
+  });
+
+  it('creates a walk-in order and opens it for payment', async () => {
+    const { posts } = await form();
+    type('3');
+    await userEvent.click(next());
     await waitFor(() => expect(posts()).toHaveLength(1));
     expect(posts()[0]!.path).toBe('/api/v1/orders');
     expect(posts()[0]!.options.body).toEqual({
@@ -202,104 +240,98 @@ describe('Reception new order', () => {
     expect(await screen.findByRole('heading', { name: 'Order ORD-000009' })).toBeTruthy();
   });
 
-  it('suggests existing customers as the cashier types and sends the chosen one', async () => {
+  it('finds a customer by phone, shows their credit and sends them with the order', async () => {
     const { posts } = await form();
-    await userEvent.type(screen.getByRole('combobox'), 'ade');
-    const option = await screen.findByRole('option', { name: /ade stores/i }, { timeout: 2000 });
-    expect(within(option).getByText('0800 555 0142')).toBeTruthy();
-    await userEvent.click(option);
-    expect((screen.getByRole('combobox') as HTMLInputElement).value).toBe('Ade Stores');
-    await addLoaf();
-    await userEvent.click(continueButton());
+    await userEvent.type(who(), '0142');
+    await userEvent.click(await screen.findByRole('option', { name: /ade stores/i }));
+    expect(who().value).toBe('Ade Stores');
+    expect(
+      await screen.findByText('Owes ₦10,000.00 of a ₦50,000.00 limit. ₦40,000.00 left to use.')
+    ).toBeTruthy();
+    type('1');
+    await userEvent.click(next());
     await waitFor(() => expect(posts()).toHaveLength(1));
     expect(posts()[0]!.options.body).toMatchObject({ customerId: 'ade' });
   });
 
-  it('supports keyboard selection and Escape in the customer list', async () => {
+  it('chooses a customer with the keyboard, and Escape closes the list', async () => {
     await form();
-    const input = screen.getByRole('combobox');
-    await userEvent.type(input, 'ade');
-    await screen.findByRole('listbox', {}, { timeout: 2000 });
+    await userEvent.type(who(), 'ade');
+    await screen.findByRole('listbox');
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('listbox')).toBeNull();
-    await userEvent.clear(input);
-    await userEvent.type(input, 'ade');
-    await screen.findByRole('listbox', {}, { timeout: 2000 });
     await userEvent.keyboard('{ArrowDown}{Enter}');
-    expect((input as HTMLInputElement).value).toBe('Ade Stores');
+    expect(who().value).toBe('Ade Stores');
   });
 
-  it('opens a new credit account for an unknown name, with a phone, before the order', async () => {
+  it('starts with the customer whose page it was opened from', async () => {
+    await form({}, RECEPTIONIST, '/orders/new?customer=ade');
+    expect(who().value).toBe('Ade Stores');
+  });
+
+  it('adds an unknown customer without leaving the order', async () => {
     const { posts } = await form();
-    await userEvent.type(screen.getByRole('combobox'), 'Fresh Cafe');
-    await addLoaf();
-    await userEvent.click(continueButton());
-    expect(await screen.findByRole('alert')).toHaveProperty(
-      'textContent',
-      'Enter a phone number to open a credit account.'
+    type('2');
+    await userEvent.type(who(), 'Fresh Cafe');
+    await userEvent.click(
+      await screen.findByRole('option', { name: 'Add “Fresh Cafe” as a new customer' })
     );
-    expect(posts()).toHaveLength(0);
-    await userEvent.type(
-      screen.getByLabelText(/phone number for the new credit account/i),
-      '0800 555 0199'
-    );
-    await userEvent.click(continueButton());
-    await waitFor(() => expect(posts()).toHaveLength(2));
-    expect(posts()[0]!.path).toBe('/api/v1/customers');
-    expect(posts()[0]!.options.body).toMatchObject({
+    const drawer = await screen.findByRole('dialog', { name: 'Add customer' });
+    expect(within(drawer).getByLabelText<HTMLInputElement>('Name').value).toBe('Fresh Cafe');
+    await userEvent.type(within(drawer).getByLabelText(/phone/i), '0800 555 0199');
+    await userEvent.click(within(drawer).getByRole('button', { name: 'Add customer' }));
+    await waitFor(() => expect(posts()).toHaveLength(1));
+    expect(posts()[0]!.options.body).toEqual({
       displayName: 'Fresh Cafe',
       phone: '0800 555 0199',
     });
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(quantity().value).toBe('2');
+    await userEvent.click(next());
+    await waitFor(() => expect(posts()).toHaveLength(2));
     expect(posts()[1]!.options.body).toMatchObject({ customerId: 'new-1' });
   });
 
-  it('refuses an unknown name when the user cannot create customers', async () => {
-    const { posts } = await form(
-      {},
-      RECEPTIONIST.filter((p) => p !== 'customers:manage')
-    );
-    await userEvent.type(screen.getByRole('combobox'), 'Fresh Cafe');
-    await addLoaf();
-    await userEvent.click(continueButton());
-    expect((await screen.findByRole('alert')).textContent).toMatch(
-      /no customer account has that name/i
-    );
+  it('refuses a name that matches nobody', async () => {
+    const { posts } = await form({}, without('customers:manage'));
+    type('1');
+    await userEvent.type(who(), 'Fresh Cafe');
+    expect(screen.queryByRole('option')).toBeNull();
+    await userEvent.click(next());
+    expect(
+      await screen.findByText('Choose a customer from the list, or clear this for a walk-in')
+    ).toBeTruthy();
     expect(posts()).toHaveLength(0);
   });
 
-  it('shows the server refusal and keeps the cart', async () => {
+  it('shows the server refusal and keeps the order', async () => {
     await form({
       'POST /api/v1/orders': () => {
-        throw new ApiError(422, 'VALIDATION_FAILED', 'Not enough stock.');
+        throw new ApiError(422, 'VALIDATION_FAILED', 'That product is no longer sold.');
       },
     });
-    await addLoaf(2);
-    await userEvent.click(continueButton());
-    expect(await screen.findByText('Not enough stock.')).toBeTruthy();
-    expect(screen.getByLabelText('Family Loaf quantity').textContent).toBe('2');
+    type('2');
+    await userEvent.click(next());
+    expect(await screen.findByText('That product is no longer sold.')).toBeTruthy();
+    expect(quantity().value).toBe('2');
   });
 
-  it('is disabled while offline and keeps the draft', async () => {
+  it('waits while offline and keeps the order on this device', async () => {
     await form();
-    await addLoaf(2);
+    type('2');
     setOnline(false);
-    await waitFor(() => expect((continueButton() as HTMLButtonElement).disabled).toBe(true));
-    expect(screen.getByText(/you are offline/i)).toBeTruthy();
-  });
-
-  it('restores an unfinished order from this device', async () => {
-    const { unmount } = await form();
-    await addLoaf(2);
-    unmount();
+    await waitFor(() => expect(disabled(next())).toBe(true));
+    expect(screen.getByText('You are offline')).toBeTruthy();
     cleanup();
+    setOnline(true);
     await form();
-    expect(await screen.findByLabelText('Family Loaf quantity')).toHaveProperty('textContent', '2');
+    expect(quantity().value).toBe('2');
   });
 });
 
 describe('Reception order detail', () => {
   const detail = async (
-    record: object,
+    record: object | (() => unknown),
     routes: Record<string, unknown> = {},
     permissions = RECEPTIONIST
   ) => {
@@ -323,48 +355,48 @@ describe('Reception order detail', () => {
     await screen.findByRole('heading', { name: 'Order ORD-000001' });
     return view;
   };
+  const ade = { customerId: 'ade', customerName: 'Ade Stores' };
+  const region = (name: string) => within(screen.getByRole('region', { name }));
+  const factIn = (scope: ReturnType<typeof within>, label: string) =>
+    scope.getByText(label, { selector: 'dt' }).nextSibling!.textContent;
+  const payForm = () => within(screen.getByRole('form', { name: 'Payment for ORD-000001' }));
+  const set = (label: string, value: string) =>
+    fireEvent.change(payForm().getByLabelText(label), { target: { value } });
+  const save = () => userEvent.click(payForm().getByRole('button', { name: /^Save/ }));
 
-  it('shows the order, its lines, payment summary and total', async () => {
+  it('shows the items, the total and what is still to pay', async () => {
     await detail(
-      order({
-        customerId: 'ade',
-        customerName: 'Ade Stores',
-        payments: [payment({ amount: '1000.0000' })],
-      })
+      order({ ...ade, paidAmount: '1000.0000', payments: [payment({ amount: '1000.0000' })] })
     );
-    const facts = screen.getByText('Order details').closest('section')!;
-    expect(within(facts).getByText('Ade Stores')).toBeTruthy();
-    expect(within(facts).getByText('Adeola')).toBeTruthy();
-    expect(within(facts).getByText('Family Loaf')).toBeTruthy();
-    expect(within(facts).getByText('Order total').nextSibling!.textContent).toBe('₦3,600.00');
-    const pay = screen.getByRole('heading', { name: 'Payment' }).closest('section')!;
-    expect(within(pay).getByText('Amount received').nextSibling!.textContent).toBe('₦1,000.00');
-    expect(within(pay).getByText('Balance due').nextSibling!.textContent).toBe('₦2,600.00');
+    expect(screen.getByText(/^Ade Stores, taken by Adeola, /)).toBeTruthy();
+    const items = region('Items');
+    expect(items.getByText('Family Loaf')).toBeTruthy();
+    expect(items.getByText('₦1,200.00')).toBeTruthy();
+    expect(items.getByRole('row', { name: /^Total/ }).textContent).toContain('₦3,600.00');
+    const pay = region('Take payment');
+    expect(factIn(pay, 'Received')).toBe('₦1,000.00');
+    expect(factIn(pay, 'Balance due')).toBe('₦2,600.00');
   });
 
-  it('expands a product line to its unit price', async () => {
-    await detail(order());
-    await userEvent.click(screen.getByRole('button', { name: /family loaf/i }));
-    expect(screen.getByText('Unit price').nextSibling!.textContent).toBe('₦1,200.00');
-  });
-
-  it('records a split payment of cash and a referenced transfer', async () => {
+  it('fills in the full amount in cash, so the usual sale is one press', async () => {
     const { posts } = await detail(order());
-    const form = screen.getByRole('form', { name: /payment for ORD-000001/i });
-    fireEvent.change(within(form).getByLabelText(/cash received/i), { target: { value: '1000' } });
-    await userEvent.click(within(form).getByRole('button', { name: /add payment method/i }));
-    fireEvent.change(within(form).getByLabelText(/transfer amount/i), {
-      target: { value: '2600' },
-    });
-    fireEvent.change(within(form).getByLabelText(/transaction reference/i), {
-      target: { value: 'TRF-9' },
-    });
-    expect(within(form).getByText('Balance still to record').nextSibling!.textContent).toBe(
-      '₦0.00'
-    );
-    await userEvent.click(within(form).getByRole('button', { name: /save payment/i }));
+    expect(payForm().getByLabelText<HTMLInputElement>('Cash amount').value).toBe('3600');
+    await save();
     await waitFor(() => expect(posts()).toHaveLength(1));
     expect(posts()[0]!.path).toBe('/api/v1/orders/o1/payments');
+    expect(posts()[0]!.options.body).toEqual({ tenders: [{ tenderType: 'CASH', amount: '3600' }] });
+    expect((await savedToast()).textContent).toContain('Payment saved');
+  });
+
+  it('splits a payment, starting the second amount with what is left', async () => {
+    const { posts } = await detail(order());
+    set('Cash amount', '1000');
+    await userEvent.click(payForm().getByLabelText('Bank transfer'));
+    expect(payForm().getByLabelText<HTMLInputElement>('Bank transfer amount').value).toBe('2600');
+    set('Transfer reference', 'TRF-9');
+    expect(factIn(payForm(), 'Still to record')).toBe('₦0.00');
+    await save();
+    await waitFor(() => expect(posts()).toHaveLength(1));
     expect(posts()[0]!.options.body).toEqual({
       tenders: [
         { tenderType: 'CASH', amount: '1000' },
@@ -373,184 +405,207 @@ describe('Reception order detail', () => {
     });
   });
 
-  it('labels a smaller amount as a partial payment', async () => {
+  it('names a smaller amount a part payment', async () => {
     await detail(order());
-    const form = screen.getByRole('form', { name: /payment for/i });
-    fireEvent.change(within(form).getByLabelText(/cash received/i), { target: { value: '500' } });
-    expect(within(form).getByRole('button', { name: 'Save partial payment' })).toBeTruthy();
+    set('Cash amount', '500');
+    expect(payForm().getByRole('button', { name: 'Save part payment' })).toBeTruthy();
+    expect(factIn(payForm(), 'Still to record')).toBe('₦3,100.00');
   });
 
   it.each([
-    ['a blank amount', '', /number above zero/i],
-    ['a malformed amount', '12,5', /number above zero/i],
-    ['zero', '0', /number above zero/i],
-    ['more than is due', '3600.01', /reduce the entered amount/i],
-  ])('blocks %s', async (_name, amount, message) => {
+    ['', 'Enter an amount above zero, without commas'],
+    ['12,5', 'Enter an amount above zero, without commas'],
+    ['0', 'Enter an amount above zero, without commas'],
+    ['3600.01', 'This is ₦0.01 more than is left to pay.'],
+  ])('refuses an amount of "%s"', async (amount, message) => {
     const { posts } = await detail(order());
-    const form = screen.getByRole('form', { name: /payment for/i });
-    fireEvent.change(within(form).getByLabelText(/cash received/i), { target: { value: amount } });
-    await userEvent.click(within(form).getByRole('button', { name: /save/i }));
-    expect((await within(form).findByRole('alert')).textContent).toMatch(message);
+    set('Cash amount', amount);
+    await save();
+    expect(payForm().getByText(message)).toBeTruthy();
     expect(posts()).toHaveLength(0);
   });
 
-  it('requires a reference for each bank transfer', async () => {
+  it('requires the reference of a bank transfer', async () => {
     const { posts } = await detail(order());
-    const form = screen.getByRole('form', { name: /payment for/i });
-    fireEvent.change(within(form).getByLabelText(/^method/i), { target: { value: 'TRANSFER' } });
-    fireEvent.change(within(form).getByLabelText(/transfer amount/i), { target: { value: '100' } });
-    await userEvent.click(within(form).getByRole('button', { name: /save/i }));
-    expect((await within(form).findByRole('alert')).textContent).toMatch(/reference or note/i);
+    await userEvent.click(payForm().getByLabelText('Cash'));
+    await userEvent.click(payForm().getByLabelText('Bank transfer'));
+    await save();
+    expect(payForm().getByText('Enter the reference from the bank alert')).toBeTruthy();
     expect(posts()).toHaveLength(0);
   });
 
-  it('removes an added payment entry', async () => {
+  it('offers credit only to a named customer, with what they have left', async () => {
+    const { posts } = await detail(order(ade));
+    expect(await payForm().findByText('₦40,000.00 left of their limit')).toBeTruthy();
+    await userEvent.click(payForm().getByLabelText('Cash'));
+    await userEvent.click(payForm().getByLabelText('On credit'));
+    await save();
+    await waitFor(() => expect(posts()).toHaveLength(1));
+    expect(posts()[0]!.options.body).toEqual({ tenders: [{ tenderType: 'DEBT', amount: '3600' }] });
+    cleanup();
     await detail(order());
-    const form = screen.getByRole('form', { name: /payment for/i });
-    await userEvent.click(within(form).getByRole('button', { name: /add payment method/i }));
-    expect(within(form).getAllByText(/payment entry/i)).toHaveLength(2);
-    await userEvent.click(within(form).getByRole('button', { name: 'Remove payment 2' }));
-    expect(within(form).getAllByText(/payment entry/i)).toHaveLength(1);
+    expect(payForm().queryByLabelText('On credit')).toBeNull();
   });
 
-  it('shows no payment form without payments:create or once the order is settled', async () => {
-    await detail(
-      order(),
-      {},
-      RECEPTIONIST.filter((p) => p !== 'payments:create')
+  it('shows a refused credit limit beside the credit amount', async () => {
+    await detail(order(ade), {
+      'POST /api/v1/orders/o1/payments': () => {
+        throw new ApiError(422, 'CREDIT_CEILING_EXCEEDED', 'Over the credit limit.');
+      },
+    });
+    await userEvent.click(payForm().getByLabelText('Cash'));
+    await userEvent.click(payForm().getByLabelText('On credit'));
+    await save();
+    const field = payForm().getByLabelText('On credit amount');
+    await waitFor(() => expect(field.getAttribute('aria-invalid')).toBe('true'));
+    expect(document.getElementById(field.getAttribute('aria-describedby')!)!.textContent).toBe(
+      'Over the credit limit.'
     );
-    expect(screen.queryByRole('form', { name: /payment for/i })).toBeNull();
+  });
+
+  it('takes no payment without permission or once the order is settled', async () => {
+    await detail(order(), {}, without('payments:create'));
+    expect(screen.queryByRole('form')).toBeNull();
     cleanup();
     await detail(paidOrder());
-    expect(screen.queryByRole('form', { name: /payment for/i })).toBeNull();
+    expect(screen.queryByRole('form')).toBeNull();
+    expect(factIn(region('Payment'), 'Balance due')).toBe('₦0.00');
   });
 
-  it('pushes a paid order to Dispatch only after confirming', async () => {
+  it('sends a paid order to the only Dispatch department', async () => {
     const { posts } = await detail(paidOrder());
-    await userEvent.click(screen.getByRole('button', { name: 'Push to Dispatch' }));
-    const dialog = await screen.findByRole('dialog');
-    expect(within(dialog).getByText(/bay a will see this order/i)).toBeTruthy();
-    expect(posts()).toHaveLength(0);
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Push to Dispatch' }));
+    await waitFor(() => expect(screen.getByText(/can’t be changed or cancelled/)).toBeTruthy());
+    await userEvent.click(screen.getByRole('button', { name: 'Send to Dispatch' }));
     await waitFor(() => expect(posts()).toHaveLength(1));
     expect(posts()[0]!.path).toBe('/api/v1/orders/o1/push');
     expect(posts()[0]!.options.body).toEqual({ dispatchDepartmentId: 'd1' });
-    expect(await screen.findByText('ORD-000001 sent to Dispatch.')).toBeTruthy();
+    expect((await savedToast()).textContent).toContain('ORD-000001 sent to Dispatch');
   });
 
-  it('can be dismissed without pushing', async () => {
-    const { posts } = await detail(paidOrder());
-    await userEvent.click(screen.getByRole('button', { name: 'Push to Dispatch' }));
-    await userEvent.click(
-      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Cancel' })
-    );
+  it('asks which Dispatch department when there are two', async () => {
+    const { posts } = await detail(paidOrder(), {
+      'GET /api/v1/orders/dispatch-departments': [
+        { id: 'd1', name: 'Bay A' },
+        { id: 'd2', name: 'Bay B' },
+      ],
+    });
+    const choice = await screen.findByLabelText('Send to');
+    await userEvent.click(screen.getByRole('button', { name: 'Send to Dispatch' }));
+    expect(
+      await screen.findByText('Choose which Dispatch department gets this order.')
+    ).toBeTruthy();
+    expect(posts()).toHaveLength(0);
+    await userEvent.selectOptions(choice, 'd2');
+    await userEvent.click(screen.getByRole('button', { name: 'Send to Dispatch' }));
+    await waitFor(() => expect(posts()[0]!.options.body).toEqual({ dispatchDepartmentId: 'd2' }));
+  });
+
+  it('warns when there is no Dispatch department', async () => {
+    const { posts } = await detail(paidOrder(), {
+      'GET /api/v1/orders/dispatch-departments': [],
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Send to Dispatch' }));
+    await waitFor(() => expect(screen.getByText(/no active Dispatch department/)).toBeTruthy());
     expect(posts()).toHaveLength(0);
   });
 
-  it('warns when there is no dispatch department to push to', async () => {
-    await detail(paidOrder(), { 'GET /api/v1/orders/dispatch-departments': [] });
-    await userEvent.click(screen.getByRole('button', { name: 'Push to Dispatch' }));
-    expect((await screen.findByRole('alert')).textContent).toMatch(
-      /no active dispatch department/i
-    );
-  });
-
-  it('sells an unpaid customer order on credit, then pushes it', async () => {
-    const { posts } = await detail(order({ customerId: 'ade', customerName: 'Ade Stores' }));
+  it('sends an unpaid order of a named customer within their limit', async () => {
+    const { posts } = await detail(order(ade));
     expect(
-      screen.getByText('₦3,600.00 will be added to Ade Stores’s credit balance.')
+      await screen.findByText('Uses ₦3,600.00 of the ₦40,000.00 credit they have left.')
     ).toBeTruthy();
-    await userEvent.click(screen.getByRole('button', { name: 'Push to Dispatch on credit' }));
-    await userEvent.click(
-      within(await screen.findByRole('dialog')).getByRole('button', {
-        name: 'Push to Dispatch on credit',
-      })
-    );
-    await waitFor(() => expect(posts()).toHaveLength(2));
-    expect(posts()[0]!.path).toBe('/api/v1/orders/o1/payments');
-    expect(posts()[0]!.options.body).toEqual({
-      tenders: [{ tenderType: 'DEBT', amount: '3600.0000' }],
-    });
-    expect(posts()[1]!.path).toBe('/api/v1/orders/o1/push');
+    await userEvent.click(screen.getByRole('button', { name: 'Send now, take payment later' }));
+    await waitFor(() => expect(posts()).toHaveLength(1));
+    expect(posts()[0]!.path).toBe('/api/v1/orders/o1/push');
   });
 
-  it('does not push on credit when the credit is refused', async () => {
-    const { posts } = await detail(order({ customerId: 'ade', customerName: 'Ade Stores' }), {
-      'POST /api/v1/orders/o1/payments': () => {
-        throw new ApiError(422, 'CREDIT_LIMIT', 'Over the credit limit.');
+  it('will not send an unpaid order over the limit, or for a walk-in', async () => {
+    await detail(order(ade), { 'GET /api/v1/customers/ade/ledger': ledger('48000.0000') });
+    expect(
+      await screen.findByText('They have ₦2,000.00 of credit left and ₦3,600.00 is still to pay.')
+    ).toBeTruthy();
+    const later = () => screen.getByRole('button', { name: 'Send now, take payment later' });
+    expect(disabled(later())).toBe(true);
+    cleanup();
+    await detail(order());
+    expect(screen.getByText('Walk-in customers pay before the order is sent.')).toBeTruthy();
+    expect(disabled(later())).toBe(true);
+  });
+
+  it('shows the refusal when the server will not send the order', async () => {
+    await detail(order(ade), {
+      'POST /api/v1/orders/o1/push': () => {
+        throw new ApiError(422, 'CREDIT_CEILING_EXCEEDED', 'Another order used that credit.');
       },
     });
-    await userEvent.click(screen.getByRole('button', { name: 'Push to Dispatch on credit' }));
-    await userEvent.click(
-      within(await screen.findByRole('dialog')).getByRole('button', {
-        name: 'Push to Dispatch on credit',
-      })
-    );
-    expect(await screen.findByText('Over the credit limit.')).toBeTruthy();
-    expect(posts().map((p) => p.path)).toEqual(['/api/v1/orders/o1/payments']);
+    await screen.findByText(/^Uses/);
+    await userEvent.click(screen.getByRole('button', { name: 'Send now, take payment later' }));
+    expect(await screen.findByText('Another order used that credit.')).toBeTruthy();
   });
 
-  it('explains that walk-in orders must be paid in full', async () => {
-    await detail(order());
-    expect(screen.getByText(/walk-in orders must be paid in full/i)).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /push to dispatch/i })).toBeNull();
+  it('still takes payment for an order sent before it was paid', async () => {
+    await detail(order({ ...ade, status: 'PUSHED' }));
+    expect(screen.getByText('This order was sent before it was paid')).toBeTruthy();
+    expect(payForm().getByRole('button', { name: 'Save payment' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /send|cancel/i })).toBeNull();
   });
 
   it('cancels only with a reason', async () => {
     const { posts } = await detail(order());
     await userEvent.click(screen.getByRole('button', { name: 'Cancel order' }));
-    const dialog = await screen.findByRole('dialog');
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Confirm cancellation' }));
-    expect(await screen.findByText('Enter the reason for cancelling.')).toBeTruthy();
+    const dialog = within(await screen.findByRole('dialog', { name: 'Cancel ORD-000001?' }));
+    await userEvent.click(dialog.getByRole('button', { name: 'Cancel order' }));
+    expect(dialog.getByText('Say why it is being cancelled')).toBeTruthy();
     expect(posts()).toHaveLength(0);
-    await userEvent.type(within(dialog).getByLabelText('Reason'), 'Customer left');
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Confirm cancellation' }));
+    await userEvent.type(dialog.getByLabelText('Reason'), 'Customer left');
+    await userEvent.click(dialog.getByRole('button', { name: 'Cancel order' }));
     await waitFor(() => expect(posts()).toHaveLength(1));
     expect(posts()[0]!.options.body).toEqual({ reason: 'Customer left' });
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it('keeps the order when the cancel dialog is closed', async () => {
+    const { posts } = await detail(order());
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel order' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Keep order' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(posts()).toHaveLength(0);
   });
 
   it.each(['PUSHED', 'FULFILLED', 'CANCELLED'] as const)(
-    'offers no payment, push or cancel on a %s order',
+    'offers no send or cancel on a %s order',
     async (status) => {
-      await detail(order({ status }));
-      expect(screen.queryByRole('button', { name: /cancel order|push/i })).toBeNull();
-      expect(screen.queryByRole('form', { name: /payment for/i })).toBeNull();
+      await detail(paidOrder({ status, cancelReason: 'Customer left' }));
+      expect(screen.queryByRole('button', { name: /cancel order|send/i })).toBeNull();
+      expect(screen.queryByRole('form')).toBeNull();
+      if (status === 'CANCELLED') expect(screen.getByText('Customer left')).toBeTruthy();
     }
   );
 
-  it('gates push and cancel on permissions', async () => {
-    await detail(
-      paidOrder(),
-      {},
-      RECEPTIONIST.filter((p) => p !== 'orders:push' && p !== 'orders:cancel')
-    );
-    expect(screen.queryByRole('button', { name: /push to dispatch/i })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Cancel order' })).toBeNull();
+  it('gates sending and cancelling on permissions', async () => {
+    await detail(paidOrder(), {}, without('orders:push', 'orders:cancel'));
+    expect(screen.queryByRole('button', { name: /send|cancel order/i })).toBeNull();
   });
 
-  it('logs every step of the order and lets each row expand', async () => {
+  it('keeps the history, newest first', async () => {
     await detail(
       order({
         status: 'PUSHED',
         createdAt: '2026-12-22T07:00:00.000Z',
+        paidAmount: '3600.0000',
         payments: [payment({ amount: '3600.0000', createdAt: '2026-12-22T07:05:00.000Z' })],
         pushedAt: '2026-12-22T07:10:00.000Z',
         pushedByName: 'Adeola',
         dispatchDepartmentName: 'Bay A',
       })
     );
-    const logs = screen.getByRole('heading', { name: 'Logs' }).closest('section')!;
-    const rows = within(logs).getAllByRole('row').slice(1);
-    expect(rows.map((r) => within(r).getByRole('button').textContent)).toEqual([
-      'Sent to Dispatch',
-      'Payment recorded',
-      'Order taken',
-    ]);
-    await userEvent.click(within(logs).getByRole('button', { name: /sent to dispatch/i }));
-    expect(within(logs).getByText('Details').nextSibling!.textContent).toBe('Bay A');
+    const rows = region('History').getAllByRole('listitem');
+    expect(rows[0]!.textContent).toContain('Sent to Bay A by Adeola');
+    expect(rows[1]!.textContent).toContain('Cash payment of ₦3,600.00 taken');
+    expect(rows[2]!.textContent).toContain('Order taken by Adeola');
   });
 
-  it('reports an order that cannot be loaded and retries', async () => {
+  it('reports an order that cannot be loaded and tries again', async () => {
     let fail = true;
     open({
       type: 'RECEPTION',
@@ -566,18 +621,7 @@ describe('Reception order detail', () => {
     });
     expect(await screen.findByText('That order was not found.')).toBeTruthy();
     fail = false;
-    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByRole('heading', { name: 'Order ORD-000001' })).toBeTruthy();
-  });
-
-  it('returns to the customer account or the shift it was opened from', async () => {
-    open({
-      type: 'RECEPTION',
-      path: '/records/o1?from=credit&customer=ade',
-      permissions: RECEPTIONIST,
-      routes: { ...base, 'GET /api/v1/orders/o1': order({ customerName: 'Ade Stores' }) },
-    });
-    const back = await screen.findByRole('link', { name: /ade stores credit activity/i });
-    expect(back.getAttribute('href')).toBe('/workspace/dep-1/credits/ade');
   });
 });

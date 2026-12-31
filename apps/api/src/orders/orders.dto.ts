@@ -11,6 +11,7 @@ import {
   ArrayMinSize,
   IsArray,
   IsIn,
+  IsISO8601,
   IsOptional,
   IsString,
   IsUUID,
@@ -80,6 +81,11 @@ export class ListOrdersQueryDto extends OmitType(OffsetPaginationQueryDto, [
 ]) {
   @IsOptional() @IsUUID('4') customerId?: string;
 
+  @ApiPropertyOptional({ description: 'Orders taken at or after this moment' })
+  @IsOptional()
+  @IsISO8601({ strict: true })
+  from?: string;
+
   @ApiPropertyOptional({
     enum: [...ORDER_STATUSES],
     isArray: true,
@@ -105,6 +111,15 @@ export class PushDto {
   @IsOptional()
   @IsUUID('4')
   dispatchDepartmentId?: string;
+}
+
+export class FulfilmentSummaryQueryDto {
+  @ApiPropertyOptional({ description: 'Work done at or after this' })
+  @IsOptional()
+  @IsISO8601({ strict: true })
+  from?: string;
+
+  @IsOptional() @IsUUID('4') departmentId?: string;
 }
 
 export class FulfilDto {

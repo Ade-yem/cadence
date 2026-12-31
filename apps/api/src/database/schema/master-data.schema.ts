@@ -38,6 +38,8 @@ export const catalogItems = pgTable(
     uom: varchar('uom', { length: 50 }).notNull(),
     sellingPrice: numeric('selling_price', { precision: 19, scale: 4 }),
     currency: varchar('currency', { length: 3 }).default('NGN'),
+    /** Warn when stock falls to this. */
+    reorderLevel: numeric('reorder_level', { precision: 19, scale: 4 }),
     status: varchar('status', { length: 50 }).default('ACTIVE').notNull(),
     ...timestamps,
   },
@@ -55,6 +57,7 @@ export const catalogItems = pgTable(
       'catalog_items_status_check',
       sql`${table.status} IN ('ACTIVE', 'INACTIVE')`,
     ),
+    check('catalog_items_reorder_level_check', sql`${table.reorderLevel} >= 0`),
   ],
 );
 

@@ -54,6 +54,22 @@ export function departmentKind(type: string): Department | null {
   };
   return kinds[type] ?? null;
 }
+/**
+ * Managers work from the Store of their branch: that is where deliveries and materials are held.
+ * A "Manager" department only says who they are, so it opens the Store workspace.
+ */
+export function workspaceDepartment<T extends { branchId: string; type: string; status?: string }>(
+  department: T,
+  departments: readonly T[]
+): T | undefined {
+  if (department.type !== 'MANAGER') return department;
+  return departments.find(
+    (d) =>
+      d.type === 'STORE' &&
+      d.branchId === department.branchId &&
+      (d.status === undefined || d.status === 'ACTIVE')
+  );
+}
 /** Scope selectors are conveniences only: the server checks them on every protected request. */
 export function createAuthClient(
   api: ApiClient,
@@ -239,8 +255,10 @@ export function createAuthClient(
       const activeBranches = new Map(
         activeContext.branches.filter((b) => b.status === 'ACTIVE').map((b) => [b.id, b])
       );
-      for (const department of activeContext.departments) {
-        if (department.status !== 'ACTIVE') continue;
+      for (const own of activeContext.departments) {
+        if (own.status !== 'ACTIVE') continue;
+        const department = workspaceDepartment(own, activeContext.departments);
+        if (!department) continue;
         const kind = departmentKind(department.type);
         const branch = activeBranches.get(department.branchId);
         if (!kind || !branch) continue;

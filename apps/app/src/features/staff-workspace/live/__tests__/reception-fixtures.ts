@@ -1,7 +1,14 @@
 /**
- * @file Order, customer, shift and expense builders for the Reception tests.
+ * @file Order, customer, shift, drawer and credit builders for the Reception tests.
  */
-import type { CashExpenseDto, OrderDto, ShiftDto } from '@repo/shared';
+import type {
+  ActivityItemDto,
+  CashExpenseDto,
+  CreditAccountDto,
+  OrderDto,
+  ShiftCashDto,
+  ShiftDto,
+} from '@repo/shared';
 
 export const order = (patch: Partial<OrderDto> = {}): OrderDto => ({
   id: 'o1',
@@ -115,6 +122,10 @@ export const expense = (patch: Partial<CashExpenseDto> = {}): CashExpenseDto => 
   number: 'EXP-000001',
   branchId: 'br-1',
   departmentId: 'dep-1',
+  kind: 'SPENDING',
+  method: 'CASH',
+  recipientMembershipId: null,
+  receivedAt: null,
   category: 'FUEL',
   amount: '1500.0000',
   currency: 'NGN',
@@ -158,6 +169,106 @@ export const product = (patch: object = {}) => ({
   sellingPrice: '1200.0000',
   ...patch,
 });
+
+/** The drawer as the server adds it up: 10,000 + 4,000 + 500 − 2,000 = 12,500. */
+export const drawer = (patch: Partial<ShiftCashDto> = {}): ShiftCashDto => ({
+  shiftId: 'sh1',
+  currency: 'NGN',
+  openingFloat: '10000.0000',
+  sales: '4000.0000',
+  repayments: '500.0000',
+  otherIncome: '0.0000',
+  paidOut: '2000.0000',
+  awaitingApproval: '0.0000',
+  expected: '12500.0000',
+  transfers: '600.0000',
+  onCredit: '3000.0000',
+  unpaidOrders: '1200.0000',
+  approvalLimit: '5000.0000',
+  outflows: [],
+  ...patch,
+});
+
+export const outflow = (
+  patch: Partial<ShiftCashDto['outflows'][number]> = {}
+): ShiftCashDto['outflows'][number] => ({
+  id: 'e1',
+  number: 'EXP-000001',
+  kind: 'SPENDING',
+  category: 'FUEL',
+  reason: 'Generator fuel',
+  payee: 'Bola Okafor',
+  status: 'APPROVED',
+  amount: '2000.0000',
+  awaitingReceipt: false,
+  createdAt: '2026-12-22T09:00:00.000Z',
+  ...patch,
+});
+
+export const creditAccount = (patch: Partial<CreditAccountDto> = {}): CreditAccountDto => ({
+  customerId: 'ade',
+  displayName: 'Ade Stores',
+  creditCeiling: '50000.0000',
+  currency: 'NGN',
+  balance: '3000.0000',
+  unpaidSentOrders: '0.0000',
+  oldestUnpaid: { orderId: 'o1', orderNumber: 'ORD-000001', createdAt: new Date().toISOString() },
+  ...patch,
+});
+export const creditAccounts = (accounts: CreditAccountDto[], total = '3000.0000') => ({
+  aging: { days0to7: total, days8to14: '0.0000', days15to30: '0.0000', over30: '0.0000' },
+  total,
+  accounts,
+});
+
+export const ledger = (balance: string, data: object[] = [], nextCursor: string | null = null) => ({
+  balance,
+  unpaidSentOrders: '0.0000',
+  aging: { days0to7: balance, days8to14: '0.0000', days15to30: '0.0000', over30: '0.0000' },
+  data,
+  page: { limit: 50, nextCursor },
+});
+export const ledgerEntry = (patch: object = {}) => ({
+  id: 'l1',
+  entryType: 'DEBT_CHARGE',
+  amount: '3000.0000',
+  currency: 'NGN',
+  orderId: 'o1',
+  orderNumber: 'ORD-000001',
+  paymentId: null,
+  tenderType: null,
+  runningBalance: '3000.0000',
+  createdAt: '2026-12-20T10:00:00.000Z',
+  ...patch,
+});
+
+/** Finished stock in Dispatch: `[item id, name, quantity]`. */
+export const availability = (rows: [string, string, string][]) => ({
+  departments: [{ id: 'disp', name: 'Dispatch' }],
+  items: rows.map(([itemId, name, quantity]) => ({
+    departmentId: 'disp',
+    itemId,
+    name,
+    uom: 'EACH',
+    quantity,
+  })),
+});
+
+export const activity = (patch: Partial<ActivityItemDto> = {}): ActivityItemDto =>
+  ({
+    id: 'a1',
+    type: 'ORDER_TAKEN',
+    title: 'ORD-000001 taken',
+    detail: 'Ade Stores',
+    actorName: 'Adeola',
+    departmentName: 'Reception',
+    occurredAt: new Date().toISOString(),
+    status: 'PENDING_SETTLEMENT',
+    amount: '3600.0000',
+    currency: 'NGN',
+    target: { kind: 'order', id: 'o1' },
+    ...patch,
+  }) as ActivityItemDto;
 
 /** Every permission a receptionist is granted. */
 export const RECEPTIONIST = [

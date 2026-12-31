@@ -65,8 +65,8 @@ function CheckoutResult({ txRef, checkoutClosed }: { txRef: string; checkoutClos
   const notices = {
     PAID: 'Payment confirmed. Your subscription has been updated.',
     PENDING: checking
-      ? 'Waiting for Flutterwave to confirm your payment.'
-      : 'Payment confirmation is still pending. Check again in a moment.',
+      ? 'Checking your payment with Crosspoint. Please wait and do not pay twice.'
+      : 'Payment confirmation is still waiting. Do not pay twice — check again in a moment.',
     FAILED: 'Payment could not be confirmed. Return to subscriptions to try again.',
     REFUNDED: 'This payment has been refunded.',
     closed: 'Checkout closed before payment was confirmed.',
@@ -77,11 +77,13 @@ function CheckoutResult({ txRef, checkoutClosed }: { txRef: string; checkoutClos
   return (
     <section className="mx-auto max-w-xl space-y-gutter-lg rounded-xl border border-outline-variant bg-surface-container-lowest p-gutter-lg text-on-surface sm:p-gutter-xl">
       <h1 className="font-display text-headline-lg">Payment status</h1>
-      <AuthNotice
-        tone={result === 'PAID' ? 'success' : result === 'unavailable' ? 'error' : 'info'}
-      >
-        {notices[result]}
-      </AuthNotice>
+      <div role={result === 'unavailable' ? 'alert' : 'status'} aria-live="polite">
+        <AuthNotice
+          tone={result === 'PAID' ? 'success' : result === 'unavailable' ? 'error' : 'info'}
+        >
+          {notices[result]}
+        </AuthNotice>
+      </div>
       <div className="flex flex-wrap items-center gap-gutter-md">
         {result === 'PAID' ? (
           // Reload the workspace session to pick up the newly active entitlements.

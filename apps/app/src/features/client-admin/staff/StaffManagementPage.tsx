@@ -3,7 +3,7 @@
  */
 
 import React, { useState, useCallback } from 'react';
-import { Plus, Edit2, Power, Trash2, Users } from 'lucide-react';
+import { Plus, Edit2, KeyRound, Power, Trash2, Users } from 'lucide-react';
 import { useTenant } from '../context/tenant-context';
 import type { ClientStaffMember } from '../types';
 import { SearchFilterBar } from '../components/SearchFilterBar';
@@ -17,7 +17,7 @@ import { EmptyState, ErrorState, Pagination } from '../../../components/shared';
 import { SkeletonTable } from '../../../components/loading/Skeleton';
 import { InvitationsPanel } from './components/InvitationsPanel';
 import { useServerList } from '../../../hooks/useServerList';
-import { fetchStaffPage } from '../services/client-admin-api';
+import { fetchStaffPage, sendStaffPasswordLink } from '../services/client-admin-api';
 
 /**
  * @description Renders tenant staff directory with add, access update, status toggle, removal, and pagination.
@@ -104,16 +104,35 @@ export function StaffManagementPage(): React.ReactElement {
   const handleToggleStatus = async (member: ClientStaffMember) => {
     setBusyId(member.id);
     setFeedback(null);
-    const nextStatus = member.status === 'active' ? 'INACTIVE' : 'ACTIVE';
+    const nextStatus = member.status === 'active' ? 'SUSPENDED' : 'ACTIVE';
     const res = await updateStaffStatus(member.id, nextStatus);
     setBusyId(null);
     if (res.success) {
       setFeedback({
         type: 'success',
-        message: `${member.fullName} marked ${nextStatus.toLowerCase()}.`,
+        message: `${member.fullName} ${nextStatus === 'SUSPENDED' ? 'paused' : 'restored'}.`,
       });
     } else {
       setFeedback({ type: 'error', message: res.error || 'Failed to update staff status.' });
+    }
+  };
+
+  const handleSendPasswordLink = async (member: ClientStaffMember) => {
+    setBusyId(member.id);
+    setFeedback(null);
+    try {
+      await sendStaffPasswordLink(api, businessId, member.id);
+      setFeedback({
+        type: 'success',
+        message: `Password reset link sent to ${member.fullName}.`,
+      });
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        message: err instanceof Error ? err.message : 'Could not send password reset link.',
+      });
+    } finally {
+      setBusyId(null);
     }
   };
 
@@ -235,6 +254,7 @@ export function StaffManagementPage(): React.ReactElement {
                   <tr className="border-b border-[#E5E0D0] bg-flour/50 text-xs font-bold tracking-wider text-oven-black/60">
                     <th className="py-3.5 px-5">Staff Member</th>
                     <th className="py-3.5 px-5">Role</th>
+                    <th className="py-3.5 px-5">Last sign-in</th>
                     <th className="py-3.5 px-5">Status</th>
                     {canManage && <th className="py-3.5 px-5 text-right">Actions</th>}
                   </tr>
@@ -250,6 +270,11 @@ export function StaffManagementPage(): React.ReactElement {
                       </td>
                       <td className="py-4 px-5 text-xs font-semibold text-verdigris">
                         {member.roleName}
+                      </td>
+                      <td className="py-4 px-5 text-xs text-oven-black/70">
+                        {member.lastSignInAt
+                          ? new Date(member.lastSignInAt).toLocaleString()
+                          : 'Never'}
                       </td>
                       <td className="py-4 px-5">
                         <StatusBadge status={member.status} />
@@ -268,6 +293,15 @@ export function StaffManagementPage(): React.ReactElement {
                               className="p-2 rounded-xl text-oven-black/70 hover:text-verdigris hover:bg-verdigris/10 transition-colors cursor-pointer"
                             >
                               <Edit2 className="w-4 h-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void handleSendPasswordLink(member)}
+                              disabled={busyId === member.id}
+                              aria-label={`Send password link to ${member.fullName}`}
+                              className="p-2 rounded-xl text-oven-black/70 hover:text-verdigris hover:bg-verdigris/10 transition-colors cursor-pointer disabled:opacity-50"
+                            >
+                              <KeyRound className="w-4 h-4" />
                             </button>
                             <button
                               type="button"

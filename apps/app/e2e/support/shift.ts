@@ -7,10 +7,16 @@ import { amountOf, fact, goTo } from './workspace';
 
 export const FLOAT = '10000';
 
+export const countForm = (page: Page) => page.getByRole('form', { name: 'Count and hand over' });
+export const acceptForm = (page: Page) => page.getByRole('form', { name: 'Accept the drawer' });
+const openForm = (page: Page) => page.getByRole('form', { name: 'Open a shift' });
+export const waitingNotice = (page: Page) =>
+  page.getByText('Waiting for the next lead to count and accept');
+
 export async function openShiftPage(page: Page): Promise<void> {
   await goTo(page, 'Shift');
   await expect(page.getByRole('heading', { name: 'Shift', level: 1 })).toBeVisible();
-  await expect(page.getByText('Loading shift…')).toHaveCount(0);
+  await expect(page.getByText('Loading the shift…')).toHaveCount(0);
 }
 
 export type ShiftView = 'none' | 'open' | 'waiting' | 'accepting';
@@ -21,82 +27,53 @@ export async function shiftView(page: Page): Promise<ShiftView> {
   await page.reload();
   await openShiftPage(page);
   const states: [ShiftView, ReturnType<Page['locator']>][] = [
-    ['none', page.getByRole('form', { name: 'Open shift' })],
-    ['open', page.getByRole('form', { name: 'Submit handover' })],
-    ['waiting', page.getByText(/stays open until another receptionist accepts/i)],
-    ['accepting', page.getByRole('form', { name: 'Accept handover' })],
+    ['none', openForm(page)],
+    ['open', countForm(page)],
+    ['waiting', waitingNotice(page)],
+    ['accepting', acceptForm(page)],
   ];
-  const found = await Promise.race(
+  return Promise.race(
     states.map(async ([name, locator]) => {
       await locator.waitFor({ state: 'visible' });
       return name;
     })
   );
-  return found;
 }
 
 export async function openShift(page: Page, float = FLOAT): Promise<void> {
-  await page.getByLabel(/opening float/i).fill(float);
+  await page.getByLabel('Cash in the drawer now').fill(float);
   await page.getByRole('button', { name: 'Open shift' }).click();
-  await expect(page.getByRole('form', { name: 'Submit handover' })).toBeVisible();
+  await expect(countForm(page)).toBeVisible();
 }
 
 /** The cash the drawer should hold, as the page shows it. */
-export async function expectedCash(page: Page): Promise<string> {
-  return amountOf(
-    await fact(
-      page.getByRole('heading', { name: 'Cash drawer' }).locator('xpath=ancestor::section[1]'),
-      'Expected cash'
-    )
-  );
-}
+export const expectedCash = async (page: Page): Promise<string> =>
+  amountOf(await fact(countForm(page), 'Should be'));
 
-/** Confirms every total and submits the count; adds a note when the page or server asks for one. */
-export async function submitHandover(
+/** Counts the drawer, explaining any difference, and hands it over. Returns the count. */
+export async function handOver(
   page: Page,
-  {
-    count,
-    note = 'Counted against recorded sales and outflows.',
-  }: { count?: string; note?: string } = {}
+  { count, note = 'Counted twice.' }: { count?: string; note?: string } = {}
 ): Promise<string> {
-  const form = page.getByRole('form', { name: 'Submit handover' });
-  for (const box of await form.getByRole('checkbox').all()) await box.check();
+  const form = countForm(page);
   const counted = count ?? (await expectedCash(page));
-  await form.getByLabel(/physical cash count/i).fill(counted);
-  const explain = form.getByLabel(/explain the difference/i);
+  await form.getByLabel('Cash you counted').fill(counted);
+  const explain = form.getByLabel('What happened?');
   if (await explain.isVisible()) await explain.fill(note);
-  await form.getByRole('button', { name: /submit handover/i }).click();
-  const waiting = page.getByText(/stays open until another receptionist accepts/i);
-  // The server also asks for a reason when its own reconciliation differs from the count.
-  await Promise.race([
-    waiting.waitFor({ state: 'visible' }),
-    explain.waitFor({ state: 'visible' }).then(async () => {
-      if (!(await waiting.isVisible())) {
-        await explain.fill(note);
-        await form.getByRole('button', { name: /submit handover/i }).click();
-      }
-    }),
-  ]);
-  await expect(waiting).toBeVisible();
+  await form.getByRole('button', { name: 'Hand over' }).click();
+  await expect(waitingNotice(page)).toBeVisible();
   return counted;
 }
 
-/** The count the outgoing lead submitted, as the incoming lead sees it. */
-export async function submittedCount(page: Page): Promise<string> {
-  return amountOf(
-    await fact(
-      page.getByRole('heading', { name: 'Cash drawer' }).locator('xpath=ancestor::section[1]'),
-      'Counted cash'
-    )
-  );
-}
-
+/** Accepts with the count the outgoing lead gave, which this page also shows. */
 export async function acceptHandover(page: Page, count?: string): Promise<void> {
-  const form = page.getByRole('form', { name: 'Accept handover' });
-  for (const box of await form.getByRole('checkbox').all()) await box.check();
-  await form.getByLabel(/independent cash count/i).fill(count ?? (await submittedCount(page)));
-  await form.getByRole('button', { name: /sign/i }).click();
-  await expect(page.getByText('Shift closed. The handover was accepted.')).toBeVisible();
+  const panel = page.getByRole('region', { name: 'Your count' });
+  const theirs = amountOf(await panel.locator('dd').first().innerText());
+  await acceptForm(page)
+    .getByLabel('Cash you counted')
+    .fill(count ?? theirs);
+  await acceptForm(page).getByRole('button', { name: 'Accept and close shift' }).click();
+  await expect(openForm(page)).toBeVisible();
 }
 
 /**
@@ -107,17 +84,13 @@ export async function ensureOpenShift(outgoing: Page, incoming: Page): Promise<v
   for (let attempt = 0; attempt < 4; attempt += 1) {
     const view = await shiftView(outgoing);
     if (view === 'open') {
-      // A handover an earlier run flagged is resubmitted and accepted so a fresh shift starts.
-      if (!(await outgoing.getByText(/flagged a discrepancy/i).isVisible())) return;
-      await submitHandover(outgoing);
+      // A handover an earlier run sent back is finished first, so a fresh shift starts.
+      if (!(await outgoing.getByText(/reported a problem with the drawer/).isVisible())) return;
+      await handOver(outgoing);
       continue;
     }
-    if (view === 'none') {
-      await openShift(outgoing);
-      return;
-    }
-    if (view === 'accepting') {
-      await acceptHandover(outgoing);
+    if (view === 'accepting') await acceptHandover(outgoing);
+    if (view === 'none' || view === 'accepting') {
       await openShift(outgoing);
       return;
     }

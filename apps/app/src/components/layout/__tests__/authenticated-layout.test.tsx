@@ -201,9 +201,7 @@ describe('Shared Authenticated Application Layout System', () => {
           />
         </MemoryRouter>
       );
-      expect(html).toContain('TALLY');
-      expect(html).toContain('BAKERY');
-      expect(html).toContain('Platform Admin');
+      expect(html).toContain('cadence');
       expect(html).toContain('Dashboard');
       expect(html).toContain('Financials');
       expect(html).toContain('Staff &amp; Payroll');

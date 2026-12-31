@@ -25,7 +25,7 @@ describe('Shared visual identity', () => {
         </TestWorkspace>
       </MemoryRouter>
     );
-    expect(html).toContain('alt="Cadence"');
+    expect(html).toContain('<b>Cadence</b>');
     expect(html).not.toContain('sw-brand-mark');
   });
   it('preserves the default logo destination used by existing auth screens', () => {
@@ -44,13 +44,13 @@ describe('Shared visual identity', () => {
     );
     expect(html).toContain('href="/workspace/production"');
   });
-  it('uses the Cadence Ops typography (Space Grotesk, Geist, Geist Mono)', () => {
+  it('uses the Cadence Ops typography (Geist, Geist Mono)', () => {
     const css = normalise(tokens + globalStyles);
     expect(css).toContain("--font-family-base: 'geist'");
-    expect(css).toContain("--font-family-display: 'space grotesk'");
+    expect(css).toContain("--font-family-display: 'geist'");
     expect(css).toContain("--font-family-mono: 'geist mono'");
     expect(css).toContain("--font-sans: 'geist'");
-    expect(css).toContain("--font-display: 'space grotesk'");
+    expect(css).toContain("--font-display: 'geist'");
     expect(css).not.toMatch(/figtree|switzer/);
   });
   it('keeps the Cadence Ops core palette in the global and component tokens', () => {
@@ -59,9 +59,9 @@ describe('Shared visual identity', () => {
       verdigris: '#0A4A43',
       'verdigris-lift': '#00322D',
       copper: '#8C4A1E',
-      flour: '#F4F1EA',
-      ledger: '#EDE9DF',
-      rule: '#D8D3C6',
+      flour: '#FFFFFF',
+      ledger: '#EFF1F1',
+      rule: '#E1E5E4',
     };
     for (const [name, value] of Object.entries(palette)) {
       for (const css of [tokens, globalStyles]) {
@@ -72,7 +72,7 @@ describe('Shared visual identity', () => {
   it('defines semantic light and dark tokens from the design system', () => {
     const css = normalise(tokens);
     expect(css).toContain('--cd-primary: #0a4a43');
-    expect(css).toContain('--cd-surface: #f4f1ea');
+    expect(css).toContain('--cd-surface: #f6f7f7');
     expect(css).toContain('--cd-copper-accent: #b86b35');
     expect(css).toMatch(/\[data-theme='dark'\][\s\S]*--cd-primary: #99d1c8/);
   });

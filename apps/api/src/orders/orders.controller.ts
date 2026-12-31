@@ -24,6 +24,7 @@ import {
   ListOrdersQueryDto,
 } from './orders.dto.js';
 import { OrdersService } from './orders.service.js';
+import { ReceptionOnlyGuard } from './reception-only.guard.js';
 
 @ApiTags('Orders')
 @ApiCookieAuth('better-auth.session_token')
@@ -35,6 +36,7 @@ export class OrdersController {
   @ApiOperation({ summary: 'Create an order, priced by the server' })
   @Post()
   @RequirePermission(PERMISSION_KEYS.ORDERS_CREATE)
+  @UseGuards(ReceptionOnlyGuard)
   create(
     @CurrentActor() actor: ActorContext,
     @Body() body: CreateOrderDto,
@@ -63,7 +65,7 @@ export class OrdersController {
     return this.orders.get(actor, id);
   }
 
-  @ApiOperation({ summary: 'Add tenders to an unpushed order' })
+  @ApiOperation({ summary: 'Add tenders to an order that is not fully paid' })
   @Post(':id/payments')
   @RequirePermission(PERMISSION_KEYS.PAYMENTS_CREATE)
   addPayments(

@@ -1,19 +1,18 @@
 // @vitest-environment jsdom
 /**
- * @file Integration tests for the Reception shift page: totals, the cash drawer and outflows,
- * and the two-person handover from submission to acceptance.
+ * @file Integration tests for the Reception shift page: opening the drawer, what it should hold,
+ * cash taken out, and the two-person handover from count to acceptance.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ApiError } from '@repo/ui/api/http';
-import { open, page, setOnline } from './harness';
+import { open, savedToast, setOnline } from './harness';
 import {
   RECEPTIONIST,
+  drawer,
   expense,
-  order,
-  paidOrder,
-  payment,
+  outflow,
   shift,
   submittedShift,
 } from './reception-fixtures';
@@ -24,38 +23,7 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-const SINCE = '2026-12-22T06:00:00.000Z';
-const orders = [
-  paidOrder({
-    id: 'a',
-    number: 'ORD-000001',
-    createdAt: '2026-12-22T07:00:00.000Z',
-    totalAmount: '4000.0000',
-    payments: [
-      payment({ tenderType: 'CASH', amount: '4000.0000', createdAt: '2026-12-22T07:00:00.000Z' }),
-    ],
-  }),
-  order({
-    id: 'b',
-    number: 'ORD-000002',
-    customerId: 'ade',
-    customerName: 'Ade Stores',
-    createdAt: '2026-12-22T08:00:00.000Z',
-    payments: [
-      payment({
-        tenderType: 'TRANSFER',
-        amount: '600.0000',
-        bankReference: 'T1',
-        createdAt: '2026-12-22T08:01:00.000Z',
-      }),
-      payment({ tenderType: 'DEBT', amount: '3000.0000', createdAt: '2026-12-22T08:02:00.000Z' }),
-    ],
-  }),
-  order({ id: 'old', number: 'ORD-000000', createdAt: '2026-12-21T08:00:00.000Z' }),
-];
-// Opening 10,000 + cash 4,000 − approved outflow 1,500 = 12,500 expected.
-const expenses = page([expense({ createdAt: '2026-12-22T09:00:00.000Z' })]);
-
+const without = (...permissions: string[]) => RECEPTIONIST.filter((p) => !permissions.includes(p));
 const view = async (
   current: unknown,
   extra: Record<string, unknown> = {},
@@ -64,23 +32,30 @@ const view = async (
   const result = open({
     type: 'RECEPTION',
     path: '/shift',
-    permissions: [...permissions, 'expenses:read'],
+    permissions,
     routes: {
-      'GET /api/v1/orders': page(orders),
-      'GET /api/v1/expenses': expenses,
       'GET /api/v1/shifts/current': current,
+      'GET /api/v1/shifts/previous': null,
+      'GET /api/v1/shifts/sh1/cash': drawer(),
+      'GET /api/v1/me': { activeContext: { membershipId: 'm1' } },
       ...extra,
     },
   });
   await screen.findByRole('heading', { name: 'Shift' });
   return result;
 };
-const confirmTotals = async (within_: HTMLElement) => {
-  for (const box of within(within_).getAllByRole('checkbox')) await userEvent.click(box);
-};
+/** The signed-in person did not submit the handover, so they are the one accepting it. */
+const INCOMING = { 'GET /api/v1/me': { activeContext: { membershipId: 'm2' } } };
+const formNamed = async (name: string) => within(await screen.findByRole('form', { name }));
+const set = (scope: ReturnType<typeof within>, label: string | RegExp, value: string) =>
+  fireEvent.change(scope.getByLabelText(label), { target: { value } });
+const press = (scope: ReturnType<typeof within>, name: string) =>
+  userEvent.click(scope.getByRole('button', { name }));
 
 describe('Reception shift with no open shift', () => {
-  it('opens a shift with the opening float', async () => {
+  const closed = submittedShift({ status: 'SEALED', sealedAt: new Date().toISOString() });
+
+  it('opens a shift with the cash that was counted', async () => {
     let opened = false;
     const { posts } = await view(null, {
       'GET /api/v1/shifts/current': () => (opened ? shift() : null),
@@ -89,448 +64,450 @@ describe('Reception shift with no open shift', () => {
         return shift();
       },
     });
-    fireEvent.change(await screen.findByLabelText(/opening float/i), {
-      target: { value: '10000' },
-    });
-    await userEvent.click(screen.getByRole('button', { name: 'Open shift' }));
+    const form = await formNamed('Open a shift');
+    set(form, 'Cash in the drawer now', '10000');
+    await waitFor(() => expect(form.getByRole<HTMLButtonElement>('button').disabled).toBe(false));
+    await press(form, 'Open shift');
     await waitFor(() => expect(posts()).toHaveLength(1));
     expect(posts()[0]!.options.body).toEqual({
       departmentId: 'dep-1',
       counts: [{ kind: 'CASH', counted: '10000' }],
     });
-    expect(await screen.findByText('Shift opened.')).toBeTruthy();
-    expect(await screen.findByRole('form', { name: /submit handover/i })).toBeTruthy();
+    expect((await savedToast()).textContent).toContain('Shift opened');
+    expect(await screen.findByRole('form', { name: 'Count and hand over' })).toBeTruthy();
   });
 
-  it('rejects an invalid float', async () => {
-    const { posts } = await view(null);
-    fireEvent.change(await screen.findByLabelText(/opening float/i), {
-      target: { value: '12,000' },
+  it('carries over the last count and says who closed the last shift', async () => {
+    await view(null, {
+      'GET /api/v1/shifts/previous': {
+        ...closed,
+        signatures: [
+          { ...closed.signatures[0]!, signedByName: 'Adeola' },
+          {
+            ...closed.signatures[0]!,
+            id: 's2',
+            role: 'INCOMING',
+            decision: 'CO_SIGNED',
+            membershipId: 'm2',
+            signedByName: 'Tunde',
+          },
+        ],
+      },
     });
-    await userEvent.click(screen.getByRole('button', { name: 'Open shift' }));
-    expect((await screen.findByRole('alert')).textContent).toMatch(/opening cash float/i);
+    const field = await screen.findByLabelText<HTMLInputElement>('Cash in the drawer now');
+    await waitFor(() => expect(field.value).toBe('13600'));
+    expect(screen.getByText(/^Adeola’s shift closed .* and was accepted by Tunde\.$/)).toBeTruthy();
+    expect(screen.getByText(/Carried over from the last count/)).toBeTruthy();
+  });
+
+  it('refuses a float it cannot read', async () => {
+    const { posts } = await view(null);
+    const form = await formNamed('Open a shift');
+    set(form, 'Cash in the drawer now', '12,000');
+    await waitFor(() => expect(form.getByRole<HTMLButtonElement>('button').disabled).toBe(false));
+    await press(form, 'Open shift');
+    expect(form.getByText('Enter the cash you counted, without commas')).toBeTruthy();
     expect(posts()).toHaveLength(0);
   });
 
   it('cannot open a shift without shifts:open', async () => {
-    await view(
-      null,
-      {},
-      RECEPTIONIST.filter((p) => p !== 'shifts:open')
-    );
-    expect(await screen.findByText(/you cannot open one/i)).toBeTruthy();
+    await view(null, {}, without('shifts:open'));
+    expect(await screen.findByText(/You can’t open a shift/)).toBeTruthy();
   });
 });
 
 describe('Reception open shift', () => {
-  it('totals cash, transfers and credit from this shift only', async () => {
+  it('shows the drawer as a sum, exactly as the server adds it up', async () => {
     await view(shift());
-    const strip = await screen.findByLabelText('Current shift totals');
-    expect(within(strip).getByText('Cash received').nextSibling!.textContent).toBe('₦4,000.00');
-    expect(within(strip).getByText('Bank transfers received').nextSibling!.textContent).toBe(
-      '₦600.00'
+    await screen.findByText('Should be in the drawer');
+    const part = (label: string) =>
+      screen.getByText(label, { selector: 'dt, dt *' }).closest('div')!.textContent;
+    expect(part('Opening float')).toContain('₦10,000.00');
+    expect(part('Cash sales')).toContain('₦4,000.00');
+    expect(part('Cash repayments')).toContain('₦500.00');
+    expect(part('Cash paid out')).toContain('₦2,000.00');
+    expect(part('Should be in the drawer')).toContain('₦12,500.00');
+    const also = within(screen.getByRole('region', { name: 'Also recorded this shift' }));
+    expect(also.getByText('Bank transfers').nextSibling!.textContent).toBe('₦600.00');
+    expect(also.getByText('Sold on credit').nextSibling!.textContent).toBe('₦3,000.00');
+    expect(also.getByText('Orders still unpaid').nextSibling!.textContent).toBe('₦1,200.00');
+    expect(also.queryByText(/waiting for approval/)).toBeNull();
+  });
+
+  it('lists the cash that left, who has it and what is still undecided', async () => {
+    await view(shift(), {
+      'GET /api/v1/shifts/sh1/cash': drawer({
+        awaitingApproval: '7000.0000',
+        outflows: [
+          outflow(),
+          outflow({ id: 'e2', status: 'PENDING_APPROVAL', reason: 'New oven tray' }),
+          outflow({
+            id: 'e3',
+            kind: 'HANDOVER',
+            reason: 'To bank',
+            payee: 'Adeyinka',
+            awaitingReceipt: true,
+          }),
+        ],
+      }),
+    });
+    const table = within(await screen.findByRole('table', { name: 'Cash paid out' }));
+    expect(table.getByRole('row', { name: /Generator fuel/ }).textContent).toMatch(
+      /Paid to Bola OkaforFuel, .*Approved₦2,000\.00/
     );
-    expect(within(strip).getByText('Credit accrued').nextSibling!.textContent).toBe('₦3,000.00');
+    expect(table.getByRole('row', { name: /New oven tray/ }).textContent).toContain(
+      'Waiting for approval'
+    );
+    expect(table.getByRole('row', { name: /To bank/ }).textContent).toMatch(
+      /Given to Adeyinka.*Not confirmed yet/
+    );
+    expect(screen.getByText(/still counted in the drawer/).nextSibling!.textContent).toBe(
+      '₦7,000.00'
+    );
   });
 
-  it('derives the expected cash from the float, cash received and approved outflows', async () => {
+  it('works out the difference as the count is typed', async () => {
     await view(shift());
-    const drawer = (await screen.findByRole('heading', { name: 'Cash drawer' })).closest(
-      'section'
-    )!;
-    const fact = (name: string) =>
-      within(drawer).getByText(name, { selector: 'dt' }).nextSibling!.textContent;
-    expect(fact('Opening float')).toBe('₦10,000.00');
-    expect(fact('Cash received')).toBe('₦4,000.00');
-    expect(fact('Cash outflows')).toBe('−₦1,500.00');
-    expect(fact('Expected cash')).toBe('₦12,500.00');
-    expect(fact('Counted cash')).toBe('—');
-    expect(within(drawer).getByRole('list', { name: 'Recorded cash outflows' })).toBeTruthy();
-    expect(within(drawer).getByText('Bola Okafor')).toBeTruthy();
+    const form = await formNamed('Count and hand over');
+    set(form, 'Cash you counted', '12300');
+    expect(form.getByText('Difference').nextSibling!.textContent).toBe('₦200.00 short');
+    expect(form.getByLabelText('What happened?')).toBeTruthy();
+    set(form, 'Cash you counted', '12500');
+    expect(form.getByText('Difference').nextSibling!.textContent).toBe('None');
+    expect(form.queryByLabelText('What happened?')).toBeNull();
   });
 
-  it('shows the live difference as the count is typed', async () => {
-    await view(shift());
-    const form = await screen.findByRole('form', { name: /submit handover/i });
-    fireEvent.change(within(form).getByLabelText(/physical cash count/i), {
-      target: { value: '12300' },
+  it('hands over a drawer that balances', async () => {
+    let current = shift();
+    const { posts } = await view(() => current, {
+      'POST /api/v1/shifts/sh1/draft-handover': () => (current = submittedShift()),
     });
-    const drawer = screen.getByRole('heading', { name: 'Cash drawer' }).closest('section')!;
-    expect(within(drawer).getByText('Difference').nextSibling!.textContent).toBe('−₦200.00');
-    expect(within(form).getByLabelText(/explain the difference/i)).toBeTruthy();
-    fireEvent.change(within(form).getByLabelText(/physical cash count/i), {
-      target: { value: '12500' },
-    });
-    expect(within(drawer).getByText('Difference').nextSibling!.textContent).toBe('₦0.00');
-    expect(within(form).queryByLabelText(/explain the difference/i)).toBeNull();
-  });
-
-  it('submits a balanced handover with the confirmed totals', async () => {
-    const { posts } = await view(shift(), {
-      'POST /api/v1/shifts/sh1/draft-handover': submittedShift(),
-    });
-    const form = await screen.findByRole('form', { name: /submit handover/i });
-    await confirmTotals(form);
-    fireEvent.change(within(form).getByLabelText(/physical cash count/i), {
-      target: { value: '12500' },
-    });
-    await userEvent.click(within(form).getByRole('button', { name: /submit handover/i }));
+    const form = await formNamed('Count and hand over');
+    set(form, 'Cash you counted', '12500');
+    await press(form, 'Hand over');
     await waitFor(() => expect(posts()).toHaveLength(1));
     expect(posts()[0]!.path).toBe('/api/v1/shifts/sh1/draft-handover');
     expect(posts()[0]!.options.body).toEqual({
       expectedVersion: 1,
       counts: [{ kind: 'CASH', counted: '12500' }],
     });
-    expect(await screen.findByText(/stays open until the incoming lead accepts/i)).toBeTruthy();
+    expect(await screen.findByText('Waiting for the next lead to count and accept')).toBeTruthy();
   });
 
-  it('requires every total to be confirmed first', async () => {
-    const { posts } = await view(shift());
-    const form = await screen.findByRole('form', { name: /submit handover/i });
-    fireEvent.change(within(form).getByLabelText(/physical cash count/i), {
-      target: { value: '12500' },
-    });
-    await userEvent.click(within(form).getAllByRole('checkbox')[0]!);
-    await userEvent.click(within(form).getByRole('button', { name: /submit handover/i }));
-    expect((await screen.findByRole('alert')).textContent).toMatch(/confirm each shift total/i);
-    expect(posts()).toHaveLength(0);
-  });
-
-  it('requires a count and an explanation for a difference', async () => {
-    const { posts } = await view(shift());
-    const form = await screen.findByRole('form', { name: /submit handover/i });
-    await confirmTotals(form);
-    await userEvent.click(within(form).getByRole('button', { name: /submit handover/i }));
-    expect((await screen.findByRole('alert')).textContent).toMatch(/physical cash count/i);
-    fireEvent.change(within(form).getByLabelText(/physical cash count/i), {
-      target: { value: '12000' },
-    });
-    await userEvent.click(within(form).getByRole('button', { name: /submit handover/i }));
-    expect((await screen.findByRole('alert')).textContent).toMatch(/explain the difference/i);
-    expect(posts()).toHaveLength(0);
-    fireEvent.change(within(form).getByLabelText(/explain the difference/i), {
-      target: { value: 'Short change given' },
-    });
-  });
-
-  it('sends the explanation with an unbalanced handover', async () => {
+  it('requires a count, and an explanation when it differs', async () => {
     const { posts } = await view(shift(), {
       'POST /api/v1/shifts/sh1/draft-handover': submittedShift(),
     });
-    const form = await screen.findByRole('form', { name: /submit handover/i });
-    await confirmTotals(form);
-    fireEvent.change(within(form).getByLabelText(/physical cash count/i), {
-      target: { value: '12000' },
-    });
-    fireEvent.change(within(form).getByLabelText(/explain the difference/i), {
-      target: { value: 'Short change given' },
-    });
-    await userEvent.click(within(form).getByRole('button', { name: /submit handover/i }));
+    const form = await formNamed('Count and hand over');
+    await press(form, 'Hand over');
+    expect(form.getByText('Enter the cash you counted, without commas')).toBeTruthy();
+    set(form, 'Cash you counted', '12000');
+    await press(form, 'Hand over');
+    expect(form.getByText('Explain the difference before you hand over')).toBeTruthy();
+    expect(posts()).toHaveLength(0);
+    set(form, 'What happened?', 'Short change given');
+    await press(form, 'Hand over');
     await waitFor(() => expect(posts()).toHaveLength(1));
     expect(posts()[0]!.options.body).toMatchObject({ explanation: 'Short change given' });
   });
 
-  it('asks for an explanation when the server insists on one', async () => {
+  it('reads the drawer again when a sale arrived while counting', async () => {
+    let expected = '12500.0000';
     await view(shift(), {
+      'GET /api/v1/shifts/sh1/cash': () => drawer({ expected }),
       'POST /api/v1/shifts/sh1/draft-handover': () => {
+        expected = '13700.0000';
         throw new ApiError(422, 'SHIFT_VARIANCE_REASON_REQUIRED', 'Explain any variance.');
       },
     });
-    const form = await screen.findByRole('form', { name: /submit handover/i });
-    await confirmTotals(form);
-    fireEvent.change(within(form).getByLabelText(/physical cash count/i), {
-      target: { value: '12500' },
-    });
-    await userEvent.click(within(form).getByRole('button', { name: /submit handover/i }));
-    expect(await screen.findByText('Explain any variance.')).toBeTruthy();
-    expect(await within(form).findByLabelText(/explain the difference/i)).toBeTruthy();
+    const form = await formNamed('Count and hand over');
+    set(form, 'Cash you counted', '12500');
+    await press(form, 'Hand over');
+    expect(await form.findByText('₦1,200.00 short')).toBeTruthy();
+    expect(form.getByLabelText('What happened?')).toBeTruthy();
   });
 
-  it('records a cash outflow and says when a manager must approve it', async () => {
-    const { posts } = await view(shift(), {
-      'POST /api/v1/expenses': expense({
-        id: 'e9',
-        status: 'PENDING_APPROVAL',
-        amount: '800.0000',
-        payee: 'Tunde',
-        reason: 'Gas',
-        createdAt: '2026-12-22T10:00:00.000Z',
-      }),
+  it('explains itself to someone who may not see the drawer', async () => {
+    await view(shift(), {}, without('expenses:create'));
+    expect(await screen.findByText('You can’t see the drawer')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Record cash taken out' })).toBeNull();
+  });
+
+  it('reports a shift that cannot be loaded and tries again', async () => {
+    let fail = true;
+    await view(() => {
+      if (fail) throw new ApiError(500, 'INTERNAL', 'Shift service down.');
+      return shift();
     });
-    await userEvent.click(await screen.findByRole('button', { name: /record cash outflow/i }));
-    const form = screen.getByRole('form', { name: /record cash outflow/i });
-    fireEvent.change(within(form).getByLabelText(/amount/i), { target: { value: '800' } });
-    fireEvent.change(within(form).getByLabelText(/paid to/i), { target: { value: 'Tunde' } });
-    fireEvent.change(within(form).getByLabelText(/category/i), { target: { value: 'UTILITIES' } });
-    fireEvent.change(within(form).getByLabelText(/what was it for/i), { target: { value: 'Gas' } });
-    await userEvent.click(within(form).getByRole('button', { name: /save cash outflow/i }));
+    expect(await screen.findByText('Shift service down.')).toBeTruthy();
+    fail = false;
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText('Should be in the drawer')).toBeTruthy();
+  });
+});
+
+describe('Reception cash taken out', () => {
+  const take = async (extra: Record<string, unknown> = {}, cash = drawer()) => {
+    const result = await view(shift(), {
+      'GET /api/v1/shifts/sh1/cash': cash,
+      'GET /api/v1/expenses/recipients': [
+        { membershipId: 'm9', displayName: 'Adeyinka', roleName: 'Manager' },
+      ],
+      'POST /api/v1/expenses': expense(),
+      ...extra,
+    });
+    await userEvent.click(await screen.findByRole('button', { name: 'Record cash taken out' }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'Record cash taken out' }));
+    return { ...result, dialog };
+  };
+
+  it('records spending and shows what stays in the drawer', async () => {
+    const { posts, dialog } = await take();
+    set(dialog, 'Amount', '800');
+    expect(dialog.getByText('After this').nextSibling!.textContent).toBe('₦11,700.00');
+    set(dialog, 'Category', 'UTILITIES');
+    set(dialog, 'What it was for', 'Gas');
+    set(dialog, 'Paid to', 'Tunde');
+    await press(dialog, 'Save');
     await waitFor(() => expect(posts()).toHaveLength(1));
     expect(posts()[0]!.options.body).toEqual({
       departmentId: 'dep-1',
+      kind: 'SPENDING',
       category: 'UTILITIES',
       amount: '800',
       reason: 'Gas',
       payee: 'Tunde',
     });
-    expect(
-      await screen.findByText(/leaves the drawer total once a manager approves/i)
-    ).toBeTruthy();
-    expect(
-      screen.getByText(/₦800\.00 in cash outflows is awaiting manager approval/i)
-    ).toBeTruthy();
-    // Pending outflows are listed but not deducted.
-    const drawer = screen.getByRole('heading', { name: 'Cash drawer' }).closest('section')!;
-    expect(within(drawer).getByText('Expected cash').nextSibling!.textContent).toBe('₦12,500.00');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect((await savedToast()).textContent).toContain('taken out of the drawer');
   });
 
-  it.each([
-    ['no amount', '', 'Tunde', 'Gas', /positive amount/i],
-    ['no payee', '100', '', 'Gas', /who was paid/i],
-    ['no reason', '100', 'Tunde', '', /who was paid/i],
-  ])('blocks an outflow with %s', async (_n, amount, payee, reason, message) => {
-    const { posts } = await view(shift());
-    await userEvent.click(await screen.findByRole('button', { name: /record cash outflow/i }));
-    const form = screen.getByRole('form', { name: /record cash outflow/i });
-    fireEvent.change(within(form).getByLabelText(/amount/i), { target: { value: amount } });
-    fireEvent.change(within(form).getByLabelText(/paid to/i), { target: { value: payee } });
-    fireEvent.change(within(form).getByLabelText(/what was it for/i), {
-      target: { value: reason },
+  it('says when a manager must approve the amount first', async () => {
+    const { dialog } = await take({
+      'POST /api/v1/expenses': expense({ status: 'PENDING_APPROVAL', amount: '6000.0000' }),
     });
-    await userEvent.click(within(form).getByRole('button', { name: /save cash outflow/i }));
-    expect((await within(form).findByRole('alert')).textContent).toMatch(message);
+    expect(dialog.getByText('Amounts over ₦5,000.00 wait for a manager’s approval.')).toBeTruthy();
+    set(dialog, 'Amount', '6000');
+    expect(dialog.getByText('After approval')).toBeTruthy();
+    set(dialog, 'Category', 'FUEL');
+    set(dialog, 'What it was for', 'Diesel');
+    set(dialog, 'Paid to', 'Total');
+    await press(dialog, 'Save');
+    expect((await savedToast()).textContent).toContain('waiting for approval');
+  });
+
+  it('gives cash to a named person, who will confirm it', async () => {
+    const { posts, dialog } = await take();
+    await userEvent.click(dialog.getByLabelText('Give to someone'));
+    set(dialog, 'Amount', '5000');
+    await press(dialog, 'Save');
+    expect(dialog.getByText('Choose who took the cash')).toBeTruthy();
+    await dialog.findByRole('option', { name: 'Adeyinka, Manager' });
+    set(dialog, 'Given to', 'm9');
+    expect(dialog.getByText('They are asked to confirm they received it.')).toBeTruthy();
+    set(dialog, /^Reason/, 'To bank');
+    await press(dialog, 'Save');
+    await waitFor(() => expect(posts()).toHaveLength(1));
+    expect(posts()[0]!.options.body).toEqual({
+      departmentId: 'dep-1',
+      kind: 'HANDOVER',
+      category: 'OTHER',
+      amount: '5000',
+      reason: 'To bank',
+      recipientMembershipId: 'm9',
+    });
+  });
+
+  it('names someone who is not on the staff list', async () => {
+    const { posts, dialog } = await take();
+    await userEvent.click(dialog.getByLabelText('Give to someone'));
+    set(dialog, 'Amount', '100');
+    set(dialog, 'Given to', 'other');
+    await press(dialog, 'Save');
+    expect(dialog.getByText('Enter who took the cash')).toBeTruthy();
+    set(dialog, 'Their name', 'Bola Okafor');
+    await press(dialog, 'Save');
+    await waitFor(() => expect(posts()).toHaveLength(1));
+    expect(posts()[0]!.options.body).toMatchObject({
+      payee: 'Bola Okafor',
+      reason: 'Cash handed over',
+    });
+  });
+
+  it('cannot take out more than the drawer has', async () => {
+    const { posts, dialog } = await take();
+    set(dialog, 'Amount', '12500.01');
+    expect(dialog.getByText('The drawer has ₦12,500.00')).toBeTruthy();
+    await press(dialog, 'Save');
     expect(posts()).toHaveLength(0);
   });
 
-  it('can cancel recording an outflow', async () => {
-    await view(shift());
-    await userEvent.click(await screen.findByRole('button', { name: /record cash outflow/i }));
-    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(screen.queryByRole('form', { name: /record cash outflow/i })).toBeNull();
+  it('marks every missing answer beside its field', async () => {
+    const { posts, dialog } = await take();
+    await press(dialog, 'Save');
+    for (const message of [
+      'Enter an amount above zero, without commas',
+      'Choose a category',
+      'Say what it was for',
+      'Enter who was paid',
+    ])
+      expect(dialog.getByText(message, { selector: 'p' })).toBeTruthy();
+    expect(posts()).toHaveLength(0);
   });
 
-  it('hides outflow recording without expenses:create', async () => {
-    await view(
-      shift(),
-      {},
-      RECEPTIONIST.filter((p) => p !== 'expenses:create')
-    );
-    await screen.findByRole('heading', { name: 'Cash drawer' });
-    expect(screen.queryByRole('button', { name: /record cash outflow/i })).toBeNull();
-  });
-
-  it('reports a shift that cannot be loaded and retries', async () => {
-    let fail = true;
-    await view(null, {
-      'GET /api/v1/shifts/current': () => {
-        if (fail) throw new ApiError(500, 'INTERNAL', 'Shift service down.');
-        return shift();
+  it('shows the refusal when someone else took the last of the cash', async () => {
+    const { dialog } = await take({
+      'POST /api/v1/expenses': () => {
+        throw new ApiError(422, 'DRAWER_INSUFFICIENT', 'The drawer only has ₦50.00.');
       },
-    }).catch(() => undefined);
-    expect(await screen.findByText('Shift service down.')).toBeTruthy();
-    fail = false;
-    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
-    expect(await screen.findByText('Shift open')).toBeTruthy();
+    });
+    set(dialog, 'Amount', '100');
+    set(dialog, 'Category', 'FUEL');
+    set(dialog, 'What it was for', 'Diesel');
+    set(dialog, 'Paid to', 'Total');
+    await press(dialog, 'Save');
+    expect(await dialog.findByText('The drawer only has ₦50.00.')).toBeTruthy();
+  });
+
+  it('can be closed without recording', async () => {
+    const { posts, dialog } = await take();
+    await press(dialog, 'Cancel');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(posts()).toHaveLength(0);
   });
 });
 
-describe('Reception handover: outgoing lead waits', () => {
-  it('keeps the shift open and lists the orders handed over', async () => {
-    await view(submittedShift());
-    expect(await screen.findByText(/stays open until another receptionist accepts/i)).toBeTruthy();
-    expect(screen.getByRole('status', { name: '' }).textContent).toMatch(/awaiting acceptance/i);
-    const handed = screen.getByRole('region', { name: 'Orders handed over' });
-    expect(within(handed).getByRole('link', { name: 'ORD-000001' }).getAttribute('href')).toBe(
-      '/workspace/dep-1/records/a?from=shift'
-    );
-    expect(within(handed).queryByRole('link', { name: 'ORD-000000' })).toBeNull();
-    expect(screen.queryByRole('button', { name: /accept and sign/i })).toBeNull();
-    expect(screen.queryByRole('button', { name: /record cash outflow/i })).toBeNull();
-  });
-
-  it('reports the count the outgoing lead submitted', async () => {
-    await view(submittedShift());
-    const drawer = (await screen.findByRole('heading', { name: 'Cash drawer' })).closest(
-      'section'
-    )!;
-    expect(within(drawer).getByText('Counted cash').nextSibling!.textContent).toBe('₦13,600.00');
-    expect(within(drawer).getByText('Difference').nextSibling!.textContent).toBe('+₦1,100.00');
-  });
-});
-
-describe('Reception handover: incoming lead reviews', () => {
-  const incoming = (patch: object = {}) =>
-    submittedShift({ openedByName: 'Tunde Ajayi', ...patch });
-  const counted = incoming({
-    counts: [
-      ...shift().counts,
-      {
-        id: 'c2',
-        phase: 'CLOSING',
-        kind: 'CASH',
-        itemId: null,
-        counted: '12500.0000',
-        currency: 'NGN',
-      },
+describe('Reception handover', () => {
+  const matching = submittedShift({
+    counts: [...shift().counts, { ...submittedShift().counts[1]!, counted: '12500.0000' }],
+    signatures: [
+      { ...submittedShift().signatures[0]!, signedByName: 'Adeola', comment: 'All counted' },
     ],
   });
 
-  it('accepts and signs after confirming totals and counting the drawer', async () => {
-    const { posts } = await view(counted, {
-      'POST /api/v1/shifts/sh1/co-sign': shift({ status: 'SEALED' }),
+  it('keeps the outgoing lead waiting, with the count they gave and no way to change it', async () => {
+    await view(submittedShift());
+    expect(await screen.findByText('Your shift stays open until they do.')).toBeTruthy();
+    const count = within(screen.getByRole('region', { name: 'Your count' }));
+    expect(count.getByText('You counted').nextSibling!.textContent).toBe('₦13,600.00');
+    expect(count.getByText('Difference').nextSibling!.textContent).toBe('₦1,100.00 over');
+    expect(screen.queryByRole('form')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Record cash taken out' })).toBeNull();
+  });
+
+  it('recognises the submitter by membership, whoever opened the shift', async () => {
+    await view(
+      submittedShift({
+        openedByMembershipId: 'm7',
+        signatures: [{ ...submittedShift().signatures[0]!, membershipId: 'm1' }],
+      })
+    );
+    expect(await screen.findByText('Your shift stays open until they do.')).toBeTruthy();
+    expect(screen.queryByRole('form', { name: 'Accept the drawer' })).toBeNull();
+  });
+
+  it('lets the next lead accept with their own matching count', async () => {
+    let current: unknown = matching;
+    const { posts } = await view(() => current, {
+      ...INCOMING,
+      'POST /api/v1/shifts/sh1/co-sign': () => {
+        current = null;
+        return shift({ status: 'SEALED' });
+      },
     });
-    const form = await screen.findByRole('form', { name: /accept handover/i });
-    expect(within(form).getByRole('button', { name: 'Accept and sign' })).toBeTruthy();
-    await confirmTotals(form);
-    fireEvent.change(within(form).getByLabelText(/independent cash count/i), {
-      target: { value: '12500' },
-    });
-    await userEvent.click(within(form).getByRole('button', { name: 'Accept and sign' }));
+    const form = await formNamed('Accept the drawer');
+    expect(screen.getByText('Adeola is handing over to you, Sam Staff.')).toBeTruthy();
+    expect(screen.getByText('All counted')).toBeTruthy();
+    set(form, 'Cash you counted', '12500');
+    await press(form, 'Accept and close shift');
     await waitFor(() => expect(posts()).toHaveLength(1));
     expect(posts()[0]!.path).toBe('/api/v1/shifts/sh1/co-sign');
     expect(posts()[0]!.options.body).toEqual({
       decision: 'CO_SIGNED',
+      cashCounted: '12500',
       expectedVersion: 2,
-      comment: 'Independent count: 12500',
     });
-    expect(await screen.findByText('Shift closed. The handover was accepted.')).toBeTruthy();
+    expect(await screen.findByRole('form', { name: 'Open a shift' })).toBeTruthy();
   });
 
-  it('asks the incoming lead to acknowledge a variance', async () => {
-    await view(incoming());
-    const form = await screen.findByRole('form', { name: /accept handover/i });
-    expect(
-      within(form).getByRole('button', { name: 'Acknowledge variance and sign' })
-    ).toBeTruthy();
-  });
-
-  it('refuses a count that differs from the submitted count', async () => {
-    const { posts } = await view(counted);
-    const form = await screen.findByRole('form', { name: /accept handover/i });
-    await confirmTotals(form);
-    fireEvent.change(within(form).getByLabelText(/independent cash count/i), {
-      target: { value: '12400' },
-    });
-    await userEvent.click(within(form).getByRole('button', { name: /sign/i }));
-    expect((await screen.findByRole('alert')).textContent).toMatch(
-      /differs from the submitted count/i
-    );
+  it('refuses a missing count and one that does not match', async () => {
+    const { posts } = await view(matching, INCOMING);
+    const form = await formNamed('Accept the drawer');
+    await press(form, 'Accept and close shift');
+    expect(form.getByText('Enter the cash you counted, without commas')).toBeTruthy();
+    set(form, 'Cash you counted', '12400');
+    expect(form.getByText('This does not match. Count again, or report a problem.')).toBeTruthy();
+    await press(form, 'Accept and close shift');
     expect(posts()).toHaveLength(0);
   });
 
-  it('requires the totals and a count before signing', async () => {
-    const { posts } = await view(counted);
-    const form = await screen.findByRole('form', { name: /accept handover/i });
-    await userEvent.click(within(form).getByRole('button', { name: /sign/i }));
-    expect((await screen.findByRole('alert')).textContent).toMatch(/confirm each shift total/i);
-    await confirmTotals(form);
-    await userEvent.click(within(form).getByRole('button', { name: /sign/i }));
-    expect((await screen.findByRole('alert')).textContent).toMatch(/independent cash count/i);
-    expect(posts()).toHaveLength(0);
-  });
-
-  it('flags a discrepancy and returns the handover for review', async () => {
-    const { posts } = await view(counted, {
-      'POST /api/v1/shifts/sh1/co-sign': incoming({ status: 'DISPUTED', version: 3 }),
+  it('sends the drawer back with what is wrong', async () => {
+    const { posts } = await view(matching, {
+      ...INCOMING,
+      'POST /api/v1/shifts/sh1/co-sign': shift({ status: 'DISPUTED', version: 3 }),
     });
-    await userEvent.click(await screen.findByRole('button', { name: 'Flag a discrepancy' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Return for review' }));
-    expect((await screen.findByRole('alert')).textContent).toMatch(/describe the discrepancy/i);
+    const form = await formNamed('Accept the drawer');
+    await press(form, 'Report a problem');
+    const dialog = within(await screen.findByRole('dialog', { name: 'Report a problem' }));
+    await press(dialog, 'Send back');
+    expect(dialog.getByText('Say what is wrong')).toBeTruthy();
     expect(posts()).toHaveLength(0);
-    fireEvent.change(screen.getByLabelText(/describe the discrepancy/i), {
-      target: { value: 'Two orders missing' },
-    });
-    await userEvent.click(screen.getByRole('button', { name: 'Return for review' }));
+    set(dialog, 'What is wrong?', 'Two orders missing');
+    await press(dialog, 'Send back');
     await waitFor(() => expect(posts()).toHaveLength(1));
     expect(posts()[0]!.options.body).toEqual({
       decision: 'DISPUTED',
-      expectedVersion: 2,
       comment: 'Two orders missing',
+      expectedVersion: 2,
     });
-    expect(await screen.findByText('Handover returned for review.')).toBeTruthy();
+    expect((await savedToast()).textContent).toContain('Sent back to Adeola');
   });
 
-  it('shows the server refusal when the same person tries to co-sign', async () => {
-    await view(incoming({ openedByName: 'Someone Else' }), {
+  it('shows the server refusal when the same person tries to accept', async () => {
+    await view(matching, {
+      ...INCOMING,
       'POST /api/v1/shifts/sh1/co-sign': () => {
-        throw new ApiError(
-          403,
-          'SCOPE_FORBIDDEN',
-          'A different staff member must co-sign the handover.'
-        );
+        throw new ApiError(403, 'SCOPE_FORBIDDEN', 'A different staff member must co-sign.');
       },
     });
-    const form = await screen.findByRole('form', { name: /accept handover/i });
-    await confirmTotals(form);
-    fireEvent.change(within(form).getByLabelText(/independent cash count/i), {
-      target: { value: '13600' },
-    });
-    await userEvent.click(within(form).getByRole('button', { name: /sign/i }));
-    expect(await screen.findByText(/a different staff member must co-sign/i)).toBeTruthy();
+    const form = await formNamed('Accept the drawer');
+    set(form, 'Cash you counted', '12500');
+    await press(form, 'Accept and close shift');
+    expect(await form.findByText('A different staff member must co-sign.')).toBeTruthy();
   });
 
-  it('hides the sign controls without shifts:seal', async () => {
-    await view(
-      incoming(),
-      {},
-      RECEPTIONIST.filter((p) => p !== 'shifts:seal')
-    );
-    await screen.findByRole('heading', { name: 'Shift handover' });
-    expect(screen.queryByRole('form', { name: /accept handover/i })).toBeNull();
+  it('hides accepting without shifts:seal', async () => {
+    await view(matching, INCOMING, without('shifts:seal'));
+    expect(await screen.findByText('Adeola’s shift stays open until they do.')).toBeTruthy();
+    expect(screen.queryByRole('form')).toBeNull();
   });
-});
 
-describe('Reception handover: who may sign', () => {
-  it('uses the membership id from /me, so the submitter never sees the sign controls', async () => {
-    // Tunde opened the shift but this signed-in user (m2) submitted the handover.
-    await view(
-      submittedShift({
-        openedByName: 'Tunde Ajayi',
-        signatures: [{ ...submittedShift().signatures[0]!, membershipId: 'm2' }],
+  it('asks the outgoing lead to count again, with what was reported', async () => {
+    const { posts } = await view(
+      shift({
+        status: 'DISPUTED',
+        version: 3,
+        signatures: [
+          ...matching.signatures,
+          {
+            ...matching.signatures[0]!,
+            id: 's2',
+            membershipId: 'm2',
+            role: 'INCOMING',
+            decision: 'DISPUTED',
+            comment: 'Two orders missing',
+            signedByName: 'Tunde',
+          },
+        ],
       }),
-      { 'GET /api/v1/me': { activeContext: { membershipId: 'm2' } } }
+      { 'POST /api/v1/shifts/sh1/draft-handover': submittedShift({ version: 4 }) }
     );
-    expect(await screen.findByText(/stays open until another receptionist accepts/i)).toBeTruthy();
-    expect(screen.queryByRole('form', { name: /accept handover/i })).toBeNull();
-  });
-});
-
-describe('Reception handover: returned for review and next shift', () => {
-  it('lets the outgoing lead resubmit a disputed handover', async () => {
-    const { posts } = await view(shift({ status: 'DISPUTED', version: 3 }), {
-      'POST /api/v1/shifts/sh1/draft-handover': submittedShift({ version: 4 }),
-    });
-    expect(await screen.findByText(/flagged a discrepancy/i)).toBeTruthy();
-    const form = screen.getByRole('form', { name: /submit handover/i });
-    await confirmTotals(form);
-    fireEvent.change(within(form).getByLabelText(/physical cash count/i), {
-      target: { value: '12500' },
-    });
-    await userEvent.click(within(form).getByRole('button', { name: /submit handover/i }));
+    expect(await screen.findByText('Tunde reported a problem with the drawer')).toBeTruthy();
+    expect(screen.getByText('“Two orders missing”')).toBeTruthy();
+    const form = await formNamed('Count and hand over');
+    set(form, 'Cash you counted', '12500');
+    await press(form, 'Hand over');
     await waitFor(() => expect(posts()).toHaveLength(1));
     expect(posts()[0]!.options.body).toMatchObject({ expectedVersion: 3 });
-  });
-
-  it('offers to open the next shift once the handover is accepted', async () => {
-    const counted = submittedShift({ openedByName: 'Tunde Ajayi' });
-    let sealed = false;
-    const { posts } = await view(counted, {
-      'GET /api/v1/shifts/current': () => (sealed ? null : counted),
-      'POST /api/v1/shifts/sh1/co-sign': () => {
-        sealed = true;
-        return shift({ status: 'SEALED', openedByName: 'Tunde Ajayi' });
-      },
-      'POST /api/v1/shifts/open': shift({ id: 'sh2' }),
-    });
-    const form = await screen.findByRole('form', { name: /accept handover/i });
-    await confirmTotals(form);
-    fireEvent.change(within(form).getByLabelText(/independent cash count/i), {
-      target: { value: '13600' },
-    });
-    await userEvent.click(within(form).getByRole('button', { name: /sign/i }));
-    expect(await screen.findByRole('heading', { name: 'Open next shift' })).toBeTruthy();
-    expect((screen.getByLabelText(/opening float/i) as HTMLInputElement).value).toBe('13600.0000');
-    expect(SINCE).toBeTruthy();
-    await userEvent.click(screen.getByRole('button', { name: 'Open shift' }));
-    await waitFor(() => expect(posts().some((p) => p.path === '/api/v1/shifts/open')).toBe(true));
   });
 });

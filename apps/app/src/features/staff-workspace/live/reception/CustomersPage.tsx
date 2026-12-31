@@ -1,232 +1,163 @@
 /**
- * @file Reception customers: the directory (every row opens the customer) and one customer's
- * profile with contact details, credit standing, order history and credit history.
+ * @file Reception customers: the directory, and one customer with their credit and orders.
  */
-import React, { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
-import { ChevronRight, Plus } from 'lucide-react';
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router';
+import { Plus } from 'lucide-react';
 import type { ApiCustomer } from '@repo/ui/api/contracts';
 import { parseCustomer } from '@repo/ui/api/contracts';
-import { Modal } from '@repo/ui/component/Modal';
-import { formatMoney, scaled, unscaled } from '../../../api/decimal';
-import { parseOrder } from '../../../api/operations';
-import { Problem } from '../kit';
-import { can, useList, useOnline, useSubmit, type LiveContext } from '../kit-hooks';
-import { useLedgers } from './CreditPages';
-import { normalizeName, orderStage, paymentLabel } from './model';
+import type { CustomerLedgerDto } from '@repo/shared';
 import {
-  Back,
-  Facts,
-  PageTitle,
-  RecordRow,
-  Rx,
+  BalanceLine,
+  Button,
+  ButtonLink,
+  DataTable,
+  EmptyMessage,
+  FilterBar,
+  Notice,
+  PageHeader,
+  Pager,
+  Panel,
   SearchField,
-  SectionTitle,
-  formatDate,
-} from './parts';
+  type Column,
+} from '@repo/ui/kit';
+import { formatMoney, scaled } from '../../../api/decimal';
+import { parseCreditAccounts, parseCustomerLedger, parseOrder } from '../../../api/operations';
+import { can, useDebounced, usePagedList, useResource, type LiveContext } from '../kit-hooks';
+import { AddCustomerDrawer } from './AddCustomerDrawer';
+import { plural, whenExactly } from '../common';
+import { CUSTOMER_ORDER_COLUMNS } from './common';
+import { creditLeft } from './model';
 
-const ENTRY_LABEL = {
-  DEBT_CHARGE: 'Credit sale',
-  REPAYMENT: 'Repayment',
-  REVERSAL: 'Cancelled sale',
-} as const;
+const NOTHING_OWED = { balance: '0', unpaidSentOrders: '0' };
 
-const money = (value: string | null, currency: string | null) =>
-  value === null ? '—' : formatMoney(value, currency ?? undefined);
-
-function AddCustomer({
-  context,
-  currency,
-  onClose,
-}: {
-  context: LiveContext;
-  currency: string | null;
-  onClose: () => void;
-}): React.ReactElement {
-  const navigate = useNavigate();
-  const base = `/workspace/${context.session.departmentId}`;
-  const { submit, busy, error, setError } = useSubmit(context);
-  const online = useOnline();
-  const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [email, setEmail] = useState('');
-
-  const save = async (event: React.FormEvent) => {
-    event.preventDefault();
-    if (!name.trim()) return setError('Enter the customer’s name.');
-    if (!phone.trim()) return setError('Enter a phone number.');
-    const created = await submit(
-      '/api/v1/customers',
-      {
-        displayName: name.trim(),
-        phone: phone.trim(),
-        ...(email.trim() ? { email: email.trim() } : {}),
-        ...(currency ? { currency } : {}),
-      },
-      parseCustomer
-    );
-    if (!created) return;
-    context.refreshData?.();
-    onClose();
-    navigate(`${base}/customers/${created.id}`);
-  };
-
-  return (
-    <Modal
-      open
-      onClose={onClose}
-      title="Add customer"
-      busy={busy}
-      footer={
-        <>
-          <button type="button" className="button outline" onClick={onClose}>
-            Cancel
-          </button>
-          <button
-            type="submit"
-            form="rx-add-customer"
-            className="button primary"
-            disabled={busy || !online}
-          >
-            {busy ? 'Saving…' : 'Save customer'}
-          </button>
-        </>
-      }
-    >
-      <div className="rx">
-        <form id="rx-add-customer" className="stack" onSubmit={save} noValidate>
-          <label>
-            Customer name
-            <input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} />
-          </label>
-          <label>
-            Phone
-            <input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" />
-          </label>
-          <label>
-            Email (optional)
-            <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" />
-          </label>
-          {error && (
-            <p role="alert" className="message error">
-              {error}
-            </p>
-          )}
-        </form>
-      </div>
-    </Modal>
-  );
-}
-
-export function CustomersPage({
-  context,
-  customers,
-  currency,
-}: {
-  context: LiveContext;
-  customers: ApiCustomer[];
-  currency: string | null;
-}): React.ReactElement {
+export function CustomersPage({ context }: { context: LiveContext }): React.ReactElement {
   const { session } = context;
   const base = `/workspace/${session.departmentId}`;
-  const readsContact = can(session, 'customers:contact:read');
-  const readsLedger = can(session, 'customers:ledger:read');
-  const ledgers = useLedgers(context, customers);
+  const navigate = useNavigate();
   const [query, setQuery] = useState('');
+  const [pageNumber, setPageNumber] = useState(1);
   const [adding, setAdding] = useState(false);
-  const visible = customers.filter((c) =>
-    normalizeName(`${c.displayName} ${c.phone ?? ''} ${c.externalReference ?? ''}`).includes(
-      normalizeName(query)
-    )
+  const search = useDebounced(query.trim());
+  const list = usePagedList(context, '/api/v1/customers', parseCustomer, {
+    page: pageNumber,
+    params: { status: 'ACTIVE', search: search || undefined },
+  });
+  const seesCredit = can(session, 'customers:ledger:read');
+  const credit = useResource(context, '/api/v1/credit/accounts', parseCreditAccounts, seesCredit);
+  const accountOf = (customer: ApiCustomer) =>
+    credit.data?.accounts.find((a) => a.customerId === customer.id) ?? NOTHING_OWED;
+  const money = (amount: string, customer: ApiCustomer) =>
+    formatMoney(amount, customer.currency ?? undefined);
+  const hasLimit = (customer: ApiCustomer) => scaled(customer.creditCeiling ?? '0') > 0n;
+
+  const columns: Column<ApiCustomer>[] = [
+    { key: 'name', header: 'Customer', phone: 'title', cell: (c) => c.displayName },
+    { key: 'phone', header: 'Phone', phone: 'detail', cell: (c) => c.phone ?? '–' },
+    ...(seesCredit
+      ? ([
+          {
+            key: 'limit',
+            header: 'Credit limit',
+            numeric: true,
+            cell: (c) => (hasLimit(c) ? money(c.creditCeiling!, c) : 'No credit'),
+          },
+          {
+            key: 'left',
+            header: 'Can still use',
+            numeric: true,
+            cell: (c) =>
+              !credit.data || !hasLimit(c)
+                ? '–'
+                : money(creditLeft(c.creditCeiling, accountOf(c)), c),
+          },
+          {
+            key: 'owes',
+            header: 'Owes',
+            numeric: true,
+            phone: 'value',
+            cell: (c) => (credit.data ? money(accountOf(c).balance, c) : '–'),
+          },
+        ] satisfies Column<ApiCustomer>[])
+      : []),
+  ];
+  const add = can(session, 'customers:manage') && (
+    <Button tone="primary" icon={<Plus size={18} />} onClick={() => setAdding(true)}>
+      Add customer
+    </Button>
   );
-  const owes = (c: ApiCustomer) => {
-    const ledger = ledgers?.[c.id];
-    return ledger && ledger !== 'error' ? money(ledger.balance, c.currency) : '—';
-  };
 
   return (
-    <Rx>
-      <PageTitle title="Customers">
-        {can(session, 'customers:manage') && (
-          <button className="button primary" onClick={() => setAdding(true)}>
-            <Plus size={18} />
-            Add customer
-          </button>
-        )}
-      </PageTitle>
-      <section className="panel order-panel" aria-label="Customer directory">
-        <div className="table-toolbar">
-          <SearchField
-            label="Search customers"
-            placeholder="Name, phone or reference"
-            value={query}
-            onChange={setQuery}
-          />
-          <span className="muted mono">
-            {visible.length} {visible.length === 1 ? 'customer' : 'customers'}
-          </span>
-        </div>
-        {visible.length === 0 ? (
-          <p className="empty">No matching customers.</p>
-        ) : (
-          <div className="table-scroll">
-            <table className="customers-table">
-              <thead>
-                <tr>
-                  <th scope="col">Customer</th>
-                  <th scope="col">Reference</th>
-                  {readsContact && <th scope="col">Phone</th>}
-                  <th scope="col" className="number">
-                    Credit limit
-                  </th>
-                  {readsLedger && (
-                    <th scope="col" className="number">
-                      Owes
-                    </th>
-                  )}
-                  <th scope="col">
-                    <span className="sr-only">Details</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {visible.map((c) => (
-                  <RecordRow key={c.id}>
-                    <th scope="row">
-                      <Link
-                        className="record-link"
-                        to={`${base}/customers/${c.id}`}
-                        data-row-action
-                      >
-                        {c.displayName}
-                      </Link>
-                    </th>
-                    <td className="mono muted">{c.externalReference ?? '—'}</td>
-                    {readsContact && <td className="mono muted">{c.phone ?? c.email ?? '—'}</td>}
-                    <td className="mono number">{money(c.creditCeiling, c.currency)}</td>
-                    {readsLedger && <td className="mono number">{owes(c)}</td>}
-                    <td>
-                      <Link
-                        className="icon-link"
-                        to={`${base}/customers/${c.id}`}
-                        aria-label={`Open ${c.displayName}`}
-                      >
-                        <ChevronRight size={17} />
-                      </Link>
-                    </td>
-                  </RecordRow>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
-      {adding && (
-        <AddCustomer context={context} currency={currency} onClose={() => setAdding(false)} />
+    <>
+      <PageHeader title="Customers" actions={add} />
+      {credit.error && (
+        <Notice
+          tone="problem"
+          title="Couldn’t load what customers owe"
+          action={<Button onClick={credit.reload}>Try again</Button>}
+        />
       )}
-    </Rx>
+      <Panel>
+        <FilterBar
+          count={list.pageInfo ? plural(list.pageInfo.totalRecords, 'customer') : undefined}
+        >
+          <SearchField
+            label="Name or phone"
+            value={query}
+            onChange={(value) => {
+              setQuery(value);
+              setPageNumber(1);
+            }}
+          />
+        </FilterBar>
+        <DataTable
+          label="Customers"
+          columns={columns}
+          rows={list.rows}
+          rowKey={(c) => c.id}
+          rowLink={(c) => `${base}/customers/${c.id}`}
+          error={list.error}
+          onRetry={list.reload}
+          empty={
+            search
+              ? {
+                  title: `No customers match “${search}”`,
+                  text: 'Check the spelling, or add them as a new customer.',
+                  action: <Button onClick={() => setQuery('')}>Show all customers</Button>,
+                }
+              : {
+                  title: 'No customers yet',
+                  text: 'Add the shops and cafes that order often or buy on credit.',
+                }
+          }
+        />
+        {list.pageInfo && (
+          <Pager
+            page={list.pageInfo.page}
+            pageSize={list.pageInfo.pageSize}
+            total={list.pageInfo.totalRecords}
+            onPage={setPageNumber}
+          />
+        )}
+      </Panel>
+      {adding && (
+        <AddCustomerDrawer
+          context={context}
+          onClose={() => setAdding(false)}
+          onAdded={(created) => navigate(`${base}/customers/${created.id}`)}
+        />
+      )}
+    </>
   );
 }
+
+type Entry = CustomerLedgerDto['data'][number];
+const entryName = (entry: Entry): string => {
+  if (entry.entryType === 'REPAYMENT')
+    return entry.tenderType === 'TRANSFER' ? 'Repayment, bank transfer' : 'Repayment, cash';
+  const order = entry.orderNumber ?? 'Order';
+  return entry.entryType === 'REVERSAL' ? `${order} cancelled` : order;
+};
 
 export function CustomerProfilePage({
   context,
@@ -239,189 +170,173 @@ export function CustomerProfilePage({
 }): React.ReactElement {
   const { session } = context;
   const base = `/workspace/${session.departmentId}`;
+  const back = { to: `${base}/customers`, label: 'Customers' };
   const customer = customers.find((c) => c.id === id);
-  const readsLedger = can(session, 'customers:ledger:read');
-  const readsContact = can(session, 'customers:contact:read');
-  const orders = useList(context, '/api/v1/orders', parseOrder, can(session, 'orders:read'));
-  const subject = useMemo(() => (customer ? [customer] : []), [customer]);
-  const ledgers = useLedgers(context, subject);
+  const seesCredit = can(session, 'customers:ledger:read');
+  const account = useResource(
+    context,
+    `/api/v1/customers/${id}/ledger`,
+    parseCustomerLedger,
+    Boolean(customer) && seesCredit
+  );
+  const [older, setOlder] = useState<CustomerLedgerDto | null>(null);
+  const [loadingOlder, setLoadingOlder] = useState(false);
+  const [olderError, setOlderError] = useState<string | null>(null);
+  const [ordersPage, setOrdersPage] = useState(1);
+  const orders = usePagedList(context, '/api/v1/orders', parseOrder, {
+    page: ordersPage,
+    pageSize: 10,
+    params: { customerId: id },
+    enabled: Boolean(customer) && can(session, 'orders:read'),
+  });
 
   if (!customer)
     return (
-      <Rx>
-        <Back to={`${base}/customers`}>Customers</Back>
-        <p role="alert" className="message error">
-          That customer is not available to your department.
-        </p>
-      </Rx>
+      <>
+        <PageHeader title="Customer" back={back} />
+        <Panel>
+          <EmptyMessage title="Customer not found">
+            They may have been removed, or belong to another business.
+          </EmptyMessage>
+        </Panel>
+      </>
     );
 
-  const theirOrders = (orders.rows ?? []).filter((o) => o.customerId === customer.id);
-  const ledger = ledgers?.[customer.id];
-  const account = ledger && ledger !== 'error' ? ledger : null;
-  const currency = customer.currency;
-  const ceiling = customer.creditCeiling;
-  const available =
-    account && ceiling !== null
-      ? formatMoney(
-          scaled(ceiling) > scaled(account.balance)
-            ? unscaled(scaled(ceiling) - scaled(account.balance))
-            : '0.0000',
-          currency ?? undefined
+  const money = (amount: string) => formatMoney(amount, customer.currency ?? undefined);
+  const limit = customer.creditCeiling ?? '0';
+  const entries = account.data ? [...account.data.data, ...(older?.data ?? [])] : null;
+  const nextCursor = older ? older.page.nextCursor : account.data?.page.nextCursor;
+  const showOlder = async () => {
+    if (!nextCursor) return;
+    setLoadingOlder(true);
+    setOlderError(null);
+    try {
+      const page = parseCustomerLedger(
+        await context.api.request(
+          `/api/v1/customers/${id}/ledger?cursor=${encodeURIComponent(nextCursor)}`,
+          { scope: context.scope }
         )
-      : '—';
-  const unpaid = theirOrders.filter((o) => paymentLabel(o) !== 'Paid').length;
+      );
+      setOlder((now) => ({ ...page, data: [...(now?.data ?? []), ...page.data] }));
+    } catch (error) {
+      setOlderError(error instanceof Error ? error.message : 'Could not load older entries.');
+    } finally {
+      setLoadingOlder(false);
+    }
+  };
 
   return (
-    <Rx>
-      <Back to={`${base}/customers`}>Customers</Back>
-      <PageTitle title={customer.displayName}>
-        {can(session, 'orders:create') && (
-          <Link className="button primary" to={`${base}/orders/new`}>
-            <Plus size={18} />
-            New order
-          </Link>
-        )}
-      </PageTitle>
-
-      <div className="split">
-        <div className="stack-lg">
-          <section className="panel padded" aria-label="Order history">
-            <SectionTitle title="Order history" />
-            <Problem message={orders.error} />
-            {theirOrders.length === 0 ? (
-              <p className="empty">
-                {orders.rows === null ? 'Loading orders…' : 'No orders for this customer yet.'}
-              </p>
-            ) : (
-              <div className="table-scroll">
-                <table className="line-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Order</th>
-                      <th scope="col">Date</th>
-                      <th scope="col">Payment</th>
-                      <th scope="col">Progress</th>
-                      <th scope="col" className="number">
-                        Total
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {theirOrders.map((o) => (
-                      <RecordRow key={o.id}>
-                        <th scope="row">
-                          <Link
-                            className="record-link mono"
-                            data-row-action
-                            to={`${base}/records/${o.id}`}
-                          >
-                            {o.number}
-                          </Link>
-                        </th>
-                        <td className="mono muted">{formatDate(o.createdAt)}</td>
-                        <td className={paymentLabel(o) === 'Paid' ? 'success-text' : 'muted'}>
-                          {paymentLabel(o)}
-                        </td>
-                        <td className="muted">{orderStage(o)}</td>
-                        <td className="mono number">{formatMoney(o.totalAmount, o.currency)}</td>
-                      </RecordRow>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </section>
-
-          {readsLedger && (
-            <section className="panel padded" aria-label="Credit history">
-              <SectionTitle title="Credit history" />
-              {!account ? (
-                <p className="empty left">{ledger === 'error' ? 'Could not load.' : 'Loading…'}</p>
-              ) : account.data.length === 0 ? (
-                <p className="empty left">No credit activity yet.</p>
-              ) : (
-                <table className="line-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Transaction</th>
-                      <th scope="col">Date</th>
-                      <th scope="col" className="number">
-                        Amount
-                      </th>
-                      <th scope="col" className="number">
-                        Balance
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {account.data.map((entry) => (
-                      <RecordRow key={entry.id}>
-                        <th scope="row">
-                          {entry.orderId ? (
-                            <Link
-                              className="record-link"
-                              data-row-action
-                              to={`${base}/records/${entry.orderId}`}
-                            >
-                              {ENTRY_LABEL[entry.entryType]}
-                            </Link>
-                          ) : (
-                            ENTRY_LABEL[entry.entryType]
-                          )}
-                        </th>
-                        <td className="mono muted">{formatDate(entry.createdAt)}</td>
-                        <td className="mono number">
-                          {entry.entryType === 'REPAYMENT' ? '−' : '+'}
-                          {formatMoney(entry.amount.replace('-', ''), entry.currency)}
-                        </td>
-                        <td className="mono number">
-                          {formatMoney(entry.runningBalance, entry.currency)}
-                        </td>
-                      </RecordRow>
-                    ))}
-                  </tbody>
-                </table>
+    <>
+      <PageHeader
+        title={customer.displayName}
+        back={back}
+        description={[customer.phone, customer.email].filter(Boolean).join(', ') || undefined}
+        actions={
+          <>
+            {can(session, 'repayments:create') &&
+              account.data &&
+              scaled(account.data.balance) > 0n && (
+                <ButtonLink to={`${base}/credits/repayment?customer=${id}`}>
+                  Record repayment
+                </ButtonLink>
               )}
-            </section>
+            {can(session, 'orders:create') && (
+              <ButtonLink to={`${base}/orders/new?customer=${id}`} tone="primary">
+                New order
+              </ButtonLink>
+            )}
+          </>
+        }
+      />
+      {seesCredit && account.data && (
+        <BalanceLine
+          parts={[
+            { label: 'Credit limit', value: money(limit) },
+            { label: 'Owes', value: money(account.data.balance), sign: '−' },
+            { label: 'Sent, not yet paid', value: money(account.data.unpaidSentOrders), sign: '−' },
+            {
+              label: 'Can still use',
+              value: money(creditLeft(limit, account.data)),
+              sign: '=',
+              kind: 'total',
+            },
+          ]}
+        />
+      )}
+      {seesCredit && (
+        <Panel title="Credit history">
+          <DataTable
+            label="Credit history"
+            rows={entries}
+            rowKey={(entry) => entry.id}
+            error={account.error}
+            onRetry={account.reload}
+            empty={{ title: 'No credit used', text: 'Credit sales and repayments appear here.' }}
+            columns={[
+              { key: 'entry', header: 'Entry', phone: 'title', cell: entryName },
+              {
+                key: 'date',
+                header: 'Date',
+                phone: 'detail',
+                cell: (entry) => whenExactly(entry.createdAt),
+              },
+              {
+                key: 'charged',
+                header: 'Charged',
+                numeric: true,
+                phone: 'value',
+                cell: (entry) => (scaled(entry.amount) > 0n ? money(entry.amount) : ''),
+              },
+              {
+                key: 'repaid',
+                header: 'Taken off',
+                numeric: true,
+                phone: 'value',
+                cell: (entry) =>
+                  scaled(entry.amount) < 0n ? money(entry.amount.replace('-', '')) : '',
+              },
+              {
+                key: 'balance',
+                header: 'Balance',
+                numeric: true,
+                phone: 'status',
+                phoneLabel: 'Balance',
+                cell: (entry) => money(entry.runningBalance),
+              },
+            ]}
+          />
+          {(nextCursor || olderError) && (
+            <div className="cd-pad">
+              {olderError && <Notice tone="problem" title={olderError} />}
+              <Button busy={loadingOlder} busyLabel="Loading…" onClick={() => void showOlder()}>
+                Show older entries
+              </Button>
+            </div>
           )}
-        </div>
-
-        <aside className="stack-lg">
-          <section className="panel padded" aria-label="Customer details">
-            <SectionTitle title="Details" />
-            <Facts
-              items={[
-                ['Status', customer.status.charAt(0) + customer.status.slice(1).toLowerCase()],
-                ['Reference', customer.externalReference ?? '—'],
-                ...(readsContact
-                  ? ([
-                      ['Phone', customer.phone ?? '—'],
-                      ['Email', customer.email ?? '—'],
-                    ] as [string, string][])
-                  : []),
-                ['Orders', String(theirOrders.length)],
-                ['Orders not fully paid', String(unpaid)],
-              ]}
+        </Panel>
+      )}
+      {can(session, 'orders:read') && (
+        <Panel title="Orders">
+          <DataTable
+            label="Orders"
+            columns={CUSTOMER_ORDER_COLUMNS}
+            rows={orders.rows}
+            rowKey={(order) => order.id}
+            rowLink={(order) => `${base}/records/${order.id}`}
+            error={orders.error}
+            onRetry={orders.reload}
+            empty={{ title: 'No orders yet', text: 'This customer has not ordered.' }}
+          />
+          {orders.pageInfo && (
+            <Pager
+              page={orders.pageInfo.page}
+              pageSize={orders.pageInfo.pageSize}
+              total={orders.pageInfo.totalRecords}
+              onPage={setOrdersPage}
             />
-          </section>
-          {readsLedger && (
-            <section className="panel padded" aria-label="Credit standing">
-              <SectionTitle title="Credit standing" />
-              <Facts
-                items={[
-                  ['Credit limit', money(ceiling, currency)],
-                  ['Owes now', account ? money(account.balance, currency) : '—'],
-                  ['Credit left', available],
-                ]}
-              />
-              <Link className="button outline wide" to={`${base}/credits/${customer.id}`}>
-                Credit account and repayment
-              </Link>
-            </section>
           )}
-        </aside>
-      </div>
-    </Rx>
+        </Panel>
+      )}
+    </>
   );
 }

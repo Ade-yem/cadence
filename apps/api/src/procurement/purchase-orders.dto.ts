@@ -10,6 +10,7 @@ import {
   IsArray,
   IsIn,
   IsInt,
+  IsISO8601,
   IsOptional,
   IsString,
   IsUUID,
@@ -63,4 +64,10 @@ export class ListPurchaseOrdersQueryDto extends OffsetPaginationQueryDto {
   @IsOptional() @IsUUID('4') supplierId?: string;
   @IsOptional() @IsUUID('4') departmentId?: string;
   @IsOptional() @Trim() @IsString() @MaxLength(80) declare search?: string;
+}
+
+export class PurchasingSummaryQueryDto {
+  @ApiProperty({ description: 'Orders and deliveries recorded since then' })
+  @IsISO8601({ strict: true })
+  from!: string;
 }

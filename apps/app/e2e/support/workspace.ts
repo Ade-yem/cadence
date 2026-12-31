@@ -20,14 +20,14 @@ export async function signedIn(browser: Browser, key: AccountKey): Promise<Sessi
 
 /** Follows a sidebar link such as "Orders", "Credit" or "Shift". */
 export async function goTo(page: Page, name: string): Promise<void> {
-  await page.locator('nav').getByRole('link', { name, exact: true }).click();
+  await page.locator('.cd-sidebar nav').getByRole('link', { name, exact: true }).click();
 }
 
 /** Opens the Orders list from the sidebar and waits for it. */
 export async function openOrders(page: Page): Promise<void> {
   await goTo(page, 'Orders');
   await expect(page.getByRole('heading', { name: 'Orders', level: 1 })).toBeVisible();
-  await expect(page.getByText('Loading records…')).toHaveCount(0);
+  await expect(page.getByText('Loading orders…')).toHaveCount(0);
 }
 
 /** `$1,234.50`, `₦1,234.50` or `−₦20.00` as a plain decimal string: `1234.50`, `-20.00`. */
@@ -50,10 +50,15 @@ export async function fact(
 export const unique = (prefix: string): string =>
   `${prefix}-${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;
 
-/** Adds `quantity` of a product on the New order page. */
-export async function addProduct(page: Page, name: string, quantity = 1): Promise<void> {
-  for (let i = 0; i < quantity; i += 1)
-    await page.getByRole('button', { name: `Add ${name}`, exact: true }).click();
+/** Types a quantity on the New order page. */
+export async function setQuantity(page: Page, name: string, quantity: number): Promise<void> {
+  await page.getByLabel(`Quantity of ${name}`, { exact: true }).fill(String(quantity));
+}
+
+export async function openNewOrder(page: Page): Promise<void> {
+  await openOrders(page);
+  await page.getByRole('link', { name: 'New order' }).click();
+  await expect(page.getByRole('heading', { name: 'New order', level: 1 })).toBeVisible();
 }
 
 /** Creates an order from the New order page and returns its number once its page opens. */
@@ -62,20 +67,22 @@ export async function createOrder(
   products: [name: string, quantity: number][],
   options: { customer?: string } = {}
 ): Promise<string> {
-  await openOrders(page);
-  await page.getByRole('link', { name: 'New order' }).click();
-  await expect(page.getByRole('heading', { name: 'New order', level: 1 })).toBeVisible();
-  for (const [name, quantity] of products) await addProduct(page, name, quantity);
+  await openNewOrder(page);
+  for (const [name, quantity] of products) await setQuantity(page, name, quantity);
   if (options.customer) {
-    const field = page.getByRole('combobox');
-    await field.fill(options.customer);
-    await page.getByRole('option', { name: new RegExp(options.customer, 'i') }).click();
+    await page.getByRole('combobox', { name: /customer/i }).fill(options.customer);
+    // The full name of one customer chooses them; their credit then shows.
+    await expect(page.getByText(/^(Owes|This customer has no credit limit)/)).toBeVisible();
   }
-  await page.getByRole('button', { name: /continue to payment/i }).click();
+  await page.getByRole('button', { name: 'Continue to payment' }).click();
   const heading = page.getByRole('heading', { level: 1, name: /^Order ORD-/ });
   await expect(heading).toBeVisible();
   return (await heading.innerText()).replace('Order ', '').trim();
 }
+
+/** Every link in the sidebar, by name. */
+export const sidebarLinks = async (page: Page): Promise<string[]> =>
+  (await page.locator('.cd-sidebar nav').getByRole('link').allInnerTexts()).map((t) => t.trim());
 
 /** Waits until a labelled value reads as the given plain decimal, e.g. `expectFact(section, 'Balance due', '0.00')`. */
 export async function expectFact(

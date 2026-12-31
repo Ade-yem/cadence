@@ -12,10 +12,11 @@ import {
 import {
   ERROR_CODES,
   type FulfillmentOrderDto,
+  type FulfillmentSummaryDto,
   type OffsetPage,
   type OrderStatus,
 } from '@repo/shared';
-import { and, asc, count, eq, inArray } from 'drizzle-orm';
+import { and, asc, count, eq, gte, inArray, sql } from 'drizzle-orm';
 import { AuditService } from '../audit/audit.service.js';
 import type { ActorContext } from '../auth/actor-context.js';
 import {
@@ -32,6 +33,7 @@ import { InventoryLedgerService } from '../ledger/inventory-ledger.service.js';
 import { LedgerMutationService } from '../ledger/ledger-mutation.service.js';
 import { LocationService } from '../ledger/location.service.js';
 import { fromScaled, toScaled } from '../ledger/money.js';
+import type { FulfilmentSummaryQueryDto } from './orders.dto.js';
 import { OrdersService } from './orders.service.js';
 
 type OrderRow = typeof schema.orders.$inferSelect;
@@ -83,15 +85,15 @@ export class DispatchService {
       },
       async (tx) => {
         const order = await this.orders.find(tx, actor, id, true);
-        if (
+        if (order.status === 'PENDING_SETTLEMENT')
+          await this.orders.assertMaySendUnpaid(tx, actor, order);
+        else if (
           ![
             'PAID_PENDING_DISPATCH',
             'CREDIT_APPROVED_PENDING_DISPATCH',
           ].includes(order.status)
         )
-          throw wrongState(
-            'Only a settled order that has not been sent can be pushed.',
-          );
+          throw wrongState('This order can no longer be sent.');
 
         let target = dispatchDepartmentId;
         if (!target) {
@@ -169,6 +171,67 @@ export class DispatchService {
     });
   }
 
+  summary(
+    actor: ActorContext,
+    query: FulfilmentSummaryQueryDto,
+  ): Promise<FulfillmentSummaryDto> {
+    const { orders, stockTransfers } = schema;
+    const from = query.from ? new Date(query.from) : null;
+    return this.tenantDb.withTenantTransaction(actor.tenantId, async (tx) => {
+      const mine = and(
+        eq(orders.tenantId, actor.tenantId),
+        this.locations.scope(
+          actor,
+          orders.branchId,
+          orders.dispatchDepartmentId,
+        ),
+        query.departmentId
+          ? eq(orders.dispatchDepartmentId, query.departmentId)
+          : undefined,
+      );
+      const [fulfilled] = await tx
+        .select({ value: count() })
+        .from(orders)
+        .where(
+          and(
+            mine,
+            eq(orders.status, 'FULFILLED'),
+            from ? gte(orders.fulfilledAt, from) : undefined,
+          ),
+        );
+      const [waiting] = await tx
+        .select({ value: count() })
+        .from(orders)
+        .where(and(mine, eq(orders.status, 'PUSHED')));
+      const [accepted] = await tx
+        .select({ value: count() })
+        .from(stockTransfers)
+        .where(
+          and(
+            eq(stockTransfers.tenantId, actor.tenantId),
+            inArray(stockTransfers.status, [
+              'ACCEPTED',
+              'ACCEPTED_WITH_DISCREPANCY',
+            ]),
+            this.locations.scope(
+              actor,
+              stockTransfers.branchId,
+              stockTransfers.destinationDepartmentId,
+            ),
+            query.departmentId
+              ? eq(stockTransfers.destinationDepartmentId, query.departmentId)
+              : undefined,
+            from ? gte(stockTransfers.acceptedAt, from) : undefined,
+          ),
+        );
+      return {
+        batchesAccepted: Number(accepted?.value ?? 0),
+        ordersFulfilled: Number(fulfilled?.value ?? 0),
+        ordersWaiting: Number(waiting?.value ?? 0),
+      };
+    });
+  }
+
   fulfil(
     actor: ActorContext,
     id: string,
@@ -199,6 +262,10 @@ export class DispatchService {
             code: ERROR_CODES.RESOURCE_NOT_FOUND,
             message: 'Order not found.',
           });
+        if (order.status === 'FULFILLED')
+          throw wrongState(
+            'It was already fulfilled, perhaps on another device. Stock went down once.',
+          );
         if (order.status !== 'PUSHED' || !order.dispatchDepartmentId)
           throw wrongState('This order is not waiting to be fulfilled.');
         this.locations.assertInScope(
@@ -283,8 +350,21 @@ export class DispatchService {
         quantity: schema.orderItems.quantity,
         name: schema.catalogItems.name,
         uom: schema.catalogItems.uom,
+        onHand: sql<string>`COALESCE(${schema.inventoryBalances.quantity}, 0)::numeric(19,4)::text`,
       })
       .from(schema.orderItems)
+      .innerJoin(schema.orders, eq(schema.orders.id, schema.orderItems.orderId))
+      .leftJoin(
+        schema.inventoryBalances,
+        and(
+          eq(schema.inventoryBalances.tenantId, tenantId),
+          eq(schema.inventoryBalances.itemId, schema.orderItems.itemId),
+          eq(
+            schema.inventoryBalances.departmentId,
+            schema.orders.dispatchDepartmentId,
+          ),
+        ),
+      )
       .innerJoin(
         schema.catalogItems,
         eq(schema.catalogItems.id, schema.orderItems.itemId),

@@ -226,3 +226,29 @@ export function isMultiBranchSupported(
   }
   return Boolean(subscription.isMultiBranchSupported) && (subscription.maxBranches ?? 0) > 1;
 }
+
+/**
+ * Permissions that grant entry into the Business Admin area (`/business/*`).
+ * Floor staff roles hold read-only context keys such as `tenant:read`, `branches:read`,
+ * and `departments:read`, which must not by themselves unlock the admin shell.
+ */
+const ADMIN_AREA_PERMISSIONS: readonly string[] = [
+  CLIENT_PERMISSIONS.PROFILE_EDIT,
+  CLIENT_PERMISSIONS.BRANCHES_MANAGE,
+  CLIENT_PERMISSIONS.DEPARTMENTS_MANAGE,
+  CLIENT_PERMISSIONS.STAFF_VIEW,
+  CLIENT_PERMISSIONS.ROLES_VIEW,
+  CLIENT_PERMISSIONS.REPORTS_VIEW,
+  CLIENT_PERMISSIONS.SETTINGS_VIEW,
+  PERMISSION_KEYS.SUBSCRIPTION_READ,
+];
+
+/**
+ * @description Determines whether an authenticated actor holds at least one administrative
+ * permission required to enter the Business Admin area (`/business/*`).
+ * @param {AuthenticatedActor | undefined} actor - Authenticated actor record resolved from session.
+ * @returns {boolean} True when the actor may enter the Business Admin shell.
+ */
+export function canAccessBusinessAdmin(actor: AuthenticatedActor | undefined): boolean {
+  return ADMIN_AREA_PERMISSIONS.some((permission) => hasClientPermission(actor, permission));
+}

@@ -1,278 +1,283 @@
 /**
- * @file Reports & Audit History page backed by `/api/v1/audit-events`.
+ * @file Reports page backed by `/api/v1/reports/:view` and `/api/v1/reports/:view.csv`.
+ * Covers ADM-06.1..06.7 with period comparison, findings, bar chart + table, and CSV download.
  */
-
-import React, { useState, useMemo } from 'react';
-import { FileBarChart, Activity } from 'lucide-react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Download } from 'lucide-react';
+import {
+  BarChart,
+  Button,
+  EmptyMessage,
+  FilterTabs,
+  Notice,
+  PageHeader,
+  Panel,
+  PeriodFigure,
+  TextField,
+  WorkList,
+} from '@repo/ui/kit';
 import { useTenant } from '../context/tenant-context';
-import { getBusinessDisplayName } from '../business-identity';
-import { describeActivity, formatRelativeTime } from '../overview/activity-copy';
-import { getActivityIcon } from '../overview/activity-icons';
-import { SearchFilterBar } from '../components/SearchFilterBar';
 import { PermissionGate } from '../components/PermissionGate';
 import { CLIENT_PERMISSIONS, hasClientPermission } from '../permissions';
-import { AdminPageHeader } from '../components/AdminPageHeader';
-import { EmptyState, ErrorState, Pagination } from '../../../components/shared';
-import { SkeletonTable } from '../../../components/loading/Skeleton';
-import { usePagination, paginateArray } from '../../../hooks/usePagination';
 
-/**
- * @description Renders tenant audit log history with search, type filter, pagination, and scheduled state for reconciliation/export.
- * @returns {React.ReactElement} Reports & History page.
- */
-export function ReportsHistoryPage(): React.ReactElement {
-  const {
-    activity,
-    actor,
-    business,
-    resourceStates,
-    refreshActivity,
-    activityNextCursor,
-    loadMoreActivity,
-  } = useTenant();
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [loadMoreError, setLoadMoreError] = useState<string | null>(null);
+type ReportTab = 'summary' | 'sales' | 'production' | 'stock' | 'cash';
+type RangePreset = 'day' | '7' | '30' | 'custom';
 
-  const handleLoadMore = async () => {
-    setLoadingMore(true);
-    setLoadMoreError(null);
-    const res = await loadMoreActivity();
-    setLoadingMore(false);
-    if (!res.success) setLoadMoreError(res.error ?? 'Failed to load more activity.');
+interface ReportResponse {
+  view: ReportTab;
+  period: { from: string; to: string };
+  previousPeriod: { from: string; to: string };
+  totals: {
+    sales: { current: string; previous: string };
+    expenses: { current: string; previous: string };
+    net: { current: string; previous: string };
+    cashVariance: { current: string; handoverCount: number };
   };
-  const businessName = getBusinessDisplayName(business);
-  const [now] = useState(() => new Date());
+  findings: Array<{ kind: string; title: string; detail: string; link: string }>;
+  salesByProduct: Array<{ name: string; quantity: string; total: string }>;
+  productionByProduct: Array<{
+    name: string;
+    totalBatches: number;
+    shortBatches: number;
+    actual: string;
+    expected: string;
+  }>;
+  stockVariances: Array<{ name: string; varianceQty: string }>;
+}
 
+const TABS: Array<{ value: ReportTab; label: string }> = [
+  { value: 'summary', label: 'Summary' },
+  { value: 'sales', label: 'Sales' },
+  { value: 'production', label: 'Production' },
+  { value: 'stock', label: 'Stock' },
+  { value: 'cash', label: 'Cash & shifts' },
+];
+
+function dateDaysAgo(days: number): string {
+  const d = new Date();
+  d.setUTCDate(d.getUTCDate() - days);
+  return d.toISOString().slice(0, 10);
+}
+
+export function ReportsHistoryPage(): React.ReactElement {
+  const { actor, api, businessId } = useTenant();
   const canView = hasClientPermission(actor, CLIENT_PERMISSIONS.REPORTS_VIEW);
 
-  const [activeTab, setActiveTab] = useState<'audit' | 'reconciliation'>('audit');
-  const [search, setSearch] = useState('');
-  const [typeFilter, setTypeFilter] = useState('all');
+  const [tab, setTab] = useState<ReportTab>('summary');
+  const [preset, setPreset] = useState<RangePreset>('7');
+  const [from, setFrom] = useState(() => dateDaysAgo(6));
+  const [to, setTo] = useState(() => dateDaysAgo(0));
 
-  const describedLogs = useMemo(
-    () => activity.map((log) => ({ log, ...describeActivity(log, { businessName }) })),
-    [activity, businessName]
-  );
+  const [data, setData] = useState<ReportResponse | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const filteredLogs = useMemo(() => {
-    return describedLogs.filter(({ log, sentence, category }) => {
-      if (search.trim()) {
-        const q = search.toLowerCase();
-        const matchesSentence = sentence.toLowerCase().includes(q);
-        const matchesActor = (log.actorName ?? '').toLowerCase().includes(q);
-        if (!matchesSentence && !matchesActor) return false;
-      }
-      if (typeFilter !== 'all' && category !== typeFilter) return false;
-      return true;
-    });
-  }, [describedLogs, search, typeFilter]);
+  const applyPreset = (next: RangePreset) => {
+    setPreset(next);
+    const today = dateDaysAgo(0);
+    if (next === 'day') {
+      setFrom(today);
+      setTo(today);
+    } else if (next === '7') {
+      setFrom(dateDaysAgo(6));
+      setTo(today);
+    } else if (next === '30') {
+      setFrom(dateDaysAgo(29));
+      setTo(today);
+    }
+  };
 
-  const pagination = usePagination({
-    initialPage: 1,
-    initialPageSize: 10,
-    totalRecords: filteredLogs.length,
-  });
+  const load = useCallback(async () => {
+    if (!canView) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const qs = new URLSearchParams({ from, to });
+      const res = (await api.request(`/api/v1/reports/${tab}?${qs}`, {
+        scope: { tenantId: businessId },
+      })) as ReportResponse;
+      setData(res);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not load this report.');
+    } finally {
+      setLoading(false);
+    }
+  }, [api, businessId, canView, from, tab, to]);
 
-  const paginatedLogs = useMemo(() => {
-    return paginateArray(filteredLogs, pagination.currentPage, pagination.pageSize).data;
-  }, [filteredLogs, pagination.currentPage, pagination.pageSize]);
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   if (!canView) {
     return <PermissionGate permission={CLIENT_PERMISSIONS.REPORTS_VIEW} />;
   }
 
-  const state = resourceStates.activity;
-  const hasFilters = Boolean(search.trim()) || typeFilter !== 'all';
+  const downloadCsv = () => {
+    const qs = new URLSearchParams({ from, to });
+    window.open(`/api/v1/reports/${tab}.csv?${qs}`, '_blank', 'noopener,noreferrer');
+  };
 
   return (
-    <div className="space-y-6 font-sans">
-      <AdminPageHeader
-        title="Reports & Audit History"
-        description="See what has changed across your business and who made each change."
+    <div className="space-y-6">
+      <PageHeader
+        title="Reports"
+        description="Calculated live from recorded movements and compared against the previous equal period."
+        actions={
+          <Button icon={<Download size={16} aria-hidden="true" />} onClick={downloadCsv}>
+            Download CSV
+          </Button>
+        }
       />
 
-      <div className="flex items-center gap-2 border-b border-outline-variant">
-        <button
-          type="button"
-          onClick={() => {
-            setActiveTab('audit');
-            pagination.resetPage();
-          }}
-          className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer ${
-            activeTab === 'audit'
-              ? 'border-primary text-primary'
-              : 'border-transparent text-on-surface-variant hover:text-on-surface'
-          }`}
-        >
-          Audit Log
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setActiveTab('reconciliation');
-            pagination.resetPage();
-          }}
-          className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer ${
-            activeTab === 'reconciliation'
-              ? 'border-primary text-primary'
-              : 'border-transparent text-on-surface-variant hover:text-on-surface'
-          }`}
-        >
-          Reconciliation & Exports
-        </button>
-      </div>
-
-      {activeTab === 'reconciliation' ? (
-        <div className="bg-surface-container-lowest rounded-xl border border-outline-variant p-gutter-lg">
-          <EmptyState
-            variant="custom"
-            icon={<FileBarChart className="w-6 h-6" />}
-            title="Shift reconciliation and exports arrive in Week 3."
-          />
-        </div>
-      ) : (
-        <>
-          <SearchFilterBar
-            search={search}
-            onSearchChange={(value) => {
-              setSearch(value);
-              pagination.resetPage();
-            }}
-            searchPlaceholder="Search activity or people..."
-            statusFilter={typeFilter}
-            onStatusFilterChange={(value) => {
-              setTypeFilter(value);
-              pagination.resetPage();
-            }}
-            statusOptions={[
-              { label: 'All activity', value: 'all' },
-              { label: 'Business', value: 'business' },
-              { label: 'Roles & access', value: 'roles' },
-              { label: 'Products', value: 'catalog' },
-              { label: 'Customers & suppliers', value: 'people' },
-              { label: 'Billing', value: 'billing' },
-              { label: 'Other', value: 'general' },
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <FilterTabs
+          label="Report view"
+          value={tab}
+          onChange={(v) => setTab(v as ReportTab)}
+          items={TABS}
+        />
+        <div className="flex flex-wrap items-end gap-3">
+          <FilterTabs
+            label="Period"
+            value={preset}
+            onChange={(v) => applyPreset(v as RangePreset)}
+            items={[
+              { value: 'day', label: 'Today' },
+              { value: '7', label: '7 days' },
+              { value: '30', label: '30 days' },
+              { value: 'custom', label: 'Dates' },
             ]}
           />
+          {preset === 'custom' && (
+            <div className="flex items-end gap-2">
+              <TextField label="From" type="date" value={from} onChange={setFrom} />
+              <TextField label="To" type="date" value={to} onChange={setTo} />
+            </div>
+          )}
+        </div>
+      </div>
 
-          <div className="bg-surface-container-lowest rounded-xl border border-outline-variant overflow-hidden">
-            {state.status === 'loading' ? (
-              <div className="p-4">
-                <SkeletonTable rows={5} columns={3} />
-              </div>
-            ) : state.status === 'forbidden' ? (
-              <div className="p-6">
-                <ErrorState
-                  variant="unauthorized"
-                  title="Audit History Restricted"
-                  description={state.error || 'You lack permission to view audit events.'}
-                />
-              </div>
-            ) : state.status === 'error' || state.status === 'unauthorized' ? (
-              <div className="p-6">
-                <ErrorState
-                  variant={state.status === 'unauthorized' ? 'unauthorized' : 'server'}
-                  title="Failed to Load Audit History"
-                  description={state.error || 'Unable to retrieve audit events from the API.'}
-                  onRetry={refreshActivity}
-                />
-              </div>
-            ) : filteredLogs.length === 0 ? (
-              <EmptyState
-                variant={hasFilters ? 'no-search-results' : 'no-activity'}
-                icon={<Activity className="w-6 h-6" />}
-                title={hasFilters ? 'No Matching Audit Events' : 'No Audit Events Recorded'}
-                description={
-                  hasFilters
-                    ? 'No audit events match your current search or filter.'
-                    : 'Changes to your business will appear here as they happen.'
-                }
-                action={
-                  hasFilters
-                    ? {
-                        label: 'Clear Filters',
-                        onClick: () => {
-                          setSearch('');
-                          setTypeFilter('all');
-                        },
-                      }
-                    : undefined
-                }
-              />
-            ) : (
-              <>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse">
-                    <thead>
-                      <tr className="border-b border-outline-variant bg-surface-container-low text-xs font-bold tracking-wider text-on-surface-variant">
-                        <th className="py-3.5 px-5">What happened</th>
-                        <th className="py-3.5 px-5">By</th>
-                        <th className="py-3.5 px-5">When</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-outline-variant text-sm">
-                      {paginatedLogs.map(({ log, sentence, category }) => {
-                        const time = formatRelativeTime(log.timestamp, now);
-                        return (
-                          <tr
-                            key={log.id}
-                            className="hover:bg-surface-container-low transition-colors"
-                          >
-                            <td className="py-4 px-5 text-on-surface">
-                              <div className="flex items-center gap-3">
-                                <span
-                                  className="p-1.5 rounded-lg bg-surface-container-low border border-outline-variant shrink-0"
-                                  aria-hidden="true"
-                                >
-                                  {getActivityIcon(category)}
-                                </span>
-                                <span className="font-medium">{sentence}</span>
-                              </div>
-                            </td>
-                            <td className="py-4 px-5 text-xs font-medium text-primary">
-                              {log.actorName ?? '—'}
-                            </td>
-                            <td className="py-4 px-5 text-xs text-on-surface-variant whitespace-nowrap">
-                              <time dateTime={log.timestamp} title={time.full || undefined}>
-                                {time.label}
-                              </time>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+      {error && (
+        <Notice
+          tone="problem"
+          title="Could not load report"
+          action={<Button onClick={() => void load()}>Try again</Button>}
+        >
+          {error}
+        </Notice>
+      )}
 
-                <Pagination
-                  currentPage={pagination.currentPage}
-                  totalPages={pagination.totalPages}
-                  pageSize={pagination.pageSize}
-                  totalRecords={pagination.totalRecords}
-                  onPageChange={pagination.setPage}
-                  onPageSizeChange={pagination.setPageSize}
-                />
+      {loading && !data && (
+        <Panel title="Loading report" padded>
+          <p className="text-sm text-on-surface-variant">Calculating figures from the ledgers…</p>
+        </Panel>
+      )}
 
-                {loadMoreError && (
-                  <p role="alert" className="px-5 py-2 text-xs text-error">
-                    {loadMoreError}
-                  </p>
-                )}
-                {activityNextCursor && (
-                  <div className="p-4 text-center">
-                    <button
-                      type="button"
-                      onClick={handleLoadMore}
-                      disabled={loadingMore}
-                      className="px-5 py-2 rounded-full border border-outline-variant text-xs font-semibold hover:bg-surface-container-low disabled:opacity-60"
-                    >
-                      {loadingMore ? 'Loading…' : 'Load more'}
-                    </button>
-                  </div>
-                )}
-              </>
-            )}
+      {data && (
+        <>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <PeriodFigure
+              label="Sales"
+              value={data.totals.sales.current}
+              previous={data.totals.sales.previous}
+            />
+            <PeriodFigure
+              label="Expenses"
+              value={data.totals.expenses.current}
+              previous={data.totals.expenses.previous}
+            />
+            <PeriodFigure
+              label="Net"
+              value={data.totals.net.current}
+              previous={data.totals.net.previous}
+            />
           </div>
+
+          {data.findings.length > 0 && (
+            <Panel title="What stands out" padded>
+              <WorkList
+                items={data.findings.map((f) => ({
+                  id: f.kind,
+                  title: f.title,
+                  detail: f.detail,
+                  action: (
+                    <Button
+                      tone="plain"
+                      onClick={() => {
+                        const target = f.link.split('tab=')[1] as ReportTab | undefined;
+                        if (target) setTab(target);
+                      }}
+                    >
+                      Open
+                    </Button>
+                  ),
+                }))}
+              />
+            </Panel>
+          )}
+
+          {tab === 'sales' && (
+            <Panel title="Sales by product" padded>
+              {data.salesByProduct.length === 0 ? (
+                <EmptyMessage title="No sales in this period" />
+              ) : (
+                <BarChart
+                  title="Product sales"
+                  valueLabel="Total"
+                  data={data.salesByProduct.map((p) => ({
+                    label: p.name,
+                    value: Number(p.total) || 0,
+                    displayValue: p.total,
+                  }))}
+                />
+              )}
+            </Panel>
+          )}
+
+          {tab === 'production' && (
+            <Panel title="Production output" padded>
+              {data.productionByProduct.length === 0 ? (
+                <EmptyMessage title="No batches in this period" />
+              ) : (
+                <BarChart
+                  title="Output made by product"
+                  valueLabel="Made"
+                  data={data.productionByProduct.map((b) => ({
+                    label: b.name,
+                    value: Number(b.actual) || 0,
+                    displayValue: `${b.actual} (expected ${b.expected})`,
+                  }))}
+                />
+              )}
+            </Panel>
+          )}
+
+          {tab === 'stock' && (
+            <Panel title="Stock differences" padded>
+              {data.stockVariances.length === 0 ? (
+                <EmptyMessage title="No stock counts in this period" />
+              ) : (
+                <BarChart
+                  title="Count variances"
+                  valueLabel="Difference"
+                  data={data.stockVariances.map((s) => ({
+                    label: s.name,
+                    value: Number(s.varianceQty) || 0,
+                    displayValue: s.varianceQty,
+                  }))}
+                />
+              )}
+            </Panel>
+          )}
+
+          {tab === 'cash' && (
+            <Panel title="Cash and shifts" padded>
+              <PeriodFigure
+                label={`Total cash variance (${data.totals.cashVariance.handoverCount} handovers)`}
+                value={data.totals.cashVariance.current}
+              />
+            </Panel>
+          )}
         </>
       )}
     </div>

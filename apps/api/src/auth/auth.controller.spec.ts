@@ -139,7 +139,6 @@ describe('AuthService duplicate sign-up handling & AuthController', () => {
         '/api/auth/sign-up/email',
         { email: 'a@b.co', displayUsername: 'Baker' },
       ],
-      ['/api/auth/update-user', { username: 'baker' }],
     ])('rejects a self-assigned username on %s', async (path, body) => {
       const { run, status, json } = call('POST', path, body);
       await run();
@@ -148,6 +147,19 @@ describe('AuthService duplicate sign-up handling & AuthController', () => {
         expect.objectContaining({ code: 'USERNAME_NOT_SELF_ASSIGNABLE' }),
       );
       expect(mockSendVerificationEmail).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      { name: 'Renamed' },
+      { email: 'other@b.co' },
+      { displayUsername: 'Baker' },
+    ])('ADM-11.4: rejects blocked profile field on /api/auth/update-user: %o', async (body) => {
+      const { run, status, json } = call('POST', '/api/auth/update-user', body);
+      await run();
+      expect(status).toHaveBeenCalledWith(400);
+      expect(json).toHaveBeenCalledWith(
+        expect.objectContaining({ code: 'PROFILE_FIELD_NOT_EDITABLE' }),
+      );
     });
 
     it('does not expose username availability to unauthenticated callers', async () => {

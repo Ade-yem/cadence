@@ -76,7 +76,6 @@ describe('Operating scenario', () => {
     const batch = await send('/production/batches', supervisor, {
       departmentId: op.departments.production,
       sourceDepartmentId: op.departments.store,
-      destinationDepartmentId: op.departments.dispatch,
       materials: [
         { itemId: op.items.flour, quantity: '25' },
         { itemId: op.items.sugar, quantity: '2' },
@@ -86,7 +85,10 @@ describe('Operating scenario', () => {
       ],
     });
     ids.batch = batch.id;
-    ids.transfer = batch.transfer.id;
+    expect(batch.transfer).toBeNull();
+    ids.transfer = (
+      await send(`/production/batches/${batch.id}/send`, supervisor, {})
+    ).transfer.id;
 
     const pending = assertStatus(
       await api('get', '/transfers/pending', dispatcher),
@@ -139,6 +141,7 @@ describe('Operating scenario', () => {
     );
     expect(incidents.data.map((i: { type: string }) => i.type)).toEqual([
       'TRANSFER_DISCREPANCY',
+      'YIELD_SHORTFALL',
     ]);
 
     const order = assertStatus(

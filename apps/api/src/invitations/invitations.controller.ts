@@ -16,7 +16,10 @@ import { ERROR_CODES } from '@repo/shared';
 import type { Request } from 'express';
 import { randomUUID } from 'node:crypto';
 import { SessionGuard } from '../auth/guards/session.guard.js';
-import { AcceptInvitationDto } from '../staff/dto/staff-invitation.dto.js';
+import {
+  AcceptInvitationDto,
+  SetInvitationPasswordDto,
+} from '../staff/dto/staff-invitation.dto.js';
 import { StaffInvitationsService } from '../staff/staff-invitations.service.js';
 
 @ApiTags('Staff')
@@ -37,6 +40,15 @@ export class InvitationsController {
       });
     }
     return this.staffInvitationsService.preview(token);
+  }
+
+  @Post('set-password')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Set a first password from the invitation link and join',
+  })
+  setPassword(@Body() body: SetInvitationPasswordDto) {
+    return this.staffInvitationsService.setPassword(body.token, body.password);
   }
 
   @Post('accept')

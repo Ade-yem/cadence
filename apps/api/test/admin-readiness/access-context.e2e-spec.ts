@@ -340,6 +340,40 @@ describe('ADM-01 to ADM-03 selected-tenant context', () => {
     }
   });
 
+  it('TEST-ADM-ROLE-007 a manager covers every department of their branches and no other', async () => {
+    const {
+      rows: [sibling],
+    } = await db.query(
+      "INSERT INTO departments (tenant_id, branch_id, name, code, slug, type, status) VALUES ($1, $2, 'Night counter', 'NIGHT', 'night', 'RECEPTION', 'ACTIVE') RETURNING id",
+      [owner.tenantId, owner.branchId],
+    );
+    try {
+      const manager = await member(owner, 'MANAGER');
+      const cashier = await member(owner, 'RECEPTIONIST');
+      const ids = async (who: typeof manager) =>
+        assertStatus(
+          await api('get', '/me', who),
+          200,
+        ).activeContext.departments.map((d: { id: string }) => d.id);
+
+      const managed = await ids(manager);
+      expect(managed[0]).toBe(owner.departmentId);
+      expect(managed).toContain(sibling.id);
+      expect(managed).not.toContain(secondDepartment);
+      expect(await ids(cashier)).toEqual([owner.departmentId]);
+
+      const select = { 'x-department-id': sibling.id };
+      assertStatus(await api('get', '/me', manager).set(select), 200);
+      assertStatus(
+        await api('get', '/branches', cashier).set(select),
+        403,
+        'SCOPE_FORBIDDEN',
+      );
+    } finally {
+      await db.query('DELETE FROM departments WHERE id = $1', [sibling.id]);
+    }
+  });
+
   it('TEST-ADM-ME-001..005 exposes sorted grants, assigned scopes and safe entitlements', async () => {
     const manager = await member(owner, 'MANAGER');
     const dispatcher = await member(owner, 'DISPATCH_OFFICER');
@@ -376,6 +410,10 @@ describe('ADM-01 to ADM-03 selected-tenant context', () => {
           type: expect.any(String),
           status: 'ACTIVE',
         },
+        // The rest of the manager's branch follows the assigned department.
+        ...Array.from({ length: 4 }, () =>
+          expect.objectContaining({ branchId: owner.branchId }),
+        ),
       ],
       activeBranchId: null,
       activeDepartmentId: null,
@@ -419,7 +457,7 @@ describe('ADM-01 to ADM-03 selected-tenant context', () => {
     );
   });
 
-  it('TEST-ADM-ME-006 resolves 50 branches and 200 departments within the query budget', async () => {
+  it('TEST-ADM-ME-006 resolves 50 branches and 201 departments within the query budget', async () => {
     const fresh = await tenant();
     await db.query(
       `WITH added AS (
@@ -437,7 +475,7 @@ describe('ADM-01 to ADM-03 selected-tenant context', () => {
         200,
       );
       expect(activeContext.branches).toHaveLength(50);
-      expect(activeContext.departments).toHaveLength(200);
+      expect(activeContext.departments).toHaveLength(201);
       const statements = query.mock.calls.map(([arg]) =>
         typeof arg === 'string' ? arg : (arg as { text?: string }).text,
       );

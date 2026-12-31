@@ -186,3 +186,11 @@ This document tracks the phased implementation of TallyBakery across all modules
 - [x] Owner-only access control and ceiling validation (`subscription:read`, `subscription:manage`) preventing non-owner roles from accessing billing.
 - [x] Soft operational write restriction in `TenantScopeGuard` for `SUSPENDED` tenants with billing recovery exemption.
 - [x] Automated E2E & integration tests: Flutterwave subscription checkout, webhook signature verification, transaction verification replay, and tenant suspension enforcement.
+
+---
+
+## Backlog
+
+Agreed work that is not scheduled yet.
+
+- [ ] **File storage.** Choose a storage provider, then move uploaded files to it. Until then a business logo is kept in the database, limited to 1 MB.

@@ -75,6 +75,8 @@ export interface ClientDepartment {
   branchId?: string;
   code?: string;
   type?: DepartmentType;
+  capabilities?: string[];
+  requiresShift?: boolean;
   name: string;
   description: string;
   managerName?: string;
@@ -132,6 +134,7 @@ export interface ClientStaffMember {
   departmentName: string;
   roleId: string;
   roleName: string;
+  lastSignInAt?: string | null;
   branchId?: string;
   branchName?: string;
   status: 'active' | 'inactive';
@@ -147,6 +150,7 @@ export interface ClientRole {
   businessId: string;
   name: string;
   code: string;
+  baseRoleKey?: string;
   description: string;
   isSystem: boolean;
   status: 'active' | 'inactive';

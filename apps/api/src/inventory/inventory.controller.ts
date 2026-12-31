@@ -21,6 +21,7 @@ import {
   CreateAdjustmentDto,
   CreateCountDto,
   MovementQueryDto,
+  StockHistoryQueryDto,
 } from './inventory.dto.js';
 import { InventoryService } from './inventory.service.js';
 
@@ -49,6 +50,18 @@ export class InventoryController {
     @Query() query: MovementQueryDto,
   ) {
     return this.inventory.movements(actor, query);
+  }
+
+  @ApiOperation({
+    summary: 'One item’s movements in a department, with what was left',
+  })
+  @Get('history')
+  @RequirePermission(PERMISSION_KEYS.INVENTORY_READ)
+  history(
+    @CurrentActor() actor: ActorContext,
+    @Query() query: StockHistoryQueryDto,
+  ) {
+    return this.inventory.history(actor, query);
   }
 
   @ApiOperation({ summary: 'Finished stock available in Dispatch' })

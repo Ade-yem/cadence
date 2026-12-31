@@ -89,6 +89,19 @@ function SettingsForm({
     setDraft((d) => ({ ...d, thresholds: { ...d.thresholds, [key]: value } }));
   const credit = (key: keyof TenantSettingsDto['credit'], value: string | boolean) =>
     setDraft((d) => ({ ...d, credit: { ...d.credit, [key]: value } }));
+  const shiftTime = (slot: 'morning' | 'evening', edge: 'from' | 'to', value: string) =>
+    setDraft((d) => ({
+      ...d,
+      shiftTimes: {
+        morning: d.shiftTimes?.morning ?? { from: '06:00', to: '14:00' },
+        evening: d.shiftTimes?.evening ?? { from: '14:00', to: '22:00' },
+        [slot]: {
+          ...(d.shiftTimes?.[slot] ??
+            (slot === 'morning' ? { from: '06:00', to: '14:00' } : { from: '14:00', to: '22:00' })),
+          [edge]: value,
+        },
+      },
+    }));
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -101,8 +114,9 @@ function SettingsForm({
         await updateTenantSettings(api, businessId, {
           expectedVersion: settings.settingsVersion,
           thresholds: draft.thresholds,
-          credit: draft.credit,
+          credit: { ...draft.credit, blockSalesOverCeiling: true },
           notifications: draft.notifications,
+          shiftTimes: draft.shiftTimes,
         })
       );
       setMessage({ type: 'success', text: 'Settings saved.' });
@@ -169,11 +183,40 @@ function SettingsForm({
             onChange={(v) => credit(key, v)}
           />
         ))}
-        <CheckField
-          label="Block sales over the limit"
-          disabled={!canEdit}
-          checked={draft.credit.blockSalesOverCeiling}
-          onChange={(v) => credit('blockSalesOverCeiling', v)}
+        <p className="text-xs text-oven-black/60 sm:col-span-2">
+          Sales over a customer&apos;s credit limit are always stopped.
+        </p>
+      </fieldset>
+
+      <fieldset className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <legend className="text-sm font-bold mb-2">Shift times</legend>
+        <TextField
+          label="Morning shift starts"
+          type="time"
+          readOnly={!canEdit}
+          value={draft.shiftTimes?.morning.from ?? '06:00'}
+          onChange={(v) => shiftTime('morning', 'from', v)}
+        />
+        <TextField
+          label="Morning shift ends"
+          type="time"
+          readOnly={!canEdit}
+          value={draft.shiftTimes?.morning.to ?? '14:00'}
+          onChange={(v) => shiftTime('morning', 'to', v)}
+        />
+        <TextField
+          label="Evening shift starts"
+          type="time"
+          readOnly={!canEdit}
+          value={draft.shiftTimes?.evening.from ?? '14:00'}
+          onChange={(v) => shiftTime('evening', 'from', v)}
+        />
+        <TextField
+          label="Evening shift ends"
+          type="time"
+          readOnly={!canEdit}
+          value={draft.shiftTimes?.evening.to ?? '22:00'}
+          onChange={(v) => shiftTime('evening', 'to', v)}
         />
       </fieldset>
 

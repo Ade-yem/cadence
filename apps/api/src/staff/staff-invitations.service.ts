@@ -32,6 +32,7 @@ import {
   sql,
   type SQL,
 } from 'drizzle-orm';
+import { hashPassword } from 'better-auth/crypto';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import type { ActorContext } from '../auth/actor-context.js';
 import { AuditService } from '../audit/audit.service.js';
@@ -162,7 +163,7 @@ export class StaffInvitationsService {
     return this.mailService.send({
       to: email,
       subject: `You're invited to join ${tenantName} on Cadence`,
-      html: `<p>Hello ${displayName},</p><p>You have been invited to join <strong>${tenantName}</strong> on Cadence.</p>${username ? `<p>Once you accept, you can sign in with your email or the username <strong>${username}</strong>.</p>` : ''}<p><a href="${acceptUrl}">Accept your invitation</a></p>`,
+      html: `<p>Hello ${displayName},</p><p>You have been invited to join <strong>${tenantName}</strong> on Cadence. Open the link below to set your password. It works for 7 days.</p>${username ? `<p>You can log in with your email or the username <strong>${username}</strong>.</p>` : ''}<p><a href="${acceptUrl}">Join ${tenantName}</a></p>`,
     });
   }
 
@@ -836,12 +837,25 @@ export class StaffInvitationsService {
         )
         .limit(1);
 
+      const [account] = await client
+        .select({ id: schema.user.id })
+        .from(schema.user)
+        .where(
+          and(
+            eq(schema.user.email, inv.email),
+            eq(schema.user.emailVerified, true),
+          ),
+        )
+        .limit(1);
+
       return {
         tenantName: tenantRow?.name ?? '',
         roleName: roleRow?.name ?? inv.roleKey,
         inviterName: inviterRow?.displayName ?? 'Team Admin',
         expiresAt: inv.expiresAt.toISOString(),
         emailHint: maskEmail(inv.email),
+        displayName: inv.displayName,
+        hasAccount: Boolean(account),
       };
     });
   }
@@ -880,174 +894,266 @@ export class StaffInvitationsService {
         operation: 'staff:invitation:accept',
         fingerprint,
       },
-      async (tx) => {
-        const client = tx as unknown as Database;
-        const lockRes = await client.execute(sql`
+      async (tx) => ({
+        status: 200,
+        body: await this.completeAcceptance(
+          tx as unknown as Database,
+          resolved,
+          () => Promise.resolve(userId),
+        ),
+      }),
+    );
+
+    return outcome.body;
+  }
+
+  /**
+   * First visit from the invitation email: sets a password, which creates and
+   * verifies the account, and joins the business in the same transaction.
+   * The link was delivered to the invited address, so holding it proves ownership.
+   */
+  async setPassword(
+    rawToken: string,
+    password: string,
+  ): Promise<{ email: string }> {
+    const resolved = await this.resolveByToken(rawToken);
+    if (!resolved)
+      throw new GoneException({
+        code: ERROR_CODES.INVITATION_UNAVAILABLE,
+        message: 'This invitation is no longer available.',
+      });
+    const passwordHash = await hashPassword(password);
+    return this.withTenant(resolved.tenantId, async (client) => {
+      let email = '';
+      await this.completeAcceptance(client, resolved, (tx, inv) => {
+        email = inv.email;
+        return this.createInvitedUser(tx, inv, passwordHash);
+      });
+      return { email };
+    });
+  }
+
+  /** Returns the id of a verified user for the invitation, with this password. */
+  private async createInvitedUser(
+    client: Database,
+    inv: typeof schema.staffInvitations.$inferSelect,
+    passwordHash: string,
+  ): Promise<string> {
+    const [created] = await client
+      .insert(schema.user)
+      .values({
+        id: randomUUID(),
+        name: inv.displayName,
+        email: inv.email,
+        emailVerified: true,
+      })
+      .onConflictDoNothing()
+      .returning({ id: schema.user.id });
+    let userId = created?.id;
+    if (!userId) {
+      // Someone signed up with this address. A verified owner must log in with
+      // their own password. An unverified sign-up never proved it owns the
+      // address, so its password and sessions are discarded.
+      const [claimed] = await client
+        .update(schema.user)
+        .set({ emailVerified: true })
+        .where(
+          and(
+            eq(schema.user.email, inv.email),
+            eq(schema.user.emailVerified, false),
+          ),
+        )
+        .returning({ id: schema.user.id });
+      if (!claimed)
+        throw new ConflictException({
+          code: ERROR_CODES.CONFLICT,
+          message:
+            'You already have a Cadence account. Log in to accept this invitation.',
+        });
+      userId = claimed.id;
+      await client
+        .delete(schema.session)
+        .where(eq(schema.session.userId, userId));
+      await client
+        .delete(schema.account)
+        .where(eq(schema.account.userId, userId));
+    }
+    await client.insert(schema.account).values({
+      id: randomUUID(),
+      accountId: userId,
+      providerId: 'credential',
+      userId,
+      password: passwordHash,
+      updatedAt: new Date(),
+    });
+    return userId;
+  }
+
+  /** Locks a pending invitation, resolves who is accepting it, and adds them to the business. */
+  private async completeAcceptance(
+    client: Database,
+    resolved: { tenantId: string; invitationId: string },
+    userFor: (
+      client: Database,
+      inv: typeof schema.staffInvitations.$inferSelect,
+    ) => Promise<string>,
+  ): Promise<{ membershipId: string; tenantId: string }> {
+    const lockRes = await client.execute(sql`
           SELECT id FROM public.staff_invitations
           WHERE id = ${resolved.invitationId} AND tenant_id = ${resolved.tenantId}
           FOR UPDATE
         `);
-        if (extractRows(lockRes).length === 0) {
-          throw new GoneException({
-            code: ERROR_CODES.INVITATION_UNAVAILABLE,
-            message: 'This invitation is no longer available.',
-          });
-        }
+    if (extractRows(lockRes).length === 0) {
+      throw new GoneException({
+        code: ERROR_CODES.INVITATION_UNAVAILABLE,
+        message: 'This invitation is no longer available.',
+      });
+    }
 
-        const [inv] = await client
-          .select()
-          .from(schema.staffInvitations)
-          .where(
-            and(
-              eq(schema.staffInvitations.id, resolved.invitationId),
-              eq(schema.staffInvitations.tenantId, resolved.tenantId),
-            ),
-          )
-          .limit(1);
+    const [inv] = await client
+      .select()
+      .from(schema.staffInvitations)
+      .where(
+        and(
+          eq(schema.staffInvitations.id, resolved.invitationId),
+          eq(schema.staffInvitations.tenantId, resolved.tenantId),
+        ),
+      )
+      .limit(1);
 
-        if (
-          !inv ||
-          inv.status !== 'PENDING' ||
-          inv.expiresAt.getTime() <= Date.now()
-        ) {
-          throw new GoneException({
-            code: ERROR_CODES.INVITATION_UNAVAILABLE,
-            message: 'This invitation is no longer available.',
-          });
-        }
+    if (
+      !inv ||
+      inv.status !== 'PENDING' ||
+      inv.expiresAt.getTime() <= Date.now()
+    ) {
+      throw new GoneException({
+        code: ERROR_CODES.INVITATION_UNAVAILABLE,
+        message: 'This invitation is no longer available.',
+      });
+    }
 
-        const [userRow] = await client
-          .select({
-            email: schema.user.email,
-            emailVerified: schema.user.emailVerified,
-            username: schema.user.username,
-          })
-          .from(schema.user)
-          .where(eq(schema.user.id, userId))
-          .limit(1);
+    const userId = await userFor(client, inv);
+    const [userRow] = await client
+      .select({
+        email: schema.user.email,
+        emailVerified: schema.user.emailVerified,
+        username: schema.user.username,
+      })
+      .from(schema.user)
+      .where(eq(schema.user.id, userId))
+      .limit(1);
 
-        if (
-          !userRow ||
-          !userRow.emailVerified ||
-          userRow.email.trim().toLowerCase() !== inv.email
-        ) {
-          throw new ForbiddenException({
-            code: ERROR_CODES.SCOPE_FORBIDDEN,
-            message:
-              'This invitation cannot be accepted by the current account.',
-          });
-        }
+    if (
+      !userRow ||
+      !userRow.emailVerified ||
+      userRow.email.trim().toLowerCase() !== inv.email
+    ) {
+      throw new ForbiddenException({
+        code: ERROR_CODES.SCOPE_FORBIDDEN,
+        message: 'This invitation cannot be accepted by the current account.',
+      });
+    }
 
-        // Re-check seat capacity under tenant lock (extra = 0 because the
-        // pending invite itself already occupies 1 seat in getUsage()).
-        await this.entitlementService.assertCapacity(
-          resolved.tenantId,
-          'staff',
-          client,
-          0,
-        );
-
-        // Re-validate role and scopes (if deactivated after invite -> 409)
-        const [roleRow] = await client
-          .select({ status: schema.tenantRoles.status })
-          .from(schema.tenantRoles)
-          .where(
-            and(
-              eq(schema.tenantRoles.tenantId, resolved.tenantId),
-              eq(schema.tenantRoles.code, inv.roleKey),
-            ),
-          )
-          .limit(1);
-
-        if (!roleRow || roleRow.status !== 'ACTIVE') {
-          throw new ConflictException({
-            code: ERROR_CODES.INVALID_STATUS_TRANSITION,
-            message: 'Assigned role is no longer active.',
-          });
-        }
-
-        await this.validateScopes(
-          client,
-          resolved.tenantId,
-          inv.branchIds,
-          inv.departmentIds,
-        );
-
-        const [membership] = await client
-          .insert(schema.tenantMemberships)
-          .values({
-            tenantId: resolved.tenantId,
-            authUserId: userId,
-            displayName: inv.displayName,
-            roleKey: inv.roleKey,
-            status: 'ACTIVE',
-          })
-          .returning();
-
-        if (inv.branchIds.length > 0) {
-          await client.insert(schema.membershipBranches).values(
-            inv.branchIds.map((branchId) => ({
-              tenantId: resolved.tenantId,
-              membershipId: membership!.id,
-              branchId,
-            })),
-          );
-        }
-
-        if (inv.departmentIds.length > 0) {
-          await client.insert(schema.membershipDepartments).values(
-            inv.departmentIds.map((departmentId) => ({
-              tenantId: resolved.tenantId,
-              membershipId: membership!.id,
-              departmentId,
-            })),
-          );
-        }
-
-        // Apply the owner-assigned username. An account that already has one keeps it.
-        if (inv.username && !userRow.username) {
-          await client
-            .update(schema.user)
-            .set({ username: inv.username })
-            .where(eq(schema.user.id, userId));
-        }
-
-        const now = new Date();
-        await client
-          .update(schema.staffInvitations)
-          .set({
-            status: 'ACCEPTED',
-            acceptedMembershipId: membership!.id,
-            acceptedAt: now,
-            updatedAt: now,
-          })
-          .where(eq(schema.staffInvitations.id, inv.id));
-
-        await this.auditService.log({
-          tenantId: resolved.tenantId,
-          actorAuthUserId: userId,
-          actorMembershipId: membership!.id,
-          action: 'staff:invitation:accept',
-          subjectType: 'staff_invitation',
-          subjectId: inv.id,
-          requestId: randomUUID(),
-          summary: {
-            roleKey: inv.roleKey,
-            branchCount: inv.branchIds.length,
-            departmentCount: inv.departmentIds.length,
-          },
-        });
-
-        return {
-          status: 200,
-          body: {
-            membershipId: membership!.id,
-            tenantId: resolved.tenantId,
-          },
-        };
-      },
+    // Re-check seat capacity under tenant lock (extra = 0 because the
+    // pending invite itself already occupies 1 seat in getUsage()).
+    await this.entitlementService.assertCapacity(
+      resolved.tenantId,
+      'staff',
+      client,
+      0,
     );
 
-    return outcome.body;
+    // Re-validate role and scopes (if deactivated after invite -> 409)
+    const [roleRow] = await client
+      .select({ status: schema.tenantRoles.status })
+      .from(schema.tenantRoles)
+      .where(
+        and(
+          eq(schema.tenantRoles.tenantId, resolved.tenantId),
+          eq(schema.tenantRoles.code, inv.roleKey),
+        ),
+      )
+      .limit(1);
+
+    if (!roleRow || roleRow.status !== 'ACTIVE') {
+      throw new ConflictException({
+        code: ERROR_CODES.INVALID_STATUS_TRANSITION,
+        message: 'Assigned role is no longer active.',
+      });
+    }
+
+    await this.validateScopes(
+      client,
+      resolved.tenantId,
+      inv.branchIds,
+      inv.departmentIds,
+    );
+
+    const [membership] = await client
+      .insert(schema.tenantMemberships)
+      .values({
+        tenantId: resolved.tenantId,
+        authUserId: userId,
+        displayName: inv.displayName,
+        roleKey: inv.roleKey,
+        status: 'ACTIVE',
+      })
+      .returning();
+
+    if (inv.branchIds.length > 0) {
+      await client.insert(schema.membershipBranches).values(
+        inv.branchIds.map((branchId) => ({
+          tenantId: resolved.tenantId,
+          membershipId: membership!.id,
+          branchId,
+        })),
+      );
+    }
+
+    if (inv.departmentIds.length > 0) {
+      await client.insert(schema.membershipDepartments).values(
+        inv.departmentIds.map((departmentId) => ({
+          tenantId: resolved.tenantId,
+          membershipId: membership!.id,
+          departmentId,
+        })),
+      );
+    }
+
+    // Apply the owner-assigned username. An account that already has one keeps it.
+    if (inv.username && !userRow.username) {
+      await client
+        .update(schema.user)
+        .set({ username: inv.username })
+        .where(eq(schema.user.id, userId));
+    }
+
+    const now = new Date();
+    await client
+      .update(schema.staffInvitations)
+      .set({
+        status: 'ACCEPTED',
+        acceptedMembershipId: membership!.id,
+        acceptedAt: now,
+        updatedAt: now,
+      })
+      .where(eq(schema.staffInvitations.id, inv.id));
+
+    await this.auditService.log({
+      tenantId: resolved.tenantId,
+      actorAuthUserId: userId,
+      actorMembershipId: membership!.id,
+      action: 'staff:invitation:accept',
+      subjectType: 'staff_invitation',
+      subjectId: inv.id,
+      requestId: randomUUID(),
+      summary: {
+        roleKey: inv.roleKey,
+        branchCount: inv.branchIds.length,
+        departmentCount: inv.departmentIds.length,
+      },
+    });
+
+    return { membershipId: membership!.id, tenantId: resolved.tenantId };
   }
 }

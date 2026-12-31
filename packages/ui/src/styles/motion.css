@@ -159,12 +159,21 @@
 .anim-modal-side {
   animation: cadence-modal-side 240ms var(--ease-surface-enter) both;
 }
+@keyframes cadence-modal-left {
+  from {
+    transform: translateX(-24px);
+  }
+}
+.anim-modal-left {
+  animation: cadence-modal-left 240ms var(--ease-surface-enter) both;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .anim-modal-fade,
   .anim-modal-in,
   .anim-modal-sheet,
   .anim-modal-side,
+  .anim-modal-left,
   .anim-fade-up-1,
   .anim-fade-up-2,
   .anim-fade-up-3,

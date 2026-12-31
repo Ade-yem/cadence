@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import {
   check,
+  date,
   foreignKey,
   index,
   integer,
@@ -14,7 +15,7 @@ import {
   varchar,
 } from 'drizzle-orm/pg-core';
 import { catalogItems } from './master-data.schema.js';
-import { departments, tenants } from './tenancy.schema.js';
+import { departments, tenantMemberships, tenants } from './tenancy.schema.js';
 
 const tenantId = () =>
   uuid('tenant_id')
@@ -122,6 +123,48 @@ export const handoverSignatures = pgTable(
       name: 'handover_signatures_shift_fk',
       columns: [table.tenantId, table.shiftId],
       foreignColumns: [shifts.tenantId, shifts.id],
+    }),
+  ],
+);
+
+/** Who is expected to lead a department's shift. Replacing someone cancels the row and adds one. */
+export const shiftAssignments = pgTable(
+  'shift_assignments',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    tenantId: tenantId(),
+    branchId: uuid('branch_id').notNull(),
+    departmentId: uuid('department_id').notNull(),
+    membershipId: uuid('membership_id').notNull(),
+    workDate: date('work_date').notNull(),
+    slot: varchar('slot', { length: 10 }).notNull(),
+    createdByMembershipId: uuid('created_by_membership_id').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    cancelledByMembershipId: uuid('cancelled_by_membership_id'),
+    cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
+  },
+  (table) => [
+    uniqueIndex('shift_assignments_one_lead_idx')
+      .on(table.tenantId, table.departmentId, table.workDate, table.slot)
+      .where(sql`${table.cancelledAt} IS NULL`),
+    uniqueIndex('shift_assignments_one_place_idx')
+      .on(table.tenantId, table.membershipId, table.workDate, table.slot)
+      .where(sql`${table.cancelledAt} IS NULL`),
+    check(
+      'shift_assignments_slot_check',
+      sql`${table.slot} IN ('MORNING', 'EVENING')`,
+    ),
+    foreignKey({
+      name: 'shift_assignments_department_fk',
+      columns: [table.tenantId, table.departmentId],
+      foreignColumns: [departments.tenantId, departments.id],
+    }),
+    foreignKey({
+      name: 'shift_assignments_membership_fk',
+      columns: [table.tenantId, table.membershipId],
+      foreignColumns: [tenantMemberships.tenantId, tenantMemberships.id],
     }),
   ],
 );

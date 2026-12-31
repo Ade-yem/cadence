@@ -1,166 +1,160 @@
 /**
- * @file Reception payment entry: one or more cash or bank-transfer lines against an order.
+ * @file Reception payment entry: any mix of cash, bank transfer and credit against one order.
  */
 import React, { useState } from 'react';
-import { Plus } from 'lucide-react';
-import { getCurrencySymbol, type OrderDto } from '@repo/shared';
+import { getCurrencySymbol, type OrderDto, type TenderType } from '@repo/shared';
+import { Button, CheckField, Facts, MoneyField, Notice, TextField } from '@repo/ui/kit';
 import { formatMoney, isAmount, scaled, unscaled } from '../../../api/decimal';
 import { parseOrder } from '../../../api/operations';
 import { useOnline, useSubmit, type LiveContext } from '../kit-hooks';
+import { toRecord } from './model';
 
-interface Row {
-  id: number;
-  method: 'CASH' | 'TRANSFER';
-  amount: string;
-  reference: string;
-}
+/** The amount typed for each way of paying; a missing key means it is not ticked. */
+export type Tenders = Partial<Record<TenderType, string>>;
+const WAYS: readonly { type: TenderType; label: string }[] = [
+  { type: 'CASH', label: 'Cash' },
+  { type: 'TRANSFER', label: 'Bank transfer' },
+  { type: 'DEBT', label: 'On credit' },
+];
 
-/** What each row becomes on the wire, or the first thing wrong with the rows. */
-export function readPaymentRows(
-  rows: readonly Row[],
-  outstanding: bigint
+const plain = (value: bigint) => unscaled(value).replace(/\.?0+$/, '') || '0';
+
+/** What goes on the wire, or what is wrong and beside which field. */
+export function readTenders(
+  tenders: Tenders,
+  reference: string,
+  due: bigint,
+  format: (amount: string) => string
 ):
-  | { tenders: { tenderType: 'CASH' | 'TRANSFER'; amount: string; bankReference?: string }[] }
-  | { problem: string } {
+  | { tenders: { tenderType: TenderType; amount: string; bankReference?: string }[] }
+  | { errors: Partial<Record<TenderType | 'reference' | 'form', string>> } {
+  const errors: Partial<Record<TenderType | 'reference' | 'form', string>> = {};
+  const ready = [];
   let entered = 0n;
-  const tenders = [];
-  for (const row of rows) {
-    const amount = row.amount.trim();
-    if (!isAmount(amount))
-      return { problem: 'Enter each amount as a number above zero, without commas.' };
-    if (row.method === 'TRANSFER' && !row.reference.trim())
-      return { problem: 'Enter a reference or note for each bank transfer.' };
+  for (const { type } of WAYS) {
+    const amount = tenders[type]?.trim();
+    if (amount === undefined) continue;
+    if (!isAmount(amount)) {
+      errors[type] = 'Enter an amount above zero, without commas';
+      continue;
+    }
     entered += scaled(amount);
-    tenders.push({
-      tenderType: row.method,
+    ready.push({
+      tenderType: type,
       amount,
-      ...(row.method === 'TRANSFER' ? { bankReference: row.reference.trim() } : {}),
+      ...(type === 'TRANSFER' ? { bankReference: reference.trim() } : {}),
     });
   }
-  if (entered > outstanding)
-    return { problem: 'Reduce the entered amount to the balance available to record.' };
-  return { tenders };
+  if (tenders.TRANSFER !== undefined && !reference.trim())
+    errors.reference = 'Enter the reference from the bank alert';
+  if (!Object.keys(errors).length && !ready.length) errors.form = 'Choose how they are paying.';
+  if (entered > due)
+    errors.form = `This is ${format(unscaled(entered - due))} more than is left to pay.`;
+  return Object.keys(errors).length ? { errors } : { tenders: ready };
 }
 
 export function PaymentForm({
   context,
   order,
-  onDone,
+  creditHint,
+  onSaved,
 }: {
   context: LiveContext;
   order: OrderDto;
-  onDone: (order: OrderDto) => void;
+  /** Where the customer's credit stands. Left out when the order cannot go on credit. */
+  creditHint?: string;
+  onSaved: (order: OrderDto) => void;
 }): React.ReactElement {
-  const outstanding = scaled(order.totalAmount) - scaled(order.paidAmount);
-  const [rows, setRows] = useState<Row[]>([{ id: 1, method: 'CASH', amount: '', reference: '' }]);
-  const [nextId, setNextId] = useState(2);
-  const { submit, busy, error, setError } = useSubmit(context);
+  const due = scaled(toRecord(order));
+  const [tenders, setTenders] = useState<Tenders>({ CASH: plain(due) });
+  const [reference, setReference] = useState('');
+  const [checked, setChecked] = useState(false);
+  const { submit, busy, error, errorCode } = useSubmit(context);
   const online = useOnline();
-  const entered = rows.reduce(
-    (sum, row) => sum + (isAmount(row.amount.trim()) ? scaled(row.amount.trim()) : 0n),
+  const money = (amount: string) => formatMoney(amount, order.currency);
+  const entered = Object.values(tenders).reduce(
+    (sum, amount) => sum + (isAmount(amount.trim()) ? scaled(amount.trim()) : 0n),
     0n
   );
-  const remaining = outstanding > entered ? outstanding - entered : 0n;
+  const left = due > entered ? due - entered : 0n;
+  const read = readTenders(tenders, reference, due, money);
+  const errors = checked && 'errors' in read ? read.errors : {};
+  const overLimit = errorCode === 'CREDIT_CEILING_EXCEEDED';
 
-  const update = (id: number, patch: Partial<Row>) =>
-    setRows((current) => current.map((row) => (row.id === id ? { ...row, ...patch } : row)));
+  /** A newly ticked way of paying starts with whatever the others leave. */
+  const toggle = (type: TenderType, on: boolean) =>
+    setTenders((now) => {
+      const next = { ...now };
+      if (on) next[type] = left > 0n ? plain(left) : '';
+      else delete next[type];
+      return next;
+    });
 
-  const onSubmit = async (event: React.FormEvent) => {
+  const save = async (event: React.FormEvent) => {
     event.preventDefault();
-    const read = readPaymentRows(rows, outstanding);
-    if ('problem' in read) return setError(read.problem);
-    const result = await submit(
+    setChecked(true);
+    if ('errors' in read) return;
+    const updated = await submit(
       `/api/v1/orders/${order.id}/payments`,
       { tenders: read.tenders },
       parseOrder
     );
-    if (result) onDone(result);
+    if (updated) onSaved(updated);
   };
 
   return (
-    <form
-      onSubmit={onSubmit}
-      className="stack"
-      aria-label={`Payment for ${order.number}`}
-      noValidate
-    >
-      {rows.map((row, index) => (
-        <fieldset key={row.id} className="payment-fields">
-          <legend>Payment entry {index + 1}</legend>
-          <div className="fields-inline">
-            <label>
-              Method
-              <select
-                value={row.method}
-                onChange={(event) =>
-                  update(row.id, { method: event.target.value as Row['method'] })
-                }
-              >
-                <option value="CASH">Cash</option>
-                <option value="TRANSFER">Bank transfer</option>
-              </select>
-            </label>
-            <label>
-              {row.method === 'CASH' ? 'Cash received' : 'Transfer amount'} (
-              {getCurrencySymbol(order.currency)})
-              <input
-                inputMode="decimal"
-                value={row.amount}
-                onChange={(event) => update(row.id, { amount: event.target.value })}
-              />
-            </label>
-          </div>
-          {row.method === 'TRANSFER' && (
-            <label>
-              Transaction reference or note
-              <input
-                value={row.reference}
-                maxLength={100}
-                onChange={(event) => update(row.id, { reference: event.target.value })}
-              />
-            </label>
-          )}
-          {rows.length > 1 && (
-            <button
-              type="button"
-              className="link-button"
-              onClick={() => setRows((current) => current.filter((item) => item.id !== row.id))}
-            >
-              Remove payment {index + 1}
-            </button>
-          )}
-        </fieldset>
-      ))}
-      <button
-        type="button"
-        className="link-button"
-        onClick={() => {
-          setRows((current) => [
-            ...current,
-            { id: nextId, method: 'TRANSFER', amount: '', reference: '' },
-          ]);
-          setNextId(nextId + 1);
-        }}
-      >
-        <Plus size={16} />
-        Add payment method
-      </button>
-      <div className="total-line compact">
-        <span>Balance still to record</span>
-        <strong className="mono">{formatMoney(unscaled(remaining), order.currency)}</strong>
+    <form onSubmit={save} className="cd-form" aria-label={`Payment for ${order.number}`} noValidate>
+      <div>
+        {WAYS.filter(({ type }) => type !== 'DEBT' || creditHint !== undefined).map(
+          ({ type, label }) => (
+            <CheckField
+              key={type}
+              label={label}
+              hint={type === 'DEBT' ? creditHint : undefined}
+              checked={tenders[type] !== undefined}
+              onChange={(on) => toggle(type, on)}
+            />
+          )
+        )}
       </div>
-      {error && (
-        <p role="alert" className="message error">
-          {error}
+      {WAYS.map(
+        ({ type, label }) =>
+          tenders[type] !== undefined && (
+            <React.Fragment key={type}>
+              <MoneyField
+                label={`${label} amount`}
+                symbol={getCurrencySymbol(order.currency)}
+                value={tenders[type]}
+                onChange={(amount) => setTenders((now) => ({ ...now, [type]: amount }))}
+                error={errors[type] ?? (type === 'DEBT' && overLimit ? error : null)}
+              />
+              {type === 'TRANSFER' && (
+                <TextField
+                  label="Transfer reference"
+                  value={reference}
+                  maxLength={100}
+                  onChange={setReference}
+                  error={errors.reference}
+                />
+              )}
+            </React.Fragment>
+          )
+      )}
+      <Facts
+        items={[
+          { label: 'To pay', value: money(unscaled(due)) },
+          { label: 'Still to record', value: money(unscaled(left)), total: true },
+        ]}
+      />
+      {errors.form && (
+        <p role="alert" className="cd-error">
+          {errors.form}
         </p>
       )}
-      <button className="button primary wide" type="submit" disabled={busy || !online}>
-        {busy
-          ? 'Saving…'
-          : entered > 0n && entered < outstanding
-            ? 'Save partial payment'
-            : 'Save payment'}
-      </button>
+      {error && !overLimit && <Notice tone="problem" title={error} />}
+      <Button type="submit" tone="primary" wide busy={busy} disabled={!online}>
+        {entered > 0n && left > 0n ? 'Save part payment' : 'Save payment'}
+      </Button>
     </form>
   );
 }

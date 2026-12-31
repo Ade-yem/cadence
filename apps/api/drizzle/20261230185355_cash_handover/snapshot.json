@@ -1,0 +1,174 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "c6a84e35-1c6d-49e7-ad81-06eb79a54c27",
+  "prevIds": [
+    "45de1444-2f24-4277-9a9e-828dbc2eebc6"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "cash_expenses",
+        "kind"
+      ],
+      "writes": [
+        "s|col|public.cash_expenses.kind",
+        "n|col|public.cash_expenses.kind",
+        "e|col|public.cash_expenses.kind"
+      ],
+      "reads": [
+        "n|tbl|public.cash_expenses",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "cash_expenses",
+        "recipient_membership_id"
+      ],
+      "writes": [
+        "s|col|public.cash_expenses.recipient_membership_id",
+        "n|col|public.cash_expenses.recipient_membership_id",
+        "e|col|public.cash_expenses.recipient_membership_id"
+      ],
+      "reads": [
+        "n|tbl|public.cash_expenses",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "cash_expenses",
+        "received_at"
+      ],
+      "writes": [
+        "s|col|public.cash_expenses.received_at",
+        "n|col|public.cash_expenses.received_at",
+        "e|col|public.cash_expenses.received_at"
+      ],
+      "reads": [
+        "n|tbl|public.cash_expenses",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "cash_expenses"
+      ],
+      "writes": [
+        "s|ck|public.cash_expenses.cash_expenses_kind_check",
+        "n|ck|public.cash_expenses.cash_expenses_kind_check",
+        "e|ck|public.cash_expenses.cash_expenses_kind_check",
+        "n|con|public.cash_expenses.cash_expenses_kind_check"
+      ],
+      "reads": [
+        "n|tbl|public.cash_expenses",
+        "n|sch|public",
+        "n|col|public.cash_expenses.kind"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "cash_expenses"
+      ],
+      "writes": [
+        "s|ck|public.cash_expenses.cash_expenses_recipient_check",
+        "n|ck|public.cash_expenses.cash_expenses_recipient_check",
+        "e|ck|public.cash_expenses.cash_expenses_recipient_check",
+        "n|con|public.cash_expenses.cash_expenses_recipient_check"
+      ],
+      "reads": [
+        "n|tbl|public.cash_expenses",
+        "n|sch|public",
+        "n|col|public.cash_expenses.recipient_membership_id",
+        "n|col|public.cash_expenses.kind"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_expenses",
+        "name": "kind",
+        "type": "varchar(12)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'SPENDING'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_expenses",
+        "name": "recipient_membership_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_expenses",
+        "name": "received_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_expenses",
+        "name": "cash_expenses_kind_check",
+        "value": "\"kind\" IN ('SPENDING', 'HANDOVER')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_expenses",
+        "name": "cash_expenses_recipient_check",
+        "value": "\"recipient_membership_id\" IS NULL OR \"kind\" = 'HANDOVER'",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

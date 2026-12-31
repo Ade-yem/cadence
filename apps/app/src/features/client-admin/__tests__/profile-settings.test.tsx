@@ -47,15 +47,18 @@ describe('TEST-OPW-CA-007 business profile', () => {
 
   it('sends only the fields that changed, and null for a cleared field', async () => {
     const { calls } = await open();
-    await userEvent.clear(screen.getByLabelText(/business name/i));
-    await userEvent.type(screen.getByLabelText(/business name/i), '  Ada Foods  ');
+    await userEvent.clear(screen.getByLabelText(/business type/i));
+    await userEvent.type(screen.getByLabelText(/business type/i), '  Pastry  ');
     await userEvent.clear(screen.getByLabelText(/address/i));
     await save();
     await waitFor(() => expect(patches(calls)).toHaveLength(1));
     expect(patches(calls)[0]!.options).toMatchObject({
-      body: { name: 'Ada Foods', address: null },
+      body: { businessType: 'Pastry', address: null },
     });
-    expect(Object.keys((patches(calls)[0]!.options as never)['body'])).toEqual(['name', 'address']);
+    expect(Object.keys((patches(calls)[0]!.options as never)['body'])).toEqual([
+      'address',
+      'businessType',
+    ]);
     expect((await screen.findByRole('status')).textContent).toMatch(/saved/i);
   });
 
@@ -66,22 +69,18 @@ describe('TEST-OPW-CA-007 business profile', () => {
     expect(patches(calls)).toHaveLength(0);
   });
 
-  it.each([
-    ['an http logo', 'http://img.test/a.png'],
-    ['a javascript logo', 'javascript:alert(1)'],
-    ['a logo with credentials', 'https://user:pw@img.test/a.png'],
-    ['a relative logo', '/logo.png'],
-    ['a very long logo', `https://img.test/${'a'.repeat(2100)}`],
-  ])('rejects %s before calling the API', async (_n, url) => {
+  it('keeps business name read-only per ADM-11.5 and rejects unsupported logo files', async () => {
     const { calls } = await open();
-    fireEvent.change(screen.getByLabelText(/logo/i), { target: { value: url } });
-    await save();
-    expect((await screen.findByRole('alert')).textContent).toMatch(/https/i);
+    expect((screen.getByLabelText(/business name/i) as HTMLInputElement).readOnly).toBe(true);
+
+    const fileInput = screen.getByLabelText(/upload logo/i) as HTMLInputElement;
+    const svgFile = new File(['<svg></svg>'], 'logo.svg', { type: 'image/svg+xml' });
+    fireEvent.change(fileInput, { target: { files: [svgFile] } });
+    expect((await screen.findByRole('alert')).textContent).toMatch(/PNG, JPEG or WebP/i);
     expect(patches(calls)).toHaveLength(0);
   });
 
   it.each([
-    ['a one letter name', /business name/i, 'A', /at least 2/i],
     ['a bad email', /contact email/i, 'nope', /valid email/i],
     ['a bad phone', /contact phone/i, 'call me', /valid phone/i],
   ])('rejects %s', async (_n, label, value, message) => {
@@ -90,20 +89,6 @@ describe('TEST-OPW-CA-007 business profile', () => {
     await save();
     expect((await screen.findByRole('alert')).textContent).toMatch(message);
     expect(patches(calls)).toHaveLength(0);
-  });
-
-  it('explains a duplicate business name and keeps the edits', async () => {
-    await open({
-      'PATCH /api/v1/tenants/current': () => {
-        throw new ApiError(409, 'CONFLICT', 'This record already exists or has changed.');
-      },
-    });
-    fireEvent.change(screen.getByLabelText(/business name/i), { target: { value: 'Taken' } });
-    await save();
-    expect((await screen.findByRole('alert')).textContent).toMatch(
-      /business with this name already exists/i
-    );
-    expect(screen.getByDisplayValue('Taken')).toBeTruthy();
   });
 
   it('is read-only without tenant:update', async () => {

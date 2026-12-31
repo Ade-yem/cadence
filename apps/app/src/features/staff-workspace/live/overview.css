@@ -34,15 +34,7 @@
   margin: 0;
   overflow-wrap: anywhere;
 }
-.ov-hero h1::after {
-  content: '';
-  display: block;
-  width: 48px;
-  height: 4px;
-  margin-top: 16px;
-  border-radius: 999px;
-  background: var(--cd-copper-accent);
-}
+
 .ov-lede {
   margin: 16px 0 0;
   font-size: 16px;

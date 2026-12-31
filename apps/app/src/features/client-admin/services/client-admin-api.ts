@@ -58,6 +58,8 @@ export interface UpdateDepartmentInput {
   name?: string;
   code?: string;
   type?: DepartmentType;
+  capabilities?: string[];
+  requiresShift?: boolean;
   description?: string;
   status?: 'ACTIVE' | 'INACTIVE';
 }
@@ -221,6 +223,7 @@ function mapStaff(raw: unknown, fallbackTenantId: string): ClientStaffMember {
     branchId: branchIds[0] ?? optionalText(src.branchId) ?? undefined,
     branchName: optionalText(src.branchName) ?? undefined,
     status: normalizeStaffStatus(src.status),
+    lastSignInAt: optionalText(src.lastSignInAt) ?? null,
     createdAt: optionalText(src.createdAt) ?? new Date(0).toISOString(),
   };
 }
@@ -518,6 +521,25 @@ export async function removeStaff(
     method: 'DELETE',
     scope: { tenantId },
   });
+}
+
+/**
+ * @description Sends a password reset link to a staff member without exposing the token or link.
+ * @param {ApiClient} api - Configured API client.
+ * @param {string} tenantId - Active tenant UUID.
+ * @param {string} membershipId - Staff membership UUID.
+ * @returns {Promise<{ sent: true }>} Resolves when the reset email is queued.
+ * @throws {ApiError} On not-found or permission failures.
+ */
+export async function sendStaffPasswordLink(
+  api: ApiClient,
+  tenantId: string,
+  membershipId: string
+): Promise<{ sent: true }> {
+  return api.request(`/api/v1/staff/${encodeURIComponent(membershipId)}/password-link`, {
+    method: 'POST',
+    scope: { tenantId },
+  }) as Promise<{ sent: true }>;
 }
 
 /**

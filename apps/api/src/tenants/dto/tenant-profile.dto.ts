@@ -152,6 +152,26 @@ export class UpdateNotificationsDto {
   alertChannels?: AlertChannel[];
 }
 
+export class UpdateShiftTimeRangeDto {
+  @IsString()
+  @Matches(/^([01]\d|2[0-3]):[0-5]\d$/)
+  from!: string;
+
+  @IsString()
+  @Matches(/^([01]\d|2[0-3]):[0-5]\d$/)
+  to!: string;
+}
+
+export class UpdateShiftTimesDto {
+  @ValidateNested()
+  @Type(() => UpdateShiftTimeRangeDto)
+  morning!: UpdateShiftTimeRangeDto;
+
+  @ValidateNested()
+  @Type(() => UpdateShiftTimeRangeDto)
+  evening!: UpdateShiftTimeRangeDto;
+}
+
 export class UpdateTenantSettingsDto {
   @IsInt()
   @Min(0)
@@ -171,4 +191,9 @@ export class UpdateTenantSettingsDto {
   @ValidateNested()
   @Type(() => UpdateNotificationsDto)
   notifications?: UpdateNotificationsDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => UpdateShiftTimesDto)
+  shiftTimes?: UpdateShiftTimesDto;
 }

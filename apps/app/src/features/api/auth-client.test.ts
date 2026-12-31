@@ -496,6 +496,35 @@ describe('auto-resolving staff department from /me activeContext', () => {
     });
   });
 
+  it('opens a manager assigned to the Manager department in their branch’s Store', async () => {
+    const { client, context } = setup();
+    const branch = { status: 'ACTIVE', timezone: 'Africa/Lagos' };
+    Object.assign(context, {
+      branches: [
+        { ...branch, id: 'branch-1', name: 'Main', code: 'MAIN' },
+        { ...branch, id: 'branch-2', name: 'Second', code: 'TWO' },
+      ],
+      departments: [
+        ['mgr', 'branch-1', 'MANAGER', 'ACTIVE'],
+        ['store-2', 'branch-2', 'STORE', 'ACTIVE'],
+        ['store-old', 'branch-1', 'STORE', 'INACTIVE'],
+        ['store-1', 'branch-1', 'STORE', 'ACTIVE'],
+      ].map(([id, branchId, type, status]) => ({
+        id,
+        branchId,
+        type,
+        status,
+        name: id,
+        code: id,
+      })),
+    });
+    expect(await client.getSession()).toMatchObject({
+      branchId: 'branch-1',
+      department: 'procurement',
+      departmentId: 'store-1',
+    });
+  });
+
   it('does not auto-select an inactive department or a department in an inactive branch', async () => {
     const { client, context } = setup();
     Object.assign(context, {

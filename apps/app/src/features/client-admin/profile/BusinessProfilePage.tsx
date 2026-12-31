@@ -25,37 +25,26 @@ import {
 } from '../services/client-admin-api';
 
 const FIELDS = [
-  'name',
   'contactEmail',
   'contactPhone',
   'address',
   'businessType',
   'registrationNumber',
-  'logoUrl',
 ] as const;
 type Field = (typeof FIELDS)[number];
 type Draft = Record<Field, string>;
 
+const MAX_LOGO_BYTES = 1_048_576;
+const ALLOWED_LOGO_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
+
 const toDraft = (profile: TenantProfileDto): Draft =>
   Object.fromEntries(FIELDS.map((f) => [f, profile[f] ?? ''])) as Draft;
 
-function isHttpsUrl(value: string): boolean {
-  try {
-    const url = new URL(value);
-    return url.protocol === 'https:' && !url.username && !url.password && value.length <= 2048;
-  } catch {
-    return false;
-  }
-}
-
 function validate(draft: Draft): string | null {
-  if (draft.name.trim().length < 2) return 'Business name needs at least 2 characters.';
   if (draft.contactEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.contactEmail.trim()))
     return 'Enter a valid email address.';
   if (draft.contactPhone.trim() && !/^\+?[0-9 ()-]{7,20}$/.test(draft.contactPhone.trim()))
     return 'Enter a valid phone number.';
-  if (draft.logoUrl.trim() && !isHttpsUrl(draft.logoUrl.trim()))
-    return 'The logo must be a full https:// web address of at most 2048 characters.';
   return null;
 }
 
@@ -80,6 +69,9 @@ function ProfileForm({
   const { api, businessId } = useTenant();
   const [draft, setDraft] = useState(() => toDraft(profile));
   const [busy, setBusy] = useState(false);
+  const [logoBusy, setLogoBusy] = useState(false);
+  const [logoError, setLogoError] = useState<string | null>(null);
+  const [logoUrl, setLogoUrl] = useState<string | null>(profile.logoUrl);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   // Reset during render, not in an effect, so early typing is never overwritten.
@@ -87,7 +79,65 @@ function ProfileForm({
   if (base !== profile) {
     setBase(profile);
     setDraft(toDraft(profile));
+    setLogoUrl(profile.logoUrl);
   }
+
+  const handleLogoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!ALLOWED_LOGO_TYPES.has(file.type)) {
+      setLogoError('Only PNG, JPEG or WebP images are accepted.');
+      return;
+    }
+    if (file.size > MAX_LOGO_BYTES) {
+      setLogoError('Logo file must be 1 MB or smaller.');
+      return;
+    }
+    setLogoBusy(true);
+    setLogoError(null);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      const res = await fetch('/api/v1/tenants/current/logo', {
+        method: 'PUT',
+        credentials: 'include',
+        headers: { 'x-tenant-id': businessId },
+        body: formData,
+      });
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { message?: string };
+        throw new Error(data.message || 'Could not upload logo.');
+      }
+      const result = (await res.json()) as { logoUrl: string };
+      setLogoUrl(result.logoUrl);
+      onSaved({ ...profile, logoUrl: result.logoUrl });
+      setMessage({ type: 'success', text: 'Logo updated.' });
+    } catch (err) {
+      setLogoError(err instanceof Error ? err.message : 'Could not upload logo.');
+    } finally {
+      setLogoBusy(false);
+    }
+  };
+
+  const handleLogoRemove = async () => {
+    setLogoBusy(true);
+    setLogoError(null);
+    try {
+      const res = await fetch('/api/v1/tenants/current/logo', {
+        method: 'DELETE',
+        credentials: 'include',
+        headers: { 'x-tenant-id': businessId },
+      });
+      if (!res.ok) throw new Error('Could not remove logo.');
+      setLogoUrl(null);
+      onSaved({ ...profile, logoUrl: null });
+      setMessage({ type: 'success', text: 'Logo removed.' });
+    } catch (err) {
+      setLogoError(err instanceof Error ? err.message : 'Could not remove logo.');
+    } finally {
+      setLogoBusy(false);
+    }
+  };
 
   const field = (name: Field) => ({
     value: draft[name],
@@ -122,13 +172,41 @@ function ProfileForm({
 
   return (
     <form onSubmit={submit} noValidate className="space-y-4">
-      <TextField label="Business name" {...field('name')} />
+      <TextField label="Business name" value={profile.name} readOnly onChange={() => undefined} />
       <TextField label="Contact email" type="email" {...field('contactEmail')} />
       <TextField label="Contact phone" type="tel" {...field('contactPhone')} />
       <TextField label="Address" {...field('address')} />
       <TextField label="Business type" {...field('businessType')} />
       <TextField label="Registration number" {...field('registrationNumber')} />
-      <TextField label="Logo URL" inputMode="url" placeholder="https://" {...field('logoUrl')} />
+      <div className="space-y-2">
+        <label htmlFor="business-logo-upload" className="block text-xs font-semibold">
+          Upload logo
+        </label>
+        <div className="flex flex-wrap items-center gap-3">
+          {logoUrl && (
+            <img src={logoUrl} alt="Business logo" className="h-10 w-10 rounded object-contain border" />
+          )}
+          <input
+            id="business-logo-upload"
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            disabled={!canEdit || logoBusy}
+            onChange={(e) => void handleLogoUpload(e)}
+            className="text-xs"
+          />
+          {canEdit && logoUrl && (
+            <Button variant="secondary" size="sm" type="button" onClick={() => void handleLogoRemove()} loading={logoBusy}>
+              Remove logo
+            </Button>
+          )}
+        </div>
+        <p className="text-xs text-oven-black/60">PNG, JPEG or WebP, at most 1 MB.</p>
+        {logoError && (
+          <p role="alert" className="text-xs text-danger">
+            {logoError}
+          </p>
+        )}
+      </div>
       <div className="text-xs">
         <span className="font-semibold text-oven-black/60">Currency: </span>
         <span className="font-bold">{profile.defaultCurrency}</span>

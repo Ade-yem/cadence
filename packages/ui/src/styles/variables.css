@@ -1,5 +1,5 @@
 /**
- * @file Cadence Ops design tokens ("Deep Forest-Teal on Linen Cream"). See /DESIGN.md.
+ * @file Cadence Ops design tokens (teal on neutral grey). See /DESIGN.md.
  *
  * `--cd-*` are the canonical semantic tokens. They swap when `.dark` / `[data-theme='dark']`
  * is applied to an ancestor. Tailwind apps expose them as utilities (bg-primary, text-on-surface, ...)
@@ -28,23 +28,26 @@
   --cd-on-tertiary: #ffffff;
   --cd-tertiary-container: #ffede8;
   --cd-on-tertiary-container: #4f2415;
-  --cd-error: #ba1a1a;
+  --cd-error: #b01818;
   --cd-on-error: #ffffff;
-  --cd-error-container: #ffdad6;
-  --cd-on-error-container: #93000a;
-  --cd-background: #ffffff;
-  --cd-on-background: #1a1d1b;
-  --cd-surface: #f4f1ea;
+  --cd-error-container: #fcebea;
+  --cd-on-error-container: #b01818;
+  --cd-background: #f6f7f7;
+  --cd-on-background: #161a19;
+  --cd-surface: #f6f7f7;
   --cd-surface-container-lowest: #ffffff;
-  --cd-surface-container-low: #ede9df;
-  --cd-surface-container: #e6e1d5;
-  --cd-surface-container-high: #ddd7c9;
-  --cd-on-surface: #1a1d1b;
-  --cd-on-surface-variant: #4a524e;
-  --cd-outline: #737b77;
-  --cd-outline-variant: #d8d3c6;
-  --cd-sage-tint: #e8f5ee;
-  --cd-sage-ink: #1d7a4e;
+  --cd-surface-container-low: #eff1f1;
+  --cd-surface-container: #e6e9e8;
+  --cd-surface-container-high: #dbdfde;
+  --cd-on-surface: #161a19;
+  --cd-on-surface-variant: #55605d;
+  --cd-outline: #7f8986;
+  --cd-outline-variant: #e1e5e4;
+  --cd-sage-tint: #e7f4ec;
+  --cd-sage-ink: #1a6e46;
+  --cd-wait-tint: #fcf2db;
+  --cd-wait-ink: #7a4f00;
+  --cd-primary-tint: #e6efed;
 
   /* Overlays */
   --cd-scrim: rgb(14 22 20 / 0.55);
@@ -55,7 +58,7 @@
   --font-family-base:
     'Geist', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-family-display:
-    'Space Grotesk', 'Geist', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    'Geist', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-family-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Motion */
@@ -72,12 +75,12 @@
   --color-verdigris-lift: #00322d;
   --color-copper: #8c4a1e;
   --color-flour: #ffffff;
-  --color-ledger: #ede9df;
-  --color-rule: #d8d3c6;
+  --color-ledger: #eff1f1;
+  --color-rule: #e1e5e4;
 
-  --color-status-open: #8a5a00;
-  --color-status-balanced: #1d7a4e;
-  --color-status-unbalanced: #ba1a1a;
+  --color-status-open: #7a4f00;
+  --color-status-balanced: #1a6e46;
+  --color-status-unbalanced: #b01818;
 
   --color-dark-ground: #0e1614;
   --color-dark-paper: #f4f1ea;
@@ -122,4 +125,7 @@
   /* Not specified by the design file; derived from the dark primary container / sage-teal. */
   --cd-sage-tint: #16302a;
   --cd-sage-ink: #8fd9b2;
+  --cd-wait-tint: #33280f;
+  --cd-wait-ink: #f2c14e;
+  --cd-primary-tint: #16302a;
 }

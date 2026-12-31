@@ -1,5 +1,6 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { getDrizzleToken } from '@nestjs/drizzle';
+import { BASE_ROLE_KEYS } from '@repo/shared';
 import type {
   BaseRoleKey,
   DepartmentType,
@@ -10,7 +11,7 @@ import type {
   PermissionKey,
   StatusKey,
 } from '@repo/shared';
-import { asc, eq, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNotNull, or, sql } from 'drizzle-orm';
 import { extractRows, type Database } from '../database/database.types.js';
 import { TenantDbService } from '../database/tenant-db.service.js';
 import * as schema from '../database/schema/index.js';
@@ -159,6 +160,14 @@ export class AccessContextResolver {
             .where(eq(schema.membershipBranches.membershipId, selected.id))
             .orderBy(asc(schema.branches.createdAt), asc(schema.branches.id));
 
+      // Managers run whole branches (see LocationService), so their department list is every
+      // department in those branches. The ones they are assigned to come first.
+      const managedBranchIds =
+        baseRoleKey === BASE_ROLE_KEYS.MANAGER
+          ? branchRows.map((b) => b.id)
+          : [];
+      const assigned = isNotNull(schema.membershipDepartments.departmentId);
+
       const deptRows = isOwner
         ? await client
             .select({
@@ -168,6 +177,8 @@ export class AccessContextResolver {
               code: schema.departments.code,
               type: schema.departments.type,
               status: schema.departments.status,
+              capabilities: schema.departments.capabilities,
+              requiresShift: schema.departments.requiresShift,
               branchStatus: schema.branches.status,
             })
             .from(schema.departments)
@@ -188,22 +199,38 @@ export class AccessContextResolver {
               code: schema.departments.code,
               type: schema.departments.type,
               status: schema.departments.status,
+              capabilities: schema.departments.capabilities,
+              requiresShift: schema.departments.requiresShift,
               branchStatus: schema.branches.status,
             })
-            .from(schema.membershipDepartments)
-            .innerJoin(
-              schema.departments,
-              eq(
-                schema.departments.id,
-                schema.membershipDepartments.departmentId,
+            .from(schema.departments)
+            .leftJoin(
+              schema.membershipDepartments,
+              and(
+                eq(
+                  schema.membershipDepartments.departmentId,
+                  schema.departments.id,
+                ),
+                eq(schema.membershipDepartments.membershipId, selected.id),
               ),
             )
             .innerJoin(
               schema.branches,
               eq(schema.branches.id, schema.departments.branchId),
             )
-            .where(eq(schema.membershipDepartments.membershipId, selected.id))
+            .where(
+              and(
+                eq(schema.departments.tenantId, selected.tenantId),
+                managedBranchIds.length > 0
+                  ? or(
+                      assigned,
+                      inArray(schema.departments.branchId, managedBranchIds),
+                    )
+                  : assigned,
+              ),
+            )
             .orderBy(
+              desc(assigned),
               asc(schema.departments.createdAt),
               asc(schema.departments.id),
             );
@@ -222,6 +249,8 @@ export class AccessContextResolver {
         code: d.code,
         type: d.type as DepartmentType,
         status: d.status as StatusKey,
+        capabilities: d.capabilities ?? [],
+        requiresShift: d.requiresShift ?? true,
       }));
 
       const branchMap = new Map(branchRows.map((b) => [b.id, b]));

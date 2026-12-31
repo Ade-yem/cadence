@@ -1,5 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import {
+  IsArray,
+  IsBoolean,
   IsNotEmpty,
   IsOptional,
   IsString,
@@ -100,4 +102,22 @@ export class UpdateDepartmentDto {
   @IsIn(['ACTIVE', 'INACTIVE'])
   @IsOptional()
   status?: 'ACTIVE' | 'INACTIVE';
+
+  @ApiProperty({
+    description: 'Capabilities enabled for this department',
+    type: [String],
+    required: false,
+  })
+  @IsArray()
+  @IsString({ each: true })
+  @IsOptional()
+  capabilities?: string[];
+
+  @ApiProperty({
+    description: 'Whether staff must start a shift to work in this department',
+    required: false,
+  })
+  @IsBoolean()
+  @IsOptional()
+  requiresShift?: boolean;
 }

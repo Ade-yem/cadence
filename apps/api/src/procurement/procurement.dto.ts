@@ -1,9 +1,10 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   ArrayMinSize,
   IsArray,
+  IsBoolean,
   IsOptional,
   IsString,
   IsUUID,
@@ -55,4 +56,14 @@ export class ListReceiptsQueryDto extends OffsetPaginationQueryDto {
   @IsOptional() @IsUUID('4') departmentId?: string;
   @IsOptional() @IsCalendarDate() from?: string;
   @IsOptional() @IsCalendarDate() to?: string;
+  @IsOptional() @Trim() @IsString() @MaxLength(80) declare search?: string;
+  @ApiPropertyOptional({
+    description: 'Leave out the records that reverse a delivery',
+  })
+  @IsOptional()
+  @Transform(({ value }) =>
+    value === 'true' ? true : value === 'false' ? false : value,
+  )
+  @IsBoolean()
+  deliveriesOnly?: boolean;
 }

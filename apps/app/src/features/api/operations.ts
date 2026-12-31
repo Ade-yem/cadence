@@ -3,18 +3,42 @@
  */
 import {
   ACTIVITY_TYPES,
+  DEPARTMENT_TYPES,
+  EXPENSE_KINDS,
+  FINANCE_SOURCES,
+  INCOME_CATEGORIES,
+  INCIDENT_TYPES,
+  MONEY_METHODS,
+  MOVEMENT_TYPES,
   ORDER_STATUSES,
   PURCHASE_ORDER_STATUSES,
+  SHIFT_SLOTS,
   SHIFT_STATUSES,
+  WASTE_REASONS,
 } from '@repo/shared';
 import type {
   AcceptedTransferDto,
+  AssignablePersonDto,
+  CashReceiptDto,
+  DutyDto,
+  FinanceMovementDto,
+  FinanceSummaryDto,
+  HandoverRowDto,
+  PurchasingSummaryDto,
+  ShiftAssignmentDto,
   ActivityItemDto,
+  CashRecipientDto,
+  CreditAccountsDto,
+  ShiftCashDto,
   CashExpenseDto,
   CustomerLedgerDto,
   AvailabilityDto,
   FulfillmentOrderDto,
+  FulfillmentSummaryDto,
+  AcceptedTransferRowDto,
+  StockHistoryRowDto,
   IncidentDto,
+  InventoryAdjustmentDto,
   InventoryBalanceDto,
   InventoryMovementDto,
   PurchaseOrderDto,
@@ -26,6 +50,7 @@ import type {
   ProcurementReceiptDto,
   ProductionBatchDto,
   ProductionOptionsDto,
+  ProductionSummaryDto,
   TransferForDispatchDto,
 } from '@repo/shared';
 import { invalid, optionalText, record, rows, text } from '@repo/ui/api/contracts';
@@ -44,6 +69,7 @@ export function parseReceipt(value: unknown): ProcurementReceiptDto {
     branchId: text(v.branchId),
     departmentId: text(v.departmentId),
     supplierId: text(v.supplierId),
+    supplierName: text(v.supplierName),
     supplierReference: text(v.supplierReference),
     receivedOn: text(v.receivedOn),
     status: oneOf(v.status, ['POSTED', 'REVERSED']),
@@ -53,14 +79,18 @@ export function parseReceipt(value: unknown): ProcurementReceiptDto {
     reversesReceiptId: optionalText(v.reversesReceiptId),
     reversalReason: optionalText(v.reversalReason),
     purchaseOrderId: optionalText(v.purchaseOrderId),
+    purchaseOrderNumber: optionalText(v.purchaseOrderNumber),
     shiftId: optionalText(v.shiftId),
     createdByMembershipId: text(v.createdByMembershipId),
+    createdByName: text(v.createdByName),
     createdAt: text(v.createdAt),
     lines: rows(v.lines, (row) => {
       const l = record(row);
       return {
         id: text(l.id),
         itemId: text(l.itemId),
+        itemName: text(l.itemName),
+        uom: text(l.uom),
         quantity: text(l.quantity),
         unitCost: text(l.unitCost),
         lineTotal: text(l.lineTotal),
@@ -77,6 +107,10 @@ export function parseExpense(value: unknown): CashExpenseDto {
     number: text(v.number),
     branchId: text(v.branchId),
     departmentId: text(v.departmentId),
+    kind: oneOf(v.kind, EXPENSE_KINDS),
+    method: oneOf(v.method, MONEY_METHODS),
+    recipientMembershipId: optionalText(v.recipientMembershipId),
+    receivedAt: optionalText(v.receivedAt),
     category: text(v.category) as CashExpenseDto['category'],
     amount: text(v.amount),
     currency: text(v.currency),
@@ -103,23 +137,30 @@ const pairs = <K extends string>(value: unknown, keys: readonly K[]) =>
     return Object.fromEntries(keys.map((k) => [k, text(r[k])])) as Record<K, string>;
   });
 
+const itemLine = (row: unknown) => {
+  const v = record(row);
+  return { itemId: text(v.itemId), itemName: text(v.itemName), uom: text(v.uom) };
+};
+
 export function parseBatch(value: unknown): ProductionBatchDto {
   const v = record(value);
-  const transfer = record(v.transfer);
+  const transfer = v.transfer === null ? null : record(v.transfer);
   return {
     id: text(v.id),
     number: text(v.number),
     branchId: text(v.branchId),
     departmentId: text(v.departmentId),
     sourceDepartmentId: text(v.sourceDepartmentId),
-    destinationDepartmentId: text(v.destinationDepartmentId),
+    destinationDepartmentId: optionalText(v.destinationDepartmentId),
     status: oneOf(v.status, ['POSTED', 'REVERSED']),
     notes: optionalText(v.notes),
+    differenceReason: optionalText(v.differenceReason),
     reversalReason: optionalText(v.reversalReason),
     shiftId: optionalText(v.shiftId),
     createdByMembershipId: text(v.createdByMembershipId),
+    createdByName: text(v.createdByName),
     createdAt: text(v.createdAt),
-    transfer: {
+    transfer: transfer && {
       id: text(transfer.id),
       number: text(transfer.number),
       status: oneOf(transfer.status, [
@@ -128,37 +169,76 @@ export function parseBatch(value: unknown): ProductionBatchDto {
         'ACCEPTED_WITH_DISCREPANCY',
         'CANCELLED',
       ]),
+      sentAt: text(transfer.sentAt),
+      sentByName: text(transfer.sentByName),
     },
-    materials: pairs(v.materials, ['itemId', 'quantity']),
+    materials: rows(v.materials, (row) => {
+      const m = record(row);
+      return {
+        ...itemLine(row),
+        quantity: text(m.quantity),
+        expectedLeft: optionalText(m.expectedLeft),
+        countedLeft: optionalText(m.countedLeft),
+      };
+    }),
     outputs: rows(v.outputs, (row) => {
       const o = record(row);
       return {
-        itemId: text(o.itemId),
+        ...itemLine(row),
         quantity: text(o.quantity),
         expectedQuantity: optionalText(o.expectedQuantity),
         yieldVariance: optionalText(o.yieldVariance),
         yieldVariancePercent: optionalText(o.yieldVariancePercent),
+        acceptedQuantity: optionalText(o.acceptedQuantity),
       };
     }),
     waste: rows(v.waste, (row) => {
       const w = record(row);
       return {
-        itemId: text(w.itemId),
+        ...itemLine(row),
         quantity: text(w.quantity),
-        reason: text(w.reason) as ProductionBatchDto['waste'][number]['reason'],
+        reason: oneOf(w.reason, WASTE_REASONS),
         note: optionalText(w.note),
       };
     }),
   };
 }
 
+export function parseProductionSummary(value: unknown): ProductionSummaryDto {
+  const v = record(value);
+  if (typeof v.batches !== 'number' || typeof v.sent !== 'number') throw invalid();
+  return {
+    batches: v.batches,
+    sent: v.sent,
+    products: rows(v.products, (row) => {
+      const p = record(row);
+      return {
+        ...itemLine(row),
+        made: text(p.made),
+        expected: optionalText(p.expected),
+        difference: optionalText(p.difference),
+      };
+    }),
+    waste: rows(v.waste, (row) => ({ ...itemLine(row), quantity: text(record(row).quantity) })),
+  };
+}
+
 export function parseProductionOptions(value: unknown): ProductionOptionsDto {
   const v = record(value);
   return {
-    materials: pairs(v.materials, ['id', 'name', 'uom']),
+    materials: rows(v.materials, (row) => {
+      const m = record(row);
+      return {
+        id: text(m.id),
+        name: text(m.name),
+        uom: text(m.uom),
+        reorderLevel: optionalText(m.reorderLevel),
+      };
+    }),
     products: pairs(v.products, ['id', 'name', 'uom']),
     stores: pairs(v.stores, ['id', 'name']),
     dispatch: pairs(v.dispatch, ['id', 'name']),
+    stock: pairs(v.stock, ['departmentId', 'itemId', 'quantity']),
   };
 }
 
@@ -170,7 +250,32 @@ export function parsePendingTransfer(value: unknown): TransferForDispatchDto {
     status: oneOf(v.status, ['PENDING']),
     destinationDepartmentId: text(v.destinationDepartmentId),
     createdAt: text(v.createdAt),
-    lines: pairs(v.lines, ['id', 'itemId', 'itemName', 'uom']),
+    batchNumber: text(v.batchNumber),
+    sentByName: text(v.sentByName),
+    lines: rows(v.lines, (line) => {
+      const l = record(line);
+      return {
+        id: text(l.id),
+        itemId: text(l.itemId),
+        itemName: text(l.itemName),
+        uom: text(l.uom),
+        lockedQuantity: optionalText(l.lockedQuantity),
+      };
+    }),
+  };
+}
+
+export function parseAcceptedRow(value: unknown): AcceptedTransferRowDto {
+  const v = record(value);
+  return {
+    id: text(v.id),
+    number: text(v.number),
+    status: oneOf(v.status, ['ACCEPTED', 'ACCEPTED_WITH_DISCREPANCY']),
+    batchNumber: text(v.batchNumber),
+    acceptedAt: text(v.acceptedAt),
+    acceptedByName: text(v.acceptedByName),
+    discrepancyReason: optionalText(v.discrepancyReason),
+    lines: pairs(v.lines, ['itemId', 'itemName', 'uom', 'acceptedQuantity', 'discrepancyQuantity']),
   };
 }
 
@@ -221,6 +326,7 @@ export function parseOrder(value: unknown): OrderDto {
         bankReference: optionalText(p.bankReference),
         reversesPaymentId: optionalText(p.reversesPaymentId),
         createdAt: text(p.createdAt),
+        createdByName: optionalText(p.createdByName),
       };
     }),
     dispatchDepartmentId: optionalText(v.dispatchDepartmentId),
@@ -247,6 +353,7 @@ export function parseCustomerLedger(value: unknown): CustomerLedgerDto {
   if (typeof paging.limit !== 'number') throw invalid();
   return {
     balance: text(v.balance),
+    unpaidSentOrders: text(v.unpaidSentOrders),
     aging: {
       days0to7: text(aging.days0to7),
       days8to14: text(aging.days8to14),
@@ -261,7 +368,11 @@ export function parseCustomerLedger(value: unknown): CustomerLedgerDto {
         amount: text(e.amount),
         currency: text(e.currency),
         orderId: optionalText(e.orderId),
+        orderNumber: optionalText(e.orderNumber),
         paymentId: optionalText(e.paymentId),
+        tenderType: e.tenderType
+          ? oneOf(e.tenderType, ['CASH', 'TRANSFER', 'DEBT'] as const)
+          : null,
         runningBalance: text(e.runningBalance),
         createdAt: text(e.createdAt),
       };
@@ -291,7 +402,20 @@ export function parseFulfillmentOrder(value: unknown): FulfillmentOrderDto {
     dispatchDepartmentId: text(v.dispatchDepartmentId),
     pushedAt: text(v.pushedAt),
     fulfilledAt: optionalText(v.fulfilledAt),
-    items: pairs(v.items, ['itemId', 'name', 'uom', 'quantity']),
+    items: pairs(v.items, ['itemId', 'name', 'uom', 'quantity', 'onHand']),
+  };
+}
+
+export function parseFulfilmentSummary(value: unknown): FulfillmentSummaryDto {
+  const v = record(value);
+  const count = (n: unknown) => {
+    if (typeof n !== 'number') throw invalid();
+    return n;
+  };
+  return {
+    batchesAccepted: count(v.batchesAccepted),
+    ordersFulfilled: count(v.ordersFulfilled),
+    ordersWaiting: count(v.ordersWaiting),
   };
 }
 
@@ -321,6 +445,7 @@ export const parseDepartmentChoices = (value: unknown) => pairs(value, ['id', 'n
 
 export function parseInventoryBalance(value: unknown): InventoryBalanceDto {
   const v = record(value);
+  const change = v.lastChange ? record(v.lastChange) : null;
   return {
     departmentId: text(v.departmentId),
     departmentName: text(v.departmentName),
@@ -329,6 +454,26 @@ export function parseInventoryBalance(value: unknown): InventoryBalanceDto {
     itemType: text(v.itemType),
     uom: text(v.uom),
     quantity: text(v.quantity),
+    reorderLevel: optionalText(v.reorderLevel),
+    low: v.low === true,
+    lastChange: change && {
+      movementType: oneOf(change.movementType, MOVEMENT_TYPES),
+      sourceNumber: optionalText(change.sourceNumber),
+      at: text(change.at),
+    },
+  };
+}
+
+export function parseStockHistory(value: unknown): StockHistoryRowDto {
+  const v = record(value);
+  return {
+    id: text(v.id),
+    movementType: oneOf(v.movementType, MOVEMENT_TYPES),
+    sourceNumber: optionalText(v.sourceNumber),
+    quantityDelta: text(v.quantityDelta),
+    balance: text(v.balance),
+    createdByName: text(v.createdByName),
+    createdAt: text(v.createdAt),
   };
 }
 
@@ -348,11 +493,25 @@ export function parseInventoryMovement(value: unknown): InventoryMovementDto {
   };
 }
 
+export function parseAdjustment(value: unknown): InventoryAdjustmentDto {
+  const v = record(value);
+  return {
+    id: text(v.id),
+    number: text(v.number),
+    departmentId: text(v.departmentId),
+    itemId: text(v.itemId),
+    quantity: text(v.quantity),
+    reason: text(v.reason),
+    countId: optionalText(v.countId),
+    createdAt: text(v.createdAt),
+  };
+}
+
 export function parseIncident(value: unknown): IncidentDto {
   const v = record(value);
   return {
     id: text(v.id),
-    type: oneOf(v.type, ['TRANSFER_DISCREPANCY', 'DEBT_CEILING_BREACH']),
+    type: oneOf(v.type, INCIDENT_TYPES),
     severity: oneOf(v.severity, ['LOW', 'MEDIUM', 'HIGH']),
     branchId: text(v.branchId),
     departmentId: text(v.departmentId),
@@ -361,6 +520,24 @@ export function parseIncident(value: unknown): IncidentDto {
     summary: record(v.summary),
     status: oneOf(v.status, ['OPEN']),
     createdAt: text(v.createdAt),
+    departmentName: text(v.departmentName),
+    number: optionalText(v.number),
+    batchId: optionalText(v.batchId),
+    batchNumber: optionalText(v.batchNumber),
+    lines: rows(v.lines, (row) => {
+      const l = record(row);
+      return {
+        itemId: optionalText(l.itemId),
+        label: text(l.label),
+        uom: optionalText(l.uom),
+        expected: text(l.expected),
+        counted: text(l.counted),
+      };
+    }),
+    reason: optionalText(v.reason),
+    madeByName: optionalText(v.madeByName),
+    countedByName: optionalText(v.countedByName),
+    customerName: optionalText(v.customerName),
   };
 }
 
@@ -373,6 +550,9 @@ export function parsePurchaseOrder(value: unknown): PurchaseOrderDto {
     branchId: text(v.branchId),
     departmentId: text(v.departmentId),
     supplierId: text(v.supplierId),
+    supplierName: text(v.supplierName),
+    createdByName: text(v.createdByName),
+    totalAmount: text(v.totalAmount),
     status: oneOf(v.status, PURCHASE_ORDER_STATUSES),
     expectedOn: optionalText(v.expectedOn),
     notes: optionalText(v.notes),
@@ -388,6 +568,8 @@ export function parsePurchaseOrder(value: unknown): PurchaseOrderDto {
       return {
         id: text(l.id),
         itemId: text(l.itemId),
+        itemName: text(l.itemName),
+        uom: text(l.uom),
         orderedQuantity: text(l.orderedQuantity),
         receivedQuantity: text(l.receivedQuantity),
         expectedUnitCost: text(l.expectedUnitCost),
@@ -416,12 +598,15 @@ export function parseActivityItem(value: unknown): ActivityItemDto {
   const target = record(v.target);
   const amount = optionalText(v.amount);
   const currency = optionalText(v.currency);
+  const detail = optionalText(v.detail);
   return {
     id: text(v.id),
     type: oneOf(v.type, ACTIVITY_TYPES),
     occurredAt: text(v.occurredAt),
     title: text(v.title),
     actorName: text(v.actorName),
+    departmentName: text(v.departmentName),
+    ...(detail !== null ? { detail } : {}),
     ...(amount !== null ? { amount } : {}),
     ...(currency !== null ? { currency } : {}),
     status: text(v.status),
@@ -462,29 +647,251 @@ export function parseShift(value: unknown): ShiftDto {
         decision: oneOf(s.decision, ['SUBMITTED', 'CO_SIGNED', 'DISPUTED']),
         comment: optionalText(s.comment),
         signedAt: text(s.signedAt),
+        signedByName: optionalText(s.signedByName),
       };
     }),
   };
 }
 
-export function parseReconciliation(value: unknown): ShiftReconciliationDto {
+export function parseShiftCash(value: unknown): ShiftCashDto {
   const v = record(value);
-  if (typeof v.hasVariance !== 'boolean') throw invalid();
   return {
     shiftId: text(v.shiftId),
-    status: oneOf(v.status, SHIFT_STATUSES),
-    hasVariance: v.hasVariance,
-    lines: rows(v.lines, (row) => {
-      const l = record(row);
+    currency: text(v.currency),
+    openingFloat: text(v.openingFloat),
+    sales: text(v.sales),
+    repayments: text(v.repayments),
+    otherIncome: text(v.otherIncome),
+    paidOut: text(v.paidOut),
+    awaitingApproval: text(v.awaitingApproval),
+    expected: text(v.expected),
+    transfers: text(v.transfers),
+    onCredit: text(v.onCredit),
+    unpaidOrders: text(v.unpaidOrders),
+    approvalLimit: text(v.approvalLimit),
+    outflows: rows(v.outflows, (row) => {
+      const o = record(row);
       return {
-        kind: oneOf(l.kind, ['CASH', 'ITEM']),
-        itemId: optionalText(l.itemId),
-        label: text(l.label),
-        currency: optionalText(l.currency),
-        expected: text(l.expected),
-        counted: text(l.counted),
-        variance: text(l.variance),
+        id: text(o.id),
+        number: text(o.number),
+        kind: oneOf(o.kind, EXPENSE_KINDS),
+        category: text(o.category) as CashExpenseDto['category'],
+        reason: text(o.reason),
+        payee: optionalText(o.payee),
+        status: oneOf(o.status, ['PENDING_APPROVAL', 'APPROVED', 'REJECTED', 'REVERSED']),
+        amount: text(o.amount),
+        awaitingReceipt: o.awaitingReceipt === true,
+        createdAt: text(o.createdAt),
       };
     }),
   };
 }
+
+export const parseCashRecipients = (value: unknown): CashRecipientDto[] =>
+  pairs(value, ['membershipId', 'displayName', 'roleName']);
+
+export function parseCreditAccounts(value: unknown): CreditAccountsDto {
+  const v = record(value);
+  const aging = record(v.aging);
+  return {
+    total: text(v.total),
+    aging: {
+      days0to7: text(aging.days0to7),
+      days8to14: text(aging.days8to14),
+      days15to30: text(aging.days15to30),
+      over30: text(aging.over30),
+    },
+    accounts: rows(v.accounts, (row) => {
+      const a = record(row);
+      const oldest = a.oldestUnpaid ? record(a.oldestUnpaid) : null;
+      return {
+        customerId: text(a.customerId),
+        displayName: text(a.displayName),
+        creditCeiling: text(a.creditCeiling),
+        currency: text(a.currency),
+        balance: text(a.balance),
+        unpaidSentOrders: text(a.unpaidSentOrders),
+        oldestUnpaid: oldest && {
+          orderId: optionalText(oldest.orderId),
+          orderNumber: optionalText(oldest.orderNumber),
+          createdAt: text(oldest.createdAt),
+        },
+      };
+    }),
+  };
+}
+
+const reconciliationLine = (row: unknown) => {
+  const l = record(row);
+  return {
+    kind: oneOf(l.kind, ['CASH', 'ITEM']),
+    itemId: optionalText(l.itemId),
+    label: text(l.label),
+    currency: optionalText(l.currency),
+    expected: optionalText(l.expected),
+    counted: text(l.counted),
+    variance: optionalText(l.variance),
+  };
+};
+
+export function parseReconciliation(value: unknown): ShiftReconciliationDto {
+  const v = record(value);
+  // `null` while Dispatch has still to make its blind count.
+  if (v.hasVariance !== null && typeof v.hasVariance !== 'boolean') throw invalid();
+  return {
+    shiftId: text(v.shiftId),
+    status: oneOf(v.status, SHIFT_STATUSES),
+    hasVariance: v.hasVariance,
+    lines: rows(v.lines, reconciliationLine),
+  };
+}
+
+const counted = (value: unknown) => {
+  const v = record(value);
+  if (typeof v.count !== 'number') throw invalid();
+  return { count: v.count, amount: text(v.amount) };
+};
+
+export function parsePurchasingSummary(value: unknown): PurchasingSummaryDto {
+  const v = record(value);
+  return {
+    currency: text(v.currency),
+    ordered: counted(v.ordered),
+    delivered: counted(v.delivered),
+    outstanding: counted(v.outstanding),
+    toCome: rows(v.toCome, (row) => {
+      const l = record(row);
+      return {
+        ...itemLine(row),
+        purchaseOrderId: text(l.purchaseOrderId),
+        number: text(l.number),
+        supplierName: text(l.supplierName),
+        quantity: text(l.quantity),
+        expectedOn: optionalText(l.expectedOn),
+      };
+    }),
+  };
+}
+
+export function parseFinanceSummary(value: unknown): FinanceSummaryDto {
+  const v = record(value);
+  const trail = v.cashTrail === null ? null : record(v.cashTrail);
+  return {
+    currency: text(v.currency),
+    orderPayments: text(v.orderPayments),
+    repayments: text(v.repayments),
+    otherIncome: text(v.otherIncome),
+    paidOut: text(v.paidOut),
+    net: text(v.net),
+    awaitingApproval: text(v.awaitingApproval),
+    cashTrail: trail && {
+      openingFloat: text(trail.openingFloat),
+      cashTaken: text(trail.cashTaken),
+      paidOut: text(trail.paidOut),
+      givenToSomeone: text(trail.givenToSomeone),
+      left: text(trail.left),
+    },
+  };
+}
+
+export function parseFinanceMovement(value: unknown): FinanceMovementDto {
+  const v = record(value);
+  return {
+    id: text(v.id),
+    source: oneOf(v.source, FINANCE_SOURCES),
+    amount: text(v.amount),
+    currency: text(v.currency),
+    method: oneOf(v.method, MONEY_METHODS),
+    number: optionalText(v.number),
+    orderId: optionalText(v.orderId),
+    customerName: optionalText(v.customerName),
+    category: optionalText(v.category) as FinanceMovementDto['category'],
+    reason: optionalText(v.reason),
+    reversalReason: optionalText(v.reversalReason),
+    party: optionalText(v.party),
+    bankReference: optionalText(v.bankReference),
+    departmentName: text(v.departmentName),
+    recordedByMembershipId: text(v.recordedByMembershipId),
+    recordedByName: text(v.recordedByName),
+    status: oneOf(v.status, ['PENDING_APPROVAL', 'APPROVED', 'REJECTED', 'REVERSED']),
+    version: typeof v.version === 'number' ? v.version : null,
+    reversal: v.reversal === true,
+    reversible: v.reversible === true,
+    awaitingReceipt: v.awaitingReceipt === true,
+    at: text(v.at),
+  };
+}
+
+export function parseIncome(value: unknown): CashReceiptDto {
+  const v = record(value);
+  return {
+    id: text(v.id),
+    number: text(v.number),
+    branchId: text(v.branchId),
+    departmentId: text(v.departmentId),
+    category: oneOf(v.category, INCOME_CATEGORIES),
+    method: oneOf(v.method, MONEY_METHODS),
+    amount: text(v.amount),
+    currency: text(v.currency),
+    reason: text(v.reason),
+    payer: optionalText(v.payer),
+    reversesReceiptId: optionalText(v.reversesReceiptId),
+    createdByMembershipId: text(v.createdByMembershipId),
+    createdAt: text(v.createdAt),
+  };
+}
+
+export const parseDuty = (value: unknown): DutyDto[] =>
+  rows(value, (row) => {
+    const d = record(row);
+    const shift = d.shift === null ? null : record(d.shift);
+    return {
+      departmentId: text(d.departmentId),
+      departmentName: text(d.departmentName),
+      departmentType: oneOf(d.departmentType, DEPARTMENT_TYPES),
+      branchId: text(d.branchId),
+      branchName: text(d.branchName),
+      shift: shift && {
+        id: text(shift.id),
+        status: oneOf(shift.status, SHIFT_STATUSES),
+        openedByName: text(shift.openedByName),
+        openedAt: text(shift.openedAt),
+      },
+    };
+  });
+
+export function parseHandover(value: unknown): HandoverRowDto {
+  const v = record(value);
+  return {
+    shiftId: text(v.shiftId),
+    departmentId: text(v.departmentId),
+    departmentName: text(v.departmentName),
+    openedAt: text(v.openedAt),
+    sealedAt: text(v.sealedAt),
+    handedOverByName: text(v.handedOverByName),
+    acceptedByName: optionalText(v.acceptedByName),
+    explanation: optionalText(v.explanation),
+    lines: rows(v.lines, (row) => ({
+      ...reconciliationLine(row),
+      uom: optionalText(record(row).uom),
+    })),
+  };
+}
+
+export const parseAssignments = (value: unknown): ShiftAssignmentDto[] =>
+  rows(value, (row) => {
+    const a = record(row);
+    return {
+      id: text(a.id),
+      branchId: text(a.branchId),
+      departmentId: text(a.departmentId),
+      departmentName: text(a.departmentName),
+      membershipId: text(a.membershipId),
+      displayName: text(a.displayName),
+      date: text(a.date),
+      slot: oneOf(a.slot, SHIFT_SLOTS),
+    };
+  });
+
+export const parseAssignable = (value: unknown): AssignablePersonDto[] =>
+  pairs(value, ['membershipId', 'displayName']);

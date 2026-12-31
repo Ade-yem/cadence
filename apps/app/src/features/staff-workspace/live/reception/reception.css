@@ -105,15 +105,7 @@
   line-height: 1.15;
   letter-spacing: -0.75px;
 }
-.rx .page-heading h1::after {
-  content: '';
-  display: block;
-  margin-top: 12px;
-  width: 48px;
-  height: 4px;
-  border-radius: 6px;
-  background: var(--cd-copper-accent);
-}
+
 .rx .section-heading {
   display: flex;
   align-items: center;

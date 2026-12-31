@@ -1,103 +1,132 @@
 /**
- * @file Reception orders: the shift's orders with stage filters, search and the dispatch queue.
+ * @file Reception orders: the server filters, searches and pages them. The filters live in the
+ * address, so Back returns to the same list.
  */
-import React, { useMemo, useState } from 'react';
-import { Link } from 'react-router';
-import { ArrowRight, Plus, Send } from 'lucide-react';
-import { parseOrder } from '../../../api/operations';
-import { ListState, Problem } from '../kit';
-import { can, useList, type LiveContext } from '../kit-hooks';
+import React, { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router';
+import { Plus } from 'lucide-react';
 import {
-  ORDER_FILTERS,
-  filterOrders,
-  isOpenAtReception,
-  queuedForDispatch,
-  type OrderFilter,
-} from './model';
-import { OrderTable, PageTitle, Rx, SearchField } from './parts';
-
-const sameLocalDay = (iso: string, now: Date) => {
-  const date = new Date(iso);
-  return (
-    date.getFullYear() === now.getFullYear() &&
-    date.getMonth() === now.getMonth() &&
-    date.getDate() === now.getDate()
-  );
-};
+  Button,
+  ButtonLink,
+  DataTable,
+  FilterBar,
+  FilterTabs,
+  PageHeader,
+  Pager,
+  Panel,
+  SearchField,
+  SelectField,
+} from '@repo/ui/kit';
+import { parseOrder } from '../../../api/operations';
+import { can, useDebounced, usePagedList, type LiveContext } from '../kit-hooks';
+import { DATE_OPTIONS, fromDate, plural } from '../common';
+import { ORDER_COLUMNS } from './common';
+import { ORDER_TABS } from './model';
 
 export function OrdersPage({ context }: { context: LiveContext }): React.ReactElement {
-  const { session } = context;
-  const base = `/workspace/${session.departmentId}`;
-  const list = useList(context, '/api/v1/orders', parseOrder);
-  const [filter, setFilter] = useState<OrderFilter>('All orders');
-  const [query, setQuery] = useState('');
-  const canCreate = can(session, 'orders:create');
+  const base = `/workspace/${context.session.departmentId}`;
+  const [params, setParams] = useSearchParams();
+  const tab = ORDER_TABS.find((item) => item.value === params.get('tab')) ?? ORDER_TABS[0]!;
+  const date = params.get('date') ?? '';
+  const page = Math.max(1, Number(params.get('page')) || 1);
+  const [text, setText] = useState(params.get('q') ?? '');
+  const search = useDebounced(text.trim());
 
-  // Today's orders, plus anything from earlier that Reception still has to deal with.
-  const orders = useMemo(() => {
-    const now = new Date();
-    return (list.rows ?? []).filter(
-      (order) => sameLocalDay(order.createdAt, now) || isOpenAtReception(order)
+  const set = (changes: Record<string, string>) =>
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        next.delete('page');
+        for (const [key, value] of Object.entries(changes))
+          if (value) next.set(key, value);
+          else next.delete(key);
+        return next;
+      },
+      { replace: true }
     );
-  }, [list.rows]);
-  const waiting = queuedForDispatch(orders);
-  const visible = filterOrders(orders, filter, query);
+  useEffect(() => {
+    if (search !== (params.get('q') ?? '')) set({ q: search });
+    // Only typing moves the search into the address.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search]);
+
+  const orders = usePagedList(context, '/api/v1/orders', parseOrder, {
+    page,
+    params: {
+      status: tab.status ? [...tab.status] : undefined,
+      search: search || undefined,
+      from: fromDate(date),
+    },
+  });
+  const filtered = Boolean(search || date || tab.status);
+  const newOrder = can(context.session, 'orders:create') && (
+    <ButtonLink to={`${base}/orders/new`} tone="primary" icon={<Plus size={18} />}>
+      New order
+    </ButtonLink>
+  );
+  const clear = () => {
+    setText('');
+    setParams({}, { replace: true });
+  };
 
   return (
-    <Rx>
-      <PageTitle title="Orders">
-        {canCreate && (
-          <Link className="button primary" to={`${base}/orders/new`}>
-            <Plus size={18} />
-            New order
-          </Link>
+    <>
+      <PageHeader title="Orders" actions={newOrder} />
+      <FilterTabs
+        label="Order status"
+        items={ORDER_TABS}
+        value={tab.value}
+        onChange={(value) => set({ tab: value === 'all' ? '' : value })}
+      />
+      <Panel>
+        <FilterBar
+          count={orders.pageInfo ? plural(orders.pageInfo.totalRecords, 'order') : undefined}
+        >
+          <SearchField label="Order number or customer" value={text} onChange={setText} />
+          <SelectField
+            label="Date"
+            hideLabel
+            value={date}
+            onChange={(value) => set({ date: value })}
+            options={DATE_OPTIONS}
+          />
+        </FilterBar>
+        <DataTable
+          label="Orders"
+          columns={ORDER_COLUMNS}
+          rows={orders.rows}
+          rowKey={(order) => order.id}
+          rowLink={(order) => `${base}/records/${order.id}`}
+          error={orders.error}
+          onRetry={orders.reload}
+          empty={
+            filtered
+              ? {
+                  title: search ? `No orders match “${search}”` : 'No orders here',
+                  text: 'Check the spelling, or look at every status and date.',
+                  action: <Button onClick={clear}>Show all orders</Button>,
+                }
+              : {
+                  title: 'No orders yet',
+                  text: 'Take the first order to start this list.',
+                }
+          }
+        />
+        {orders.pageInfo && (
+          <Pager
+            page={orders.pageInfo.page}
+            pageSize={orders.pageInfo.pageSize}
+            total={orders.pageInfo.totalRecords}
+            onPage={(next) =>
+              setParams((current) => {
+                const nextParams = new URLSearchParams(current);
+                nextParams.set('page', String(next));
+                return nextParams;
+              })
+            }
+          />
         )}
-      </PageTitle>
-      {waiting.length > 0 && (
-        <div className="queue">
-          <span className="queue-icon">
-            <Send size={20} />
-          </span>
-          <strong>
-            {waiting.length} {waiting.length === 1 ? 'order ready' : 'orders ready'} to send to
-            Dispatch
-          </strong>
-          <button className="link-button" onClick={() => setFilter('Awaiting dispatch')}>
-            View orders
-            <ArrowRight size={16} />
-          </button>
-        </div>
-      )}
-      <Problem message={list.error} />
-      <ListState list={{ ...list, error: null }} empty="No orders yet.">
-        <section className="panel order-panel" aria-label="Orders for the current shift">
-          <div className="table-toolbar">
-            <div className="filters" role="group" aria-label="Filter orders">
-              {ORDER_FILTERS.map((label) => (
-                <button
-                  key={label}
-                  aria-pressed={filter === label}
-                  onClick={() => setFilter(label)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            <SearchField
-              label="Search orders"
-              placeholder="Order ID or customer"
-              value={query}
-              onChange={setQuery}
-            />
-          </div>
-          <OrderTable orders={visible} hrefFor={(order) => `${base}/records/${order.id}`} />
-          {visible.length === 0 && <p className="empty">No orders match this view.</p>}
-          <div className="table-footer">
-            {visible.length} {visible.length === 1 ? 'order' : 'orders'}
-            {session.departmentName ? ` · ${session.departmentName}` : ''}
-          </div>
-        </section>
-      </ListState>
-    </Rx>
+      </Panel>
+    </>
   );
 }

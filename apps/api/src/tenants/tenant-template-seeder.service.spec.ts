@@ -61,7 +61,7 @@ describe('TenantTemplateSeederService - Starter Baseline Seeding', () => {
       'Owner Name',
     );
 
-    expect(result.departments).toHaveLength(4);
+    expect(result.departments).toHaveLength(5);
     const deptCodes = result.departments.map((d) => d.code);
     expect(deptCodes).toEqual(
       expect.arrayContaining(['REC', 'PROD', 'DISP', 'STORE']),

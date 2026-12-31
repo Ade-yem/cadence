@@ -4,6 +4,7 @@
  */
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
+import { toast } from 'sonner';
 
 export function ListState({
   list,
@@ -28,26 +29,22 @@ export function ListState({
   return <>{children}</>;
 }
 
-/** The server's acknowledgement; takes focus so it is not missed. */
+/** The server's acknowledgement displayed as a Sonner success toast. */
 export function Confirmation({ message }: { message: string | null }): React.ReactElement | null {
-  const ref = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
-    if (message) ref.current?.focus();
+    if (message) toast.success(message, { id: `confirmation:${message}` });
   }, [message]);
-  if (!message) return null;
-  return (
-    <p ref={ref} tabIndex={-1} role="status" aria-label="Saved" className="sw-callout">
-      {message}
-    </p>
-  );
+  return null;
 }
 
+/** An error, kept beside the form it belongs to until it is fixed. Toasts are for success only. */
 export function Problem({ message }: { message: string | null }): React.ReactElement | null {
-  return message ? (
+  if (!message) return null;
+  return (
     <p role="alert" className="sw-callout">
       {message}
     </p>
-  ) : null;
+  );
 }
 
 export function SubmitButton({
@@ -62,7 +59,12 @@ export function SubmitButton({
   return (
     <>
       {!online && <p className="sw-muted">You're offline: your draft is saved on this device.</p>}
-      <button type="submit" className="sw-primary" disabled={busy || !online} aria-busy={busy}>
+      <button
+        type="submit"
+        className="cd-btn is-primary is-wide"
+        disabled={busy || !online}
+        aria-busy={busy}
+      >
         {busy ? 'Saving…' : children}
       </button>
     </>

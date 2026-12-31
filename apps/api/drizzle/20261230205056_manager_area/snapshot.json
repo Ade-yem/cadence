@@ -1,0 +1,1124 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "67b553fc-1fb2-4f5d-a2c0-58db2aa86557",
+  "prevIds": [
+    "1e74b413-6ff6-4930-b996-562e6f2ccef1"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "cash_receipts"
+      ],
+      "writes": [
+        "s|tbl|public.cash_receipts",
+        "n|tbl|public.cash_receipts",
+        "e|tbl|public.cash_receipts",
+        "n|rel|public.cash_receipts",
+        "n|type|public.cash_receipts",
+        "n|rel|public.cash_receipts_pkey",
+        "n|rel|public.cash_receipts_number_unique",
+        "n|rel|public.cash_receipts_reverses_unique"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "shift_assignments"
+      ],
+      "writes": [
+        "s|tbl|public.shift_assignments",
+        "n|tbl|public.shift_assignments",
+        "e|tbl|public.shift_assignments",
+        "n|rel|public.shift_assignments",
+        "n|type|public.shift_assignments",
+        "n|rel|public.shift_assignments_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "catalog_items",
+        "reorder_level"
+      ],
+      "writes": [
+        "s|col|public.catalog_items.reorder_level",
+        "n|col|public.catalog_items.reorder_level",
+        "e|col|public.catalog_items.reorder_level"
+      ],
+      "reads": [
+        "n|tbl|public.catalog_items",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "cash_expenses",
+        "method"
+      ],
+      "writes": [
+        "s|col|public.cash_expenses.method",
+        "n|col|public.cash_expenses.method",
+        "e|col|public.cash_expenses.method"
+      ],
+      "reads": [
+        "n|tbl|public.cash_expenses",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "cash_receipts",
+        "cash_receipts_list_idx"
+      ],
+      "writes": [
+        "s|idx|public.cash_receipts_list_idx",
+        "n|idx|public.cash_receipts_list_idx",
+        "e|idx|public.cash_receipts_list_idx",
+        "n|rel|public.cash_receipts_list_idx"
+      ],
+      "reads": [
+        "n|tbl|public.cash_receipts",
+        "n|sch|public",
+        "n|col|public.cash_receipts.tenant_id",
+        "n|col|public.cash_receipts.created_at",
+        "n|col|public.cash_receipts.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "shift_assignments",
+        "shift_assignments_one_lead_idx"
+      ],
+      "writes": [
+        "s|idx|public.shift_assignments_one_lead_idx",
+        "n|idx|public.shift_assignments_one_lead_idx",
+        "e|idx|public.shift_assignments_one_lead_idx",
+        "n|rel|public.shift_assignments_one_lead_idx"
+      ],
+      "reads": [
+        "n|tbl|public.shift_assignments",
+        "n|sch|public",
+        "n|col|public.shift_assignments.tenant_id",
+        "n|col|public.shift_assignments.department_id",
+        "n|col|public.shift_assignments.work_date",
+        "n|col|public.shift_assignments.slot"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "shift_assignments",
+        "shift_assignments_one_place_idx"
+      ],
+      "writes": [
+        "s|idx|public.shift_assignments_one_place_idx",
+        "n|idx|public.shift_assignments_one_place_idx",
+        "e|idx|public.shift_assignments_one_place_idx",
+        "n|rel|public.shift_assignments_one_place_idx"
+      ],
+      "reads": [
+        "n|tbl|public.shift_assignments",
+        "n|sch|public",
+        "n|col|public.shift_assignments.tenant_id",
+        "n|col|public.shift_assignments.membership_id",
+        "n|col|public.shift_assignments.work_date",
+        "n|col|public.shift_assignments.slot"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "cash_receipts"
+      ],
+      "writes": [
+        "s|fk|public.cash_receipts.cash_receipts_tenant_id_tenants_id_fkey",
+        "n|fk|public.cash_receipts.cash_receipts_tenant_id_tenants_id_fkey",
+        "e|fk|public.cash_receipts.cash_receipts_tenant_id_tenants_id_fkey",
+        "n|con|public.cash_receipts.cash_receipts_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.cash_receipts",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.cash_receipts.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "cash_receipts"
+      ],
+      "writes": [
+        "s|fk|public.cash_receipts.cash_receipts_department_fk",
+        "n|fk|public.cash_receipts.cash_receipts_department_fk",
+        "e|fk|public.cash_receipts.cash_receipts_department_fk",
+        "n|con|public.cash_receipts.cash_receipts_department_fk"
+      ],
+      "reads": [
+        "n|tbl|public.cash_receipts",
+        "n|sch|public",
+        "n|tbl|public.departments",
+        "n|sch|public",
+        "n|col|public.cash_receipts.tenant_id",
+        "n|col|public.cash_receipts.department_id",
+        "n|col|public.departments.tenant_id",
+        "n|col|public.departments.id",
+        "e|uniqueness|public.departments.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "shift_assignments"
+      ],
+      "writes": [
+        "s|fk|public.shift_assignments.shift_assignments_tenant_id_tenants_id_fkey",
+        "n|fk|public.shift_assignments.shift_assignments_tenant_id_tenants_id_fkey",
+        "e|fk|public.shift_assignments.shift_assignments_tenant_id_tenants_id_fkey",
+        "n|con|public.shift_assignments.shift_assignments_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.shift_assignments",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.shift_assignments.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "shift_assignments"
+      ],
+      "writes": [
+        "s|fk|public.shift_assignments.shift_assignments_department_fk",
+        "n|fk|public.shift_assignments.shift_assignments_department_fk",
+        "e|fk|public.shift_assignments.shift_assignments_department_fk",
+        "n|con|public.shift_assignments.shift_assignments_department_fk"
+      ],
+      "reads": [
+        "n|tbl|public.shift_assignments",
+        "n|sch|public",
+        "n|tbl|public.departments",
+        "n|sch|public",
+        "n|col|public.shift_assignments.tenant_id",
+        "n|col|public.shift_assignments.department_id",
+        "n|col|public.departments.tenant_id",
+        "n|col|public.departments.id",
+        "e|uniqueness|public.departments.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "shift_assignments"
+      ],
+      "writes": [
+        "s|fk|public.shift_assignments.shift_assignments_membership_fk",
+        "n|fk|public.shift_assignments.shift_assignments_membership_fk",
+        "e|fk|public.shift_assignments.shift_assignments_membership_fk",
+        "n|con|public.shift_assignments.shift_assignments_membership_fk"
+      ],
+      "reads": [
+        "n|tbl|public.shift_assignments",
+        "n|sch|public",
+        "n|tbl|public.tenant_memberships",
+        "n|sch|public",
+        "n|col|public.shift_assignments.tenant_id",
+        "n|col|public.shift_assignments.membership_id",
+        "n|col|public.tenant_memberships.tenant_id",
+        "n|col|public.tenant_memberships.id",
+        "e|uniqueness|public.tenant_memberships.id.tenant_id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "catalog_items"
+      ],
+      "writes": [
+        "s|ck|public.catalog_items.catalog_items_reorder_level_check",
+        "n|ck|public.catalog_items.catalog_items_reorder_level_check",
+        "e|ck|public.catalog_items.catalog_items_reorder_level_check",
+        "n|con|public.catalog_items.catalog_items_reorder_level_check"
+      ],
+      "reads": [
+        "n|tbl|public.catalog_items",
+        "n|sch|public",
+        "n|col|public.catalog_items.reorder_level"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "cash_expenses"
+      ],
+      "writes": [
+        "s|ck|public.cash_expenses.cash_expenses_method_check",
+        "n|ck|public.cash_expenses.cash_expenses_method_check",
+        "e|ck|public.cash_expenses.cash_expenses_method_check",
+        "n|con|public.cash_expenses.cash_expenses_method_check"
+      ],
+      "reads": [
+        "n|tbl|public.cash_expenses",
+        "n|sch|public",
+        "n|col|public.cash_expenses.method",
+        "n|col|public.cash_expenses.kind"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "cash_receipts",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "shift_assignments",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "catalog_items",
+        "name": "reorder_level",
+        "type": "numeric(19,4)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_expenses",
+        "name": "method",
+        "type": "varchar(10)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'CASH'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_receipts",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_receipts",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_receipts",
+        "name": "branch_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_receipts",
+        "name": "department_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_receipts",
+        "name": "number",
+        "type": "varchar(20)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_receipts",
+        "name": "category",
+        "type": "varchar(30)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_receipts",
+        "name": "method",
+        "type": "varchar(10)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_receipts",
+        "name": "amount",
+        "type": "numeric(19,4)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_receipts",
+        "name": "currency",
+        "type": "varchar(3)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_receipts",
+        "name": "reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_receipts",
+        "name": "payer",
+        "type": "varchar(160)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_receipts",
+        "name": "reverses_receipt_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_receipts",
+        "name": "shift_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_receipts",
+        "name": "created_by_membership_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_receipts",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shift_assignments",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shift_assignments",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shift_assignments",
+        "name": "branch_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shift_assignments",
+        "name": "department_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shift_assignments",
+        "name": "membership_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shift_assignments",
+        "name": "work_date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shift_assignments",
+        "name": "slot",
+        "type": "varchar(10)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shift_assignments",
+        "name": "created_by_membership_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shift_assignments",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shift_assignments",
+        "name": "cancelled_by_membership_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shift_assignments",
+        "name": "cancelled_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_receipts",
+        "name": "cash_receipts_list_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shift_assignments",
+        "name": "shift_assignments_one_lead_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "department_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "work_date",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "slot",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"cancelled_at\" IS NULL",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shift_assignments",
+        "name": "shift_assignments_one_place_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "membership_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "work_date",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "slot",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"cancelled_at\" IS NULL",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_receipts",
+        "name": "cash_receipts_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_receipts",
+        "name": "cash_receipts_department_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "department_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "departments",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shift_assignments",
+        "name": "shift_assignments_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shift_assignments",
+        "name": "shift_assignments_department_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "department_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "departments",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shift_assignments",
+        "name": "shift_assignments_membership_fk",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "membership_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant_memberships",
+        "columnsTo": [
+          "tenant_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_receipts",
+        "name": "cash_receipts_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shift_assignments",
+        "name": "shift_assignments_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_receipts",
+        "name": "cash_receipts_number_unique",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "branch_id",
+          "number"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_receipts",
+        "name": "cash_receipts_reverses_unique",
+        "nameExplicit": true,
+        "columns": [
+          "tenant_id",
+          "reverses_receipt_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "catalog_items",
+        "name": "catalog_items_reorder_level_check",
+        "value": "\"reorder_level\" >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_expenses",
+        "name": "cash_expenses_method_check",
+        "value": "\"method\" = 'CASH' OR (\"method\" = 'TRANSFER' AND \"kind\" = 'SPENDING')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_receipts",
+        "name": "cash_receipts_method_check",
+        "value": "\"method\" IN ('CASH', 'TRANSFER')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "cash_receipts",
+        "name": "cash_receipts_amount_check",
+        "value": "(\"amount\" > 0 AND \"reverses_receipt_id\" IS NULL) OR (\"amount\" < 0 AND \"reverses_receipt_id\" IS NOT NULL)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "shift_assignments",
+        "name": "shift_assignments_slot_check",
+        "value": "\"slot\" IN ('MORNING', 'EVENING')",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

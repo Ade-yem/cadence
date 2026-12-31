@@ -18,6 +18,8 @@
     "./styles/motion.css": "./src/styles/motion.css",
     "./component/Modal": "./src/component/Modal.tsx",
     "./component/ConfirmModal": "./src/component/ConfirmModal.tsx",
+    "./kit": "./src/kit/index.ts",
+    "./styles/components.css": "./src/styles/components.css",
     "./component/modal-stack": "./src/component/modal-stack.ts",
     "./component/LegalDocument": "./src/component/LegalDocument.tsx",
     "./content/legal": "./src/content/legal.ts",

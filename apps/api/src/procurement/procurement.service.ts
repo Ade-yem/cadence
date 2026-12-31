@@ -10,7 +10,19 @@ import {
   type OffsetPage,
   type ProcurementReceiptDto,
 } from '@repo/shared';
-import { and, count, desc, eq, gte, inArray, lte, type SQL } from 'drizzle-orm';
+import {
+  and,
+  count,
+  desc,
+  eq,
+  gte,
+  ilike,
+  inArray,
+  isNull,
+  lte,
+  or,
+  type SQL,
+} from 'drizzle-orm';
 import { AuditService } from '../audit/audit.service.js';
 import type { ActorContext } from '../auth/actor-context.js';
 import { tenantCurrency } from '../common/currency.js';
@@ -24,6 +36,8 @@ import {
   TenantDbService,
   type TenantTx,
 } from '../database/tenant-db.service.js';
+import { Optional } from '@nestjs/common';
+import { CapabilityService } from '../ledger/capability.service.js';
 import { DocumentNumberService } from '../ledger/document-number.service.js';
 import {
   InventoryLedgerService,
@@ -42,6 +56,7 @@ import type {
   CreateReceiptDto,
   ListReceiptsQueryDto,
 } from './procurement.dto.js';
+import { loadNames } from './names.js';
 import { PurchaseOrdersService } from './purchase-orders.service.js';
 import { liveShiftId } from '../shifts/live-shift.js';
 
@@ -52,7 +67,14 @@ type LineRow = typeof schema.procurementReceiptLines.$inferSelect;
 const invalid = (message: string) =>
   new BadRequestException({ code: ERROR_CODES.VALIDATION_FAILED, message });
 
-function toDto(receipt: ReceiptRow, lines: LineRow[]): ProcurementReceiptDto {
+type Bare = Omit<
+  ProcurementReceiptDto,
+  'supplierName' | 'createdByName' | 'purchaseOrderNumber' | 'lines'
+> & {
+  lines: Omit<ProcurementReceiptDto['lines'][number], 'itemName' | 'uom'>[];
+};
+
+function toDto(receipt: ReceiptRow, lines: LineRow[]): Bare {
   return {
     id: receipt.id,
     number: receipt.number,
@@ -92,6 +114,7 @@ export class ProcurementService {
     private readonly numbers: DocumentNumberService,
     private readonly audit: AuditService,
     private readonly purchaseOrders: PurchaseOrdersService,
+    @Optional() private readonly capabilities?: CapabilityService,
   ) {}
 
   create(
@@ -117,6 +140,14 @@ export class ProcurementService {
           dto.departmentId,
           'STORE',
         );
+        if (this.capabilities) {
+          await this.capabilities.assert(
+            tx,
+            actor,
+            location.departmentId,
+            'purchasing',
+          );
+        }
         const [supplier] = await tx
           .select({ status: schema.suppliers.status })
           .from(schema.suppliers)
@@ -243,7 +274,9 @@ export class ProcurementService {
           number: receipt!.number,
           lineCount: saved.length,
         });
-        return toDto(receipt!, saved);
+        return (
+          await this.named(tx, actor.tenantId, [toDto(receipt!, saved)])
+        )[0]!;
       },
     );
   }
@@ -346,18 +379,21 @@ export class ProcurementService {
           number: reversal!.number,
           reversedNumber: original.number,
         });
-        return toDto(reversal!, lines);
+        return (
+          await this.named(tx, actor.tenantId, [toDto(reversal!, lines)])
+        )[0]!;
       },
     );
   }
 
   get(actor: ActorContext, id: string): Promise<ProcurementReceiptDto> {
-    return this.tenantDb.withTenantTransaction(actor.tenantId, async (tx) =>
-      toDto(
-        await this.find(tx, actor, id),
-        await this.linesOf(tx, actor.tenantId, [id]),
-      ),
-    );
+    return this.tenantDb.withTenantTransaction(actor.tenantId, async (tx) => {
+      const receipt = await this.find(tx, actor, id);
+      const lines = await this.linesOf(tx, actor.tenantId, [id]);
+      return (
+        await this.named(tx, actor.tenantId, [toDto(receipt, lines)])
+      )[0]!;
+    });
   }
 
   list(
@@ -366,6 +402,8 @@ export class ProcurementService {
   ): Promise<OffsetPage<ProcurementReceiptDto>> {
     const norm = normalizeOffsetPagination(query, ['createdAt']);
     const table = schema.procurementReceipts;
+    const pattern =
+      query.search && `%${query.search.replace(/[\\%_]/g, '\\$&')}%`;
     return this.tenantDb.withTenantTransaction(actor.tenantId, async (tx) => {
       const conditions: (SQL | undefined)[] = [
         eq(table.tenantId, actor.tenantId),
@@ -376,6 +414,25 @@ export class ProcurementService {
           : undefined,
         query.from ? gte(table.receivedOn, query.from) : undefined,
         query.to ? lte(table.receivedOn, query.to) : undefined,
+        query.deliveriesOnly ? isNull(table.reversesReceiptId) : undefined,
+        pattern
+          ? or(
+              ilike(table.number, pattern),
+              ilike(table.supplierReference, pattern),
+              inArray(
+                table.supplierId,
+                tx
+                  .select({ id: schema.suppliers.id })
+                  .from(schema.suppliers)
+                  .where(
+                    and(
+                      eq(schema.suppliers.tenantId, actor.tenantId),
+                      ilike(schema.suppliers.name, pattern),
+                    ),
+                  ),
+              ),
+            )
+          : undefined,
       ];
       const where = and(...conditions);
       const page = await paginate(
@@ -402,10 +459,14 @@ export class ProcurementService {
       );
       return {
         page: page.page,
-        data: page.data.map((r) =>
-          toDto(
-            r,
-            lines.filter((l) => l.receiptId === r.id),
+        data: await this.named(
+          tx,
+          actor.tenantId,
+          page.data.map((r) =>
+            toDto(
+              r,
+              lines.filter((l) => l.receiptId === r.id),
+            ),
           ),
         ),
       };
@@ -435,6 +496,41 @@ export class ProcurementService {
       });
     this.locations.assertInScope(actor, receipt.departmentId, receipt.branchId);
     return receipt;
+  }
+
+  private async named(
+    tx: TenantTx,
+    tenantId: string,
+    receipts: Bare[],
+  ): Promise<ProcurementReceiptDto[]> {
+    const names = await loadNames(tx, tenantId, {
+      suppliers: receipts.map((r) => r.supplierId),
+      members: receipts.map((r) => r.createdByMembershipId),
+      items: receipts.flatMap((r) => r.lines.map((l) => l.itemId)),
+    });
+    const orderIds = receipts.flatMap((r) => r.purchaseOrderId ?? []);
+    const orders = orderIds.length
+      ? await tx
+          .select({
+            id: schema.purchaseOrders.id,
+            number: schema.purchaseOrders.number,
+          })
+          .from(schema.purchaseOrders)
+          .where(
+            and(
+              eq(schema.purchaseOrders.tenantId, tenantId),
+              inArray(schema.purchaseOrders.id, orderIds),
+            ),
+          )
+      : [];
+    return receipts.map((r) => ({
+      ...r,
+      supplierName: names.supplier(r.supplierId),
+      createdByName: names.member(r.createdByMembershipId),
+      purchaseOrderNumber:
+        orders.find((o) => o.id === r.purchaseOrderId)?.number ?? null,
+      lines: r.lines.map((l) => ({ ...l, ...names.item(l.itemId) })),
+    }));
   }
 
   private async linesOf(tx: TenantTx, tenantId: string, receiptIds: string[]) {

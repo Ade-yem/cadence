@@ -37,7 +37,14 @@ describe('Operating demo seed', () => {
             `${b.itemName} ${b.quantity}`,
         )
         .sort(),
-    ).toEqual(['Family Loaf 40.0000', 'Flour 200.0000', 'Sugar 50.0000']);
+    ).toEqual([
+      'Butter Croissant 40.0000',
+      'Family Loaf 40.0000',
+      'Flour 200.0000',
+      'Meat Pie 40.0000',
+      'Sourdough Boule 40.0000',
+      'Sugar 50.0000',
+    ]);
     // Numbering carries on from the seeded documents.
     const items = assertStatus(
       await api('get', '/items?pageSize=100', owner),

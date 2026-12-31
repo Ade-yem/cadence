@@ -56,9 +56,14 @@ const messages: Record<string, string> = {
   PO_OVER_RECEIPT: 'Delivered quantity exceeds the remaining quantity on the purchase order.',
   PO_CLOSED: 'This purchase order is already closed.',
   PO_HAS_RECEIPTS: 'A purchase order with posted deliveries cannot be cancelled.',
+  INVALID_STATUS_TRANSITION:
+    'Someone has already dealt with this, perhaps on another device. Refresh to see where it stands.',
   STALE_VERSION: 'This record changed. Reloaded the latest version.',
+  DRAWER_INSUFFICIENT: 'There is not enough cash on this shift to cover it.',
+  SHIFT_ASSIGNMENT_CLASH: 'This person is already on another shift at that time.',
   SHIFT_ALREADY_OPEN: 'A shift is already open for this department.',
   SHIFT_VARIANCE_REASON_REQUIRED: 'Explain any non-zero cash or stock variance before submitting.',
+  SELF_APPROVAL_FORBIDDEN: 'You recorded this, so someone else has to approve or reject it.',
   INVALID_ORIGIN:
     'This application address is not authorized for sign-in. Contact your administrator.',
 };

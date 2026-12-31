@@ -43,14 +43,17 @@ describe('Push, fulfilment and stock control', () => {
       }),
       201,
     );
-    const batch = assertStatus(
+    const recorded = assertStatus(
       await post('/production/batches', target.owner, {
         departmentId: target.departments.production,
         sourceDepartmentId: target.departments.store,
-        destinationDepartmentId: target.departments.dispatch,
         materials: [{ itemId: target.items.flour, quantity: '1' }],
         outputs: [{ itemId: target.items.loaf, quantity: loaves }],
       }),
+      201,
+    );
+    const batch = assertStatus(
+      await post(`/production/batches/${recorded.id}/send`, target.owner, {}),
       201,
     );
     const pending = assertStatus(
@@ -147,7 +150,7 @@ describe('Push, fulfilment and stock control', () => {
       assertStatus(await push(first.id), 409, 'INVALID_STATUS_TRANSITION');
     });
 
-    it('refuses to push an unsettled order or cancel a pushed one', async () => {
+    it('refuses to push an unpaid walk-in order or cancel a pushed one', async () => {
       const unpaid = await order('1', false);
       assertStatus(await push(unpaid.id), 409, 'INVALID_STATUS_TRANSITION');
       const sent = await pushed('1');
@@ -161,8 +164,11 @@ describe('Push, fulfilment and stock control', () => {
     it('asks which dispatch department when there are two', async () => {
       const fresh = await setup();
       const second = await addDepartment(fresh, 'DISPATCH', 'DISP2');
+      const freshCashier = await actor(fresh, 'RECEPTIONIST', [
+        fresh.departments.reception,
+      ]);
       const created = assertStatus(
-        await post('/orders', fresh.owner, {
+        await post('/orders', freshCashier, {
           departmentId: fresh.departments.reception,
           lines: [{ itemId: fresh.items.loaf, quantity: '1' }],
           tenders: [{ tenderType: 'CASH', amount: '1200' }],
@@ -215,8 +221,184 @@ describe('Push, fulfilment and stock control', () => {
       expect(rows.find((o) => o.id === sent.id)).toMatchObject({
         number: sent.number,
         customerName: null,
-        items: [{ name: 'Family Loaf', uom: 'EACH', quantity: '2.0000' }],
+        items: [
+          {
+            name: 'Family Loaf',
+            uom: 'EACH',
+            quantity: '2.0000',
+            onHand: await loaves(),
+          },
+        ],
       });
+    });
+  });
+
+  describe('TEST-W2R-DSP-002 what Dispatch did', () => {
+    it('counts what was accepted and fulfilled, and what waits', async () => {
+      const fresh = await setup();
+      const officer = await actor(fresh, 'DISPATCH_OFFICER', [
+        fresh.departments.dispatch,
+      ]);
+      const till = await actor(fresh, 'RECEPTIONIST', [
+        fresh.departments.reception,
+      ]);
+      const from = new Date(Date.now() - 1000).toISOString();
+      const summary = async (query = `?from=${from}`) =>
+        assertStatus(
+          await api('get', `/fulfillment/summary${query}`, officer),
+          200,
+        );
+      await stockLoaves(fresh, '10');
+      const sent: string[] = [];
+      for (let n = 0; n < 2; n += 1) {
+        const created = assertStatus(
+          await post('/orders', till, {
+            departmentId: fresh.departments.reception,
+            lines: [{ itemId: fresh.items.loaf, quantity: '1' }],
+            tenders: [{ tenderType: 'CASH', amount: '1200' }],
+          }),
+          201,
+        );
+        assertStatus(await push(created.id, {}, till), 201);
+        sent.push(created.id);
+      }
+      assertStatus(await fulfil(sent[0]!, officer), 201);
+      expect(await summary()).toEqual({
+        batchesAccepted: 1,
+        ordersFulfilled: 1,
+        ordersWaiting: 1,
+      });
+      // What still waits does not depend on when the shift started.
+      const later = new Date(Date.now() + 60_000).toISOString();
+      expect(await summary(`?from=${later}`)).toEqual({
+        batchesAccepted: 0,
+        ordersFulfilled: 0,
+        ordersWaiting: 1,
+      });
+      expect(await summary(`?departmentId=${op.departments.dispatch}`)).toEqual(
+        { batchesAccepted: 0, ordersFulfilled: 0, ordersWaiting: 0 },
+      );
+    });
+
+    it('says when an order was already fulfilled', async () => {
+      const sent = await pushed('1');
+      assertStatus(await fulfil(sent.id), 201);
+      const again = await fulfil(sent.id);
+      assertStatus(again, 409, 'INVALID_STATUS_TRANSITION');
+      expect(again.body.message).toMatch(/already fulfilled/);
+    });
+  });
+
+  describe('TEST-W2R-DSP-003 stock and its history', () => {
+    const history = (query: string, who: Actor = dispatcher) =>
+      api('get', `/inventory/history?${query}`, who);
+    const ofLoaves = () =>
+      `departmentId=${op.departments.dispatch}&itemId=${op.items.loaf}`;
+
+    it('says what last changed each product, and finds one by name', async () => {
+      const sent = await pushed('1');
+      assertStatus(await fulfil(sent.id), 201);
+      const find = async (search: string) =>
+        assertStatus(
+          await api('get', `/inventory/balances?search=${search}`, dispatcher),
+          200,
+        ).data;
+      expect(await find('family')).toMatchObject([
+        {
+          itemName: 'Family Loaf',
+          lastChange: {
+            movementType: 'FULFILLMENT',
+            sourceNumber: sent.number,
+          },
+        },
+      ]);
+      expect(await find('%25')).toEqual([]);
+    });
+
+    it('lists every movement with what was left, page by page', async () => {
+      const rows: { quantityDelta: string; balance: string }[] = [];
+      let cursor = '';
+      do {
+        const page = assertStatus(
+          await history(`${ofLoaves()}&limit=2${cursor}`),
+          200,
+        );
+        rows.push(...page.data);
+        cursor = page.page.nextCursor ? `&cursor=${page.page.nextCursor}` : '';
+      } while (cursor);
+      expect(rows.length).toBeGreaterThan(2);
+      expect(rows[0]!.balance).toBe(await loaves());
+      rows.forEach((row, n) => {
+        const before = Number(rows[n + 1]?.balance ?? 0);
+        expect(Number(row.balance)).toBe(before + Number(row.quantityDelta));
+      });
+      expect(rows[0]).toMatchObject({
+        sourceNumber: expect.any(String),
+        createdByName: expect.any(String),
+      });
+      assertAbsentKeys(rows, /amount|price|cost|value|currency/i);
+    });
+
+    it('stays inside the officer’s department and finished goods', async () => {
+      assertStatus(
+        await history(
+          `departmentId=${op.departments.store}&itemId=${op.items.loaf}`,
+        ),
+        403,
+        'SCOPE_FORBIDDEN',
+      );
+      assertStatus(
+        await history(
+          `departmentId=${op.departments.dispatch}&itemId=${op.items.flour}`,
+        ),
+        403,
+        'SCOPE_FORBIDDEN',
+      );
+      assertStatus(
+        await history(
+          `departmentId=${op.departments.dispatch}&itemId=${randomUUID()}`,
+        ),
+        400,
+        'VALIDATION_FAILED',
+      );
+      assertStatus(await history('itemId=nope'), 400, 'VALIDATION_FAILED');
+      assertStatus(await history(ofLoaves(), supervisor), 403);
+      assertStatus(await history(ofLoaves(), cashier), 403);
+    });
+  });
+
+  describe('TEST-W2R-DSP-004 logs', () => {
+    it('gives Dispatch its own records and no money', async () => {
+      await stockLoaves(op, '5');
+      const sent = await pushed('2');
+      assertStatus(await fulfil(sent.id), 201);
+      const logs = async (who: Actor) =>
+        assertStatus(await api('get', '/activity?limit=100', who), 200)
+          .data as { type: string; title: string; detail?: string }[];
+      const mine = await logs(dispatcher);
+      expect(mine).toContainEqual(
+        expect.objectContaining({
+          type: 'ORDER_FULFILLED',
+          title: `${sent.number} fulfilled`,
+          detail: '2 Family Loaf, Walk-in customer',
+        }),
+      );
+      expect(mine).toContainEqual(
+        expect.objectContaining({
+          type: 'TRANSFER_ACCEPTED',
+          title: expect.stringMatching(/^TRF-\d+ accepted$/),
+          detail: '5 Family Loaf',
+        }),
+      );
+      for (const entry of mine) {
+        expect(entry).not.toHaveProperty('amount');
+        expect(entry).not.toHaveProperty('currency');
+        expect(entry.type).not.toMatch(/CASH|PAYMENT|ORDER_TAKEN/);
+      }
+      for (const who of [cashier, supervisor])
+        expect((await logs(who)).map((entry) => entry.type)).not.toContain(
+          'ORDER_FULFILLED',
+        );
     });
   });
 
@@ -592,13 +774,16 @@ describe('Push, fulfilment and stock control', () => {
       expect(view).toEqual({ departments: [], items: [] });
 
       const fresh = await setup();
+      const freshCashier = await actor(fresh, 'RECEPTIONIST', [
+        fresh.departments.reception,
+      ]);
       await setPlan(db, fresh.owner.tenantId, { enabledModules: ['payments'] });
       assertStatus(
         await api('get', '/inventory/availability', fresh.owner),
         403,
       );
       assertStatus(
-        await post('/orders', fresh.owner, {
+        await post('/orders', freshCashier, {
           departmentId: fresh.departments.reception,
           lines: [{ itemId: fresh.items.loaf, quantity: '1' }],
         }),

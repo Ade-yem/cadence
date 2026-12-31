@@ -48,7 +48,7 @@ export class OpenShiftDto {
   counts!: ShiftCountInputDto[];
 }
 
-export class DraftHandoverDto {
+export class SaveCountDto {
   @ApiProperty() @IsInt() @Min(1) expectedVersion!: number;
 
   @ApiProperty({ type: [ShiftCountInputDto] })
@@ -58,6 +58,23 @@ export class DraftHandoverDto {
   @ValidateNested({ each: true })
   @Type(() => ShiftCountInputDto)
   counts!: ShiftCountInputDto[];
+}
+
+export class DraftHandoverDto {
+  @ApiProperty() @IsInt() @Min(1) expectedVersion!: number;
+
+  @ApiProperty({
+    type: [ShiftCountInputDto],
+    required: false,
+    description: 'Every count, unless Dispatch has already saved its own',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(200)
+  @ValidateNested({ each: true })
+  @Type(() => ShiftCountInputDto)
+  counts?: ShiftCountInputDto[];
 
   @ApiProperty({ required: false })
   @IsOptional()
@@ -78,6 +95,27 @@ export class CoSignDto {
   @IsString()
   @MaxLength(500)
   comment?: string;
+
+  @ApiProperty({
+    required: false,
+    description: 'The incoming lead’s own count of the drawer',
+  })
+  @IsOptional()
+  @IsString()
+  cashCounted?: string;
+
+  @ApiProperty({
+    required: false,
+    type: [ShiftCountInputDto],
+    description: 'The incoming lead’s own count of every item handed over',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(200)
+  @ValidateNested({ each: true })
+  @Type(() => ShiftCountInputDto)
+  counts?: ShiftCountInputDto[];
 
   @ApiProperty() @IsInt() @Min(1) expectedVersion!: number;
 }

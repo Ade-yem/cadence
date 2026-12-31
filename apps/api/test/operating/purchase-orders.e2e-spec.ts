@@ -158,7 +158,7 @@ describe('Purchase orders (MWP-05)', () => {
     expect(res.body.code).toBe('PO_LINE_MISMATCH');
   });
 
-  it('TEST-MWP-PO-006: cancelling a PO with receipts returns 409 PO_HAS_RECEIPTS', async () => {
+  it('TEST-MWP-PO-006: cancelling a partly delivered PO drops the rest and keeps what came', async () => {
     const po = assertStatus(
       await createPo(manager, op.departments.store, [
         { itemId: op.items.flour, quantity: '10', expectedUnitCost: '850.00' },
@@ -181,8 +181,9 @@ describe('Purchase orders (MWP-05)', () => {
       manager,
       { reason: 'No longer needed', expectedVersion: 2 },
     );
-    expect(cancel.status).toBe(409);
-    expect(cancel.body.code).toBe('PO_HAS_RECEIPTS');
+    const cancelled = assertStatus(cancel, 201);
+    expect(cancelled.status).toBe('CANCELLED');
+    expect(cancelled.lines[0].receivedQuantity).toBe('2.0000');
   });
 
   it('TEST-MWP-PO-007: reversing a PO receipt reverts PO status to OPEN in the same transaction', async () => {
@@ -216,7 +217,7 @@ describe('Purchase orders (MWP-05)', () => {
     expect(after.status).toBe('OPEN');
   });
 
-  it('TEST-MWP-PO-008: Store B sees none of Store A POs and GET /:id returns 404', async () => {
+  it('TEST-MWP-PO-008: a manager of branch B sees none of branch A POs and GET /:id returns 404', async () => {
     const poA = assertStatus(
       await createPo(manager, op.departments.store),
       201,

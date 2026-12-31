@@ -12,6 +12,8 @@ export const ACTIVITY_ALLOWED_KEYS: ReadonlySet<string> = new Set([
   'occurredAt',
   'title',
   'actorName',
+  'departmentName',
+  'detail',
   'amount',
   'currency',
   'status',
@@ -50,6 +52,8 @@ export function toActivityItemDto(row: {
   occurredAt: Date;
   title: string;
   actorName: string;
+  departmentName: string;
+  detail?: string | null;
   amount: string | null;
   currency: string | null;
   status: string;
@@ -62,6 +66,8 @@ export function toActivityItemDto(row: {
     occurredAt: row.occurredAt.toISOString(),
     title: row.title,
     actorName: row.actorName,
+    departmentName: row.departmentName,
+    ...(row.detail ? { detail: row.detail } : {}),
     ...(row.amount !== null ? { amount: row.amount } : {}),
     ...(row.currency !== null ? { currency: row.currency } : {}),
     status: row.status,

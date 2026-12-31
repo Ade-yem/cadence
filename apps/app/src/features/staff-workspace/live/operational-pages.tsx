@@ -3,9 +3,9 @@
  */
 import React, { useMemo } from 'react';
 import type { ApiClient } from '@repo/ui/api/http';
+import { PageHeader } from '@repo/ui/kit';
 import { scopeFor, type ReferenceData } from '../../api/reference-data';
 import type { StaffSession } from '@repo/ui/auth/auth';
-import { StaffHeading } from '../StaffPages';
 import { can } from './kit-hooks';
 import type { OperationalPage } from './operational-registry';
 
@@ -29,11 +29,6 @@ export function OperationalContent({
     [api, session, refreshData]
   );
   if (!page.permissions.some((permission) => can(session, permission)))
-    return (
-      <StaffHeading
-        title="Access denied"
-        description="Your assigned permissions do not allow this page."
-      />
-    );
+    return <PageHeader title="Access denied" description="Ask the owner if you need this page." />;
   return page.render(context, data, params);
 }

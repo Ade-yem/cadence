@@ -562,7 +562,7 @@ describe('Procurement and petty cash', () => {
       assertStatus(
         await decide(expense.id, 'approve', storekeeper),
         403,
-        'SCOPE_FORBIDDEN',
+        'SELF_APPROVAL_FORBIDDEN',
       );
       assertStatus(await decide(expense.id, 'approve', manager), 201);
     });

@@ -104,6 +104,8 @@ export interface AuthenticatedSidebarProps {
   brandSubtitle?: string;
   /** Brand home link target. */
   brandHomeHref?: string;
+  /** Accessible name of the navigation landmark. */
+  navigationLabel?: string;
   /** Optional footer content slot inside sidebar. */
   footerSlot?: ReactNode;
 }
@@ -150,6 +152,8 @@ export interface AuthenticatedAppLayoutProps {
   brandSubtitle?: string;
   /** Brand home link target. */
   brandHomeHref?: string;
+  /** Accessible name of the navigation landmark. */
+  navigationLabel?: string;
   /** Topbar actions slot. */
   topbarActions?: ReactNode;
   /** Sidebar footer slot. */

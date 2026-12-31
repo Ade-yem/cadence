@@ -8,59 +8,57 @@ Source of truth for the look and feel of every Cadence frontend (`apps/app`, `ap
 
 Cadence is an offline-first, shift-based inventory and sales reconciliation tool. The interface is calm, trustworthy and operationally grounded; never flashy or cluttered.
 
-- **Minimalism + corporate structure:** generous whitespace, crisp 1px structural borders, clear type hierarchy, purposeful micro-interactions.
-- **Warm canvas, deep brand colour:** Linen Cream surfaces reduce eye strain on long floor shifts; Deep Forest-Teal anchors primary actions and brand; Copper-Amber is a sparing warm accent.
-- **Tonal layers over shadows:** depth comes from surface steps and 1px `outline-variant` borders, not heavy drop shadows.
+- **Quiet by default:** neutral surfaces, 1px borders and one accent. Teal marks the main action and the current page; nothing else is decorative.
+- **Colour means status:** green is finished or matching, amber is waiting for someone, red is wrong or missing. Always with words, never colour alone.
+- **Figures show their working:** wherever cash or stock has to add up, show the sum (`BalanceLine`), not just the answer.
+- **Tables use the full width of the page.** Forms sit beside a summary panel.
 
 ## Colour
 
 Use semantic roles, not hex values. Roles swap automatically in dark mode (`.dark` or `[data-theme='dark']` on an ancestor).
 
-| Role                                         | Light                             | Dark                              | Use                                                                        |
-| -------------------------------------------- | --------------------------------- | --------------------------------- | -------------------------------------------------------------------------- |
-| `primary` / `on-primary`                     | `#0A4A43` / `#FFFFFF`             | `#99D1C8` / `#003732`             | Primary CTAs, brand marks, active focus                                    |
-| `primary-container` / `on-primary-container` | `#00322D` / `#B4EEE4`             | `#0A4A43` / `#B4EEE4`             | Primary hover/pressed, tonal brand surfaces                                |
-| `secondary` / `secondary-container`          | `#4E625F` / `#CEE4DF`             | `#B5CBC6` / `#364B47`             | Secondary actions, selected chips, text selection                          |
-| `tertiary` / `tertiary-container`            | `#8C4A1E` / `#FFEDE8`             | `#FCB6A0` / `#643525`             | Warm emphasis, plan/status pills                                           |
-| `error` / `error-container`                  | `#BA1A1A` / `#FFDAD6`             | `#FFB4AB` / `#93000A`             | Errors and unbalanced states                                               |
-| `background` = `surface`                     | `#F4F1EA`                         | `#0E1614`                         | Page canvas                                                                |
-| `surface-container-lowest`                   | `#FFFFFF`                         | `#0A100E`                         | Cards and form containers                                                  |
-| `surface-container-low` / `-` / `-high`      | `#EDE9DF` / `#E6E1D5` / `#DDD7C9` | `#16201D` / `#1D2824` / `#26332E` | Stepped tonal layers, hover fills                                          |
-| `on-surface` / `on-surface-variant`          | `#1A1D1B` / `#4A524E`             | `#F4F1EA` / `#B5C2BD`             | Primary / secondary text                                                   |
-| `outline` / `outline-variant`                | `#737B77` / `#D8D3C6`             | `#7D8B86` / `#2E3B36`             | Strong / hairline borders                                                  |
-| `copper-accent`                              | `#B86B35`                         | `#B86B35`                         | Decorative underlines, subtle highlights (not for body text)               |
-| `sage-tint` / `sage-ink`                     | `#E8F5EE` / `#1D7A4E`             | `#16302A` / `#8FD9B2`             | Success/confirmation banners (dark values derived, not in the source file) |
+| Role                                    | Light                             | Use                                     |
+| --------------------------------------- | --------------------------------- | --------------------------------------- |
+| `primary` / `on-primary`                | `#0A4A43` / `#FFFFFF`             | Main action, current page, links        |
+| `primary-container`                     | `#00322D`                         | Main action, hover and pressed          |
+| `primary-tint`                          | `#E6EFED`                         | Selected row, tab or option             |
+| `background` = `surface`                | `#F6F7F7`                         | Page                                    |
+| `surface-container-lowest`              | `#FFFFFF`                         | Panels, tables, forms                   |
+| `surface-container-low` / `-` / `-high` | `#EFF1F1` / `#E6E9E8` / `#DBDFDE` | Read-only inputs, neutral status, hover |
+| `on-surface` / `on-surface-variant`     | `#161A19` / `#55605D`             | Text / labels and supporting text       |
+| `outline` / `outline-variant`           | `#7F8986` / `#E1E5E4`             | Input borders / dividers                |
+| `sage-tint` / `sage-ink`                | `#E7F4EC` / `#1A6E46`             | Finished, matches                       |
+| `wait-tint` / `wait-ink`                | `#FCF2DB` / `#7A4F00`             | Waiting for someone                     |
+| `error-container` / `error`             | `#FCEBEA` / `#B01818`             | Wrong, missing, refused                 |
+
+Dark values live beside these in `variables.css`. `secondary`, `tertiary` and `copper-accent` remain only for the platform admin app; do not use them in `apps/app`.
 
 Rules:
 
-- Tailwind utilities: `bg-primary`, `text-on-surface`, `border-outline-variant`, `bg-surface-container-lowest`, `text-copper-accent`, etc. CSS: `var(--cd-primary)`, `var(--cd-on-surface)`, etc.
-- Operational states keep fixed meaning: open `#8A5A00`, balanced `#1D7A4E`, unbalanced `#BA1A1A` (`status-open`, `status-balanced`, `status-unbalanced`).
+- Tailwind utilities: `bg-primary`, `text-on-surface`, `border-outline-variant`, `bg-surface-container-lowest`, etc. CSS: `var(--cd-primary)`, `var(--cd-on-surface)`, etc.
+- Operational states keep fixed meaning: open `#7A4F00`, balanced `#1A6E46`, unbalanced `#B01818` (`status-open`, `status-balanced`, `status-unbalanced`).
 - Legacy names (`oven-black`, `verdigris`, `verdigris-lift`, `copper`, `flour`, `ledger`, `rule`, `dark-*`) still exist as static aliases of this palette so older components keep working. **Do not use them in new code**, and migrate them when you touch a component. Mapping: `oven-black`→`on-surface`, `verdigris`→`primary`, `verdigris-lift`→`primary-container`, `copper`→`tertiary`, `flour`→`background`, `ledger`→`surface-container-low`, `rule`→`outline-variant`.
 - Do not hard-code hex values in components. Meet WCAG AA contrast; never convey state by colour alone.
 
 ## Typography
 
-| Family                      | Tailwind              | Use                                                        |
-| --------------------------- | --------------------- | ---------------------------------------------------------- |
-| Space Grotesk (500/600/700) | `font-display`        | Display and section headings. `h1`–`h3` use it by default. |
-| Geist (400/500/600/700)     | `font-sans` (default) | UI labels, form controls, body copy                        |
-| Geist Mono (400/500)        | `font-mono`           | Shift codes, timestamps, ledger figures                    |
+Geist (400/500/600) for everything, headings and figures included. Geist Mono only for codes a person has to copy. Space Grotesk appears only inside the logo artwork.
 
 Fonts are self-hosted from `public/fonts` and declared in `src/styles/fonts.css`. All numeric metrics use `tabular-nums`.
 
-| Token (`text-*`)                              | Family        | Size / line   | Weight | Tracking     |
-| --------------------------------------------- | ------------- | ------------- | ------ | ------------ |
-| `display-lg` (`display-lg-mobile` below `lg`) | Space Grotesk | 40/46 (30/36) | 700    | -0.75 (-0.5) |
-| `headline-lg`                                 | Space Grotesk | 28/34         | 600    | -0.4         |
-| `headline-md`                                 | Space Grotesk | 22/28         | 600    | -0.25        |
-| `title-lg`                                    | Geist         | 18/24         | 600    | -0.1         |
-| `title-md`                                    | Geist         | 15/20         | 600    | 0            |
-| `body-lg`                                     | Geist         | 16/24         | 400    | 0            |
-| `body-md`                                     | Geist         | 14/20         | 400    | 0            |
-| `label-lg`                                    | Geist         | 14/20         | 600    | 0            |
-| `label-md`                                    | Geist         | 12/16         | 500    | 0.1          |
-| `label-sm`                                    | Geist         | 11/14         | 500    | 0.2          |
-| `mono-sm`                                     | Geist Mono    | 12/16         | 500    | 0            |
+| Token (`text-*`)                              | Family     | Size / line   | Weight | Tracking     |
+| --------------------------------------------- | ---------- | ------------- | ------ | ------------ |
+| `display-lg` (`display-lg-mobile` below `lg`) | Geist      | 40/46 (30/36) | 700    | -0.75 (-0.5) |
+| `headline-lg`                                 | Geist      | 28/34         | 600    | -0.4         |
+| `headline-md`                                 | Geist      | 22/28         | 600    | -0.25        |
+| `title-lg`                                    | Geist      | 18/24         | 600    | -0.1         |
+| `title-md`                                    | Geist      | 15/20         | 600    | 0            |
+| `body-lg`                                     | Geist      | 16/24         | 400    | 0            |
+| `body-md`                                     | Geist      | 14/20         | 400    | 0            |
+| `label-lg`                                    | Geist      | 14/20         | 600    | 0            |
+| `label-md`                                    | Geist      | 12/16         | 500    | 0.1          |
+| `label-sm`                                    | Geist      | 11/14         | 500    | 0.2          |
+| `mono-sm`                                     | Geist Mono | 12/16         | 500    | 0            |
 
 ## Layout and spacing
 
@@ -69,8 +67,8 @@ Fonts are self-hosted from `public/fonts` and declared in `src/styles/fonts.css`
 
 ## Elevation and shape
 
-- Cards: `bg-surface-container-lowest` on the `surface` canvas, `border border-outline-variant`, and a subtle warm shadow (`shadow-sm`) only on primary interactive cards.
-- Radii: `rounded-sm` 6, `rounded-md` 12 (inputs, buttons), `rounded-lg` 16, `rounded-xl` 24 (outer cards, brand containers), `rounded-full`.
+- Panels: `surface-container-lowest` with a 1px `outline-variant` border and no shadow. Only things that float (dialogs, drawers, menus, toasts) have one.
+- Radii: 6 status labels, 8 buttons and inputs, 10 panels, 12 dialogs.
 
 ## Motion
 
@@ -97,6 +95,15 @@ One modal serves every app: `Modal` from `@repo/ui/component/Modal`. Never hand-
 - **Motion.** `anim-modal-*` classes in `motion.css`, off under `prefers-reduced-motion`.
 - **Content.** Callers pass content as children. The modal knows nothing about orders, forms or data.
 
+## App shell
+
+`AppShell` from `@repo/ui/kit` is the frame around every signed-in page. Pages pass in the links the person may open; the shell never decides access.
+
+- **Computer:** a sidebar with the Cadence mark, the business and place, grouped links, and the person at the foot. "Log out" is always visible; other personal pages open from the name.
+- **Phone:** a top bar, up to four shortcuts and "Menu", which opens every page in a `Modal` with `placement="left"`. Give a link a `short` label when its name is longer than about ten letters.
+- **Groups:** Overview stands alone, then daily work, set-up, and records or business pages.
+- **Before the shell:** `cd-solo` is one centred card for a page seen outside the app, such as an invitation. `cd-splash` is shown once after login.
+
 ## Voice and content
 
 Direct, operational and reassuring. Sentence case for headings and labels; verb-led actions (`Sign in to Cadence`, `Reset password`); concise helper text that keeps people focused on starting their shift.
@@ -111,27 +118,45 @@ Reuse before building. Brand and auth building blocks live in `packages/ui`:
 - `AuthSubmitButton`: primary full-width action with loading spinner.
 - `AuthNotice`: inline error/success/info banner.
 
-Patterns (match when building new components):
+### The kit (`@repo/ui/kit`)
 
-- **Primary button:** `bg-primary text-on-primary text-label-lg rounded-md px-gutter-lg py-gutter-md`, hover `bg-primary-container`, `active:scale-[0.99]`, focus ring `ring-primary` with offset, disabled `opacity-60`.
-- **Text input:** visible label above (`text-label-md`), `rounded-md border-outline-variant bg-surface-container-lowest`, leading icon in `on-surface-variant` turning `primary` on focus, focus `border-primary ring-2 ring-primary/20`, error `border-error` with message in `text-error`.
-- **Card:** `bg-surface-container-lowest border border-outline-variant rounded-xl p-gutter-lg sm:p-gutter-xl`; headings in `font-display`, with a 48×4px `copper-accent` underline for page titles.
-- **Feedback banner:** `rounded-md`, tone from `error-container`, `sage-tint`/`sage-ink`, or `secondary-container`.
+Every page in `apps/app` is built from these. If a page needs something new, add it to the kit first, with a test in `apps/app/src/components/__tests__/kit.test.tsx`. Styles are the `cd-*` classes in [`components.css`](packages/ui/src/styles/components.css).
 
-### Workspace overview (dashboard) patterns
+| Need             | Use                                                                                                                                                                                                     |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Page heading     | `PageHeader`: one `h1`, an optional line of help, at most one primary action                                                                                                                            |
+| Grouping         | `Panel`, `Columns`, `PanelSplit` for lines with their action beside them in one panel, `Section` for a titled part of a drawer                                                                          |
+| Actions          | `Button`, `ButtonLink`, `IconButton`. Tones: primary, default, plain, danger. `busy` blocks a second press                                                                                              |
+| Forms            | `TextField`, `MoneyField`, `QuantityField`, `SelectField`, `TextAreaField`, `CheckField`, `SearchField`, `ChoiceField` for two or three visible choices, `ComboField` to find one record in a long list |
+| Lists            | `DataTable` (loading, empty and failed states are required, rows become two-line entries on a phone), `Pager`                                                                                           |
+| Pages in a set   | `PageTabs`: two or three pages that belong together, each with its own address                                                                                                                          |
+| Days and shifts  | `DayField` for one day with the days either side a tap away. `Roster` for who works when: an open shift is a dashed box that asks to be filled                                                          |
+| Filters          | `FilterTabs`, `FilterBar`                                                                                                                                                                               |
+| Selling lines    | `ProductLines` and `ProductLine`: price, typed quantity and amount; `TotalBar` keeps the total in view on a phone                                                                                       |
+| Lines to fill in | `FormLines`, `FormLine`, `LineCell`: a heading row on a wide screen, labels above each field on a phone. `LineCell strong` for the one figure a line is about, such as how many to pack                 |
+| Status           | `Status`: words on a tint. `ShiftLine` for who is on shift. `Shortfall` for a figure below what it should be, always with the word or sign that says so                                                 |
+| Figures          | `BalanceLine` for a sum, `Facts` for label and value pairs                                                                                                                                              |
+| Work waiting     | `WorkList`                                                                                                                                                                                              |
+| History          | `HistoryList`                                                                                                                                                                                           |
+| Messages         | `Notice` for something on the page, `EmptyMessage` for nothing yet                                                                                                                                      |
+| Drawers, dialogs | `Modal`, `ModalFooter`, `ConfirmModal`                                                                                                                                                                  |
 
-The department overview (`apps/app/src/features/staff-workspace/live/WorkspaceOverview.tsx`, styles in `overview.css`) is exception-first: what needs the person comes before figures and history.
+Rules:
 
-- **Hero:** mono kicker (date · department · branch), `display-lg` greeting with the copper underline, one primary action and at most one quiet action on the right.
-- **KPI strip:** one `rounded-xl` bordered row of 3–4 tiles. Label `label-md` with a `primary` icon, value in Space Grotesk 28/34 `tabular-nums`, context line in Geist Mono. Every figure comes from permitted records; show `Unavailable` rather than a guess.
-- **Needs your attention:** stacked `rounded-lg` rows on `surface-container-low`. Rows that need a decision use `tertiary-container` with a `tertiary` icon; informational rows use `secondary-container` icons. When the list is empty, show a `sage-tint` all-clear.
-- **Status chips:** pill with a 6px dot plus text (never colour alone): `sage-tint`/`sage-ink` = posted/approved, `tertiary-container` = pending, `surface-container` = reversed/rejected.
-- **Activity feed:** rows with a mono timestamp, title + truncated detail, a status chip and a right-aligned mono amount.
-- **Sidebar groups:** links are grouped under uppercase captions (Operations, Directory, You), and each destination has its own icon.
-- **Detail panel (drawer / sheet):** record details open in a right-hand `520px` drawer on `>= 800px` and a full-screen sheet below `800px` (`surface-container-lowest` with `outline-variant` hairline border), trapping keyboard focus, closing on `Escape`, and returning focus to the triggering row.
-- **Filter bar:** status pill tabs (`secondary-container` active state with mono counts), search input, optional dropdown/date filters, and a right-aligned mono total count.
+- **Errors stay beside the field or form they belong to until fixed.** Toasts are for success only, at the top centre, clear of page actions.
+- `Pager` hides itself when everything fits on one page.
+- `rowLink` returns `null` for a row that has nothing to open. It then looks and acts like plain text.
+- When a list repeats a short button such as "Order", give each `ButtonLink` an `aria-label` that names its row.
+- A page never shows a spinner alone: say what is loading, and offer "Try again" when it fails.
+- Under 760px, controls are at least 44px tall and nothing scrolls sideways.
+- Charts have one series in `primary`, a figure on hover and focus, and a table with the same figures.
+
+Older classes (`sw-`, `pg-`, `ov-`, `.rx`) are being replaced area by area. Do not add to them.
 
 ## Assets
 
 - Logos: `packages/ui/src/assets/`. Wordmark text is outlined in Space Grotesk so it renders identically inside `<img>`.
 - Auth hero artwork: `packages/ui/src/assets/auth-hero.webp`.
+- Business admin kit additions (`packages/ui/src/kit/`):
+  - `PeriodFigure` and `BarChart` (`display.tsx`) for Reports: single-series plain-element bars paired with an accessible data table holding the same figures (`ADM-06.6`).
+  - `LevelChoice` (`fields.tsx`) for Roles: accessible radio group for `No access`, `See`, and `See and do` (`ADM-09.2`).

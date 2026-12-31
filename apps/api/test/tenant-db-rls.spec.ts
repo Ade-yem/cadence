@@ -55,6 +55,10 @@ const PROTECTED_TABLES = [
   'shifts',
   'shift_counts',
   'handover_signatures',
+  'shift_assignments',
+  'cash_receipts',
+  'subscription_reminders',
+  'tenant_logos',
 ] as const;
 
 const EXEMPT_TABLES = new Set([

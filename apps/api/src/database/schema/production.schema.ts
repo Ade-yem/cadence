@@ -33,11 +33,16 @@ export const productionBatches = pgTable(
     branchId: uuid('branch_id').notNull(),
     departmentId: uuid('department_id').notNull(),
     sourceDepartmentId: uuid('source_department_id').notNull(),
-    destinationDepartmentId: uuid('destination_department_id').notNull(),
+    /** Set when the batch is sent. */
+    destinationDepartmentId: uuid('destination_department_id'),
     number: varchar('number', { length: 20 }).notNull(),
     status: varchar('status', { length: 20 }).default('POSTED').notNull(),
     notes: text('notes'),
+    /** Why the materials counted afterwards were not what should have been left. */
+    differenceReason: text('difference_reason'),
     reversalReason: text('reversal_reason'),
+    reversedByMembershipId: uuid('reversed_by_membership_id'),
+    reversedAt: timestamp('reversed_at', { withTimezone: true }),
     shiftId: uuid('shift_id'),
     createdByMembershipId: uuid('created_by_membership_id').notNull(),
     createdAt: createdAt(),
@@ -79,8 +84,17 @@ const batchLine = () => ({
 
 export const productionBatchMaterials = pgTable(
   'production_batch_materials',
-  batchLine(),
+  {
+    ...batchLine(),
+    /** On record in the store straight after the batch, and what was counted there. */
+    expectedLeft: amount('expected_left'),
+    countedLeft: amount('counted_left'),
+  },
   (table) => [
+    check(
+      'production_batch_materials_left_check',
+      sql`(${table.expectedLeft} IS NULL) = (${table.countedLeft} IS NULL) AND COALESCE(${table.countedLeft}, 0) >= 0`,
+    ),
     unique('production_batch_materials_item_unique').on(
       table.batchId,
       table.itemId,
@@ -163,6 +177,8 @@ export const stockTransfers = pgTable(
     /** A count that differed and awaits its reason; it can no longer be changed. */
     lockedCount: jsonb('locked_count').$type<Record<string, string>>(),
     discrepancyReason: text('discrepancy_reason'),
+    /** Null for batches sent as they were recorded, before sending was its own step. */
+    sentByMembershipId: uuid('sent_by_membership_id'),
     acceptedByMembershipId: uuid('accepted_by_membership_id'),
     acceptedAt: timestamp('accepted_at', { withTimezone: true }),
     version: integer('version').default(1).notNull(),

@@ -1,5 +1,5 @@
 import {
-  ConflictException,
+  BadRequestException,
   Inject,
   Injectable,
   NotFoundException,
@@ -7,11 +7,11 @@ import {
 } from '@nestjs/common';
 import { getDrizzleToken } from '@nestjs/drizzle';
 import { ERROR_CODES, type TenantProfileDto } from '@repo/shared';
-import { eq, sql } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import type { ActorContext } from '../auth/actor-context.js';
 import { AuditService } from '../audit/audit.service.js';
-import { extractRows, type Database } from '../database/database.types.js';
+import type { Database } from '../database/database.types.js';
 import * as schema from '../database/schema/index.js';
 import { TenantDbService } from '../database/tenant-db.service.js';
 import { resolveTenantLogoUrl } from './tenant-branding.js';
@@ -127,22 +127,12 @@ export class TenantProfileService {
 
       if (dto.name !== undefined) {
         const trimmedName = dto.name.trim();
-        if (trimmedName.toLowerCase() !== current.name.trim().toLowerCase()) {
-          const availRes = await client.execute(
-            sql`SELECT public.is_business_name_available(${trimmedName}) AS available`,
-          );
-          const availRows = extractRows<{ available: boolean }>(availRes);
-          if (availRows[0]?.available === false) {
-            throw new ConflictException({
-              code: ERROR_CODES.CONFLICT,
-              message: 'A business with this name already exists.',
-              requestId: actor.requestId,
-            });
-          }
-        }
-        if (trimmedName !== current.name) {
-          updates.name = trimmedName;
-          changedFields.push('name');
+        if (trimmedName !== current.name.trim()) {
+          throw new BadRequestException({
+            code: ERROR_CODES.VALIDATION_FAILED,
+            message: 'Business name cannot be changed.',
+            requestId: actor.requestId,
+          });
         }
       }
 

@@ -194,7 +194,12 @@ it.each(Object.keys(primary) as Module[])(
     let requests = 0;
     visit(module, {
       [`GET /api/v1/${primary[module]}`]: (call: Call) =>
-        ++requests === 1 ? failed(call) : forbidden(call),
+        // Expenses also asks, separately, what cash was handed to this person.
+        call.url.searchParams.has('awaitingMyReceipt')
+          ? forbidden(call)
+          : ++requests === 1
+            ? failed(call)
+            : forbidden(call),
     });
     fireEvent.click(await screen.findByRole('button', { name: 'Retry' }));
     expect(await screen.findByText('Permission denied')).toBeTruthy();

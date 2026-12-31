@@ -2,8 +2,9 @@
  * @file Renders the live staff workspace with a route-table API.
  */
 import { vi } from 'vitest';
-import { render } from '@testing-library/react';
+import { render, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
+import { Toaster } from 'sonner';
 import { AuthContext, type StaffSession } from '@repo/ui/auth/auth';
 import type { ApiClient, RequestOptions } from '@repo/ui/api/http';
 import { LiveWorkspace } from '../../../api/LiveWorkspace';
@@ -14,6 +15,14 @@ export interface Call {
   url: URL;
   options: RequestOptions;
 }
+
+/** The success toast, once it appears. */
+export const savedToast = () =>
+  waitFor(() => {
+    const toast = document.querySelector<HTMLElement>('[data-sonner-toast][data-type="success"]');
+    if (!toast) throw new Error('No success toast is shown.');
+    return toast;
+  });
 
 export const page = (data: unknown[]) => ({
   data,
@@ -93,6 +102,7 @@ export function open({
           <LiveWorkspace api={api} session={session} />
         </AssignedAccess.Provider>
       </AuthContext.Provider>
+      <Toaster />
     </MemoryRouter>
   );
   const posts = () => calls.filter((c) => c.options.method === 'POST');

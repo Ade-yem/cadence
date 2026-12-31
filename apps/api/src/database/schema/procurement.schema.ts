@@ -210,6 +210,10 @@ export const cashExpenses = pgTable(
     branchId: uuid('branch_id').notNull(),
     departmentId: uuid('department_id').notNull(),
     number: varchar('number', { length: 20 }).notNull(),
+    kind: varchar('kind', { length: 12 }).default('SPENDING').notNull(),
+    method: varchar('method', { length: 10 }).default('CASH').notNull(),
+    recipientMembershipId: uuid('recipient_membership_id'),
+    receivedAt: timestamp('received_at', { withTimezone: true }),
     category: varchar('category', { length: 30 }).notNull(),
     amount: amount('amount').notNull(),
     currency: varchar('currency', { length: 3 }).notNull(),
@@ -245,6 +249,19 @@ export const cashExpenses = pgTable(
       'cash_expenses_status_check',
       sql`${table.status} IN ('PENDING_APPROVAL', 'APPROVED', 'REJECTED', 'REVERSED')`,
     ),
+    check(
+      'cash_expenses_kind_check',
+      sql`${table.kind} IN ('SPENDING', 'HANDOVER')`,
+    ),
+    check(
+      'cash_expenses_recipient_check',
+      sql`${table.recipientMembershipId} IS NULL OR ${table.kind} = 'HANDOVER'`,
+    ),
+    // Cash given to a person is always cash.
+    check(
+      'cash_expenses_method_check',
+      sql`${table.method} = 'CASH' OR (${table.method} = 'TRANSFER' AND ${table.kind} = 'SPENDING')`,
+    ),
     // Only a reversing record may be negative.
     check(
       'cash_expenses_amount_check',
@@ -252,6 +269,57 @@ export const cashExpenses = pgTable(
     ),
     foreignKey({
       name: 'cash_expenses_department_fk',
+      columns: [table.tenantId, table.departmentId],
+      foreignColumns: [departments.tenantId, departments.id],
+    }),
+  ],
+);
+
+/** Money in that is neither an order nor a repayment. Append-only: a mistake is reversed. */
+export const cashReceipts = pgTable(
+  'cash_receipts',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    tenantId: tenantId(),
+    branchId: uuid('branch_id').notNull(),
+    departmentId: uuid('department_id').notNull(),
+    number: varchar('number', { length: 20 }).notNull(),
+    category: varchar('category', { length: 30 }).notNull(),
+    method: varchar('method', { length: 10 }).notNull(),
+    amount: amount('amount').notNull(),
+    currency: varchar('currency', { length: 3 }).notNull(),
+    reason: text('reason').notNull(),
+    payer: varchar('payer', { length: 160 }),
+    reversesReceiptId: uuid('reverses_receipt_id'),
+    shiftId: uuid('shift_id'),
+    createdByMembershipId: uuid('created_by_membership_id').notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    unique('cash_receipts_number_unique').on(
+      table.tenantId,
+      table.branchId,
+      table.number,
+    ),
+    unique('cash_receipts_reverses_unique').on(
+      table.tenantId,
+      table.reversesReceiptId,
+    ),
+    index('cash_receipts_list_idx').on(
+      table.tenantId,
+      table.createdAt,
+      table.id,
+    ),
+    check(
+      'cash_receipts_method_check',
+      sql`${table.method} IN ('CASH', 'TRANSFER')`,
+    ),
+    check(
+      'cash_receipts_amount_check',
+      sql`(${table.amount} > 0 AND ${table.reversesReceiptId} IS NULL) OR (${table.amount} < 0 AND ${table.reversesReceiptId} IS NOT NULL)`,
+    ),
+    foreignKey({
+      name: 'cash_receipts_department_fk',
       columns: [table.tenantId, table.departmentId],
       foreignColumns: [departments.tenantId, departments.id],
     }),

@@ -1,433 +1,276 @@
 /**
- * @file Reception credit: customer accounts with what they owe, the credit activity across
- * accounts, and one customer's ledger with repayment.
+ * @file Reception credit: who owes the business and for how long, and recording a repayment.
  */
-import React, { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router';
-import { ChevronRight, Plus } from 'lucide-react';
-import { getCurrencySymbol, type CustomerLedgerDto } from '@repo/shared';
-import type { ApiCustomer } from '@repo/ui/api/contracts';
-import { formatMoney, isAmount, scaled } from '../../../api/decimal';
-import { parseCustomerLedger, parseRepayment } from '../../../api/operations';
-import { Confirmation, Problem } from '../kit';
-import { can, useOnline, useSubmit, type LiveContext } from '../kit-hooks';
-import { normalizeName } from './model';
+import React, { useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router';
+import { toast } from 'sonner';
+import { getCurrencySymbol, type CreditAccountDto } from '@repo/shared';
 import {
-  Back,
+  BalanceLine,
+  Button,
+  ButtonLink,
+  ChoiceField,
+  Columns,
+  DataTable,
+  EmptyMessage,
   Facts,
-  PageTitle,
-  RecordRow,
-  Rx,
+  FilterBar,
+  MoneyField,
+  Notice,
+  PageHeader,
+  Panel,
   SearchField,
-  SectionTitle,
-  formatDate,
-} from './parts';
+  SelectField,
+  TextField,
+} from '@repo/ui/kit';
+import { formatMoney, isAmount, scaled, unscaled } from '../../../api/decimal';
+import { parseCreditAccounts, parseRepayment } from '../../../api/operations';
+import { can, useOnline, useResource, useSubmit, type LiveContext } from '../kit-hooks';
+import { plural } from '../common';
+import { normalizeName } from './model';
 
-const ENTRY_LABEL = {
-  DEBT_CHARGE: 'Credit sale',
-  REPAYMENT: 'Repayment',
-  REVERSAL: 'Cancelled sale',
-} as const;
-const BUCKETS = [
-  ['days0to7', '0–7 days'],
-  ['days8to14', '8–14 days'],
-  ['days15to30', '15–30 days'],
-  ['over30', 'Over 30 days'],
-] as const;
+const daysSince = (iso: string) => Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
 
-type Ledgers = Record<string, CustomerLedgerDto | 'error'>;
+const oldest = ({ oldestUnpaid }: CreditAccountDto): string => {
+  if (!oldestUnpaid) return '–';
+  const days = daysSince(oldestUnpaid.createdAt);
+  return [oldestUnpaid.orderNumber, days === 0 ? 'today' : plural(days, 'day')]
+    .filter(Boolean)
+    .join(', ');
+};
 
-/** Each customer's ledger, loaded together so the table can show what everyone owes. */
-export function useLedgers({ api, scope, session }: LiveContext, customers: ApiCustomer[]) {
-  const [ledgers, setLedgers] = useState<Ledgers | null>(null);
-  const allowed = can(session, 'customers:ledger:read');
-  useEffect(() => {
-    if (!allowed) return;
-    let active = true;
-    Promise.all(
-      customers.map(async (customer) => {
-        try {
-          const value = await api.request(`/api/v1/customers/${customer.id}/ledger`, { scope });
-          return [customer.id, parseCustomerLedger(value)] as const;
-        } catch {
-          return [customer.id, 'error'] as const;
-        }
-      })
-    ).then((entries) => {
-      if (active) setLedgers(Object.fromEntries(entries));
-    });
-    return () => {
-      active = false;
-    };
-  }, [api, scope, customers, allowed]);
-  return ledgers;
-}
-
-export function CreditListPage({
-  context,
-  customers,
-}: {
-  context: LiveContext;
-  customers: ApiCustomer[];
-}): React.ReactElement {
-  const base = `/workspace/${context.session.departmentId}`;
-  const ledgers = useLedgers(context, customers);
-  const [query, setQuery] = useState('');
-  const visible = customers.filter((customer) =>
-    normalizeName(`${customer.displayName} ${customer.phone ?? ''}`).includes(normalizeName(query))
-  );
-  const balanceOf = (customer: ApiCustomer) => {
-    const ledger = ledgers?.[customer.id];
-    return ledger && ledger !== 'error'
-      ? formatMoney(ledger.balance, customer.currency ?? undefined)
-      : '—';
+/** Everyone with a balance. An unpaid order already sent is not a debt yet, so it is left out. */
+function useDebtors(context: LiveContext) {
+  const credit = useResource(context, '/api/v1/credit/accounts', parseCreditAccounts);
+  return {
+    ...credit,
+    accounts: credit.data?.accounts.filter((a) => scaled(a.balance) > 0n) ?? null,
   };
-  const activity = useMemo(
-    () =>
-      visible
-        .flatMap((customer) => {
-          const ledger = ledgers?.[customer.id];
-          return ledger && ledger !== 'error'
-            ? ledger.data.map((entry) => ({ ...entry, customer }))
-            : [];
-        })
-        .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)),
-    [visible, ledgers]
-  );
+}
 
+export function CreditPage({ context }: { context: LiveContext }): React.ReactElement {
+  const base = `/workspace/${context.session.departmentId}`;
+  const { data, accounts, error, reload } = useDebtors(context);
+  const [query, setQuery] = useState('');
+  const currency = accounts?.[0]?.currency;
+  const money = (amount: string) => formatMoney(amount, currency);
+  const rows =
+    accounts?.filter((a) => normalizeName(a.displayName).includes(normalizeName(query))) ?? null;
   return (
-    <Rx>
-      <PageTitle title="Credit" />
-      <section className="panel order-panel" aria-label="Customer accounts">
-        <div className="table-toolbar">
-          <SearchField
-            label="Search customers"
-            placeholder="Customer name or phone"
-            value={query}
-            onChange={setQuery}
-          />
-        </div>
-        <div className="table-scroll">
-          <table className="customers-table">
-            <thead>
-              <tr>
-                <th scope="col">Customer</th>
-                <th scope="col">Phone</th>
-                <th scope="col" className="number">
-                  Outstanding
-                </th>
-                <th scope="col" className="number">
-                  Credit limit
-                </th>
-                <th scope="col">
-                  <span className="sr-only">Details</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {visible.map((customer) => (
-                <RecordRow key={customer.id}>
-                  <th scope="row">
-                    <Link
-                      className="record-link"
-                      to={`${base}/credits/${customer.id}`}
-                      data-row-action
-                    >
-                      {customer.displayName}
-                    </Link>
-                  </th>
-                  <td className="mono muted">{customer.phone ?? '—'}</td>
-                  <td className="mono number">
-                    <span className="mobile-field-label" aria-hidden="true">
-                      Outstanding
-                    </span>
-                    {balanceOf(customer)}
-                  </td>
-                  <td className="mono number muted">
-                    <span className="mobile-field-label" aria-hidden="true">
-                      Credit limit
-                    </span>
-                    {customer.creditCeiling
-                      ? formatMoney(customer.creditCeiling, customer.currency ?? undefined)
-                      : '—'}
-                  </td>
-                  <td>
-                    <Link
-                      className="icon-link"
-                      to={`${base}/credits/${customer.id}`}
-                      aria-label={`Open ${customer.displayName}`}
-                    >
-                      <ChevronRight size={17} />
-                    </Link>
-                  </td>
-                </RecordRow>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        {visible.length === 0 && <p className="empty">No customers found.</p>}
-      </section>
-      <section className="panel padded credit-activity">
-        <SectionTitle title="Credit activity" />
-        {activity.length === 0 ? (
-          <p className="empty left">No credit activity yet.</p>
-        ) : (
-          <table className="line-table">
-            <thead>
-              <tr>
-                <th scope="col">Transaction</th>
-                <th scope="col">Customer</th>
-                <th scope="col">Date</th>
-                <th scope="col" className="number">
-                  Amount
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {activity.map((entry) => (
-                <tr key={entry.id} className="record-row">
-                  <th scope="row">{ENTRY_LABEL[entry.entryType]}</th>
-                  <td>{entry.customer.displayName}</td>
-                  <td className="mono muted">{formatDate(entry.createdAt)}</td>
-                  <td className="mono number">{formatMoney(entry.amount, entry.currency)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </section>
-    </Rx>
+    <>
+      <PageHeader
+        title="Credit"
+        description="Who owes the business, and for how long."
+        actions={
+          can(context.session, 'repayments:create') &&
+          Boolean(accounts?.length) && (
+            <ButtonLink to={`${base}/credits/repayment`} tone="primary">
+              Record repayment
+            </ButtonLink>
+          )
+        }
+      />
+      {data && (
+        <BalanceLine
+          parts={[
+            { label: 'Up to 7 days', value: money(data.aging.days0to7) },
+            { label: '8 to 14 days', value: money(data.aging.days8to14), sign: '+' },
+            { label: '15 to 30 days', value: money(data.aging.days15to30), sign: '+' },
+            { label: 'Over 30 days', value: money(data.aging.over30), sign: '+' },
+            { label: 'Total owed', value: money(data.total), sign: '=', kind: 'total' },
+          ]}
+        />
+      )}
+      <Panel>
+        <FilterBar count={rows ? plural(rows.length, 'customer owes', 'customers owe') : undefined}>
+          <SearchField label="Customer name" value={query} onChange={setQuery} />
+        </FilterBar>
+        <DataTable
+          label="Credit accounts"
+          rows={rows}
+          rowKey={(a) => a.customerId}
+          rowLink={(a) => `${base}/customers/${a.customerId}`}
+          error={error}
+          onRetry={reload}
+          empty={
+            query
+              ? {
+                  title: `Nobody matching “${query}” owes anything`,
+                  action: <Button onClick={() => setQuery('')}>Show everyone</Button>,
+                }
+              : {
+                  title: 'Nobody owes anything',
+                  text: 'Customers who buy on credit appear here until they repay.',
+                }
+          }
+          columns={[
+            { key: 'name', header: 'Customer', phone: 'title', cell: (a) => a.displayName },
+            {
+              key: 'oldest',
+              header: 'Oldest unpaid',
+              phone: 'detail',
+              phoneLabel: 'Oldest:',
+              cell: oldest,
+            },
+            {
+              key: 'limit',
+              header: 'Credit limit',
+              numeric: true,
+              cell: (a) => formatMoney(a.creditCeiling, a.currency),
+            },
+            {
+              key: 'owes',
+              header: 'Owes',
+              numeric: true,
+              phone: 'value',
+              cell: (a) => formatMoney(a.balance, a.currency),
+            },
+          ]}
+        />
+      </Panel>
+    </>
   );
 }
 
-export function CustomerPage({
-  context,
-  customers,
-  id,
-}: {
-  context: LiveContext;
-  customers: ApiCustomer[];
-  id: string;
-}): React.ReactElement {
-  const { api, scope, session } = context;
+export function RepaymentPage({ context }: { context: LiveContext }): React.ReactElement {
+  const { session } = context;
   const base = `/workspace/${session.departmentId}`;
-  const customer = customers.find((item) => item.id === id);
-  const [view, setView] = useState<{ data: CustomerLedgerDto | null; error: string | null }>({
-    data: null,
-    error: null,
-  });
-  const [attempt, setAttempt] = useState(0);
-  const [repaying, setRepaying] = useState(false);
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const { accounts, error: loadError, reload } = useDebtors(context);
+  const [customerId, setCustomerId] = useState(params.get('customer') ?? '');
   const [amount, setAmount] = useState('');
-  const [tenderType, setTenderType] = useState<'CASH' | 'TRANSFER'>('CASH');
+  const [tender, setTender] = useState('CASH');
   const [reference, setReference] = useState('');
-  const [saved, setSaved] = useState<string | null>(null);
-  const { submit, busy, error, setError } = useSubmit(context);
+  const [checked, setChecked] = useState(false);
+  const { submit, busy, error } = useSubmit(context);
   const online = useOnline();
-  const currency = customer?.currency ?? 'NGN';
+  const back = params.get('customer')
+    ? { to: `${base}/customers/${params.get('customer')}`, label: 'Customer' }
+    : { to: `${base}/credits`, label: 'Credit' };
 
-  useEffect(() => {
-    let active = true;
-    api
-      .request(`/api/v1/customers/${id}/ledger`, { scope })
-      .then((value) => active && setView({ data: parseCustomerLedger(value), error: null }))
-      .catch(
-        (err: unknown) =>
-          active &&
-          setView({
-            data: null,
-            error: err instanceof Error ? err.message : 'Could not load the account.',
-          })
-      );
-    return () => {
-      active = false;
-    };
-  }, [api, scope, id, attempt]);
-
-  if (!customer)
+  if (loadError || accounts?.length === 0)
     return (
-      <Rx>
-        <Back to={`${base}/credits`}>Credit</Back>
-        <p role="alert" className="message error">
-          That customer is not available to your department.
-        </p>
-      </Rx>
+      <>
+        <PageHeader title="Record repayment" back={back} />
+        <Panel>
+          {loadError ? (
+            <div role="alert">
+              <EmptyMessage
+                title="Couldn’t load credit accounts"
+                action={<Button onClick={reload}>Try again</Button>}
+              >
+                {loadError}
+              </EmptyMessage>
+            </div>
+          ) : (
+            <EmptyMessage title="Nobody owes anything">There is nothing to repay.</EmptyMessage>
+          )}
+        </Panel>
+      </>
     );
-  if (view.error)
-    return (
-      <Rx>
-        <Back to={`${base}/credits`}>Credit</Back>
-        <Problem message={view.error} />
-      </Rx>
-    );
-  if (!view.data) return <p role="status">Loading account…</p>;
-  const ledger = view.data;
-  const owes = scaled(ledger.balance) > 0n;
-  const canRepay = can(session, 'repayments:create');
 
-  const repay = async (event: React.FormEvent) => {
+  const account = accounts?.find((a) => a.customerId === customerId);
+  const money = (value: string) => formatMoney(value, account?.currency);
+  const value = amount.trim();
+  const valid = isAmount(value);
+  const tooMuch = valid && account && scaled(value) > scaled(account.balance);
+  const errors = {
+    customer: account ? null : 'Choose who is paying',
+    amount: !valid
+      ? 'Enter an amount above zero, without commas'
+      : tooMuch
+        ? `This is more than the ${money(account.balance)} they owe`
+        : null,
+    reference:
+      tender === 'TRANSFER' && !reference.trim() ? 'Enter the reference from the bank alert' : null,
+  };
+
+  const save = async (event: React.FormEvent) => {
     event.preventDefault();
-    setSaved(null);
-    const value = amount.trim();
-    if (!isAmount(value)) return setError('Enter an amount above zero.');
-    if (scaled(value) > scaled(ledger.balance))
-      return setError('This is more than the customer owes.');
-    if (tenderType === 'TRANSFER' && !reference.trim())
-      return setError('Enter the transfer reference.');
-    const receipt = await submit(
-      `/api/v1/customers/${customer.id}/repayments`,
+    setChecked(true);
+    if (Object.values(errors).some(Boolean) || !account) return;
+    const saved = await submit(
+      `/api/v1/customers/${account.customerId}/repayments`,
       {
         departmentId: session.departmentId,
         amount: value,
-        tenderType,
-        ...(tenderType === 'TRANSFER' ? { bankReference: reference.trim() } : {}),
+        tenderType: tender,
+        ...(tender === 'TRANSFER' ? { bankReference: reference.trim() } : {}),
       },
       parseRepayment
     );
-    if (!receipt) return;
-    setAmount('');
-    setReference('');
-    setRepaying(false);
-    setSaved(
-      `Repayment recorded. ${customer.displayName} now owes ${formatMoney(receipt.balance, currency)}.`
-    );
-    setAttempt((a) => a + 1);
+    if (!saved) return;
+    toast.success(`Repayment of ${money(saved.amount)} saved`);
+    navigate(`${base}/customers/${account.customerId}`);
   };
 
   return (
-    <Rx>
-      <Back to={`${base}/credits`}>Credit</Back>
-      <PageTitle title={customer.displayName}>
-        {canRepay && owes && !repaying && (
-          <button className="button primary" onClick={() => setRepaying(true)}>
-            <Plus size={18} />
-            Record repayment
-          </button>
-        )}
-      </PageTitle>
-      <Confirmation message={saved} />
-      <div className="split">
-        <section className="panel padded">
-          <SectionTitle title="Credit activity" />
-          {ledger.data.length === 0 ? (
-            <p className="empty left">No credit activity yet.</p>
-          ) : (
-            <table className="line-table">
-              <thead>
-                <tr>
-                  <th scope="col">Transaction</th>
-                  <th scope="col">Date</th>
-                  <th scope="col" className="number">
-                    Amount
-                  </th>
-                  <th scope="col" className="number">
-                    Balance
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {ledger.data.map((entry) => (
-                  <RecordRow key={entry.id}>
-                    <th scope="row">
-                      {entry.orderId ? (
-                        <Link
-                          className="record-link"
-                          data-row-action
-                          to={`${base}/records/${entry.orderId}?from=credit&customer=${customer.id}`}
-                        >
-                          {ENTRY_LABEL[entry.entryType]}
-                        </Link>
-                      ) : (
-                        ENTRY_LABEL[entry.entryType]
-                      )}
-                    </th>
-                    <td className="mono muted">{formatDate(entry.createdAt)}</td>
-                    <td className="mono number">
-                      {entry.entryType === 'REPAYMENT' ? '−' : '+'}
-                      {formatMoney(entry.amount.replace('-', ''), entry.currency)}
-                    </td>
-                    <td className="mono number">
-                      {formatMoney(entry.runningBalance, entry.currency)}
-                    </td>
-                  </RecordRow>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </section>
-        <section className="panel padded">
-          <SectionTitle title={repaying ? 'Record repayment' : 'Account balance'} />
-          {repaying ? (
-            <form className="stack" onSubmit={repay} noValidate>
-              <div className="fields-inline">
-                <label>
-                  Amount received ({getCurrencySymbol(currency)})
-                  <input
-                    inputMode="decimal"
-                    value={amount}
-                    onChange={(e) => setAmount(e.target.value)}
-                  />
-                </label>
-                <label>
-                  Received as
-                  <select
-                    value={tenderType}
-                    onChange={(e) => setTenderType(e.target.value as 'CASH' | 'TRANSFER')}
-                  >
-                    <option value="CASH">Cash</option>
-                    <option value="TRANSFER">Bank transfer</option>
-                  </select>
-                </label>
-              </div>
-              {tenderType === 'TRANSFER' && (
-                <label>
-                  Transfer reference
-                  <input
-                    maxLength={100}
-                    value={reference}
-                    onChange={(e) => setReference(e.target.value)}
-                  />
-                </label>
-              )}
-              {error && (
-                <p role="alert" className="message error">
-                  {error}
-                </p>
-              )}
-              <button className="button primary wide" type="submit" disabled={busy || !online}>
-                {busy ? 'Saving…' : 'Save repayment'}
-              </button>
-              <button
-                type="button"
-                className="button outline wide"
-                onClick={() => setRepaying(false)}
-              >
-                Back to balance
-              </button>
-            </form>
-          ) : (
-            <>
-              <div className="account-balance">
-                {formatMoney(ledger.balance, currency)}
-                <small>Outstanding balance</small>
-              </div>
-              <Facts
-                items={[
-                  [
-                    'Credit limit',
-                    customer.creditCeiling ? formatMoney(customer.creditCeiling, currency) : '—',
-                  ],
-                  ['Contact phone', customer.phone ?? '—'],
-                  ...BUCKETS.map(
-                    ([key, label]) =>
-                      [label, formatMoney(ledger.aging[key], currency)] as [string, string]
-                  ),
-                ]}
+    <>
+      <PageHeader title="Record repayment" back={back} />
+      <form onSubmit={save} noValidate aria-label="Record repayment">
+        <Columns>
+          <Panel padded>
+            <SelectField
+              label="Customer"
+              placeholder={accounts ? 'Choose who is paying' : 'Loading customers…'}
+              value={account ? customerId : ''}
+              onChange={setCustomerId}
+              error={checked ? errors.customer : null}
+              options={(accounts ?? []).map((a) => ({
+                value: a.customerId,
+                label: a.displayName,
+              }))}
+            />
+            <MoneyField
+              label="Amount received"
+              symbol={getCurrencySymbol(account?.currency ?? 'NGN')}
+              value={amount}
+              onChange={setAmount}
+              hint={account && `Up to ${money(account.balance)}`}
+              error={tooMuch || checked ? errors.amount : null}
+            />
+            <ChoiceField
+              label="How they paid"
+              value={tender}
+              onChange={setTender}
+              options={[
+                { value: 'CASH', label: 'Cash' },
+                { value: 'TRANSFER', label: 'Bank transfer' },
+              ]}
+            />
+            {tender === 'TRANSFER' && (
+              <TextField
+                label="Transfer reference"
+                value={reference}
+                maxLength={100}
+                onChange={setReference}
+                error={checked ? errors.reference : null}
               />
-            </>
-          )}
-        </section>
-      </div>
-    </Rx>
+            )}
+          </Panel>
+          <Panel title="Balance" padded>
+            <Facts
+              items={[
+                { label: 'Owes now', value: account ? money(account.balance) : '–' },
+                { label: 'This repayment', value: valid ? money(value) : '–' },
+                {
+                  label: 'Will owe',
+                  value:
+                    account && valid && !tooMuch
+                      ? money(unscaled(scaled(account.balance) - scaled(value)))
+                      : '–',
+                  total: true,
+                },
+              ]}
+            />
+            {error && <Notice tone="problem" title={error} />}
+            <Button type="submit" tone="primary" wide busy={busy} disabled={!online}>
+              Save repayment
+            </Button>
+          </Panel>
+        </Columns>
+      </form>
+    </>
   );
 }

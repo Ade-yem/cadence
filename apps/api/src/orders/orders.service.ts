@@ -15,7 +15,17 @@ import {
   type OrderDto,
   type TenderType,
 } from '@repo/shared';
-import { and, asc, count, desc, eq, inArray } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  gte,
+  ilike,
+  inArray,
+  or,
+} from 'drizzle-orm';
 import { PERMISSION_KEYS } from '../access-control/permissions.js';
 import { AuditService } from '../audit/audit.service.js';
 import type { ActorContext } from '../auth/actor-context.js';
@@ -32,6 +42,8 @@ import {
   type TenantTx,
 } from '../database/tenant-db.service.js';
 import { IncidentService } from '../incidents/incident.service.js';
+import { Optional } from '@nestjs/common';
+import { CapabilityService } from '../ledger/capability.service.js';
 import { DocumentNumberService } from '../ledger/document-number.service.js';
 import { LedgerMutationService } from '../ledger/ledger-mutation.service.js';
 import { LocationService } from '../ledger/location.service.js';
@@ -42,6 +54,7 @@ import {
   parseQuantity,
   toScaled,
 } from '../ledger/money.js';
+import { liveShiftId } from '../shifts/live-shift.js';
 import { extractOperationsSettings } from '../tenants/tenant-settings.service.js';
 import { settleOrder } from './order-settlement.js';
 import type {
@@ -98,6 +111,7 @@ export class OrdersService {
     private readonly credit: CustomerLedgerService,
     private readonly incidents: IncidentService,
     private readonly audit: AuditService,
+    @Optional() private readonly capabilities?: CapabilityService,
   ) {}
 
   create(
@@ -127,6 +141,30 @@ export class OrdersService {
           dto.departmentId,
           'RECEPTION',
         );
+        if (this.capabilities) {
+          await this.capabilities.assert(
+            tx,
+            actor,
+            location.departmentId,
+            'take_orders',
+          );
+          if (tenders.length > 0) {
+            await this.capabilities.assert(
+              tx,
+              actor,
+              location.departmentId,
+              'take_payments',
+            );
+          }
+          if (tenders.some((t) => t.tenderType === 'DEBT')) {
+            await this.capabilities.assert(
+              tx,
+              actor,
+              location.departmentId,
+              'sell_on_credit',
+            );
+          }
+        }
         const currency = await tenantCurrency(
           tx as unknown as Database,
           actor.tenantId,
@@ -198,6 +236,11 @@ export class OrdersService {
             ),
             currency,
             totalAmount: fromScaled(total),
+            shiftId: await liveShiftId(
+              tx,
+              actor.tenantId,
+              location.departmentId,
+            ),
             createdByMembershipId: actor.membershipId,
           })
           .returning();
@@ -239,7 +282,8 @@ export class OrdersService {
       },
       async (tx) => {
         const order = await this.find(tx, actor, id, true);
-        if (!UNPUSHED.includes(order.status))
+        // An overpayment, sent or not, is refused by `settleOrder`.
+        if (order.status === 'CANCELLED')
           throw wrongState('Payments cannot be added to this order.');
         const updated = await this.postTenders(
           tx,
@@ -280,11 +324,18 @@ export class OrdersService {
             ),
           );
         if (paid.length) {
+          // The money goes back out of today's drawer, whichever shift took it in.
+          const shiftId = await liveShiftId(
+            tx,
+            actor.tenantId,
+            order.departmentId,
+          );
           await tx.insert(schema.payments).values(
             paid.map((p) => ({
               ...omit(p, 'id', 'createdAt', 'createdByMembershipId'),
               amount: fromScaled(-toScaled(p.amount)),
               reversesPaymentId: p.id,
+              shiftId,
               createdByMembershipId: actor.membershipId,
             })),
           );
@@ -317,11 +368,28 @@ export class OrdersService {
         order.departmentId,
         order.dispatchDepartmentId,
       ].filter((value): value is string => Boolean(value));
+      const takers = new Map(
+        (
+          await tx
+            .select({
+              id: schema.payments.id,
+              by: schema.payments.createdByMembershipId,
+            })
+            .from(schema.payments)
+            .where(
+              and(
+                eq(schema.payments.tenantId, order.tenantId),
+                eq(schema.payments.orderId, order.id),
+              ),
+            )
+        ).map((row) => [row.id, row.by] as const),
+      );
       const membershipIds = [
         order.createdByMembershipId,
         order.pushedByMembershipId,
         order.fulfilledByMembershipId,
         order.cancelledByMembershipId,
+        ...takers.values(),
       ].filter((value): value is string => Boolean(value));
       const departments = await tx
         .select({ id: schema.departments.id, name: schema.departments.name })
@@ -350,6 +418,10 @@ export class OrdersService {
         members.find((row) => row.id === value)?.name ?? null;
       return {
         ...dto,
+        payments: dto.payments.map((p) => ({
+          ...p,
+          createdByName: member(takers.get(p.id) ?? null),
+        })),
         departmentName: department(order.departmentId),
         dispatchDepartmentName: department(order.dispatchDepartmentId),
         createdByName: member(order.createdByMembershipId),
@@ -373,12 +445,33 @@ export class OrdersService {
     }
     const norm = normalizeOffsetPagination(pagination, ['createdAt']);
     const table = schema.orders;
+    const search = norm.search
+      ? `%${norm.search.trim().replace(/[\\%_]/g, '\\$&')}%`
+      : null;
     return this.tenantDb.withTenantTransaction(actor.tenantId, async (tx) => {
       const where = and(
         eq(table.tenantId, actor.tenantId),
         this.locations.scope(actor, table.branchId, table.departmentId),
         status ? inArray(table.status, status) : undefined,
         query.customerId ? eq(table.customerId, query.customerId) : undefined,
+        query.from ? gte(table.createdAt, new Date(query.from)) : undefined,
+        search
+          ? or(
+              ilike(table.number, search),
+              inArray(
+                table.customerId,
+                tx
+                  .select({ id: schema.customers.id })
+                  .from(schema.customers)
+                  .where(
+                    and(
+                      eq(schema.customers.tenantId, actor.tenantId),
+                      ilike(schema.customers.displayName, search),
+                    ),
+                  ),
+              ),
+            )
+          : undefined,
       );
       const page = await paginate(
         () =>
@@ -460,6 +553,10 @@ export class OrdersService {
       (sum, t) => (t.tenderType === 'DEBT' ? sum + t.amount : sum),
       0n,
     );
+    // Paying for an order that has already left must not move it back a stage.
+    const status = UNPUSHED.includes(order.status)
+      ? settlement.status
+      : order.status;
     let breach: { balance: bigint; ceiling: string } | null = null;
     if (newDebt > 0n) {
       const { customer, balance } = await this.credit.lock(
@@ -470,7 +567,16 @@ export class OrdersService {
       if (customer.status !== 'ACTIVE')
         throw invalid('Choose an active customer.');
       const ceiling = customer.creditCeiling ?? '0';
-      if (balance + newDebt > toScaled(ceiling)) {
+      const committed =
+        balance +
+        newDebt +
+        (await this.credit.unpaidSent(
+          tx,
+          actor.tenantId,
+          customer.id,
+          order.id,
+        ));
+      if (committed > toScaled(ceiling)) {
         const [tenant] = await tx
           .select({ settings: schema.tenants.settings })
           .from(schema.tenants)
@@ -483,10 +589,11 @@ export class OrdersService {
             code: ERROR_CODES.CREDIT_CEILING_EXCEEDED,
             message: 'This would take the customer over their credit limit.',
           });
-        breach = { balance: balance + newDebt, ceiling };
+        breach = { balance: committed, ceiling };
       }
     }
 
+    const shiftId = await liveShiftId(tx, actor.tenantId, order.departmentId);
     for (const tender of tenders) {
       const [payment] = await tx
         .insert(schema.payments)
@@ -501,6 +608,7 @@ export class OrdersService {
           amount: fromScaled(tender.amount),
           currency: order.currency,
           bankReference: tender.bankReference,
+          shiftId,
           createdByMembershipId: actor.membershipId,
         })
         .returning();
@@ -536,7 +644,7 @@ export class OrdersService {
     const [updated] = await tx
       .update(schema.orders)
       .set({
-        status: settlement.status,
+        status,
         paymentStatus: settlement.paymentStatus,
         version: order.version + 1,
       })
@@ -544,9 +652,56 @@ export class OrdersService {
       .returning();
     await this.log(actor, 'order:payment', order.id, {
       number: order.number,
-      status: settlement.status,
+      status,
     });
     return updated!;
+  }
+
+  /**
+   * Lets an order leave before it is fully paid, but only for a named customer
+   * whose debts, other unpaid orders and this one together fit their credit limit.
+   */
+  async assertMaySendUnpaid(
+    tx: TenantTx,
+    actor: ActorContext,
+    order: OrderRow,
+  ): Promise<void> {
+    if (!order.customerId)
+      throw wrongState(
+        'Take payment first. Only a named customer’s order can be sent before it is paid.',
+      );
+    const { customer, balance } = await this.credit.lock(
+      tx,
+      actor.tenantId,
+      order.customerId,
+    );
+    if (customer.status !== 'ACTIVE')
+      throw invalid('Choose an active customer.');
+    const payments = await tx
+      .select({ amount: schema.payments.amount })
+      .from(schema.payments)
+      .where(
+        and(
+          eq(schema.payments.tenantId, actor.tenantId),
+          eq(schema.payments.orderId, order.id),
+        ),
+      );
+    const unpaid = payments.reduce(
+      (left, p) => left - toScaled(p.amount),
+      toScaled(order.totalAmount),
+    );
+    const others = await this.credit.unpaidSent(
+      tx,
+      actor.tenantId,
+      customer.id,
+      order.id,
+    );
+    if (balance + others + unpaid > toScaled(customer.creditCeiling ?? '0'))
+      throw new UnprocessableEntityException({
+        code: ERROR_CODES.CREDIT_CEILING_EXCEEDED,
+        message:
+          'This would take the customer over their credit limit. Take payment before sending it.',
+      });
   }
 
   private async reverseDebt(

@@ -1,13 +1,26 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { Transform } from 'class-transformer';
+import {
+  IsEmail,
+  IsIn,
+  IsISO8601,
+  IsOptional,
+  IsString,
+  Matches,
+  MaxLength,
+  MinLength,
+  ValidateIf,
+} from 'class-validator';
+import { RequiredText, Trim } from '../../common/validation.js';
+
+const PHONE = /^\+?[0-9 ()-]{7,20}$/;
 
 export class CreateCustomerDto {
   @ApiProperty({
     description: 'Customer trading or individual display name',
     example: 'Sunrise Cafe & Bistro',
   })
-  @IsString()
-  @IsNotEmpty()
+  @RequiredText(255)
   displayName!: string;
 
   @ApiProperty({
@@ -24,8 +37,9 @@ export class CreateCustomerDto {
     example: '+2348012345678',
     required: false,
   })
-  @IsString()
   @IsOptional()
+  @Trim()
+  @Matches(PHONE, { message: 'Enter a valid phone number.' })
   phone?: string;
 
   @ApiProperty({
@@ -33,8 +47,10 @@ export class CreateCustomerDto {
     example: 'procurement@sunrisecafe.com',
     required: false,
   })
-  @IsString()
   @IsOptional()
+  @Trim()
+  @IsEmail()
+  @MaxLength(255)
   email?: string;
 
   @ApiProperty({
@@ -58,17 +74,6 @@ export class CreateCustomerDto {
   currency?: string;
 }
 
-import { Transform } from 'class-transformer';
-import {
-  IsEmail,
-  IsIn,
-  IsISO8601,
-  Matches,
-  MaxLength,
-  MinLength,
-  ValidateIf,
-} from 'class-validator';
-
 export class UpdateCustomerDto {
   @IsOptional()
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
@@ -80,7 +85,7 @@ export class UpdateCustomerDto {
   @IsOptional()
   @ValidateIf((_, value) => value !== null)
   @IsString()
-  @Matches(/^\+?[0-9 ()-]{7,20}$/)
+  @Matches(PHONE)
   phone?: string | null;
 
   @IsOptional()

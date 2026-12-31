@@ -55,7 +55,6 @@ describe('Production and transfer acceptance', () => {
   const batchBody = (patch: object = {}, target = () => op) => ({
     departmentId: target().departments.production,
     sourceDepartmentId: target().departments.store,
-    destinationDepartmentId: target().departments.dispatch,
     materials: [
       { itemId: target().items.flour, quantity: '25' },
       { itemId: target().items.sugar, quantity: '2' },
@@ -73,6 +72,15 @@ describe('Production and transfer acceptance', () => {
   ) => post('/production/batches', who, body, key);
   const batch = async (patch: object = {}) =>
     assertStatus(await record(batchBody(patch)), 201);
+  const sendOn = (
+    id: string,
+    // Other tests here add dispatch departments to the branch, so this one is named.
+    body: object = { destinationDepartmentId: op.departments.dispatch },
+    who: Actor = supervisor,
+  ) => post(`/production/batches/${id}/send`, who, body);
+  /** Recorded and sent, so Dispatch can count it. */
+  const sentBatch = async (patch: object = {}) =>
+    assertStatus(await sendOn((await batch(patch)).id), 201);
   const count = async (table: string) =>
     Number(
       (
@@ -91,7 +99,7 @@ describe('Production and transfer acceptance', () => {
   });
 
   describe('TEST-OPW-PRD-001 batch posting', () => {
-    it('consumes materials, records waste, yield and a pending transfer in one step', async () => {
+    it('consumes materials, records waste and yield, and stays in Production', async () => {
       const flour = Number(await flourAt());
       const loaves = await loavesAt();
       const result = await batch({
@@ -109,7 +117,8 @@ describe('Production and transfer acceptance', () => {
         number: expect.stringMatching(/^BAT-/),
         status: 'POSTED',
         shiftId: null,
-        transfer: { status: 'PENDING', number: expect.stringMatching(/^TRF-/) },
+        destinationDepartmentId: null,
+        transfer: null,
       });
       expect(result.outputs[0]).toMatchObject({
         quantity: '48.0000',
@@ -129,9 +138,7 @@ describe('Production and transfer acceptance', () => {
         'PRODUCTION_CONSUMPTION',
         'PRODUCTION_WASTE',
       ]);
-      expect(
-        await audit(op.owner, 'production_batch:create', result.id),
-      ).toMatchObject({ transferNumber: result.transfer.number });
+      await audit(op.owner, 'production_batch:create', result.id);
       expect(await ledgerMismatches(op.owner.tenantId)).toEqual([]);
     });
 
@@ -215,11 +222,6 @@ describe('Production and transfer acceptance', () => {
       [
         'a source that is not a store',
         () => ({ sourceDepartmentId: op.departments.production }),
-        422,
-      ],
-      [
-        'a destination that is not dispatch',
-        () => ({ destinationDepartmentId: op.departments.store }),
         422,
       ],
       [
@@ -308,14 +310,13 @@ describe('Production and transfer acceptance', () => {
         }),
         201,
       );
-      assertStatus(
-        await record(
-          batchBody({ destinationDepartmentId: remote.id }),
-          op.owner as unknown as Actor,
-        ),
-        422,
-        'LOCATION_INVALID',
-      );
+      const made = await batch();
+      for (const destinationDepartmentId of [remote.id, op.departments.store])
+        assertStatus(
+          await sendOn(made.id, { destinationDepartmentId }),
+          422,
+          'LOCATION_INVALID',
+        );
     });
 
     it('only lets a supervisor record for their own production line', async () => {
@@ -378,7 +379,7 @@ describe('Production and transfer acceptance', () => {
   const pending = async (who: Actor = dispatcher) =>
     assertStatus(await api('get', '/transfers/pending', who), 200).data as {
       id: string;
-      lines: { id: string; itemId: string }[];
+      lines: { id: string; itemId: string; lockedQuantity: string | null }[];
     }[];
   const accept = (
     transferId: string,
@@ -388,7 +389,7 @@ describe('Production and transfer acceptance', () => {
     key?: string,
   ) => post(`/transfers/${transferId}/accept`, who, { lines, ...extra }, key);
   const submitted = async (quantity = '48') => {
-    const result = await batch({
+    const result = await sentBatch({
       outputs: [{ itemId: op.items.loaf, quantity }],
     });
     const transfer = (await pending()).find(
@@ -401,13 +402,330 @@ describe('Production and transfer acceptance', () => {
     };
   };
 
+  describe('TEST-W2R-PRD-006 sending a batch', () => {
+    it('hands the recorded output to Dispatch once', async () => {
+      const made = await batch();
+      expect((await pending()).some((t) => t.id === made.id)).toBe(false);
+      const sent = assertStatus(await sendOn(made.id), 201);
+      expect(sent).toMatchObject({
+        destinationDepartmentId: op.departments.dispatch,
+        transfer: {
+          status: 'PENDING',
+          number: expect.stringMatching(/^TRF-/),
+          sentAt: expect.any(String),
+          sentByName: expect.any(String),
+        },
+      });
+      expect((await pending()).some((t) => t.id === sent.transfer.id)).toBe(
+        true,
+      );
+      expect(
+        await audit(op.owner, 'production_batch:send', made.id),
+      ).toMatchObject({ transferNumber: sent.transfer.number });
+      assertStatus(await sendOn(made.id), 409, 'INVALID_STATUS_TRANSITION');
+    });
+
+    it('makes one transfer when two people send at once', async () => {
+      const made = await batch();
+      const results = await Promise.all([
+        sendOn(made.id),
+        sendOn(made.id, undefined, manager),
+      ]);
+      expect(results.map((r) => r.status).sort((a, b) => a - b)).toEqual([
+        201, 409,
+      ]);
+    });
+
+    it('is refused for a reversed batch, other lines and other roles', async () => {
+      const made = await batch();
+      const outsider = await actor(op, 'PRODUCTION_SUPERVISOR', [
+        await addDepartment(op, 'PRODUCTION', 'LINE4'),
+      ]);
+      assertStatus(
+        await sendOn(made.id, undefined, outsider),
+        403,
+        'SCOPE_FORBIDDEN',
+      );
+      assertStatus(await sendOn(made.id, undefined, dispatcher), 403);
+      assertStatus(await sendOn(made.id, undefined, reception), 403);
+      assertStatus(
+        await post(`/production/batches/${made.id}/reverse`, manager, {
+          reason: 'Not baked',
+        }),
+        201,
+      );
+      assertStatus(await sendOn(made.id), 409, 'INVALID_STATUS_TRANSITION');
+    });
+
+    it('asks which dispatch department when the branch has several', async () => {
+      const fresh = await setup();
+      await stock(fresh);
+      const second = await addDepartment(fresh, 'DISPATCH', 'DSP2');
+      const made = assertStatus(
+        await post(
+          '/production/batches',
+          fresh.owner,
+          batchBody({}, () => fresh),
+        ),
+        201,
+      );
+      const path = `/production/batches/${made.id}/send`;
+      assertStatus(await post(path, fresh.owner, {}), 400, 'VALIDATION_FAILED');
+      expect(
+        assertStatus(
+          await post(path, fresh.owner, { destinationDepartmentId: second }),
+          201,
+        ).destinationDepartmentId,
+      ).toBe(second);
+    });
+  });
+
+  describe('TEST-W2R-PRD-007 materials left', () => {
+    const using = (countedLeft: string, patch: object = {}) =>
+      batchBody({
+        materials: [{ itemId: op.items.flour, quantity: '10', countedLeft }],
+        ...patch,
+      });
+    const left = async () => Number(await flourAt()) - 10;
+
+    it('keeps a matching count without asking why', async () => {
+      const should = await left();
+      const saved = assertStatus(await record(using(String(should))), 201);
+      expect(saved.materials[0]).toMatchObject({
+        itemName: 'Flour',
+        expectedLeft: should.toFixed(4),
+        countedLeft: should.toFixed(4),
+      });
+      expect(saved.differenceReason).toBeNull();
+    });
+
+    it('needs a reason for a difference, moves no stock and tells the manager', async () => {
+      const before = await snapshot();
+      const should = await left();
+      const refused = assertStatus(
+        await record(using(String(should - 4))),
+        409,
+        'DISCREPANCY_REASON_REQUIRED',
+      );
+      expect(refused.details.lines).toEqual([
+        { itemId: op.items.flour, expected: should.toFixed(4) },
+      ]);
+      expect(await snapshot()).toEqual(before);
+
+      const saved = assertStatus(
+        await record(
+          using(String(should - 4), { differenceReason: 'Bag split' }),
+        ),
+        201,
+      );
+      expect(saved.differenceReason).toBe('Bag split');
+      // Only what was used left the store; the manager settles the rest.
+      expect(Number(await flourAt())).toBe(should);
+      const incident = assertStatus(
+        await api('get', '/incidents', manager),
+        200,
+      ).data.find(
+        (i: { subjectId: string; type: string }) =>
+          i.subjectId === saved.id && i.type === 'MATERIAL_DIFFERENCE',
+      );
+      expect(incident).toMatchObject({
+        type: 'MATERIAL_DIFFERENCE',
+        severity: 'MEDIUM',
+        summary: { number: saved.number, reason: 'Bag split' },
+        number: saved.number,
+        batchId: saved.id,
+        reason: 'Bag split',
+        lines: [
+          {
+            itemId: op.items.flour,
+            label: 'Flour',
+            expected: should.toFixed(4),
+            counted: (should - 4).toFixed(4),
+          },
+        ],
+      });
+    });
+
+    it('counts raw waste out of what should be left', async () => {
+      const should = (await left()) - 2;
+      assertStatus(
+        await record(
+          using(String(should), {
+            waste: [
+              { itemId: op.items.flour, quantity: '2', reason: 'DROPPED' },
+            ],
+          }),
+        ),
+        201,
+      );
+    });
+
+    it('refuses a negative count', async () => {
+      assertStatus(await record(using('-1')), 400);
+    });
+  });
+
+  describe('TEST-W2R-PRD-008 finding batches and totals', () => {
+    it('filters by stage, start and product, and adds up the day', async () => {
+      const fresh = await setup();
+      await stock(fresh);
+      const made = async (outputs: object[], waste: object[] = []) =>
+        assertStatus(
+          await post(
+            '/production/batches',
+            fresh.owner,
+            batchBody(
+              {
+                materials: [{ itemId: fresh.items.flour, quantity: '1' }],
+                outputs,
+                waste,
+              },
+              () => fresh,
+            ),
+          ),
+          201,
+        );
+      const loaf = fresh.items.loaf;
+      const first = await made(
+        [{ itemId: loaf, quantity: '48', expectedQuantity: '50' }],
+        [{ itemId: loaf, quantity: '3', reason: 'BURNT' }],
+      );
+      const second = await made([
+        { itemId: loaf, quantity: '20', expectedQuantity: '20' },
+      ]);
+      const wrong = await made([{ itemId: loaf, quantity: '99' }]);
+      assertStatus(
+        await post(`/production/batches/${wrong.id}/reverse`, fresh.owner, {
+          reason: 'Wrong entry',
+        }),
+        201,
+      );
+      assertStatus(
+        await post(`/production/batches/${first.id}/send`, fresh.owner, {}),
+        201,
+      );
+      const find = async (query: string) =>
+        assertStatus(
+          await api('get', `/production/batches?${query}`, fresh.owner),
+          200,
+        ).data.map((b: { id: string }) => b.id);
+      expect(await find('stage=NOT_SENT')).toEqual([second.id]);
+      expect(await find('stage=WAITING')).toEqual([first.id]);
+      expect(await find('stage=REVERSED')).toEqual([wrong.id]);
+      expect(await find('stage=ACCEPTED')).toEqual([]);
+      expect(await find(`search=${first.number}`)).toEqual([first.id]);
+      expect(await find('search=family')).toHaveLength(3);
+      expect(await find('search=100%25')).toEqual([]);
+      const later = new Date(Date.now() + 60_000).toISOString();
+      expect(await find(`from=${later}`)).toEqual([]);
+      assertStatus(
+        await api('get', '/production/batches?stage=LOST', fresh.owner),
+        400,
+      );
+
+      expect(
+        assertStatus(await api('get', '/production/summary', fresh.owner), 200),
+      ).toEqual({
+        batches: 2,
+        sent: 1,
+        products: [
+          {
+            itemId: loaf,
+            itemName: 'Family Loaf',
+            uom: 'EACH',
+            made: '68.0000',
+            expected: '70.0000',
+            difference: '-2.0000',
+          },
+        ],
+        waste: [
+          {
+            itemId: loaf,
+            itemName: 'Family Loaf',
+            uom: 'EACH',
+            quantity: '3.0000',
+          },
+        ],
+      });
+      expect(
+        assertStatus(
+          await api('get', `/production/summary?from=${later}`, fresh.owner),
+          200,
+        ).batches,
+      ).toBe(0);
+    });
+
+    it('shows what Dispatch counted once it accepts', async () => {
+      const t = await submitted();
+      assertStatus(
+        await accept(t.id, [{ lineId: t.lineId, acceptedQuantity: '46' }], {
+          reason: 'Two crushed',
+        }),
+        201,
+      );
+      const seen = assertStatus(
+        await api('get', `/production/batches/${t.batchId}`, supervisor),
+        200,
+      );
+      expect(seen.transfer.status).toBe('ACCEPTED_WITH_DISCREPANCY');
+      expect(seen.outputs[0].acceptedQuantity).toBe('46.0000');
+    });
+
+    it('gives the form each store’s stock on hand', async () => {
+      const options = assertStatus(
+        await api('get', '/production/options', supervisor),
+        200,
+      );
+      expect(options.stock).toContainEqual({
+        departmentId: op.departments.store,
+        itemId: op.items.flour,
+        quantity: await flourAt(),
+      });
+    });
+
+    it('logs recording, sending and reversing without any money', async () => {
+      const made = await batch();
+      assertStatus(await sendOn(made.id), 201);
+      assertStatus(
+        await post(`/production/batches/${made.id}/reverse`, manager, {
+          reason: 'Wrong entry',
+        }),
+        201,
+      );
+      const log = assertStatus(
+        await api('get', `/activity?q=${made.number}`, supervisor),
+        200,
+      );
+      expect(log.data.map((e: { type: string }) => e.type).sort()).toEqual([
+        'BATCH_RECORDED',
+        'BATCH_REVERSED',
+        'BATCH_SENT',
+      ]);
+      expect(
+        log.data.find((e: { type: string }) => e.type === 'BATCH_SENT'),
+      ).toMatchObject({
+        title: `${made.number} sent to Dispatch`,
+        detail: '48 Family Loaf',
+        target: { kind: 'batch', id: made.id },
+      });
+      assertAbsentKeys(log, /amount|currency/i);
+      const theirs = assertStatus(
+        await api('get', '/activity', dispatcher),
+        200,
+      );
+      expect(
+        theirs.data.some((e: { type: string }) => e.type.startsWith('BATCH')),
+      ).toBe(false);
+    });
+  });
+
   describe('TEST-OPW-PRD-005 batch reversal', () => {
     const reverse = (id: string, who: Actor = manager) =>
       post(`/production/batches/${id}/reverse`, who, { reason: 'Wrong entry' });
 
     it('returns materials and cancels a pending transfer', async () => {
       const flour = Number(await flourAt());
-      const result = await batch({
+      const result = await sentBatch({
         waste: [{ itemId: op.items.flour, quantity: '1', reason: 'DROPPED' }],
       });
       const reversed = assertStatus(await reverse(result.id), 201);
@@ -533,6 +851,27 @@ describe('Production and transfer acceptance', () => {
       });
     });
 
+    it('gives the recorded count back, so it can be explained after a reload', async () => {
+      const t = await submitted();
+      const line = async () =>
+        (await pending()).find((p) => p.id === t.id)!.lines[0]!;
+      expect((await line()).lockedQuantity).toBeNull();
+      assertStatus(
+        await accept(t.id, [{ lineId: t.lineId, acceptedQuantity: '47' }]),
+        409,
+        'DISCREPANCY_REASON_REQUIRED',
+      );
+      const locked = await line();
+      expect(locked.lockedQuantity).toBe('47.0000');
+      expect(locked).not.toHaveProperty('submittedQuantity');
+      assertStatus(
+        await accept(t.id, [{ lineId: t.lineId, acceptedQuantity: '47' }], {
+          reason: 'One crushed',
+        }),
+        201,
+      );
+    });
+
     it('records the discrepancy directly when the reason is given at once', async () => {
       const t = await submitted();
       const result = assertStatus(
@@ -560,6 +899,60 @@ describe('Production and transfer acceptance', () => {
     });
   });
 
+  describe('TEST-W2R-DSP-001 accepted list', () => {
+    const accepted = async (who: Actor = dispatcher, query = '') =>
+      assertStatus(
+        await api('get', `/transfers/accepted?pageSize=100${query}`, who),
+        200,
+      ).data as { id: string }[];
+
+    it('names the batch and who sent it while it waits', async () => {
+      const t = await submitted();
+      expect((await pending()).find((p) => p.id === t.id)).toMatchObject({
+        batchNumber: expect.stringMatching(/^BAT-/),
+        sentByName: expect.any(String),
+      });
+      expect((await accepted()).some((a) => a.id === t.id)).toBe(false);
+    });
+
+    it('shows what was counted, by whom and how far it was off', async () => {
+      const t = await submitted();
+      assertStatus(
+        await accept(t.id, [{ lineId: t.lineId, acceptedQuantity: '46' }], {
+          reason: 'Two crushed',
+        }),
+        201,
+      );
+      const [latest] = await accepted();
+      expect(latest).toMatchObject({
+        id: t.id,
+        status: 'ACCEPTED_WITH_DISCREPANCY',
+        batchNumber: expect.stringMatching(/^BAT-/),
+        acceptedByName: expect.any(String),
+        discrepancyReason: 'Two crushed',
+        lines: [
+          {
+            itemName: 'Family Loaf',
+            acceptedQuantity: '46.0000',
+            discrepancyQuantity: '-2.0000',
+          },
+        ],
+      });
+      assertAbsentKeys(latest, /amount|price|cost|currency/i);
+      const soon = new Date(Date.now() + 60_000).toISOString();
+      expect(await accepted(dispatcher, `&from=${soon}`)).toEqual([]);
+    });
+
+    it('is visible only to the destination department', async () => {
+      const other = await actor(op, 'DISPATCH_OFFICER', [
+        await addDepartment(op, 'DISPATCH', 'DISPA'),
+      ]);
+      expect(await accepted(other)).toEqual([]);
+      expect(await accepted(supervisor)).toEqual([]);
+      assertStatus(await api('get', '/transfers/accepted', reception), 403);
+    });
+  });
+
   describe('TEST-OPW-TRF-004 dispute threshold', () => {
     it('keeps the record but raises no incident within the threshold', async () => {
       const fresh = await setup();
@@ -568,12 +961,16 @@ describe('Production and transfer acceptance', () => {
         `UPDATE tenants SET settings = jsonb_set(settings, '{operations}', '{"thresholds":{"transferDisputeQty":"2"}}', true) WHERE id = $1`,
         [fresh.owner.tenantId],
       );
-      const made = assertStatus(
+      const recorded = assertStatus(
         await post(
           '/production/batches',
           fresh.owner,
           batchBody({}, () => fresh),
         ),
+        201,
+      );
+      const made = assertStatus(
+        await post(`/production/batches/${recorded.id}/send`, fresh.owner, {}),
         201,
       );
       const list = assertStatus(
@@ -591,9 +988,10 @@ describe('Production and transfer acceptance', () => {
       expect(result.status).toBe('ACCEPTED_WITH_DISCREPANCY');
       expect(
         (
-          await db.query('SELECT * FROM incidents WHERE tenant_id = $1', [
-            fresh.owner.tenantId,
-          ])
+          await db.query(
+            "SELECT * FROM incidents WHERE tenant_id = $1 AND type = 'TRANSFER_DISCREPANCY'",
+            [fresh.owner.tenantId],
+          )
         ).rows,
       ).toEqual([]);
     });

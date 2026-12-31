@@ -21,6 +21,7 @@ import {
   CancelPurchaseOrderDto,
   CreatePurchaseOrderDto,
   ListPurchaseOrdersQueryDto,
+  PurchasingSummaryQueryDto,
 } from './purchase-orders.dto.js';
 import { PurchaseOrdersService } from './purchase-orders.service.js';
 
@@ -50,6 +51,18 @@ export class PurchaseOrdersController {
     @Query() query: ListPurchaseOrdersQueryDto,
   ) {
     return this.purchaseOrders.list(actor, query);
+  }
+
+  @ApiOperation({
+    summary: 'Ordered and delivered since a date, and what is still to come',
+  })
+  @Get('summary')
+  @RequirePermission(PERMISSION_KEYS.PROCUREMENT_READ)
+  summary(
+    @CurrentActor() actor: ActorContext,
+    @Query() query: PurchasingSummaryQueryDto,
+  ) {
+    return this.purchaseOrders.summary(actor, query);
   }
 
   @ApiOperation({ summary: 'Get one purchase order' })

@@ -1,55 +1,64 @@
-import { DispatchOverview } from '../staff-workspace/live/DispatchOverview';
-import { OverviewPage } from '../staff-workspace/live/reception/OverviewPage';
-import { CataloguePage } from '../staff-workspace/live/reception/CataloguePage';
-import { useCallback, useEffect, useState } from 'react';
-import { Link, useLocation, Navigate } from 'react-router';
+/** @file The staff workspace: loads what every page shares, then shows the page for the address. */
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link, Navigate, useLocation } from 'react-router';
 import { PERMISSION_KEYS, type DepartmentType } from '@repo/shared';
 import { useAuth, type Department, type StaffSession } from '@repo/ui/auth/auth';
+import type { ApiClient } from '@repo/ui/api/http';
+import { Button, ButtonLink, EmptyMessage, PageHeader, Panel } from '@repo/ui/kit';
 import { StaffShell } from '../staff-workspace/StaffShell';
-import { StaffHeading } from '../staff-workspace/StaffPages';
-import { DirectoryDialog } from './DirectoryDialog';
-import { loadReferenceData, scopeFor, type ReferenceData } from './reference-data';
-import { type ApiClient } from '@repo/ui/api/http';
-import { CustomerDirectory } from './ReferenceDirectories';
-import { CatalogueLive, ProfileLive, SuppliersLive } from '../staff-workspace/live/DirectoryLive';
+import { ProfilePage } from '../staff-workspace/live/ProfilePage';
+import { DispatchOverview } from '../staff-workspace/live/dispatch/OverviewPage';
+import { can, type LiveContext } from '../staff-workspace/live/kit-hooks';
+import { ManagerOverview } from '../staff-workspace/live/manager/OverviewPage';
 import { OperationalContent } from '../staff-workspace/live/operational-pages';
 import {
   matchOperationalPage,
   OPERATIONAL_PAGES,
 } from '../staff-workspace/live/operational-registry';
-import { WorkspaceOverview } from '../staff-workspace/live/WorkspaceOverview';
-import '../staff-workspace/live/overview.css';
-import '../staff-workspace/live/pages.css';
-import './api.css';
+import { ProductionOverview } from '../staff-workspace/live/production/OverviewPage';
+import { CataloguePage } from '../staff-workspace/live/reception/CataloguePage';
+import { OverviewPage } from '../staff-workspace/live/reception/OverviewPage';
+import { loadReferenceData, scopeFor, type ReferenceData } from './reference-data';
 
-function resolveDepartmentType(
-  departmentType: DepartmentType | undefined,
-  legacyDepartment: Department
-): DepartmentType {
-  if (departmentType) return departmentType;
-  const fallback: Record<Department, DepartmentType> = {
-    production: 'PRODUCTION',
-    reception: 'RECEPTION',
-    disbursement: 'DISPATCH',
-    procurement: 'STORE',
-  };
-  return fallback[legacyDepartment];
+const TYPE_OF: Record<Department, DepartmentType> = {
+  production: 'PRODUCTION',
+  reception: 'RECEPTION',
+  disbursement: 'DISPATCH',
+  procurement: 'STORE',
+};
+const LABELS: Record<DepartmentType, string> = {
+  PRODUCTION: 'Production',
+  RECEPTION: 'Reception',
+  DISPATCH: 'Dispatch',
+  STORE: 'Manager',
+  MANAGER: 'Manager',
+};
+
+function Overview({ context, data }: { context: LiveContext; data: ReferenceData }) {
+  switch (context.session.department) {
+    case 'disbursement':
+      return <DispatchOverview context={context} />;
+    case 'reception':
+      return <OverviewPage context={context} items={data.items ?? []} />;
+    case 'production':
+      return <ProductionOverview context={context} />;
+    default:
+      return <ManagerOverview context={context} />;
+  }
 }
 
 export function LiveWorkspace({ api, session }: { api: ApiClient; session: StaffSession }) {
-  const auth = useAuth(),
-    { pathname } = useLocation(),
-    departmentId = session.departmentId ?? session.department,
-    departmentType = resolveDepartmentType(session.departmentType, session.department),
-    base = `/workspace/${departmentId}`;
+  const auth = useAuth();
+  const { pathname } = useLocation();
+  const departmentId = session.departmentId ?? session.department;
+  const type = session.departmentType ?? TYPE_OF[session.department];
+  const base = `/workspace/${departmentId}`;
   const page = pathname.slice(base.length).replace(/\/$/, '');
   const [loaded, setLoaded] = useState<{ data: ReferenceData | null; error: string }>({
     data: null,
     error: '',
   });
-  const [attempt, setAttempt] = useState(0),
-    [dialog, setDialog] = useState<'supplier' | 'customer' | null>(null),
-    [notice, setNotice] = useState('');
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
     void loadReferenceData(api, session, controller.signal)
@@ -60,240 +69,153 @@ export function LiveWorkspace({ api, session }: { api: ApiClient; session: Staff
         if (!controller.signal.aborted)
           setLoaded({
             data: null,
-            error:
-              error instanceof Error ? error.message : 'Workspace records could not be loaded.',
+            error: error instanceof Error ? error.message : 'Your records could not be loaded.',
           });
       });
     return () => controller.abort();
   }, [api, session, attempt]);
   /** Re-fetches in the background; the page the user is on stays mounted. */
   const refresh = useCallback(() => setAttempt((a) => a + 1), []);
-  const reload = () => {
-    setLoaded({ data: null, error: '' });
-    setAttempt((a) => a + 1);
-  };
   if (pathname === '/workspace' || pathname === '/workspace/')
     return <Navigate to={base} replace />;
   if (pathname !== base && !pathname.startsWith(`${base}/`))
     return (
-      <section className="sw-root sw-session">
-        <h1>Access denied</h1>
-        <p>This URL is outside your selected workspace.</p>
-        <Link className="sw-primary" to={base}>
-          Return to workspace
-        </Link>
-      </section>
+      <main className="cd-page">
+        <PageHeader title="Access denied" />
+        <Panel>
+          <EmptyMessage
+            title="This address is outside your workspace"
+            action={<ButtonLink to={base}>Return to your workspace</ButtonLink>}
+          />
+        </Panel>
+      </main>
     );
-  const can = (permission: string) => session.permissions.includes(permission);
-  const labels: Record<DepartmentType, string> = {
-    PRODUCTION: 'Production',
-    RECEPTION: 'Reception',
-    DISPATCH: 'Dispatch',
-    STORE: 'Manager workspace',
-  };
+
   // Tenants created before the rename still carry the department name "Store".
-  const departmentLabel =
-    departmentType === 'STORE' && (!session.departmentName || session.departmentName === 'Store')
-      ? labels.STORE
-      : (session.departmentName ?? labels[departmentType]);
-  const match = matchOperationalPage(departmentType, page);
-  const operational = match?.page;
-  const operationalLinks = OPERATIONAL_PAGES[departmentType]
-    .filter((p) => p.label && p.permissions.some(can))
-    .map((p) => ({ path: `${base}${p.path}`, label: p.label! }));
-  const staticLinks = (
-    [
-      { path: base, label: 'Overview' },
-      {
-        path: `${base}/catalogue`,
-        label:
-          departmentType === 'PRODUCTION' || departmentType === 'STORE'
-            ? 'Material catalogue'
-            : 'Product catalogue',
-        permission: PERMISSION_KEYS.ITEMS_READ,
-      },
-      ...(departmentType === 'STORE'
-        ? [
-            {
-              path: `${base}/suppliers`,
-              label: 'Suppliers',
-              permission: PERMISSION_KEYS.SUPPLIERS_READ,
-            },
-          ]
-        : departmentType === 'RECEPTION'
-          ? [
-              {
-                path: `${base}/customers`,
-                label: 'Customers',
-                permission: PERMISSION_KEYS.CUSTOMERS_READ,
-              },
-            ]
-          : []),
-      { path: `${base}/profile`, label: 'My profile' },
-    ] as { path: string; label: string; permission?: string }[]
-  )
-    .filter((link) => !link.permission || can(link.permission))
-    .filter(
-      (link) => !OPERATIONAL_PAGES[departmentType].some((p) => `${base}${p.path}` === link.path)
-    );
-  const links = [staticLinks[0]!, ...operationalLinks, ...staticLinks.slice(1)];
+  const department =
+    type === 'STORE' && (!session.departmentName || session.departmentName === 'Store')
+      ? LABELS.STORE
+      : (session.departmentName ?? LABELS[type]);
+  // Reception looks prices up here. Production sees its materials on the overview, and Dispatch its
+  // products under Stock.
+  const looksUp = type === 'RECEPTION';
+  const links = [
+    { path: base, label: 'Overview' },
+    ...OPERATIONAL_PAGES[type]
+      .filter((p) => p.label && p.permissions.some((permission) => can(session, permission)))
+      .map((p) => ({ path: `${base}${p.path}`, label: p.label! })),
+    ...(looksUp && can(session, PERMISSION_KEYS.ITEMS_READ)
+      ? [{ path: `${base}/catalogue`, label: 'Catalogue' }]
+      : []),
+  ];
+  const match = matchOperationalPage(type, page);
+  const catalogue = page === '/catalogue' && looksUp;
+
   let content;
-  if (operational && loaded.data)
+  if (page === '/profile')
     content = (
-      <OperationalContent
-        page={operational}
-        api={api}
+      <ProfilePage
         session={session}
-        data={loaded.data}
-        params={match?.params}
-        refreshData={refresh}
-      />
-    );
-  else if (page === '/profile')
-    content = (
-      <ProfileLive
-        displayName={session.displayName}
-        email={session.email}
-        role={session.role}
-        branchName={session.branchName}
-        departmentLabel={departmentLabel}
+        department={department}
         onChangeWorkspace={() => {
           auth.client?.clearWorkspace?.();
           void auth.refresh();
         }}
       />
     );
-  else if (
-    (page === '/suppliers' &&
-      (departmentType !== 'STORE' || !can(PERMISSION_KEYS.SUPPLIERS_READ))) ||
-    (page === '/customers' &&
-      (departmentType !== 'RECEPTION' || !can(PERMISSION_KEYS.CUSTOMERS_READ))) ||
-    (page === '/catalogue' && !can(PERMISSION_KEYS.ITEMS_READ))
-  )
+  else if (page && !match && !catalogue)
     content = (
-      <StaffHeading
-        title="Access denied"
-        description="Your assigned permissions do not allow this page."
-      />
+      <>
+        <PageHeader title="Page not found" />
+        <Panel>
+          <EmptyMessage
+            title="There is no page at this address"
+            action={<ButtonLink to={base}>Go to your overview</ButtonLink>}
+          />
+        </Panel>
+      </>
     );
-  else if (!operational && !['', '/catalogue', '/suppliers', '/customers'].includes(page))
+  else if (catalogue && !can(session, PERMISSION_KEYS.ITEMS_READ))
     content = (
-      <StaffHeading
-        title="Page not found"
-        description="This page is not available in your workspace."
-      />
+      <PageHeader title="Access denied" description="Ask the owner if you need this page." />
+    );
+  else if (loaded.error)
+    content = (
+      <>
+        <PageHeader title="Couldn’t load your workspace" />
+        <Panel>
+          <div role="alert">
+            <EmptyMessage
+              title="Your records did not load"
+              action={
+                <>
+                  <Button
+                    tone="primary"
+                    onClick={() => {
+                      setLoaded({ data: null, error: '' });
+                      refresh();
+                    }}
+                  >
+                    Try again
+                  </Button>
+                  {loaded.error.includes('sign in') && <Link to="/login">Sign in</Link>}
+                </>
+              }
+            >
+              {loaded.error}
+            </EmptyMessage>
+          </div>
+        </Panel>
+      </>
     );
   else if (!loaded.data)
     content = (
       <>
-        <StaffHeading
-          title={loaded.error ? 'Records unavailable' : 'Loading your workspace'}
-          description={loaded.error || 'Loading your authorized records.'}
-        />
-        {loaded.error ? (
-          <section className="sw-panel sw-detail">
-            <p role="alert">{loaded.error}</p>
-            <button className="sw-primary" onClick={reload}>
-              Retry loading records
-            </button>
-            {loaded.error.includes('sign in') && (
-              <Link className="sw-quiet" to="/login">
-                Sign in
-              </Link>
-            )}
-          </section>
-        ) : (
-          <p role="status">Please wait…</p>
-        )}
+        <PageHeader title="Loading your workspace" />
+        <p role="status">Please wait…</p>
       </>
     );
-  else if (!page && session.department === 'disbursement')
-    content = <DispatchOverview context={{ api, session, scope: scopeFor(session) }} />;
-  else if (!page && session.department === 'reception')
+  else if (match)
     content = (
-      <OverviewPage
-        context={{ api, session, scope: scopeFor(session) }}
-        currency={loaded.data.items?.find((i) => i.currency)?.currency ?? 'NGN'}
-      />
-    );
-  else if (!page)
-    content = (
-      <WorkspaceOverview
+      <OperationalContent
+        page={match.page}
         api={api}
         session={session}
         data={loaded.data}
-        base={base}
-        departmentLabel={departmentLabel}
-        links={links}
-      />
-    );
-  else if (page === '/suppliers')
-    content = (
-      <SuppliersLive
-        context={{ api, session, scope: scopeFor(session) }}
-        suppliers={loaded.data.suppliers ?? []}
-        onAddSupplier={
-          can(PERMISSION_KEYS.SUPPLIERS_MANAGE) ? () => setDialog('supplier') : undefined
-        }
-      />
-    );
-  else if (page === '/customers')
-    content = (
-      <CustomerDirectory
-        source={loaded.data.customers ?? []}
-        permissions={session.permissions}
-        onAdd={() => setDialog('customer')}
-      />
-    );
-  else if (session.department === 'reception')
-    content = (
-      <CataloguePage
-        context={{ api, session, scope: scopeFor(session) }}
-        items={loaded.data.items ?? []}
+        params={match.params}
+        refreshData={refresh}
       />
     );
   else
     content = (
-      <CatalogueLive
-        context={{ api, session, scope: scopeFor(session) }}
-        source={loaded.data.items ?? []}
-        department={session.department}
-      />
+      <WithContext api={api} session={session} refreshData={refresh}>
+        {(context) =>
+          catalogue ? (
+            <CataloguePage context={context} items={loaded.data!.items ?? []} />
+          ) : (
+            <Overview context={context} data={loaded.data!} />
+          )
+        }
+      </WithContext>
     );
 
   return (
-    <StaffShell
-      base={base}
-      department={departmentLabel}
-      navigationLinks={links}
-      showSyncLink={false}
-      dialog={
-        dialog ? (
-          <DirectoryDialog
-            kind={dialog}
-            api={api}
-            session={session}
-            onClose={() => setDialog(null)}
-            onSaved={() => {
-              setDialog(null);
-              setNotice('Record saved.');
-              reload();
-            }}
-          />
-        ) : undefined
-      }
-    >
-      {notice && (
-        <p role="status" className="sw-callout">
-          {notice}
-        </p>
-      )}
+    <StaffShell base={base} department={department} navigationLinks={links} showSyncLink={false}>
       {content}
-      {['/catalogue', '/suppliers', '/customers'].includes(page) && loaded.data && (
-        <button className="sw-quiet api-refresh" onClick={reload}>
-          Refresh directory
-        </button>
-      )}
     </StaffShell>
   );
+}
+
+/** Keeps one context while the workspace re-renders, so the pages do not reload their records. */
+function WithContext({
+  api,
+  session,
+  refreshData,
+  children,
+}: Omit<LiveContext, 'scope'> & { children: (context: LiveContext) => React.ReactElement }) {
+  const context = useMemo(
+    () => ({ api, session, scope: scopeFor(session), refreshData }),
+    [api, session, refreshData]
+  );
+  return children(context);
 }

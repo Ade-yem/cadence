@@ -21,6 +21,18 @@ export interface LiveContext {
 export const can = (session: StaffSession, permission: string) =>
   session.permissions.includes(permission);
 
+/**
+ * Checks whether the active department enables a capability.
+ * Defaults to `true` when the session does not carry department capabilities
+ * (e.g. owners or legacy sessions), while the server remains the authoritative check.
+ */
+export const hasCapability = (
+  session: StaffSession & { departmentCapabilities?: readonly string[] },
+  capability: string
+) =>
+  session.departmentCapabilities === undefined ||
+  session.departmentCapabilities.includes(capability);
+
 function subscribeOnline(onChange: () => void) {
   window.addEventListener('online', onChange);
   window.addEventListener('offline', onChange);
@@ -90,7 +102,12 @@ export function useSubmit({ api, scope }: LiveContext) {
   const [errorCode, setErrorCode] = useState<string | null>(null);
 
   const submit = useCallback(
-    async <T>(path: string, body: unknown, parse: (value: unknown) => T): Promise<T | null> => {
+    async <T>(
+      path: string,
+      body: unknown,
+      parse: (value: unknown) => T,
+      method: 'POST' | 'PATCH' | 'DELETE' = 'POST'
+    ): Promise<T | null> => {
       if (inFlight.current) return null;
       inFlight.current = true;
       setBusy(true);
@@ -98,10 +115,11 @@ export function useSubmit({ api, scope }: LiveContext) {
       setErrorCode(null);
       try {
         const response = await api.request(path, {
-          method: 'POST',
+          method,
           scope,
-          body,
-          idempotencyKey: keys.current.keyFor([path, body]),
+          ...(body === undefined ? {} : { body }),
+          // Repeating a change or a removal does no harm, so only new records need a key.
+          ...(method === 'POST' ? { idempotencyKey: keys.current.keyFor([path, body]) } : {}),
         });
         const result = parse(response);
         keys.current.reset();
@@ -320,4 +338,60 @@ export function useKeysetList<T>(
     loadMore,
     reload,
   };
+}
+
+/** One record, with reload. The last value stays on screen while it reloads. */
+export function useResource<T>(
+  { api, scope }: Pick<LiveContext, 'api' | 'scope'>,
+  path: string,
+  parse: (value: unknown) => T,
+  enabled = true
+) {
+  const [state, setState] = useState<{
+    path: string;
+    data: T | null;
+    error: string | null;
+    settled: boolean;
+  }>({ path, data: null, error: null, settled: false });
+  const [attempt, setAttempt] = useState(0);
+  const parser = useRef(parse);
+  useEffect(() => {
+    if (!enabled) return;
+    const controller = new AbortController();
+    api
+      .request(path, { scope, signal: controller.signal })
+      .then((value) => {
+        if (!controller.signal.aborted)
+          setState({ path, data: parser.current(value), error: null, settled: true });
+      })
+      .catch((err: unknown) => {
+        if (!controller.signal.aborted)
+          setState({
+            path,
+            data: null,
+            error: err instanceof Error ? err.message : 'Could not load this record.',
+            settled: true,
+          });
+      });
+    return () => controller.abort();
+  }, [api, scope, path, enabled, attempt]);
+  const reload = useCallback(() => setAttempt((a) => a + 1), []);
+  const current = enabled && state.path === path;
+  return {
+    data: current ? state.data : null,
+    error: current ? state.error : null,
+    /** True once an answer arrived; `data` can then be a real `null`. */
+    settled: current && state.settled,
+    reload,
+  };
+}
+
+/** `value`, once it has stopped changing, so typing in a search box sends one request. */
+export function useDebounced(value: string, delay = 300): string {
+  const [settled, setSettled] = useState(value);
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(value), delay);
+    return () => clearTimeout(timer);
+  }, [value, delay]);
+  return settled;
 }

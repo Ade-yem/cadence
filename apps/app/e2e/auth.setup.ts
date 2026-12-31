@@ -11,7 +11,9 @@ for (const key of Object.keys(ACCOUNTS) as AccountKey[]) {
     await page.getByLabel('Email or Username').fill(ACCOUNTS[key].email);
     await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
     await page.getByRole('button', { name: 'Login' }).click();
-    await expect(page).toHaveURL(/\/workspace\/[0-9a-f-]+/);
+    const expectedUrl =
+      key === 'owner' ? /\/business\/dashboard/ : /\/workspace\/[0-9a-f-]+/;
+    await expect(page).toHaveURL(expectedUrl);
     await page.context().storageState({ path: authFile(key) });
   });
 }

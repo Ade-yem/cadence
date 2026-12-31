@@ -9,10 +9,11 @@ import {
 import {
   ERROR_CODES,
   type AcceptedTransferDto,
+  type AcceptedTransferRowDto,
   type OffsetPage,
   type TransferForDispatchDto,
 } from '@repo/shared';
-import { and, asc, count, eq, inArray } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gte, inArray, sql } from 'drizzle-orm';
 import { AuditService } from '../audit/audit.service.js';
 import type { ActorContext } from '../auth/actor-context.js';
 import {
@@ -28,7 +29,7 @@ import { LedgerMutationService } from '../ledger/ledger-mutation.service.js';
 import { LocationService } from '../ledger/location.service.js';
 import { fromScaled, parseQuantity, toScaled } from '../ledger/money.js';
 import { extractOperationsSettings } from '../tenants/tenant-settings.service.js';
-import type { AcceptTransferDto } from './transfers.dto.js';
+import type { AcceptTransferDto, AcceptedQueryDto } from './transfers.dto.js';
 
 const conflict = (code: string, message: string) =>
   new ConflictException({ code, message });
@@ -66,8 +67,24 @@ export class TransfersService {
       const page = await paginate(
         () =>
           tx
-            .select()
+            .select({
+              transfer: table,
+              batchNumber: schema.productionBatches.number,
+              sentByName: schema.tenantMemberships.displayName,
+            })
             .from(table)
+            .innerJoin(
+              schema.productionBatches,
+              eq(schema.productionBatches.id, table.batchId),
+            )
+            .leftJoin(
+              schema.tenantMemberships,
+              eq(
+                schema.tenantMemberships.id,
+                // Older batches went out as they were recorded, by the same person.
+                sql`COALESCE(${table.sentByMembershipId}, ${schema.productionBatches.createdByMembershipId})`,
+              ),
+            )
             .where(where)
             .orderBy(asc(table.createdAt), asc(table.id))
             .limit(norm.pageSize)
@@ -99,7 +116,7 @@ export class TransfersService {
                 eq(schema.stockTransferLines.tenantId, actor.tenantId),
                 inArray(
                   schema.stockTransferLines.transferId,
-                  page.data.map((t) => t.id),
+                  page.data.map((row) => row.transfer.id),
                 ),
               ),
             )
@@ -107,15 +124,112 @@ export class TransfersService {
         : [];
       return {
         page: page.page,
-        data: page.data.map((t) => ({
+        data: page.data.map(({ transfer: t, batchNumber, sentByName }) => ({
           id: t.id,
           number: t.number,
           status: 'PENDING' as const,
           destinationDepartmentId: t.destinationDepartmentId,
           createdAt: t.createdAt.toISOString(),
+          batchNumber,
+          sentByName: sentByName ?? 'Production',
           lines: lines
             .filter((l) => l.transferId === t.id)
-            .map((line) => omit(line, 'transferId')),
+            .map((line) => ({
+              ...omit(line, 'transferId'),
+              lockedQuantity: t.lockedCount?.[line.id] ?? null,
+            })),
+        })),
+      };
+    });
+  }
+
+  /** What was counted in, latest first. The sent figure is no secret once the count is recorded. */
+  accepted(
+    actor: ActorContext,
+    query: AcceptedQueryDto,
+  ): Promise<OffsetPage<AcceptedTransferRowDto>> {
+    const norm = normalizeOffsetPagination(query, ['createdAt']);
+    const table = schema.stockTransfers;
+    return this.tenantDb.withTenantTransaction(actor.tenantId, async (tx) => {
+      const where = and(
+        eq(table.tenantId, actor.tenantId),
+        inArray(table.status, ['ACCEPTED', 'ACCEPTED_WITH_DISCREPANCY']),
+        this.locations.scope(
+          actor,
+          table.branchId,
+          table.destinationDepartmentId,
+        ),
+        query.from ? gte(table.acceptedAt, new Date(query.from)) : undefined,
+      );
+      const page = await paginate(
+        () =>
+          tx
+            .select({
+              transfer: table,
+              batchNumber: schema.productionBatches.number,
+              acceptedByName: schema.tenantMemberships.displayName,
+            })
+            .from(table)
+            .innerJoin(
+              schema.productionBatches,
+              eq(schema.productionBatches.id, table.batchId),
+            )
+            .leftJoin(
+              schema.tenantMemberships,
+              eq(schema.tenantMemberships.id, table.acceptedByMembershipId),
+            )
+            .where(where)
+            .orderBy(desc(table.acceptedAt), desc(table.id))
+            .limit(norm.pageSize)
+            .offset(norm.offset),
+        async () =>
+          Number(
+            (await tx.select({ value: count() }).from(table).where(where))[0]
+              ?.value ?? 0,
+          ),
+        norm.page,
+        norm.pageSize,
+      );
+      const line = schema.stockTransferLines;
+      const lines = page.data.length
+        ? await tx
+            .select({
+              transferId: line.transferId,
+              itemId: line.itemId,
+              itemName: schema.catalogItems.name,
+              uom: schema.catalogItems.uom,
+              acceptedQuantity: sql<string>`COALESCE(${line.acceptedQuantity}, 0)::numeric(19,4)::text`,
+              discrepancyQuantity: sql<string>`COALESCE(${line.discrepancyQuantity}, 0)::numeric(19,4)::text`,
+            })
+            .from(line)
+            .innerJoin(
+              schema.catalogItems,
+              eq(schema.catalogItems.id, line.itemId),
+            )
+            .where(
+              and(
+                eq(line.tenantId, actor.tenantId),
+                inArray(
+                  line.transferId,
+                  page.data.map((row) => row.transfer.id),
+                ),
+              ),
+            )
+            .orderBy(asc(schema.catalogItems.name))
+        : [];
+      return {
+        page: page.page,
+        data: page.data.map(({ transfer: t, batchNumber, acceptedByName }) => ({
+          id: t.id,
+          number: t.number,
+          status: t.status as AcceptedTransferRowDto['status'],
+          batchNumber,
+          acceptedAt: t.acceptedAt!.toISOString(),
+          acceptedByName: acceptedByName ?? 'Staff',
+          discrepancyReason: t.discrepancyReason,
+          lines: lines
+            .filter((l) => l.transferId === t.id)
+            .map((l) => omit(l, 'transferId')),
         })),
       };
     });

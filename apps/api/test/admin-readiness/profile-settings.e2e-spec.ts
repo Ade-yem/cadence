@@ -102,13 +102,13 @@ describe('ADM-04 tenant profile and settings', () => {
     },
   );
 
-  it('TEST-ADM-TEN-005 rejects a normalized name collision', async () => {
+  it('TEST-ADM-TEN-005 refuses changing the business name (ADM-11.5)', async () => {
     assertStatus(
       await api('patch', profile, owner).send({
         name: ` ${foreign.name.toUpperCase()} `,
       }),
-      409,
-      'CONFLICT',
+      400,
+      'VALIDATION_FAILED',
     );
   });
 
@@ -138,6 +138,10 @@ describe('ADM-04 tenant profile and settings', () => {
         blockSalesOverCeiling: true,
       },
       notifications: { alertChannels: ['IN_APP'] },
+      shiftTimes: {
+        morning: { from: '06:00', to: '14:00' },
+        evening: { from: '14:00', to: '22:00' },
+      },
     });
     expect(await readRow()).toEqual(before);
   });

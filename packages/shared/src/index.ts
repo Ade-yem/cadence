@@ -43,6 +43,11 @@ export const ERROR_CODES = {
   STALE_VERSION: 'STALE_VERSION',
   SHIFT_ALREADY_OPEN: 'SHIFT_ALREADY_OPEN',
   SHIFT_VARIANCE_REASON_REQUIRED: 'SHIFT_VARIANCE_REASON_REQUIRED',
+  SELF_APPROVAL_FORBIDDEN: 'SELF_APPROVAL_FORBIDDEN',
+  DRAWER_INSUFFICIENT: 'DRAWER_INSUFFICIENT',
+  SHIFT_ASSIGNMENT_CLASH: 'SHIFT_ASSIGNMENT_CLASH',
+  CAPABILITY_OFF: 'CAPABILITY_OFF',
+  EXTERNAL_PROVIDER_ERROR: 'EXTERNAL_PROVIDER_ERROR',
 } as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[keyof typeof ERROR_CODES];
@@ -123,9 +128,49 @@ export interface ApiResponse<T> {
 }
 
 // Operational Department Types
-export const DEPARTMENT_TYPES = ['RECEPTION', 'PRODUCTION', 'DISPATCH', 'STORE'] as const;
+export const DEPARTMENT_TYPES = [
+  'RECEPTION',
+  'PRODUCTION',
+  'DISPATCH',
+  'STORE',
+  'MANAGER',
+] as const;
 
 export type DepartmentType = (typeof DEPARTMENT_TYPES)[number];
+
+/**
+ * Capabilities a department of each type may hold.
+ * Both the person's role and the department's capabilities must allow an action.
+ */
+export const DEPARTMENT_CAPABILITIES = {
+  RECEPTION: [
+    'take_orders',
+    'take_payments',
+    'sell_on_credit',
+    'record_repayments',
+    'record_cash_out',
+    'send_before_payment',
+    'add_customers',
+  ],
+  PRODUCTION: ['record_batches', 'record_waste', 'send_to_dispatch'],
+  DISPATCH: ['accept_stock', 'fulfil_orders', 'count_stock'],
+  STORE: ['purchasing', 'stock_corrections', 'record_money', 'manage_catalogue'],
+  MANAGER: ['purchasing', 'stock_corrections', 'record_money', 'manage_catalogue'],
+} as const satisfies Record<DepartmentType, readonly string[]>;
+
+export type DepartmentCapability =
+  (typeof DEPARTMENT_CAPABILITIES)[DepartmentType][number];
+
+/**
+ * Returns true when every capability string belongs to the given department type.
+ */
+export function areCapabilitiesValidForType(
+  type: DepartmentType,
+  capabilities: readonly string[],
+): boolean {
+  const allowed = new Set<string>(DEPARTMENT_CAPABILITIES[type] ?? []);
+  return capabilities.every((cap) => allowed.has(cap));
+}
 
 // Unified Permission Keys (Foundation + v1 Operational)
 export const PERMISSION_KEYS = {
@@ -465,6 +510,8 @@ export interface MeDepartmentSummaryDto {
   code: string;
   type: DepartmentType;
   status: StatusKey;
+  capabilities?: string[];
+  requiresShift?: boolean;
 }
 
 export interface MeActiveContextDto {
@@ -539,6 +586,16 @@ export interface TenantOperationsNotifications {
   alertChannels: AlertChannel[];
 }
 
+export interface TenantShiftTimeRange {
+  from: string;
+  to: string;
+}
+
+export interface TenantShiftTimes {
+  morning: TenantShiftTimeRange;
+  evening: TenantShiftTimeRange;
+}
+
 export interface TenantSettingsDocument {
   branding?: {
     logoUrl?: string | null;
@@ -548,6 +605,7 @@ export interface TenantSettingsDocument {
     thresholds: TenantOperationsThresholds;
     credit: TenantOperationsCreditSettings;
     notifications: TenantOperationsNotifications;
+    shiftTimes?: TenantShiftTimes;
   };
 }
 
@@ -556,6 +614,7 @@ export interface TenantSettingsDto {
   thresholds: TenantOperationsThresholds;
   credit: TenantOperationsCreditSettings;
   notifications: TenantOperationsNotifications;
+  shiftTimes?: TenantShiftTimes;
   meta?: {
     customersAboveCeiling: number;
   };
@@ -566,6 +625,7 @@ export interface UpdateTenantSettingsDto {
   thresholds?: TenantOperationsThresholds;
   credit?: TenantOperationsCreditSettings;
   notifications?: TenantOperationsNotifications;
+  shiftTimes?: TenantShiftTimes;
 }
 
 // Branches
@@ -637,6 +697,10 @@ export interface InvitationPreviewDto {
   inviterName: string;
   expiresAt: string;
   emailHint: string;
+  /** The invited person's name, as typed by whoever invited them. */
+  displayName: string;
+  /** They already have a verified account, so they log in instead of setting a password. */
+  hasAccount: boolean;
 }
 
 // Master Data Update DTOs
@@ -696,6 +760,17 @@ export const EXPENSE_CATEGORIES = [
 ] as const;
 export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number];
 
+/** Money in that is neither an order nor a repayment. */
+export const INCOME_CATEGORIES = [
+  'SCRAP_SALES',
+  'SUPPLIER_REFUND',
+  'OWNER_MONEY',
+  'OTHER',
+] as const;
+export type IncomeCategory = (typeof INCOME_CATEGORIES)[number];
+export const MONEY_METHODS = ['CASH', 'TRANSFER'] as const;
+export type MoneyMethod = (typeof MONEY_METHODS)[number];
+
 export type ExpenseStatus = 'PENDING_APPROVAL' | 'APPROVED' | 'REJECTED' | 'REVERSED';
 export type ReceiptStatus = 'POSTED' | 'REVERSED';
 
@@ -718,7 +793,18 @@ export interface ProcurementReceiptDto {
   shiftId: string | null;
   createdByMembershipId: string;
   createdAt: string;
-  lines: { id: string; itemId: string; quantity: string; unitCost: string; lineTotal: string }[];
+  supplierName: string;
+  createdByName: string;
+  purchaseOrderNumber: string | null;
+  lines: {
+    id: string;
+    itemId: string;
+    itemName: string;
+    uom: string;
+    quantity: string;
+    unitCost: string;
+    lineTotal: string;
+  }[];
 }
 
 export const PURCHASE_ORDER_STATUSES = [
@@ -732,6 +818,8 @@ export type PurchaseOrderStatus = (typeof PURCHASE_ORDER_STATUSES)[number];
 export interface PurchaseOrderLineDto {
   id: string;
   itemId: string;
+  itemName: string;
+  uom: string;
   orderedQuantity: string;
   receivedQuantity: string;
   expectedUnitCost: string;
@@ -762,8 +850,31 @@ export interface PurchaseOrderDto {
   version: number;
   createdByMembershipId: string;
   createdAt: string;
+  supplierName: string;
+  createdByName: string;
+  /** Ordered quantities at the agreed costs. */
+  totalAmount: string;
   lines: PurchaseOrderLineDto[];
   receipts?: PurchaseOrderReceiptSummaryDto[];
+}
+
+/** Purchasing in a period, and everything still owed by suppliers whatever its age. */
+export interface PurchasingSummaryDto {
+  currency: string;
+  ordered: { count: number; amount: string };
+  delivered: { count: number; amount: string };
+  outstanding: { count: number; amount: string };
+  /** Soonest first, at most 50. */
+  toCome: {
+    purchaseOrderId: string;
+    number: string;
+    supplierName: string;
+    itemId: string;
+    itemName: string;
+    uom: string;
+    quantity: string;
+    expectedOn: string | null;
+  }[];
 }
 
 export interface CreatePurchaseOrderRequest {
@@ -792,7 +903,22 @@ export const ACTIVITY_TYPES = [
   'STOCK_ADJUSTED',
   'SHIFT_OPENED',
   'HANDOVER_SUBMITTED',
+  'HANDOVER_DISPUTED',
   'SHIFT_SEALED',
+  'CASH_HANDED_OVER',
+  'ORDER_TAKEN',
+  'ORDER_SENT',
+  'ORDER_CANCELLED',
+  'PAYMENT_TAKEN',
+  'PAYMENT_REVERSED',
+  'REPAYMENT_TAKEN',
+  'BATCH_RECORDED',
+  'BATCH_SENT',
+  'BATCH_REVERSED',
+  'TRANSFER_ACCEPTED',
+  'ORDER_FULFILLED',
+  'INCOME_RECORDED',
+  'INCOME_REVERSED',
 ] as const;
 export type ActivityType = (typeof ACTIVITY_TYPES)[number];
 
@@ -802,6 +928,9 @@ export interface ActivityItemDto {
   occurredAt: string;
   title: string;
   actorName: string;
+  departmentName: string;
+  /** What it was for: a reason, a customer or a payee. */
+  detail?: string;
   amount?: string;
   currency?: string;
   status: string;
@@ -840,6 +969,7 @@ export interface HandoverSignatureDto {
   decision: 'SUBMITTED' | 'CO_SIGNED' | 'DISPUTED';
   comment: string | null;
   signedAt: string;
+  signedByName?: string | null;
 }
 
 export interface ShiftDto {
@@ -856,13 +986,81 @@ export interface ShiftDto {
   signatures: HandoverSignatureDto[];
 }
 
+export const SHIFT_SLOTS = ['MORNING', 'EVENING'] as const;
+export type ShiftSlot = (typeof SHIFT_SLOTS)[number];
+/** Local times each slot runs, `HH:mm`. */
+export const SHIFT_SLOT_TIMES: Record<ShiftSlot, { from: string; to: string }> = {
+  MORNING: { from: '07:00', to: '17:00' },
+  EVENING: { from: '17:00', to: '23:00' },
+};
+
+export interface ShiftAssignmentDto {
+  id: string;
+  branchId: string;
+  departmentId: string;
+  departmentName: string;
+  membershipId: string;
+  displayName: string;
+  /** `YYYY-MM-DD` */
+  date: string;
+  slot: ShiftSlot;
+}
+
+export interface AssignShiftRequest {
+  departmentId: string;
+  membershipId: string;
+  /** One or more days, each `YYYY-MM-DD`. */
+  dates: string[];
+  slot: ShiftSlot;
+}
+
+export interface AssignablePersonDto {
+  membershipId: string;
+  displayName: string;
+}
+
+/** A department and the shift open in it, if any. */
+export interface DutyDto {
+  departmentId: string;
+  departmentName: string;
+  departmentType: DepartmentType;
+  branchId: string;
+  branchName: string;
+  shift: {
+    id: string;
+    status: ShiftStatus;
+    openedByName: string;
+    openedAt: string;
+  } | null;
+}
+
+/** A closed shift, with what its count came to. */
+export interface HandoverRowDto {
+  shiftId: string;
+  departmentId: string;
+  departmentName: string;
+  openedAt: string;
+  sealedAt: string;
+  handedOverByName: string;
+  acceptedByName: string | null;
+  explanation: string | null;
+  lines: (ReconciliationLineDto & { uom: string | null })[];
+}
+
 export interface OpenShiftRequest {
   departmentId: string;
   counts: ShiftCountInput[];
 }
 
-export interface DraftHandoverRequest {
+/** Dispatch only. The count can't be changed afterwards; the expected figures show from then on. */
+export interface SaveShiftCountRequest {
   counts: ShiftCountInput[];
+  expectedVersion: number;
+}
+
+export interface DraftHandoverRequest {
+  /** Left out by Dispatch, which has already saved its count. */
+  counts?: ShiftCountInput[];
   explanation?: string;
   expectedVersion: number;
 }
@@ -870,7 +1068,48 @@ export interface DraftHandoverRequest {
 export interface CoSignRequest {
   decision: 'CO_SIGNED' | 'DISPUTED';
   comment?: string;
+  /** The incoming lead's own count. When sent with `CO_SIGNED` it must equal the submitted one. */
+  cashCounted?: string;
+  /** The same for a department that counts stock: every item, as the incoming lead counted it. */
+  counts?: ShiftCountInput[];
   expectedVersion: number;
+}
+
+/** Cash that left a shift's drawer. */
+export interface ShiftOutflowDto {
+  id: string;
+  number: string;
+  kind: ExpenseKind;
+  category: ExpenseCategory;
+  reason: string;
+  payee: string | null;
+  status: ExpenseStatus;
+  amount: string;
+  /** Handed to an owner or manager who has not confirmed it yet. */
+  awaitingReceipt: boolean;
+  createdAt: string;
+}
+
+/** One shift's drawer, derived from its recorded movements. Net of reversals. */
+export interface ShiftCashDto {
+  shiftId: string;
+  currency: string;
+  openingFloat: string;
+  sales: string;
+  repayments: string;
+  /** Cash that is neither an order nor a repayment. */
+  otherIncome: string;
+  paidOut: string;
+  /** Waiting for approval, so not yet taken off `expected`. */
+  awaitingApproval: string;
+  expected: string;
+  transfers: string;
+  onCredit: string;
+  /** Still to pay on orders taken in this shift. */
+  unpaidOrders: string;
+  /** Spending above this waits for a manager. Zero means everything waits. */
+  approvalLimit: string;
+  outflows: ShiftOutflowDto[];
 }
 
 export interface ReconciliationLineDto {
@@ -878,16 +1117,29 @@ export interface ReconciliationLineDto {
   itemId: string | null;
   label: string;
   currency: string | null;
-  expected: string;
+  /** `null` while a blind count is still to be made. */
+  expected: string | null;
   counted: string;
-  variance: string;
+  variance: string | null;
 }
 
 export interface ShiftReconciliationDto {
   shiftId: string;
   status: ShiftStatus;
   lines: ReconciliationLineDto[];
-  hasVariance: boolean;
+  /** `null` while a blind count is still to be made. */
+  hasVariance: boolean | null;
+}
+
+export const EXPENSE_KINDS = ['SPENDING', 'HANDOVER'] as const;
+/** `HANDOVER` is cash given to a person, not spent. */
+export type ExpenseKind = (typeof EXPENSE_KINDS)[number];
+
+/** Someone cash can be handed to, who then confirms they received it. */
+export interface CashRecipientDto {
+  membershipId: string;
+  displayName: string;
+  roleName: string;
 }
 
 export interface CashExpenseDto {
@@ -895,6 +1147,11 @@ export interface CashExpenseDto {
   number: string;
   branchId: string;
   departmentId: string;
+  kind: ExpenseKind;
+  method: MoneyMethod;
+  recipientMembershipId: string | null;
+  /** When the recipient confirmed they have the cash. */
+  receivedAt: string | null;
   category: ExpenseCategory;
   amount: string;
   currency: string;
@@ -915,6 +1172,92 @@ export interface CashExpenseDto {
   decidedByName?: string | null;
 }
 
+export interface CreateIncomeRequest {
+  departmentId: string;
+  category: IncomeCategory;
+  method: MoneyMethod;
+  amount: string;
+  reason: string;
+  payer?: string;
+}
+
+export interface CashReceiptDto {
+  id: string;
+  number: string;
+  branchId: string;
+  departmentId: string;
+  category: IncomeCategory;
+  method: MoneyMethod;
+  /** Negative on a record that reverses another. */
+  amount: string;
+  currency: string;
+  reason: string;
+  payer: string | null;
+  reversesReceiptId: string | null;
+  createdByMembershipId: string;
+  createdAt: string;
+}
+
+/** Follows Reception's cash from its opening float to the drawer. */
+export interface CashTrailDto {
+  openingFloat: string;
+  cashTaken: string;
+  paidOut: string;
+  givenToSomeone: string;
+  /** What the figures above leave in the drawer. */
+  left: string;
+}
+
+export interface FinanceSummaryDto {
+  currency: string;
+  orderPayments: string;
+  repayments: string;
+  otherIncome: string;
+  paidOut: string;
+  net: string;
+  /** Not counted in any figure above until someone approves it. */
+  awaitingApproval: string;
+  /** `null` when Reception had no shift in the period. */
+  cashTrail: CashTrailDto | null;
+}
+
+export const FINANCE_SOURCES = ['ORDER', 'REPAYMENT', 'INCOME', 'SPENDING', 'HANDOVER'] as const;
+export type FinanceSource = (typeof FINANCE_SOURCES)[number];
+
+export interface FinanceMovementDto {
+  id: string;
+  source: FinanceSource;
+  /** Money in is positive and money out negative. Cash handed to a person is neither. */
+  amount: string;
+  currency: string;
+  method: MoneyMethod;
+  /** The order, expense or income number. A repayment has none. */
+  number: string | null;
+  orderId: string | null;
+  customerName: string | null;
+  category: ExpenseCategory | IncomeCategory | null;
+  /** What the money was for. On a reversal, what the record it takes back was for. */
+  reason: string | null;
+  /** Why this record takes back an earlier one. */
+  reversalReason: string | null;
+  /** Who it was paid to, received from or handed to. */
+  party: string | null;
+  bankReference: string | null;
+  departmentName: string;
+  recordedByMembershipId: string;
+  recordedByName: string;
+  /** Spending only; anything else is `APPROVED`. */
+  status: ExpenseStatus;
+  /** For deciding on spending. */
+  version: number | null;
+  /** This record takes back an earlier one. */
+  reversal: boolean;
+  reversible: boolean;
+  /** Handed to a person who has not confirmed it. */
+  awaitingReceipt: boolean;
+  at: string;
+}
+
 export const WASTE_REASONS = ['BURNT', 'DROPPED', 'SPOILED', 'QUALITY_REJECT', 'OTHER'] as const;
 export type WasteReason = (typeof WASTE_REASONS)[number];
 
@@ -928,30 +1271,90 @@ export interface ProductionBatchDto {
   branchId: string;
   departmentId: string;
   sourceDepartmentId: string;
-  destinationDepartmentId: string;
+  /** Where it was sent, once it has been. */
+  destinationDepartmentId: string | null;
   status: BatchStatus;
   notes: string | null;
+  /** Why the materials counted afterwards were not what should have been left. */
+  differenceReason: string | null;
   reversalReason: string | null;
   shiftId: string | null;
   createdByMembershipId: string;
+  createdByName: string;
   createdAt: string;
-  transfer: { id: string; number: string; status: TransferStatus };
-  materials: { itemId: string; quantity: string }[];
+  /** `null` until the batch is sent to Dispatch. */
+  transfer: {
+    id: string;
+    number: string;
+    status: TransferStatus;
+    sentAt: string;
+    sentByName: string;
+  } | null;
+  materials: {
+    itemId: string;
+    itemName: string;
+    uom: string;
+    quantity: string;
+    /** On record in the store straight after this batch. `null` when nobody counted. */
+    expectedLeft: string | null;
+    countedLeft: string | null;
+  }[];
   outputs: {
     itemId: string;
+    itemName: string;
+    uom: string;
     quantity: string;
     expectedQuantity: string | null;
     yieldVariance: string | null;
     yieldVariancePercent: string | null;
+    /** What Dispatch counted, once it accepted the batch. */
+    acceptedQuantity: string | null;
   }[];
-  waste: { itemId: string; quantity: string; reason: WasteReason; note: string | null }[];
+  waste: {
+    itemId: string;
+    itemName: string;
+    uom: string;
+    quantity: string;
+    reason: WasteReason;
+    note: string | null;
+  }[];
 }
 
+/** Where a batch is on its way to Dispatch. */
+export const BATCH_STAGES = [
+  'NOT_SENT',
+  'WAITING',
+  'ACCEPTED',
+  'ACCEPTED_WITH_DIFFERENCE',
+  'REVERSED',
+] as const;
+export type BatchStage = (typeof BATCH_STAGES)[number];
+
+/** Totals over the batches recorded since a moment, leaving out reversed ones. */
+export interface ProductionSummaryDto {
+  batches: number;
+  sent: number;
+  products: {
+    itemId: string;
+    itemName: string;
+    uom: string;
+    made: string;
+    /** Over the batches that had an expectation; `null` when none did. */
+    expected: string | null;
+    difference: string | null;
+  }[];
+  waste: { itemId: string; itemName: string; uom: string; quantity: string }[];
+}
+
+/** Everything a production form can choose from. Names and quantities only, never prices. */
 export interface ProductionOptionsDto {
-  materials: { id: string; name: string; uom: string }[];
+  /** `reorderLevel` is the level to warn at, when one is set. */
+  materials: { id: string; name: string; uom: string; reorderLevel: string | null }[];
   products: { id: string; name: string; uom: string }[];
   stores: { id: string; name: string }[];
   dispatch: { id: string; name: string }[];
+  /** Materials on hand in each store. A material that is missing has none. */
+  stock: { departmentId: string; itemId: string; quantity: string }[];
 }
 
 /** A transfer awaiting a blind count: the quantities sent are deliberately absent. */
@@ -961,7 +1364,16 @@ export interface TransferForDispatchDto {
   status: TransferStatus;
   destinationDepartmentId: string;
   createdAt: string;
-  lines: { id: string; itemId: string; itemName: string; uom: string }[];
+  batchNumber: string;
+  sentByName: string;
+  lines: {
+    id: string;
+    itemId: string;
+    itemName: string;
+    uom: string;
+    /** The count already recorded for this line. It differed, so it can only be explained. */
+    lockedQuantity: string | null;
+  }[];
 }
 
 export interface AcceptedTransferDto {
@@ -979,7 +1391,33 @@ export interface AcceptedTransferDto {
   }[];
 }
 
-export type IncidentType = 'TRANSFER_DISCREPANCY' | 'DEBT_CEILING_BREACH';
+/** A transfer Dispatch has counted, with how far the count was from what was sent. */
+export interface AcceptedTransferRowDto {
+  id: string;
+  number: string;
+  status: TransferStatus;
+  batchNumber: string;
+  acceptedAt: string;
+  acceptedByName: string;
+  discrepancyReason: string | null;
+  lines: {
+    itemId: string;
+    itemName: string;
+    uom: string;
+    acceptedQuantity: string;
+    discrepancyQuantity: string;
+  }[];
+}
+
+export const INCIDENT_TYPES = [
+  'TRANSFER_DISCREPANCY',
+  'MATERIAL_DIFFERENCE',
+  'DEBT_CEILING_BREACH',
+  'SHIFT_DIFFERENCE',
+  'OPENING_DIFFERENCE',
+  'YIELD_SHORTFALL',
+] as const;
+export type IncidentType = (typeof INCIDENT_TYPES)[number];
 export type IncidentSeverity = 'LOW' | 'MEDIUM' | 'HIGH';
 export interface IncidentDto {
   id: string;
@@ -992,6 +1430,26 @@ export interface IncidentDto {
   summary: Record<string, unknown>;
   status: 'OPEN';
   createdAt: string;
+  departmentName: string;
+  /** The transfer, batch or order it is about. A shift has none. */
+  number: string | null;
+  batchId: string | null;
+  batchNumber: string | null;
+  /** What did not match. `itemId` is `null` for cash. */
+  lines: {
+    itemId: string | null;
+    label: string;
+    uom: string | null;
+    expected: string;
+    counted: string;
+  }[];
+  reason: string | null;
+  /** Who made the batch, for a batch or its transfer. */
+  madeByName: string | null;
+  /** Who counted, for a transfer or a shift. */
+  countedByName: string | null;
+  /** Credit limits only. */
+  customerName: string | null;
 }
 
 export const TENDER_TYPES = ['CASH', 'TRANSFER', 'DEBT'] as const;
@@ -1029,6 +1487,8 @@ export interface OrderDto {
     bankReference: string | null;
     reversesPaymentId: string | null;
     createdAt: string;
+    /** From `GET /orders/:id` only. */
+    createdByName?: string | null;
   }[];
   dispatchDepartmentId: string | null;
   pushedAt: string | null;
@@ -1056,6 +1516,8 @@ export interface DebtAgingDto {
 
 export interface CustomerLedgerDto {
   balance: string;
+  /** Still to pay on orders already sent to Dispatch. Counts against the credit limit. */
+  unpaidSentOrders: string;
   aging: DebtAgingDto;
   data: {
     id: string;
@@ -1063,11 +1525,30 @@ export interface CustomerLedgerDto {
     amount: string;
     currency: string;
     orderId: string | null;
+    orderNumber: string | null;
     paymentId: string | null;
+    /** How a repayment was made. */
+    tenderType: TenderType | null;
     runningBalance: string;
     createdAt: string;
   }[];
   page: { limit: number; nextCursor: string | null };
+}
+
+/** A customer who owes money or has unpaid orders out. */
+export interface CreditAccountDto {
+  customerId: string;
+  displayName: string;
+  creditCeiling: string;
+  currency: string;
+  balance: string;
+  unpaidSentOrders: string;
+  oldestUnpaid: { orderId: string | null; orderNumber: string | null; createdAt: string } | null;
+}
+export interface CreditAccountsDto {
+  aging: DebtAgingDto;
+  total: string;
+  accounts: CreditAccountDto[];
 }
 
 export interface RepaymentDto {
@@ -1087,7 +1568,23 @@ export interface FulfillmentOrderDto {
   dispatchDepartmentId: string;
   pushedAt: string;
   fulfilledAt: string | null;
-  items: { itemId: string; name: string; uom: string; quantity: string }[];
+  /** `onHand` is what the order's dispatch department holds now. */
+  items: { itemId: string; name: string; uom: string; quantity: string; onHand: string }[];
+}
+
+/** What Dispatch did since a moment, and what is still waiting. */
+export interface FulfillmentSummaryDto {
+  batchesAccepted: number;
+  ordersFulfilled: number;
+  ordersWaiting: number;
+}
+
+/** The latest movement of an item in a department. */
+export interface StockChangeDto {
+  movementType: MovementType;
+  /** The number of the record behind it, such as `ORD-000143`. */
+  sourceNumber: string | null;
+  at: string;
 }
 
 export interface InventoryBalanceDto {
@@ -1098,6 +1595,10 @@ export interface InventoryBalanceDto {
   itemType: string;
   uom: string;
   quantity: string;
+  /** The level to warn at, when one is set. */
+  reorderLevel: string | null;
+  low: boolean;
+  lastChange: StockChangeDto | null;
 }
 
 export interface InventoryMovementDto {
@@ -1110,6 +1611,17 @@ export interface InventoryMovementDto {
   sourceType: string;
   sourceId: string;
   createdByMembershipId: string;
+  createdAt: string;
+}
+
+/** One movement of an item in a department, with what was left after it. */
+export interface StockHistoryRowDto {
+  id: string;
+  movementType: MovementType;
+  sourceNumber: string | null;
+  quantityDelta: string;
+  balance: string;
+  createdByName: string;
   createdAt: string;
 }
 

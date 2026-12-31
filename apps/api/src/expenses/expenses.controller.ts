@@ -21,7 +21,9 @@ import { ReasonDto } from '../procurement/procurement.dto.js';
 import {
   CreateExpenseDto,
   DecideExpenseDto,
+  DenyReceiptDto,
   ListExpensesQueryDto,
+  RecipientsQueryDto,
 } from './expenses.dto.js';
 import { ExpensesService } from './expenses.service.js';
 
@@ -51,6 +53,39 @@ export class ExpensesController {
     @Query() query: ListExpensesQueryDto,
   ) {
     return this.expenses.list(actor, query);
+  }
+
+  @ApiOperation({ summary: 'Owners and managers cash can be handed to' })
+  @Get('recipients')
+  @RequirePermission(PERMISSION_KEYS.EXPENSES_CREATE)
+  recipients(
+    @CurrentActor() actor: ActorContext,
+    @Query() query: RecipientsQueryDto,
+  ) {
+    return this.expenses.recipients(actor, query.departmentId);
+  }
+
+  @ApiOperation({ summary: 'Say that cash handed to you never arrived' })
+  @Post(':id/deny-receipt')
+  @RequirePermission(PERMISSION_KEYS.EXPENSES_READ)
+  denyReceipt(
+    @CurrentActor() actor: ActorContext,
+    @Param('id', createUuidPipe()) id: string,
+    @Body() body: DenyReceiptDto,
+    @Headers('idempotency-key') key?: string,
+  ) {
+    return this.expenses.denyReceipt(actor, id, body.note, key);
+  }
+
+  @ApiOperation({ summary: 'Confirm that you received cash handed to you' })
+  @Post(':id/confirm-receipt')
+  @RequirePermission(PERMISSION_KEYS.EXPENSES_READ)
+  confirmReceipt(
+    @CurrentActor() actor: ActorContext,
+    @Param('id', createUuidPipe()) id: string,
+    @Headers('idempotency-key') key?: string,
+  ) {
+    return this.expenses.confirmReceipt(actor, id, key);
   }
 
   @ApiOperation({ summary: 'Approve a pending expense' })

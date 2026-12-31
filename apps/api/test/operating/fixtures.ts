@@ -100,11 +100,12 @@ export function operatingApp() {
     };
   }
 
-  /** A member of `roleKey` scoped to exactly the given departments of the tenant's main branch. */
+  /** A member of `roleKey` in one branch (the main one by default) with the given departments. */
   async function actor(
     op: Operating,
     roleKey: string,
     departmentIds: string[],
+    branchId: string = op.branchId,
   ): Promise<Actor> {
     const account = await harness.identity();
     const {
@@ -121,7 +122,7 @@ export function operatingApp() {
     );
     await db.query(
       'INSERT INTO membership_branches (tenant_id, membership_id, branch_id) VALUES ($1, $2, $3)',
-      [op.owner.tenantId, membership!.id, op.branchId],
+      [op.owner.tenantId, membership!.id, branchId],
     );
     for (const departmentId of departmentIds)
       await db.query(
@@ -135,9 +136,14 @@ export function operatingApp() {
     };
   }
 
-  async function addDepartment(op: Operating, type: string, code: string) {
+  async function addDepartment(
+    op: Operating,
+    type: string,
+    code: string,
+    branchId: string = op.branchId,
+  ) {
     const department = await create(op.owner, '/departments', {
-      branchId: op.branchId,
+      branchId,
       name: code,
       code,
       type,
@@ -185,15 +191,20 @@ export function operatingApp() {
   }
 
   /**
-   * Provisions a second Store department in the same branch plus a primary
-   * Manager, a second Store member in the primary Store, and a Manager in the
-   * second Store for cross-department isolation and co-sign tests.
+   * Provisions a second branch with its own Store, a primary Manager, a second
+   * Store member in the primary Store, and a Manager of the second branch only.
+   * Managers run whole branches, so isolation between them is per branch.
    */
   async function storeTeam(op: Operating) {
-    const storeB = await addDepartment(op, 'STORE', 'STORE_B');
+    const branchB = await create(op.owner, '/branches', {
+      name: 'Second branch',
+      code: 'BRANCH_B',
+      timezone: 'Africa/Lagos',
+    });
+    const storeB = await addDepartment(op, 'STORE', 'STORE_B', branchB.id);
     const manager = await actor(op, 'MANAGER', [op.departments.store]);
     const secondMember = await actor(op, 'MANAGER', [op.departments.store]);
-    const storeBManager = await actor(op, 'MANAGER', [storeB]);
+    const storeBManager = await actor(op, 'MANAGER', [storeB], branchB.id);
     return { storeB, manager, secondMember, storeBManager };
   }
 

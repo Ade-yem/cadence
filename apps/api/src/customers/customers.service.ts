@@ -186,6 +186,17 @@ export class CustomersService {
       currency?: string;
     },
   ) {
+    if (
+      input.creditCeiling !== undefined &&
+      !actor.permissions.has(PERMISSION_KEYS.CUSTOMERS_CREDIT_MANAGE)
+    )
+      throw new ForbiddenException({
+        code: ERROR_CODES.SCOPE_FORBIDDEN,
+        message:
+          'Setting creditCeiling requires customers:credit:manage permission.',
+        requestId: actor.requestId,
+      });
+
     return this.withTenant(tenantId, async (client) => {
       let creditCeiling = input.creditCeiling;
       if (creditCeiling === undefined) {

@@ -50,7 +50,10 @@ export default function ProductionView() {
               </ul>
             ),
           },
-          { heading: 'Transfer', cell: (row) => statusLabel(row.transfer.status) },
+          {
+            heading: 'Transfer',
+            cell: (row) => (row.transfer ? statusLabel(row.transfer.status) : 'Not sent'),
+          },
         ]}
       />
       {selected && (
@@ -67,10 +70,17 @@ export default function ProductionView() {
                 <ModalFacts
                   items={[
                     { label: 'From', value: departmentName(batch.sourceDepartmentId) },
-                    { label: 'To', value: departmentName(batch.destinationDepartmentId) },
+                    {
+                      label: 'To',
+                      value: batch.destinationDepartmentId
+                        ? departmentName(batch.destinationDepartmentId)
+                        : 'Not sent yet',
+                    },
                     {
                       label: 'Transfer',
-                      value: `${batch.transfer.number} · ${statusLabel(batch.transfer.status)}`,
+                      value: batch.transfer
+                        ? `${batch.transfer.number} · ${statusLabel(batch.transfer.status)}`
+                        : 'Not sent yet',
                     },
                     { label: 'Status', value: statusLabel(batch.status) },
                   ]}

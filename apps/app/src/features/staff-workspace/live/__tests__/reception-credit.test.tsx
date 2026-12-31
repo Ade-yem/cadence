@@ -1,13 +1,17 @@
 // @vitest-environment jsdom
-/**
- * @file Integration tests for Reception credit: customer accounts, credit activity and repayment.
- */
+/** @file Integration tests for Reception credit: who owes, and recording a repayment. */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ApiError } from '@repo/ui/api/http';
-import { open, page, setOnline } from './harness';
-import { RECEPTIONIST, customer } from './reception-fixtures';
+import { open, page, savedToast, setOnline } from './harness';
+import {
+  RECEPTIONIST,
+  creditAccount,
+  creditAccounts,
+  customer,
+  ledger,
+} from './reception-fixtures';
 
 beforeEach(() => {
   localStorage.clear();
@@ -15,111 +19,107 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-const ledger = (balance: string, data: object[] = []) => ({
-  balance,
-  aging: { days0to7: balance, days8to14: '0.0000', days15to30: '0.0000', over30: '0.0000' },
-  data,
-  page: { limit: 50, nextCursor: null },
-});
-const entry = (patch: object = {}) => ({
-  id: 'l1',
-  entryType: 'DEBT_CHARGE',
-  amount: '3000.0000',
-  currency: 'NGN',
-  orderId: 'o1',
-  paymentId: null,
-  runningBalance: '3000.0000',
-  createdAt: '2026-12-20T10:00:00.000Z',
-  ...patch,
-});
-const maple = customer({
-  id: 'maple',
+const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
+const maple = creditAccount({
+  customerId: 'maple',
   displayName: 'Maple Kitchen',
-  phone: '0800 555 0156',
-  creditCeiling: null,
+  balance: '500.0000',
+  oldestUnpaid: { orderId: 'o2', orderNumber: 'ORD-000002', createdAt: daysAgo(9) },
 });
 const routes = {
-  'GET /api/v1/customers': page([customer(), maple]),
-  'GET /api/v1/customers/ade/ledger': ledger('3000.0000', [
-    entry(),
-    entry({
-      id: 'l2',
-      entryType: 'REPAYMENT',
-      amount: '-500.0000',
-      orderId: null,
-      runningBalance: '2500.0000',
-      createdAt: '2026-12-21T10:00:00.000Z',
-    }),
+  'GET /api/v1/customers': page([
+    customer(),
+    customer({ id: 'maple', displayName: 'Maple Kitchen' }),
   ]),
-  'GET /api/v1/customers/maple/ledger': ledger('0.0000'),
+  'GET /api/v1/customers/ade/ledger': ledger('3000.0000'),
+  'GET /api/v1/credit/accounts': {
+    ...creditAccounts([creditAccount(), maple], '3500.0000'),
+    aging: { days0to7: '3000.0000', days8to14: '500.0000', days15to30: '0.0000', over30: '0.0000' },
+  },
 };
+const without = (...permissions: string[]) => RECEPTIONIST.filter((p) => !permissions.includes(p));
 
 describe('Reception credit list', () => {
   const list = async (extra: Record<string, unknown> = {}, permissions = RECEPTIONIST) => {
-    const view = open({
-      type: 'RECEPTION',
-      path: '/credits',
-      permissions,
-      routes: { ...routes, ...extra },
-    });
+    open({ type: 'RECEPTION', path: '/credits', permissions, routes: { ...routes, ...extra } });
     await screen.findByRole('heading', { name: 'Credit' });
-    return view;
   };
 
-  it('lists each customer with phone, what they owe and their limit', async () => {
+  it('lists who owes, how much and since when, linking to the customer', async () => {
     await list();
-    const row = (await screen.findByRole('link', { name: 'Ade Stores' })).closest('tr')!;
-    await waitFor(() => expect(within(row).getByText('₦3,000.00')).toBeTruthy());
-    expect(within(row).getByText('0800 555 0142')).toBeTruthy();
-    expect(within(row).getByText('₦50,000.00')).toBeTruthy();
-    const noLimit = screen.getByRole('link', { name: 'Maple Kitchen' }).closest('tr')!;
-    expect(within(noLimit).getByText('—', { selector: 'td.muted' })).toBeTruthy();
+    const link = await screen.findByRole('link', { name: 'Ade Stores' });
+    expect(link.getAttribute('href')).toBe('/workspace/dep-1/customers/ade');
+    expect(link.closest('tr')!.textContent).toBe('Ade StoresORD-000001, today₦50,000.00₦3,000.00');
+    expect(screen.getByRole('row', { name: /Maple Kitchen/ }).textContent).toContain(
+      'ORD-000002, 9 days'
+    );
+    expect(screen.getByText('2 customers owe')).toBeTruthy();
   });
 
-  it('links each row to the account', async () => {
+  it('adds the ages up to the total owed', async () => {
     await list();
-    expect(
-      (await screen.findByRole('link', { name: 'Open Ade Stores' })).getAttribute('href')
-    ).toBe('/workspace/dep-1/credits/ade');
+    const part = async (label: string) =>
+      (await screen.findByText(label, { selector: 'dt, dt *' })).closest('div')!.textContent;
+    expect(await part('Up to 7 days')).toContain('₦3,000.00');
+    expect(await part('8 to 14 days')).toContain('₦500.00');
+    expect(await part('Total owed')).toContain('₦3,500.00');
   });
 
-  it('searches by name or phone', async () => {
-    await list();
-    await screen.findByRole('link', { name: 'Maple Kitchen' });
-    await userEvent.type(screen.getByLabelText('Search customers'), '0156');
-    expect(screen.queryByRole('link', { name: 'Ade Stores' })).toBeNull();
-    expect(screen.getByRole('link', { name: 'Maple Kitchen' })).toBeTruthy();
-    await userEvent.clear(screen.getByLabelText('Search customers'));
-    await userEvent.type(screen.getByLabelText('Search customers'), 'nobody');
-    expect(screen.getByText('No customers found.')).toBeTruthy();
-  });
-
-  it('shows credit activity across the accounts, newest first', async () => {
-    await list();
-    const section = screen.getByRole('heading', { name: 'Credit activity' }).closest('section')!;
-    await waitFor(() => expect(within(section).getAllByRole('row').length).toBe(3));
-    const rows = within(section).getAllByRole('row').slice(1);
-    expect(within(rows[0]!).getByText('Repayment')).toBeTruthy();
-    expect(within(rows[1]!).getByText('Credit sale')).toBeTruthy();
-  });
-
-  it('shows a dash instead of a balance when an account cannot be read', async () => {
+  it('leaves out someone whose sent order is unpaid but not yet a debt', async () => {
     await list({
-      'GET /api/v1/customers/ade/ledger': () => {
-        throw new ApiError(500, 'INTERNAL', 'Down');
+      'GET /api/v1/credit/accounts': creditAccounts(
+        [creditAccount({ balance: '0.0000', unpaidSentOrders: '900.0000' })],
+        '0.0000'
+      ),
+    });
+    expect(await screen.findByText('Nobody owes anything')).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Record repayment' })).toBeNull();
+  });
+
+  it('finds a customer by name', async () => {
+    await list();
+    await screen.findByRole('link', { name: 'Ade Stores' });
+    const search = screen.getByLabelText('Customer name');
+    await userEvent.type(search, 'maple');
+    expect(screen.queryByRole('link', { name: 'Ade Stores' })).toBeNull();
+    await userEvent.clear(search);
+    await userEvent.type(search, 'zzz');
+    await userEvent.click(screen.getByRole('button', { name: 'Show everyone' }));
+    expect(screen.getByRole('link', { name: 'Ade Stores' })).toBeTruthy();
+  });
+
+  it('offers a repayment only with permission', async () => {
+    await list({}, without('repayments:create'));
+    await screen.findByRole('link', { name: 'Ade Stores' });
+    expect(screen.queryByRole('link', { name: 'Record repayment' })).toBeNull();
+  });
+
+  it('reports a failure and tries again', async () => {
+    let fail = true;
+    await list({
+      'GET /api/v1/credit/accounts': () => {
+        if (fail) throw new ApiError(500, 'INTERNAL', 'Credit is down.');
+        return creditAccounts([creditAccount()]);
       },
     });
-    const row = (await screen.findByRole('link', { name: 'Ade Stores' })).closest('tr')!;
-    await waitFor(() => expect(within(row).getAllByText('—').length).toBeGreaterThan(0));
+    expect(await screen.findByText('Credit is down.')).toBeTruthy();
+    fail = false;
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('link', { name: 'Ade Stores' })).toBeTruthy();
+  });
+
+  it('sends the old account address to the customer', async () => {
+    open({ type: 'RECEPTION', path: '/credits/ade', permissions: RECEPTIONIST, routes });
+    expect(await screen.findByRole('heading', { level: 1, name: 'Ade Stores' })).toBeTruthy();
   });
 });
 
-describe('Reception customer account', () => {
-  const account = async (extra: Record<string, unknown> = {}, permissions = RECEPTIONIST) => {
+describe('Reception repayment', () => {
+  const repay = async (extra: Record<string, unknown> = {}, query = '?customer=ade') => {
     const view = open({
       type: 'RECEPTION',
-      path: '/credits/ade',
-      permissions,
+      path: `/credits/repayment${query}`,
+      permissions: RECEPTIONIST,
       routes: {
         ...routes,
         'POST /api/v1/customers/ade/repayments': {
@@ -132,51 +132,41 @@ describe('Reception customer account', () => {
         ...extra,
       },
     });
-    await screen.findByRole('heading', { name: 'Ade Stores' });
+    await screen.findByRole('heading', { name: 'Record repayment' });
+    await screen.findByRole('option', { name: 'Ade Stores' });
     return view;
   };
+  const set = (label: string, value: string) =>
+    fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  const save = () => userEvent.click(screen.getByRole('button', { name: 'Save repayment' }));
 
-  it('shows the balance, limit, phone and ageing', async () => {
-    await account();
-    expect(await screen.findByText('Outstanding balance')).toBeTruthy();
-    const facts = screen.getByRole('heading', { name: 'Account balance' }).closest('section')!;
-    expect(within(facts).getByText('Credit limit').nextSibling!.textContent).toBe('₦50,000.00');
-    expect(within(facts).getByText('Contact phone').nextSibling!.textContent).toBe('0800 555 0142');
-    expect(within(facts).getByText('0–7 days').nextSibling!.textContent).toBe('₦3,000.00');
-  });
-
-  it('shows the ledger with signed amounts, running balance and a link to the order', async () => {
-    await account();
-    const sale = (await screen.findByRole('link', { name: 'Credit sale' })).closest('tr')!;
-    expect(within(sale).getByText('+₦3,000.00')).toBeTruthy();
-    expect(within(sale).getByText('₦3,000.00', { selector: 'td:last-child' })).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Credit sale' }).getAttribute('href')).toBe(
-      '/workspace/dep-1/records/o1?from=credit&customer=ade'
-    );
-    expect(screen.getByText('−₦500.00')).toBeTruthy();
-  });
-
-  it('records a cash repayment and shows the new balance', async () => {
-    const { posts } = await account();
-    await userEvent.click(await screen.findByRole('button', { name: /record repayment/i }));
-    fireEvent.change(screen.getByLabelText(/amount received/i), { target: { value: '1000' } });
-    await userEvent.click(screen.getByRole('button', { name: 'Save repayment' }));
+  it('records cash and shows what they will owe', async () => {
+    const { posts } = await repay();
+    expect(screen.getByLabelText<HTMLSelectElement>('Customer').value).toBe('ade');
+    set('Amount received', '1000');
+    const balance = within(screen.getByRole('region', { name: 'Balance' }));
+    expect(balance.getByText('Owes now').nextSibling!.textContent).toBe('₦3,000.00');
+    expect(balance.getByText('Will owe').nextSibling!.textContent).toBe('₦2,000.00');
+    await save();
     await waitFor(() => expect(posts()).toHaveLength(1));
     expect(posts()[0]!.options.body).toEqual({
       departmentId: 'dep-1',
       amount: '1000',
       tenderType: 'CASH',
     });
-    expect(await screen.findByText(/ade stores now owes ₦2,000\.00/i)).toBeTruthy();
+    expect((await savedToast()).textContent).toContain('Repayment of ₦1,000.00 saved');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Ade Stores' })).toBeTruthy();
   });
 
-  it('records a bank transfer repayment with its reference', async () => {
-    const { posts } = await account();
-    await userEvent.click(await screen.findByRole('button', { name: /record repayment/i }));
-    fireEvent.change(screen.getByLabelText(/amount received/i), { target: { value: '500' } });
-    fireEvent.change(screen.getByLabelText(/received as/i), { target: { value: 'TRANSFER' } });
-    fireEvent.change(screen.getByLabelText(/transfer reference/i), { target: { value: 'TRF-77' } });
-    await userEvent.click(screen.getByRole('button', { name: 'Save repayment' }));
+  it('records a bank transfer with its reference', async () => {
+    const { posts } = await repay();
+    set('Amount received', '500');
+    await userEvent.click(screen.getByLabelText('Bank transfer'));
+    await save();
+    expect(screen.getByText('Enter the reference from the bank alert')).toBeTruthy();
+    expect(posts()).toHaveLength(0);
+    set('Transfer reference', 'TRF-77');
+    await save();
     await waitFor(() => expect(posts()).toHaveLength(1));
     expect(posts()[0]!.options.body).toEqual({
       departmentId: 'dep-1',
@@ -187,74 +177,34 @@ describe('Reception customer account', () => {
   });
 
   it.each([
-    ['zero', '0', 'CASH', '', /above zero/i],
-    ['a malformed amount', 'abc', 'CASH', '', /above zero/i],
-    ['more than is owed', '3000.01', 'CASH', '', /more than the customer owes/i],
-    ['a transfer without a reference', '100', 'TRANSFER', '', /transfer reference/i],
-  ])('blocks %s', async (_name, amount, tender, reference, message) => {
-    const { posts } = await account();
-    await userEvent.click(await screen.findByRole('button', { name: /record repayment/i }));
-    fireEvent.change(screen.getByLabelText(/amount received/i), { target: { value: amount } });
-    fireEvent.change(screen.getByLabelText(/received as/i), { target: { value: tender } });
-    if (reference)
-      fireEvent.change(screen.getByLabelText(/transfer reference/i), {
-        target: { value: reference },
-      });
-    await userEvent.click(screen.getByRole('button', { name: 'Save repayment' }));
-    expect((await screen.findByRole('alert')).textContent).toMatch(message);
+    ['0', 'Enter an amount above zero, without commas'],
+    ['abc', 'Enter an amount above zero, without commas'],
+    ['3000.01', 'This is more than the ₦3,000.00 they owe'],
+  ])('refuses an amount of %s', async (amount, message) => {
+    const { posts } = await repay();
+    set('Amount received', amount);
+    await save();
+    expect(screen.getByText(message)).toBeTruthy();
     expect(posts()).toHaveLength(0);
   });
 
-  it('can go back to the balance without recording', async () => {
-    await account();
-    await userEvent.click(await screen.findByRole('button', { name: /record repayment/i }));
-    await userEvent.click(screen.getByRole('button', { name: 'Back to balance' }));
-    expect(screen.getByText('Outstanding balance')).toBeTruthy();
+  it('asks who is paying when no customer was chosen', async () => {
+    const { posts } = await repay({}, '');
+    set('Amount received', '100');
+    await save();
+    expect(screen.getByText('Choose who is paying', { selector: 'p' })).toBeTruthy();
+    expect(posts()).toHaveLength(0);
   });
 
-  it('offers no repayment without permission or when nothing is owed', async () => {
-    await account(
-      {},
-      RECEPTIONIST.filter((p) => p !== 'repayments:create')
-    );
-    await screen.findByText('Outstanding balance');
-    expect(screen.queryByRole('button', { name: /record repayment/i })).toBeNull();
-    cleanup();
-    await account({ 'GET /api/v1/customers/ade/ledger': ledger('0.0000') });
-    await screen.findByText('Outstanding balance');
-    expect(screen.queryByRole('button', { name: /record repayment/i })).toBeNull();
-  });
-
-  it('keeps the form open and shows the server refusal', async () => {
-    await account({
+  it('keeps the form and shows the server refusal', async () => {
+    await repay({
       'POST /api/v1/customers/ade/repayments': () => {
         throw new ApiError(422, 'VALIDATION_FAILED', 'Repayment refused.');
       },
     });
-    await userEvent.click(await screen.findByRole('button', { name: /record repayment/i }));
-    fireEvent.change(screen.getByLabelText(/amount received/i), { target: { value: '100' } });
-    await userEvent.click(screen.getByRole('button', { name: 'Save repayment' }));
+    set('Amount received', '100');
+    await save();
     expect(await screen.findByText('Repayment refused.')).toBeTruthy();
-    expect(screen.getByLabelText(/amount received/i)).toBeTruthy();
-  });
-
-  it('says so when the customer is not available to this department', async () => {
-    open({ type: 'RECEPTION', path: '/credits/ghost', permissions: RECEPTIONIST, routes });
-    expect(await screen.findByText(/not available to your department/i)).toBeTruthy();
-  });
-
-  it('shows the error when the ledger cannot be loaded', async () => {
-    open({
-      type: 'RECEPTION',
-      path: '/credits/ade',
-      permissions: RECEPTIONIST,
-      routes: {
-        ...routes,
-        'GET /api/v1/customers/ade/ledger': () => {
-          throw new ApiError(500, 'INTERNAL', 'Ledger down.');
-        },
-      },
-    });
-    expect(await screen.findByText('Ledger down.')).toBeTruthy();
+    expect(screen.getByLabelText<HTMLInputElement>('Amount received').value).toBe('100');
   });
 });

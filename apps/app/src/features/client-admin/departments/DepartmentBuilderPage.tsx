@@ -64,6 +64,8 @@ export function DepartmentBuilderPage(): React.ReactElement {
         name: data.name,
         code: data.code,
         type: data.type,
+        capabilities: data.capabilities,
+        requiresShift: data.requiresShift,
         description: data.description,
       });
       if (res.success) {

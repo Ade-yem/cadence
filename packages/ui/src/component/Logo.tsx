@@ -5,6 +5,7 @@
 import React from 'react';
 import lightLogoUrl from '../assets/cadence-light-mode-logo.svg';
 import darkLogoUrl from '../assets/cadence_dark_mode_logo_svg.svg';
+import markUrl from '../assets/cadence-favicon.svg';
 import withTagLogoUrl from '../assets/cadence_business_lockup_svg.svg';
 
 export interface LogoProps {
@@ -43,5 +44,18 @@ export function Logo({
         className={`${size === 'lg' ? 'h-14' : 'h-10'} w-auto rounded-md transition-transform group-hover:scale-[1.02]`}
       />
     </a>
+  );
+}
+
+/** The mark and the name on one line, for the app's sidebar and phone top bar. Not a link. */
+export function CadenceMark({ note }: { note?: string }): React.ReactElement {
+  return (
+    <div className="cd-brand">
+      <img src={markUrl} alt="" />
+      <div>
+        <b>Cadence</b>
+        {note && <span>{note}</span>}
+      </div>
+    </div>
   );
 }

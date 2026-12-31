@@ -7,6 +7,16 @@ Run this once the tasks in `.specs/week-2-completion/tasks.md` phases 1–4 are 
 
 Checked items passed in Chrome against the isolated demo database. Browser skips are noted below. Items marked **[B]** are blockers.
 
+**Names that changed in the redesign.** The steps below use the old ones.
+
+| In the steps                | On screen now                                   |
+| :-------------------------- | :---------------------------------------------- |
+| Store workspace             | Manager workspace                               |
+| Purchase orders             | Purchasing → Purchase orders                    |
+| Receiving ledger            | Purchasing → Deliveries                         |
+| Cash                        | Finances                                        |
+| Record batch, "destination" | Sending to Dispatch is a separate step after it |
+
 ---
 
 ## 0. Setup
@@ -21,7 +31,9 @@ Checked items passed in Chrome against the isolated demo database. Browser skips
   | Adeyinka | `adeyinka@adehlabs.test` | Manager               | Store      |
   | Adeola   | `adeola@adehlabs.test`   | Receptionist          | Reception  |
   | Adedayo  | `adedayo@adehlabs.test`  | Production supervisor | Production |
+  | Bola     | `bola@adehlabs.test`     | Production supervisor | Production |
   | Kamal    | `kamal@adehlabs.test`    | Dispatch officer      | Dispatch   |
+  | Ngozi    | `ngozi@adehlabs.test`    | Dispatch officer      | Dispatch   |
 
 - [ ] 0.5 Owner sign-in. The seed creates `owner@tallybakery.local` **without a password**. Set one with "Forgot password" if mail is configured locally. Otherwise, use the manager for the business-admin sections and log the missing owner login as a finding.
 - [x] 0.6 Start the API (`pnpm --filter @repo/api start:dev`) and the app (`pnpm dev:app`). Use a separate browser profile or private window for each person, so sessions don't mix.
@@ -37,7 +49,7 @@ Checked items passed in Chrome against the isolated demo database. Browser skips
 
 ## 1. Procurement and petty cash (Module 3), as Adeyinka (Store)
 
-- [x] 1.1 **[B]** **Purchase orders → raise a PO** for a supplier with 2 lines. It appears with a number and status "Open". - first, the department is not store, rather, it is manager department, - there is no way to raise a PO against a supplier, - there is no place to take any action, is![alt text](image.png) - the ui is poor for recording cash that goes out and that is the only thing that can be done on the cash page, the page should be finances page, it should be able to record money received from the reception at the end of every day, then there is the option to reject or approve a decision yourself too, that is pure shit. on the admin page, I cannot do anything or approve anything on the payments page on the admin page. 
+- [x] 1.1 **[B]** **Purchase orders → raise a PO** for a supplier with 2 lines. It appears with a number and status "Open". - first, the department is not store, rather, it is manager department, - there is no way to raise a PO against a supplier, - there is no place to take any action, is![alt text](image.png) - the ui is poor for recording cash that goes out and that is the only thing that can be done on the cash page, the page should be finances page, it should be able to record money received from the reception at the end of every day, then there is the option to reject or approve a decision yourself too, that is pure shit. on the admin page, I cannot do anything or approve anything on the payments page on the admin page.
 - [x] 1.2 **Record delivery** against that PO: the lines pre-fill. Receive part of one line. The PO shows "Partially received".
 - [x] 1.3 **[B]** Store **Stock** goes up by exactly the received quantities. **Receiving ledger** shows the receipt with supplier reference and total.
 - [ ] 1.4 Try a receipt with quantity `0`, a negative cost, or no supplier reference. Each is refused with a clear message, and nothing is saved.
@@ -61,7 +73,7 @@ Checked items passed in Chrome against the isolated demo database. Browser skips
 
 - [x] 3.1 **Incoming stock** lists the pending transfer from 2.1, **without** the sent quantity (blind count).
 - [x] 3.2 **[B]** Accept with the **same** count. Dispatch stock rises by that amount. The transfer leaves the queue.
-- [x] 3.3 **[B]** For a second batch, accept with a **different** count and **no reason**. It is refused and asks for a reason.
+- [x] 3.3 **[B]** For a second batch, accept with a **different** count. The count is locked and the page asks for a reason.
 - [x] 3.4 Add a reason and accept. Dispatch stock rises by the **counted** amount. An intake-discrepancy incident appears under **Incidents**.
 - [ ] 3.5 Open the same transfer in two windows and accept in both. Only one acceptance succeeds; the other gets a clear "already accepted" message.
 - [x] 3.6 **[B] Boundary:** Kamal sees no money amounts, supplier costs or procurement data anywhere.
@@ -147,11 +159,11 @@ Checked items passed in Chrome against the isolated demo database. Browser skips
 
 ## Findings
 
-| #   | Step     | What happened                                                                                                                                                  | Expected                                                                                                 | Severity (blocker/major/minor) | Decision (fix now / defer to week N)                                           | Fixed in              |
-| :-- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------- | :----------------------------- | :----------------------------------------------------------------------------- | :-------------------- |
-| 1   | 0.5      | The demo owner has no password and local email delivery was disabled. The seeded manager completed the admin checks.                                           | An owner can complete the login flow in a mail-enabled environment.                                      | minor                          | Defer the mail-enabled owner login to Week 4 pilot verification.               | Manager fallback used |
-| 2   | 0.7, 6.1 | The Dispatch workspace has Stock count. It has no Stock destination.                                                                                           | The checklist points to a reachable finished-stock read view.                                            | minor                          | Corrected the checklist to use business admin Inventory for Dispatch balances. | This checklist        |
-| 3   | 4.8      | The API correctly refused cancellation after a repayment was applied to the order.                                                                             | Verify cancellation with an unpushed order that has no repayment.                                        | minor                          | Repeated with a separate order and verified its compensating entries.          | This checklist        |
+| #   | Step     | What happened                                                                                                                                               | Expected                                                                                                 | Severity (blocker/major/minor) | Decision (fix now / defer to week N)                                           | Fixed in              |
+| :-- | :------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------- | :----------------------------- | :----------------------------------------------------------------------------- | :-------------------- |
+| 1   | 0.5      | The demo owner has no password and local email delivery was disabled. The seeded manager completed the admin checks.                                        | An owner can complete the login flow in a mail-enabled environment.                                      | minor                          | Defer the mail-enabled owner login to Week 4 pilot verification.               | Manager fallback used |
+| 2   | 0.7, 6.1 | The Dispatch workspace has Stock count. It has no Stock destination.                                                                                        | The checklist points to a reachable finished-stock read view.                                            | minor                          | Corrected the checklist to use business admin Inventory for Dispatch balances. | This checklist        |
+| 3   | 4.8      | The API correctly refused cancellation after a repayment was applied to the order.                                                                          | Verify cancellation with an unpushed order that has no repayment.                                        | minor                          | Repeated with a separate order and verified its compensating entries.          | This checklist        |
 | 4   | 6.2      | Department Activity covers permitted procurement, expense, inventory control and shift events. The checklist initially expected a single cross-module feed. | Verify cross-module history through the activity, audit and domain views provided to the relevant roles. | minor                          | Defer wider feed coverage to Week 3 reconciliation and incident work.          |                       |
 
 ## Sign-off

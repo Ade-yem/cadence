@@ -3,6 +3,7 @@ import { useWorkspace as useFormWorkspace } from '../../integration/workspace';
 import { useStaffActions } from '../policy';
 import { useDepartmentData, useWorkspace } from '../../integration/workspace';
 import { useState } from 'react';
+import { toast } from 'sonner';
 import { ReceptionHeading } from './ReceptionPages';
 import { money } from './data';
 import { makeRepayment, outstanding } from './repayments';
@@ -26,7 +27,6 @@ export function RepaymentPage({
   const [recordedAt, setRecordedAt] = useState(() => new Date().toISOString());
   const [id, setId] = useState(() => `RP-${crypto.randomUUID()}`);
   const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
   return (
     <>
       <ReceptionHeading
@@ -41,7 +41,6 @@ export function RepaymentPage({
             onSubmit={async (event) => {
               event.preventDefault();
               setError('');
-              setNotice('');
               try {
                 permissions.require('repayments:create');
                 const entry = makeRepayment(data.orders, data.repayments, {
@@ -59,7 +58,7 @@ export function RepaymentPage({
                 setId(`RP-${crypto.randomUUID()}`);
                 setAmount('');
                 setReference('');
-                setNotice('Repayment recorded. Original debt evidence has been preserved.');
+                toast.success('Repayment recorded. Original debt evidence has been preserved.');
                 onChanged();
               } catch (failure) {
                 setError(
@@ -119,11 +118,6 @@ export function RepaymentPage({
               <button className="sw-primary">Record repayment</button>
             </fieldset>
           </form>
-          {notice && (
-            <p role="status" className="sw-callout">
-              {notice}
-            </p>
-          )}
         </section>
         <section className="sw-panel rc-spaced">
           <div className="sw-panel-heading">

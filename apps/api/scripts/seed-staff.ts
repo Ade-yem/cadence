@@ -13,17 +13,22 @@ interface SeedStaffSpec {
   name: string;
   email: string;
   roleKey: string;
-  departmentCode: 'STORE' | 'REC' | 'PROD' | 'DISP';
+  departmentCode?: 'MANAGER' | 'REC' | 'PROD' | 'DISP';
 }
 
 const DEFAULT_PASSWORD = 'CadenceStaff123!';
 
 const STAFF_TO_SEED: SeedStaffSpec[] = [
   {
+    name: 'OwnerE2E',
+    email: 'owner@adehlabs.test',
+    roleKey: 'OWNER',
+  },
+  {
     name: 'Adeyinka',
     email: 'adeyinka@adehlabs.test',
     roleKey: 'MANAGER',
-    departmentCode: 'STORE',
+    departmentCode: 'MANAGER',
   },
   {
     name: 'Adeola',
@@ -45,15 +50,29 @@ const STAFF_TO_SEED: SeedStaffSpec[] = [
     departmentCode: 'PROD',
   },
   {
+    // The second production lead, who counts and accepts Adedayo's handover.
+    name: 'Bola',
+    email: 'bola@adehlabs.test',
+    roleKey: 'PRODUCTION_SUPERVISOR',
+    departmentCode: 'PROD',
+  },
+  {
     name: 'Kamal',
     email: 'kamal@adehlabs.test',
+    roleKey: 'DISPATCH_OFFICER',
+    departmentCode: 'DISP',
+  },
+  {
+    // The second dispatch lead, who counts and accepts Kamal's handover.
+    name: 'Ngozi',
+    email: 'ngozi@adehlabs.test',
     roleKey: 'DISPATCH_OFFICER',
     departmentCode: 'DISP',
   },
 ];
 
 /**
- * Seeds the department staff accounts (adeyinka, adeola, tunde, adedayo, kamal)
+ * Seeds the department staff accounts (adeyinka, adeola, tunde, adedayo, bola, kamal, ngozi)
  * into the target tenant, branch, and departments idempotently.
  */
 async function main() {
@@ -92,8 +111,14 @@ async function main() {
   const hashedPassword = await hashPassword(DEFAULT_PASSWORD);
 
   for (const staff of STAFF_TO_SEED) {
-    const dept = deptByCode.get(staff.departmentCode);
-    if (!dept) {
+    const dept = staff.departmentCode
+      ? (deptByCode.get(staff.departmentCode) ??
+        // Older tenants created before the split MANAGER department use STORE for the manager workspace.
+        (staff.departmentCode === 'MANAGER'
+          ? deptByCode.get('STORE')
+          : undefined))
+      : undefined;
+    if (staff.departmentCode && !dept) {
       throw new Error(
         `Department "${staff.departmentCode}" not found in branch "${branch.name}".`,
       );
@@ -179,17 +204,19 @@ async function main() {
       })
       .onConflictDoNothing();
 
-    await db
-      .insert(schema.membershipDepartments)
-      .values({
-        tenantId: tenant.id,
-        membershipId: membership!.id,
-        departmentId: dept.id,
-      })
-      .onConflictDoNothing();
+    if (dept) {
+      await db
+        .insert(schema.membershipDepartments)
+        .values({
+          tenantId: tenant.id,
+          membershipId: membership!.id,
+          departmentId: dept.id,
+        })
+        .onConflictDoNothing();
+    }
 
     console.log(
-      `Seeded ${staff.name} (${staff.email}) -> role=${staff.roleKey}, department=${dept.name} (${dept.id})`,
+      `Seeded ${staff.name} (${staff.email}) -> role=${staff.roleKey}${dept ? `, department=${dept.name} (${dept.id})` : ''}`,
     );
   }
 

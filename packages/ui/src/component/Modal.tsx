@@ -10,7 +10,8 @@ import { X } from 'lucide-react';
 import { isTopModal, popModal, pushModal } from './modal-stack.js';
 
 export type ModalSize = 'sm' | 'md' | 'lg' | 'xl';
-export type ModalPlacement = 'center' | 'side';
+/** `left` is the phone menu: it covers most of the width and leaves the page visible beside it. */
+export type ModalPlacement = 'center' | 'side' | 'left';
 
 export interface ModalProps {
   open: boolean;
@@ -129,12 +130,17 @@ export function Modal({
   if (!open || typeof document === 'undefined') return null;
 
   const side = placement === 'side';
-  const layout = side
-    ? 'sm:justify-end sm:items-stretch'
-    : 'items-end sm:items-center sm:justify-center';
-  const panelShape = side
-    ? 'h-full w-full sm:max-w-md sm:rounded-l-xl anim-modal-side'
-    : `max-h-[90dvh] w-full rounded-t-xl sm:rounded-xl ${SIZE_CLASS[size]} anim-modal-sheet sm:anim-modal-in`;
+  const left = placement === 'left';
+  const layout = left
+    ? 'justify-start sm:p-0'
+    : side
+      ? 'sm:justify-end sm:items-stretch'
+      : 'items-end sm:items-center sm:justify-center';
+  const panelShape = left
+    ? 'h-full w-[90vw] max-w-sm anim-modal-left'
+    : side
+      ? 'h-full w-full sm:max-w-md sm:rounded-l-xl anim-modal-side'
+      : `max-h-[90dvh] w-full rounded-t-xl sm:rounded-xl ${SIZE_CLASS[size]} anim-modal-sheet sm:anim-modal-in`;
 
   return createPortal(
     <div

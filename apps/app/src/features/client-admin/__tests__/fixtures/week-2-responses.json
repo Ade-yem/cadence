@@ -8,7 +8,10 @@
         "itemName": "Family Loaf",
         "itemType": "FINISHED_GOOD",
         "uom": "EACH",
-        "quantity": "47.0000"
+        "quantity": "47.0000",
+        "reorderLevel": null,
+        "low": false,
+        "lastChange": null
       },
       {
         "departmentId": "c2d0f8e8-fe71-4428-be1d-8ad0b94c3eca",
@@ -17,7 +20,10 @@
         "itemName": "Flour",
         "itemType": "RAW_MATERIAL",
         "uom": "KILOGRAM",
-        "quantity": "0.0000"
+        "quantity": "0.0000",
+        "reorderLevel": null,
+        "low": false,
+        "lastChange": null
       }
     ],
     "page": {
@@ -115,9 +121,14 @@
             "itemId": "e142ab7a-cf69-4ee0-a573-5d1209cc9cd7",
             "quantity": "10.0000",
             "unitCost": "850.0000",
-            "lineTotal": "8500.0000"
+            "lineTotal": "8500.0000",
+            "itemName": "Flour",
+            "uom": "KILOGRAM"
           }
-        ]
+        ],
+        "supplierName": "Flour Mills",
+        "purchaseOrderNumber": null,
+        "createdByName": "Adeyinka"
       }
     ]
   },
@@ -151,9 +162,14 @@
             "itemId": "e142ab7a-cf69-4ee0-a573-5d1209cc9cd7",
             "orderedQuantity": "30.0000",
             "receivedQuantity": "0.0000",
-            "expectedUnitCost": "850.0000"
+            "expectedUnitCost": "850.0000",
+            "itemName": "Flour",
+            "uom": "KILOGRAM"
           }
-        ]
+        ],
+        "supplierName": "Flour Mills",
+        "createdByName": "Adeyinka",
+        "totalAmount": "25500.0000"
       }
     ]
   },
@@ -181,12 +197,18 @@
         "transfer": {
           "id": "2b14fb63-2275-4a67-8fa9-38cf7639bed3",
           "number": "TRF-000001",
-          "status": "ACCEPTED_WITH_DISCREPANCY"
+          "status": "ACCEPTED_WITH_DISCREPANCY",
+          "sentAt": "2026-12-21T13:28:42.834Z",
+          "sentByName": "Adedayo"
         },
         "materials": [
           {
             "itemId": "e142ab7a-cf69-4ee0-a573-5d1209cc9cd7",
-            "quantity": "9.0000"
+            "quantity": "9.0000",
+            "itemName": "Flour",
+            "uom": "KILOGRAM",
+            "expectedLeft": null,
+            "countedLeft": null
           }
         ],
         "outputs": [
@@ -195,7 +217,10 @@
             "quantity": "48.0000",
             "expectedQuantity": "50.0000",
             "yieldVariance": "-2.0000",
-            "yieldVariancePercent": "-4.0000"
+            "yieldVariancePercent": "-4.0000",
+            "itemName": "Family Loaf",
+            "uom": "EACH",
+            "acceptedQuantity": "47.0000"
           }
         ],
         "waste": [
@@ -203,9 +228,13 @@
             "itemId": "e142ab7a-cf69-4ee0-a573-5d1209cc9cd7",
             "quantity": "1.0000",
             "reason": "SPOILED",
-            "note": null
+            "note": null,
+            "itemName": "Flour",
+            "uom": "KILOGRAM"
           }
-        ]
+        ],
+        "differenceReason": null,
+        "createdByName": "Adedayo"
       }
     ]
   },
@@ -225,12 +254,18 @@
     "transfer": {
       "id": "2b14fb63-2275-4a67-8fa9-38cf7639bed3",
       "number": "TRF-000001",
-      "status": "ACCEPTED_WITH_DISCREPANCY"
+      "status": "ACCEPTED_WITH_DISCREPANCY",
+      "sentAt": "2026-12-21T13:28:42.834Z",
+      "sentByName": "Adedayo"
     },
     "materials": [
       {
         "itemId": "e142ab7a-cf69-4ee0-a573-5d1209cc9cd7",
-        "quantity": "9.0000"
+        "quantity": "9.0000",
+        "itemName": "Flour",
+        "uom": "KILOGRAM",
+        "expectedLeft": null,
+        "countedLeft": null
       }
     ],
     "outputs": [
@@ -239,7 +274,10 @@
         "quantity": "48.0000",
         "expectedQuantity": "50.0000",
         "yieldVariance": "-2.0000",
-        "yieldVariancePercent": "-4.0000"
+        "yieldVariancePercent": "-4.0000",
+        "itemName": "Family Loaf",
+        "uom": "EACH",
+        "acceptedQuantity": "47.0000"
       }
     ],
     "waste": [
@@ -247,9 +285,13 @@
         "itemId": "e142ab7a-cf69-4ee0-a573-5d1209cc9cd7",
         "quantity": "1.0000",
         "reason": "SPOILED",
-        "note": null
+        "note": null,
+        "itemName": "Flour",
+        "uom": "KILOGRAM"
       }
-    ]
+    ],
+    "differenceReason": null,
+    "createdByName": "Adedayo"
   },
   "orders": {
     "page": {
@@ -370,6 +412,9 @@
         "branchId": "bb62b5f5-4e9f-49b1-ac88-a9e72200f566",
         "departmentId": "c2d0f8e8-fe71-4428-be1d-8ad0b94c3eca",
         "number": "EXP-000001",
+        "kind": "SPENDING",
+        "recipientMembershipId": null,
+        "receivedAt": null,
         "category": "FUEL",
         "amount": "1500.0000",
         "currency": "NGN",
@@ -384,7 +429,8 @@
         "shiftId": null,
         "version": 1,
         "createdByMembershipId": "88d9807a-cafc-40cc-b1b7-c8f166e453f4",
-        "createdAt": "2026-12-21T13:28:42.944Z"
+        "createdAt": "2026-12-21T13:28:42.944Z",
+        "method": "CASH"
       }
     ]
   },
@@ -414,6 +460,7 @@
   },
   "ledger": {
     "balance": "1000.0000",
+    "unpaidSentOrders": "0.0000",
     "aging": {
       "days0to7": "1000.0000",
       "days8to14": "0.0000",
@@ -465,7 +512,24 @@
           "reason": "One crushed"
         },
         "status": "OPEN",
-        "createdAt": "2026-12-21T13:28:42.888Z"
+        "createdAt": "2026-12-21T13:28:42.888Z",
+        "departmentName": "Dispatch",
+        "number": "TRF-000001",
+        "batchId": "1ce9b178-bba8-4057-b220-891383a746d0",
+        "batchNumber": "BAT-000001",
+        "reason": "One crushed",
+        "madeByName": "Adedayo",
+        "countedByName": "Kamal",
+        "customerName": null,
+        "lines": [
+          {
+            "itemId": "c6c9a502-7840-467c-a5b5-0cc09a6d6072",
+            "label": "Family Loaf",
+            "uom": "EACH",
+            "expected": "48.0000",
+            "counted": "47.0000"
+          }
+        ]
       }
     ]
   },

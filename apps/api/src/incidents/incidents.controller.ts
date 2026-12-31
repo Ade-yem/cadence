@@ -7,7 +7,7 @@ import { RequirePermission } from '../auth/decorators/require-permission.decorat
 import { PermissionGuard } from '../auth/guards/permission.guard.js';
 import { SessionGuard } from '../auth/guards/session.guard.js';
 import { TenantScopeGuard } from '../auth/guards/tenant-scope.guard.js';
-import { OffsetPaginationQueryDto } from '../common/pagination/index.js';
+import { IncidentsQueryDto } from './incidents.dto.js';
 import { IncidentService } from './incident.service.js';
 
 @ApiTags('Incidents')
@@ -20,10 +20,7 @@ export class IncidentsController {
   @ApiOperation({ summary: 'List incidents (read only)' })
   @Get()
   @RequirePermission(PERMISSION_KEYS.INCIDENTS_READ)
-  list(
-    @CurrentActor() actor: ActorContext,
-    @Query() query: OffsetPaginationQueryDto,
-  ) {
+  list(@CurrentActor() actor: ActorContext, @Query() query: IncidentsQueryDto) {
     return this.incidents.list(actor, query);
   }
 }

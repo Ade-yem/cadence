@@ -1,7 +1,8 @@
 import { getCurrencySymbol } from '@repo/shared';
 import { useWorkspace as useFormWorkspace } from '../../integration/workspace';
 import { useDepartmentData, useDraftKey } from '../../integration/workspace';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
 import { Link } from 'react-router';
 import { StaffHeading } from '../StaffPages';
 import { parseDraft, receiptTotal, formatMoney, type ReceiptInput } from './model';
@@ -47,13 +48,13 @@ export function ReceiptForm({
       }
   );
   const [error, setError] = useState('');
-  const [notice, setNotice] = useState(
-    recovery.draft ? 'Your previous draft has been restored.' : ''
-  );
+  useEffect(() => {
+    if (recovery.draft)
+      toast.info('Your previous draft has been restored.', { id: 'receipt-draft-restored' });
+  }, [recovery.draft]);
   const update = (key: keyof ReceiptInput, value: string) => {
     setValues({ ...values, [key]: value });
     setError('');
-    setNotice('');
   };
   let total = '—';
   try {
@@ -263,11 +264,6 @@ export function ReceiptForm({
                   {error}
                 </p>
               )}
-              {notice && (
-                <p role="status" className="sw-callout">
-                  {notice}
-                </p>
-              )}
               <div className="pc-actions">
                 <button className="sw-primary">Record receipt</button>
                 <button
@@ -276,7 +272,7 @@ export function ReceiptForm({
                   onClick={async () => {
                     try {
                       localStorage.setItem(draftKey, JSON.stringify(values));
-                      setNotice('Draft saved. The receipt has not been recorded.');
+                      toast.info('Draft saved. The receipt has not been recorded.');
                       setError('');
                     } catch {
                       setError(

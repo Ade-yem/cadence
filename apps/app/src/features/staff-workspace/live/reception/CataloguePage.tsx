@@ -1,16 +1,25 @@
 /**
- * @file Reception catalogue: the products that can be sold and how many Dispatch has available.
- * The quantity is Dispatch's finished-stock balance, the same figure the New order page checks.
+ * @file Reception catalogue: what can be sold, for how much, and how many Dispatch has left.
  */
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
+import { Plus } from 'lucide-react';
 import type { CatalogItem } from '@repo/ui/api/contracts';
-import { formatMoney, unscaled } from '../../../api/decimal';
+import {
+  Button,
+  ButtonLink,
+  DataTable,
+  FilterBar,
+  PageHeader,
+  Panel,
+  SearchField,
+  SelectField,
+  Status,
+  type Column,
+} from '@repo/ui/kit';
 import { can, type LiveContext } from '../kit-hooks';
-import { useAvailability } from './availability';
-import { PageTitle, Rx, SearchField } from './parts';
-
-const FILTERS = ['All products', 'In stock', 'Out of stock'] as const;
-type Filter = (typeof FILTERS)[number];
+import { formatLeft, formatPrice, soldBy, useAvailability } from './availability';
+import { clock, plural } from '../common';
+import { normalizeName } from './model';
 
 export function CataloguePage({
   context,
@@ -19,96 +28,114 @@ export function CataloguePage({
   context: LiveContext;
   items: CatalogItem[];
 }): React.ReactElement {
-  const canPrice = can(context.session, 'items:price:read');
-  const available = useAvailability(context);
+  const base = `/workspace/${context.session.departmentId}`;
+  const stock = useAvailability(context);
   const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<Filter>('All products');
-
-  const stock = (item: CatalogItem): bigint | null =>
-    available ? (available.get(item.id) ?? 0n) : null;
-
-  const visible = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return items.filter((item) => {
-      if (q && !`${item.name} ${item.sku ?? ''}`.toLowerCase().includes(q)) return false;
-      const qty = available ? (available.get(item.id) ?? 0n) : null;
-      if (filter === 'In stock') return qty !== null && qty > 0n;
-      if (filter === 'Out of stock') return qty !== null && qty <= 0n;
-      return true;
-    });
-  }, [items, query, filter, available]);
-
+  const [show, setShow] = useState('');
+  const inStock = (item: CatalogItem) => stock.left(item.id) > 0n;
+  const rows = items.filter(
+    (item) =>
+      normalizeName(`${item.name} ${item.sku ?? ''}`).includes(normalizeName(query)) &&
+      (!show || !stock.known || inStock(item) === (show === 'in'))
+  );
+  const columns: Column<CatalogItem>[] = [
+    {
+      key: 'product',
+      header: 'Product',
+      phone: 'title',
+      cell: (item) => (
+        <>
+          {item.name}
+          {item.sku && <small>{item.sku}</small>}
+        </>
+      ),
+    },
+    { key: 'unit', header: 'Sold by', cell: (item) => soldBy(item.uom) },
+    ...(stock.known
+      ? ([
+          {
+            key: 'left',
+            header: 'Left',
+            numeric: true,
+            phone: 'detail',
+            phoneLabel: 'Left:',
+            cell: (item) => formatLeft(stock.left(item.id)),
+          },
+          {
+            key: 'status',
+            header: 'Status',
+            phone: 'status',
+            cell: (item) =>
+              inStock(item) ? (
+                <Status tone="done">Available</Status>
+              ) : (
+                <Status tone="problem">Out of stock</Status>
+              ),
+          },
+        ] satisfies Column<CatalogItem>[])
+      : []),
+    { key: 'price', header: 'Price', numeric: true, phone: 'value', cell: formatPrice },
+  ];
   return (
-    <Rx>
-      <PageTitle title="Product catalogue" />
-      <section className="panel order-panel" aria-label="Products available to sell">
-        <div className="table-toolbar">
-          <div className="filters" role="group" aria-label="Filter products">
-            {FILTERS.map((label) => (
-              <button key={label} aria-pressed={filter === label} onClick={() => setFilter(label)}>
-                {label}
-              </button>
-            ))}
-          </div>
-          <SearchField
-            value={query}
-            onChange={setQuery}
-            label="Search products"
-            placeholder="Search name or SKU"
+    <>
+      <PageHeader
+        title="Catalogue"
+        description="What you can sell today, and for how much. A manager sets the prices."
+        actions={
+          can(context.session, 'orders:create') && (
+            <ButtonLink to={`${base}/orders/new`} tone="primary" icon={<Plus size={18} />}>
+              New order
+            </ButtonLink>
+          )
+        }
+      />
+      <Panel>
+        <FilterBar
+          count={`${plural(rows.length, 'product')}${stock.at ? `, as of ${clock(stock.at)}` : ''}`}
+        >
+          <SearchField label="Product name or code" value={query} onChange={setQuery} />
+          <SelectField
+            label="Show"
+            hideLabel
+            value={show}
+            onChange={setShow}
+            options={[
+              { value: '', label: 'All products' },
+              { value: 'in', label: 'Available now' },
+              { value: 'out', label: 'Out of stock' },
+            ]}
           />
-        </div>
-        {visible.length === 0 ? (
-          <p className="empty">No matching products.</p>
-        ) : (
-          <div className="table-scroll">
-            <table className="orders-table">
-              <thead>
-                <tr>
-                  <th scope="col">Product</th>
-                  <th scope="col">SKU</th>
-                  <th scope="col">Unit</th>
-                  {canPrice && (
-                    <th scope="col" className="number">
-                      Unit price
-                    </th>
-                  )}
-                  <th scope="col" className="number">
-                    Available in Dispatch
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {visible.map((item) => {
-                  const qty = stock(item);
-                  return (
-                    <tr key={item.id}>
-                      <th scope="row">{item.name}</th>
-                      <td className="mono muted">{item.sku ?? '—'}</td>
-                      <td className="mono muted">{item.uom}</td>
-                      {canPrice && (
-                        <td className="mono number">
-                          {item.sellingPrice !== null && item.currency !== null
-                            ? formatMoney(item.sellingPrice, item.currency)
-                            : 'Unavailable'}
-                        </td>
-                      )}
-                      <td className="number">
-                        {qty === null ? (
-                          <span className="muted">—</span>
-                        ) : (
-                          <span className={qty > 0n ? 'stock-in mono' : 'stock-out mono'}>
-                            {qty > 0n ? unscaled(qty).replace(/\.?0+$/, '') : 'Out of stock'}
-                          </span>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
-    </Rx>
+        </FilterBar>
+        <DataTable
+          label="Products"
+          columns={columns}
+          rows={stock.settled ? rows : null}
+          rowKey={(item) => item.id}
+          error={stock.error}
+          onRetry={stock.reload}
+          empty={
+            query || show
+              ? {
+                  title: query ? `No products match “${query}”` : 'No products here',
+                  text: 'Check the spelling, or ask a manager to add it.',
+                  action: (
+                    <Button
+                      onClick={() => {
+                        setQuery('');
+                        setShow('');
+                      }}
+                    >
+                      Show all products
+                    </Button>
+                  ),
+                }
+              : {
+                  title: 'No products yet',
+                  text: 'Products appear here once a manager adds them.',
+                }
+          }
+        />
+      </Panel>
+    </>
   );
 }

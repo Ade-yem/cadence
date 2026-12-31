@@ -110,10 +110,21 @@ export const tenantSubscriptions = pgTable(
       withTimezone: true,
     }).notNull(),
     gracePeriodEnd: timestamp('grace_period_end', { withTimezone: true }),
+    anchorDay: integer('anchor_day'),
+    scheduledPlanId: uuid('scheduled_plan_id').references(
+      () => subscriptionPlans.id,
+      { onDelete: 'set null' },
+    ),
+    suspendedReason: varchar('suspended_reason', { length: 50 }),
+    restrictionDelayedUntil: timestamp('restriction_delayed_until', {
+      withTimezone: true,
+    }),
     cancelAtPeriodEnd: boolean('cancel_at_period_end').default(false).notNull(),
     flwSubscriptionId: varchar('flw_subscription_id', { length: 100 }),
     flwCustomerToken: varchar('flw_customer_token', { length: 100 }),
     canceledAt: timestamp('canceled_at', { withTimezone: true }),
+    canceledByMembershipId: uuid('canceled_by_membership_id'),
+    hasUsedTrial: boolean('has_used_trial').default(false).notNull(),
     metadata: jsonb('metadata')
       .$type<Record<string, unknown>>()
       .default({})
@@ -154,6 +165,12 @@ export const subscriptionInvoices = pgTable(
       .default('PENDING')
       .notNull(),
     txRef: varchar('tx_ref', { length: 100 }).notNull(),
+    provider: varchar('provider', { length: 30 })
+      .default('CROSSPOINT')
+      .notNull(),
+    providerRef: varchar('provider_ref', { length: 120 }),
+    idempotencyKey: varchar('idempotency_key', { length: 255 }),
+    paymentLink: text('payment_link'),
     flwRef: varchar('flw_ref', { length: 100 }),
     flwTransactionId: varchar('flw_transaction_id', { length: 100 }),
     paymentMethod: varchar('payment_method', { length: 50 }),
@@ -204,5 +221,35 @@ export const paymentWebhookEvents = pgTable(
       table.status,
       table.createdAt,
     ),
+  ],
+);
+
+export const subscriptionReminders = pgTable(
+  'subscription_reminders',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    tenantId: uuid('tenant_id')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'cascade' }),
+    subscriptionId: uuid('subscription_id')
+      .notNull()
+      .references(() => tenantSubscriptions.id, { onDelete: 'cascade' }),
+    periodEnd: timestamp('period_end', { withTimezone: true }).notNull(),
+    reminderKey: varchar('reminder_key', { length: 50 }).notNull(),
+    status: varchar('status', { length: 20 }).default('FAILED').notNull(),
+    sentAt: timestamp('sent_at', { withTimezone: true }),
+    lastAttemptAt: timestamp('last_attempt_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    errorMessage: text('error_message'),
+    ...timestamps,
+  },
+  (table) => [
+    unique('subscription_reminders_unique').on(
+      table.subscriptionId,
+      table.periodEnd,
+      table.reminderKey,
+    ),
+    index('subscription_reminders_tenant_idx').on(table.tenantId),
   ],
 );

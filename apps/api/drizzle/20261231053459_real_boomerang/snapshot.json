@@ -1,0 +1,760 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "f5f9193f-4455-4902-98e2-7a7b61ce4fa2",
+  "prevIds": [
+    "67b553fc-1fb2-4f5d-a2c0-58db2aa86557"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "subscription_reminders"
+      ],
+      "writes": [
+        "s|tbl|public.subscription_reminders",
+        "n|tbl|public.subscription_reminders",
+        "e|tbl|public.subscription_reminders",
+        "n|rel|public.subscription_reminders",
+        "n|type|public.subscription_reminders",
+        "n|rel|public.subscription_reminders_pkey",
+        "n|rel|public.subscription_reminders_unique"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "subscription_invoices",
+        "provider"
+      ],
+      "writes": [
+        "s|col|public.subscription_invoices.provider",
+        "n|col|public.subscription_invoices.provider",
+        "e|col|public.subscription_invoices.provider"
+      ],
+      "reads": [
+        "n|tbl|public.subscription_invoices",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "subscription_invoices",
+        "provider_ref"
+      ],
+      "writes": [
+        "s|col|public.subscription_invoices.provider_ref",
+        "n|col|public.subscription_invoices.provider_ref",
+        "e|col|public.subscription_invoices.provider_ref"
+      ],
+      "reads": [
+        "n|tbl|public.subscription_invoices",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "subscription_invoices",
+        "idempotency_key"
+      ],
+      "writes": [
+        "s|col|public.subscription_invoices.idempotency_key",
+        "n|col|public.subscription_invoices.idempotency_key",
+        "e|col|public.subscription_invoices.idempotency_key"
+      ],
+      "reads": [
+        "n|tbl|public.subscription_invoices",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "subscription_invoices",
+        "payment_link"
+      ],
+      "writes": [
+        "s|col|public.subscription_invoices.payment_link",
+        "n|col|public.subscription_invoices.payment_link",
+        "e|col|public.subscription_invoices.payment_link"
+      ],
+      "reads": [
+        "n|tbl|public.subscription_invoices",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "tenant_subscriptions",
+        "anchor_day"
+      ],
+      "writes": [
+        "s|col|public.tenant_subscriptions.anchor_day",
+        "n|col|public.tenant_subscriptions.anchor_day",
+        "e|col|public.tenant_subscriptions.anchor_day"
+      ],
+      "reads": [
+        "n|tbl|public.tenant_subscriptions",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "tenant_subscriptions",
+        "scheduled_plan_id"
+      ],
+      "writes": [
+        "s|col|public.tenant_subscriptions.scheduled_plan_id",
+        "n|col|public.tenant_subscriptions.scheduled_plan_id",
+        "e|col|public.tenant_subscriptions.scheduled_plan_id"
+      ],
+      "reads": [
+        "n|tbl|public.tenant_subscriptions",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "tenant_subscriptions",
+        "suspended_reason"
+      ],
+      "writes": [
+        "s|col|public.tenant_subscriptions.suspended_reason",
+        "n|col|public.tenant_subscriptions.suspended_reason",
+        "e|col|public.tenant_subscriptions.suspended_reason"
+      ],
+      "reads": [
+        "n|tbl|public.tenant_subscriptions",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "tenant_subscriptions",
+        "restriction_delayed_until"
+      ],
+      "writes": [
+        "s|col|public.tenant_subscriptions.restriction_delayed_until",
+        "n|col|public.tenant_subscriptions.restriction_delayed_until",
+        "e|col|public.tenant_subscriptions.restriction_delayed_until"
+      ],
+      "reads": [
+        "n|tbl|public.tenant_subscriptions",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "tenant_subscriptions",
+        "canceled_by_membership_id"
+      ],
+      "writes": [
+        "s|col|public.tenant_subscriptions.canceled_by_membership_id",
+        "n|col|public.tenant_subscriptions.canceled_by_membership_id",
+        "e|col|public.tenant_subscriptions.canceled_by_membership_id"
+      ],
+      "reads": [
+        "n|tbl|public.tenant_subscriptions",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "tenant_subscriptions",
+        "has_used_trial"
+      ],
+      "writes": [
+        "s|col|public.tenant_subscriptions.has_used_trial",
+        "n|col|public.tenant_subscriptions.has_used_trial",
+        "e|col|public.tenant_subscriptions.has_used_trial"
+      ],
+      "reads": [
+        "n|tbl|public.tenant_subscriptions",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "subscription_reminders",
+        "subscription_reminders_tenant_idx"
+      ],
+      "writes": [
+        "s|idx|public.subscription_reminders_tenant_idx",
+        "n|idx|public.subscription_reminders_tenant_idx",
+        "e|idx|public.subscription_reminders_tenant_idx",
+        "n|rel|public.subscription_reminders_tenant_idx"
+      ],
+      "reads": [
+        "n|tbl|public.subscription_reminders",
+        "n|sch|public",
+        "n|col|public.subscription_reminders.tenant_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "subscription_reminders"
+      ],
+      "writes": [
+        "s|fk|public.subscription_reminders.subscription_reminders_tenant_id_tenants_id_fkey",
+        "n|fk|public.subscription_reminders.subscription_reminders_tenant_id_tenants_id_fkey",
+        "e|fk|public.subscription_reminders.subscription_reminders_tenant_id_tenants_id_fkey",
+        "n|con|public.subscription_reminders.subscription_reminders_tenant_id_tenants_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.subscription_reminders",
+        "n|sch|public",
+        "n|tbl|public.tenants",
+        "n|sch|public",
+        "n|col|public.subscription_reminders.tenant_id",
+        "n|col|public.tenants.id",
+        "e|uniqueness|public.tenants.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "subscription_reminders"
+      ],
+      "writes": [
+        "s|fk|public.subscription_reminders.subscription_reminders_XdxjPbAmpzqH_fkey",
+        "n|fk|public.subscription_reminders.subscription_reminders_XdxjPbAmpzqH_fkey",
+        "e|fk|public.subscription_reminders.subscription_reminders_XdxjPbAmpzqH_fkey",
+        "n|con|public.subscription_reminders.subscription_reminders_XdxjPbAmpzqH_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.subscription_reminders",
+        "n|sch|public",
+        "n|tbl|public.tenant_subscriptions",
+        "n|sch|public",
+        "n|col|public.subscription_reminders.subscription_id",
+        "n|col|public.tenant_subscriptions.id",
+        "e|uniqueness|public.tenant_subscriptions.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "tenant_subscriptions"
+      ],
+      "writes": [
+        "s|fk|public.tenant_subscriptions.tenant_subscriptions_XAm3KS5NRQzQ_fkey",
+        "n|fk|public.tenant_subscriptions.tenant_subscriptions_XAm3KS5NRQzQ_fkey",
+        "e|fk|public.tenant_subscriptions.tenant_subscriptions_XAm3KS5NRQzQ_fkey",
+        "n|con|public.tenant_subscriptions.tenant_subscriptions_XAm3KS5NRQzQ_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.tenant_subscriptions",
+        "n|sch|public",
+        "n|tbl|public.subscription_plans",
+        "n|sch|public",
+        "n|col|public.tenant_subscriptions.scheduled_plan_id",
+        "n|col|public.subscription_plans.id",
+        "e|uniqueness|public.subscription_plans.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "subscription_reminders",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "subscription_invoices",
+        "name": "provider",
+        "type": "varchar(30)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'CROSSPOINT'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "subscription_invoices",
+        "name": "provider_ref",
+        "type": "varchar(120)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "subscription_invoices",
+        "name": "idempotency_key",
+        "type": "varchar(255)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "subscription_invoices",
+        "name": "payment_link",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "subscription_reminders",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "subscription_reminders",
+        "name": "tenant_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "subscription_reminders",
+        "name": "subscription_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "subscription_reminders",
+        "name": "period_end",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "subscription_reminders",
+        "name": "reminder_key",
+        "type": "varchar(50)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "subscription_reminders",
+        "name": "status",
+        "type": "varchar(20)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'FAILED'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "subscription_reminders",
+        "name": "sent_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "subscription_reminders",
+        "name": "last_attempt_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "subscription_reminders",
+        "name": "error_message",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "subscription_reminders",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "subscription_reminders",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tenant_subscriptions",
+        "name": "anchor_day",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tenant_subscriptions",
+        "name": "scheduled_plan_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tenant_subscriptions",
+        "name": "suspended_reason",
+        "type": "varchar(50)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tenant_subscriptions",
+        "name": "restriction_delayed_until",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tenant_subscriptions",
+        "name": "canceled_by_membership_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tenant_subscriptions",
+        "name": "has_used_trial",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "subscription_reminders",
+        "name": "subscription_reminders_tenant_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenant_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "subscription_reminders",
+        "name": "subscription_reminders_tenant_id_tenants_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenant_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenants",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "subscription_reminders",
+        "name": "subscription_reminders_XdxjPbAmpzqH_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "subscription_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tenant_subscriptions",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tenant_subscriptions",
+        "name": "tenant_subscriptions_XAm3KS5NRQzQ_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "scheduled_plan_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "subscription_plans",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "subscription_reminders",
+        "name": "subscription_reminders_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "subscription_reminders",
+        "name": "subscription_reminders_unique",
+        "nameExplicit": true,
+        "columns": [
+          "subscription_id",
+          "period_end",
+          "reminder_key"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    }
+  ]
+}

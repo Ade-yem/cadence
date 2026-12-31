@@ -92,6 +92,14 @@ export class AcceptInvitationDto {
   token!: string;
 }
 
+export class SetInvitationPasswordDto extends AcceptInvitationDto {
+  @ApiProperty({ minLength: 10, maxLength: 128 })
+  @IsString()
+  @MinLength(10)
+  @MaxLength(128)
+  password!: string;
+}
+
 export class ListInvitationsQueryDto extends OffsetPaginationQueryDto {
   @IsOptional()
   @IsIn(['PENDING', 'EXPIRED', 'ACCEPTED', 'REVOKED'])

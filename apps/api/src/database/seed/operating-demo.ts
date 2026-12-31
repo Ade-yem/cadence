@@ -1,6 +1,6 @@
 /**
- * @file Optional demo data for the operating workflows: materials, a product, opening stock and a
- * customer with credit. Run with `SEED_OPERATING_DEMO=1`. Safe to run again.
+ * @file Optional demo data for the operating workflows: materials, products, opening stock and
+ * customers with credit. Run with `SEED_OPERATING_DEMO=1`. Safe to run again.
  */
 import { and, eq, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
@@ -109,25 +109,31 @@ export async function seedOperatingDemo(
     };
     const flour = await item('DEMO-FLOUR', 'Flour', 'RAW_MATERIAL', 'KILOGRAM');
     const sugar = await item('DEMO-SUGAR', 'Sugar', 'RAW_MATERIAL', 'KILOGRAM');
-    const loaf = await item(
-      'DEMO-LOAF',
-      'Family Loaf',
-      'FINISHED_GOOD',
-      'EACH',
-      '1200.0000',
-    );
+    const products = [];
+    for (const [sku, name, price] of [
+      ['DEMO-LOAF', 'Family Loaf', '1200.0000'],
+      ['DEMO-SOURDOUGH', 'Sourdough Boule', '2500.0000'],
+      ['DEMO-CROISSANT', 'Butter Croissant', '450.0000'],
+      ['DEMO-PIE', 'Meat Pie', '700.0000'],
+    ] as const)
+      products.push(await item(sku, name, 'FINISHED_GOOD', 'EACH', price));
 
     const [supplier] = await tx
       .insert(schema.suppliers)
       .values({ tenantId, name: 'Demo Mill', normalizedName: 'demo mill' })
       .returning();
-    await tx.insert(schema.customers).values({
-      tenantId,
-      displayName: 'Demo Corner Shop',
-      normalizedName: 'demo corner shop',
-      creditCeiling: '50000.0000',
-      currency: 'NGN',
-    });
+    await tx.insert(schema.customers).values(
+      [
+        { displayName: 'Demo Corner Shop', phone: '0800 555 0141' },
+        { displayName: 'Grand Cafe', phone: '0800 555 0142' },
+      ].map((customer) => ({
+        ...customer,
+        tenantId,
+        normalizedName: customer.displayName.toLowerCase(),
+        creditCeiling: '50000.0000',
+        currency: 'NGN',
+      })),
+    );
 
     const number = async (kind: string) => {
       const result = await tx.execute(sql`
@@ -232,28 +238,30 @@ export async function seedOperatingDemo(
     }
 
     const dispatch = department('DISPATCH');
-    const [adjustment] = await tx
-      .insert(schema.inventoryAdjustments)
-      .values({
-        tenantId,
-        branchId,
-        departmentId: dispatch,
-        itemId: loaf.id,
-        number: await number('ADJ'),
-        quantityDelta: '40.0000',
-        reason: 'Demo opening stock',
-        createdByMembershipId: membershipId,
-      })
-      .returning();
-    await move(
-      dispatch,
-      loaf.id,
-      loaf.uom,
-      '40.0000',
-      'ADJUSTMENT',
-      'inventory_adjustment',
-      adjustment!.id,
-      adjustment!.id,
-    );
+    for (const product of products) {
+      const [adjustment] = await tx
+        .insert(schema.inventoryAdjustments)
+        .values({
+          tenantId,
+          branchId,
+          departmentId: dispatch,
+          itemId: product.id,
+          number: await number('ADJ'),
+          quantityDelta: '40.0000',
+          reason: 'Demo opening stock',
+          createdByMembershipId: membershipId,
+        })
+        .returning();
+      await move(
+        dispatch,
+        product.id,
+        product.uom,
+        '40.0000',
+        'ADJUSTMENT',
+        'inventory_adjustment',
+        adjustment!.id,
+        adjustment!.id,
+      );
+    }
   });
 }

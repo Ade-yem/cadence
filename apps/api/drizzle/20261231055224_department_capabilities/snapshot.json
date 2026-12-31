@@ -1,0 +1,81 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "e9b1d156-2766-4006-afbb-d8938da69b25",
+  "prevIds": [
+    "c3af2e78-0a78-4034-9a34-e292d84989bb"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "departments",
+        "capabilities"
+      ],
+      "writes": [
+        "s|col|public.departments.capabilities",
+        "n|col|public.departments.capabilities",
+        "e|col|public.departments.capabilities"
+      ],
+      "reads": [
+        "n|tbl|public.departments",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "departments",
+        "requires_shift"
+      ],
+      "writes": [
+        "s|col|public.departments.requires_shift",
+        "n|col|public.departments.requires_shift",
+        "e|col|public.departments.requires_shift"
+      ],
+      "reads": [
+        "n|tbl|public.departments",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "departments",
+        "name": "capabilities",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "departments",
+        "name": "requires_shift",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

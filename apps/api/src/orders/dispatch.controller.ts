@@ -19,7 +19,7 @@ import { TenantScopeGuard } from '../auth/guards/tenant-scope.guard.js';
 import { OffsetPaginationQueryDto } from '../common/pagination/index.js';
 import { createUuidPipe } from '../common/pipes/parse-uuid.pipe.js';
 import { DispatchService } from './dispatch.service.js';
-import { FulfilDto, PushDto } from './orders.dto.js';
+import { FulfilDto, FulfilmentSummaryQueryDto, PushDto } from './orders.dto.js';
 
 @ApiTags('Dispatch')
 @ApiCookieAuth('better-auth.session_token')
@@ -55,6 +55,18 @@ export class DispatchController {
     @Query() query: OffsetPaginationQueryDto,
   ) {
     return this.dispatch.queue(actor, query);
+  }
+
+  @ApiOperation({
+    summary: 'How much Dispatch accepted and fulfilled, and what still waits',
+  })
+  @Get('fulfillment/summary')
+  @RequirePermission(PERMISSION_KEYS.FULFILLMENT_READ)
+  summary(
+    @CurrentActor() actor: ActorContext,
+    @Query() query: FulfilmentSummaryQueryDto,
+  ) {
+    return this.dispatch.summary(actor, query);
   }
 
   @ApiOperation({ summary: 'Fulfil a pushed order and deduct stock' })

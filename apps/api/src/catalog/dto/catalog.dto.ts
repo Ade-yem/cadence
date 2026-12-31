@@ -51,7 +51,18 @@ export class CreateCatalogItemDto {
   })
   @IsString()
   @IsOptional()
+  @Matches(/^\d{1,15}(\.\d{1,4})?$/)
   sellingPrice?: string;
+
+  @ApiProperty({
+    description: 'Warn when stock falls to this',
+    example: '100',
+    required: false,
+  })
+  @IsString()
+  @IsOptional()
+  @Matches(/^\d{1,15}(\.\d{1,4})?$/)
+  reorderLevel?: string;
 
   @ApiProperty({
     description: 'ISO currency code for price',
@@ -112,6 +123,12 @@ export class UpdateCatalogItemDto {
   @IsString()
   @Matches(/^\d{1,15}(\.\d{1,4})?$/)
   sellingPrice?: string | null;
+
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @IsString()
+  @Matches(/^\d{1,15}(\.\d{1,4})?$/)
+  reorderLevel?: string | null;
 
   @IsOptional()
   @IsIn(['ACTIVE', 'INACTIVE'])

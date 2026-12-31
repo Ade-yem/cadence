@@ -34,6 +34,8 @@ import {
 } from 'lucide-react';
 import { filterNavGroupsByPermissions } from './permission-filter';
 import type { AuthenticatedSidebarProps, LayoutNavItem } from './types';
+import cadenceLogoUrl from '@repo/ui/assets/logo-light.svg';
+import cadenceMarkUrl from '@repo/ui/assets/favicon.svg';
 
 const ICON_REGISTRY: Record<string, React.ReactElement> = {
   LayoutDashboard: <LayoutDashboard className="w-5 h-5 shrink-0" />,
@@ -79,6 +81,7 @@ interface SidebarBodyProps {
   brandTitle: string;
   brandSubtitle?: string;
   brandHomeHref: string;
+  navigationLabel: string;
   footerSlot?: React.ReactNode;
   onHoverStart?: () => void;
   onHoverEnd?: () => void;
@@ -98,9 +101,10 @@ function SidebarBody({
   isCollapsed,
   onToggleCollapse,
   onCloseMobile,
-  brandTitle,
-  brandSubtitle,
+  brandTitle: _brandTitle,
+  brandSubtitle: _brandSubtitle,
   brandHomeHref,
+  navigationLabel,
   footerSlot,
   onHoverStart,
   onHoverEnd,
@@ -113,53 +117,29 @@ function SidebarBody({
       className={`flex flex-col h-full bg-white text-oven-black border-r border-rule font-sans select-none ${
         isMobile
           ? 'w-full rounded-none'
-          : 'rounded-t-2xl md:rounded-tr-2xl md:rounded-br-2xl transition-all duration-200'
+          : 'rounded-t-none md:rounded-tr-none md:rounded-br-2xl transition-all duration-200'
       } overflow-hidden ${isFloatingHover ? 'shadow-2xl ring-1 ring-oven-black/10' : 'shadow-xs'}`}
     >
       {/* Brand Header */}
       <div
-        className={`h-14 flex items-center ${
+        className={`h-20 flex items-center ${
           !isExpanded ? 'justify-center' : 'justify-between px-4'
         } border-b border-[#E5E0D0] shrink-0`}
       >
         <Link
           to={brandHomeHref}
           onClick={isMobile ? onCloseMobile : undefined}
-          className="flex items-center gap-2.5 overflow-hidden"
+          className="flex items-center gap-2.5 overflow-hidden rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-verdigris"
+          aria-label={_brandTitle || 'Cadence Dashboard'}
         >
-          <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-verdigris text-flour shadow-xs shrink-0">
-            <svg
-              className="w-4 h-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              aria-hidden="true"
-            >
-              <path
-                d="M4 15C4 10.5 7.5 7 12 7C16.5 7 20 10.5 20 15C20 16 19 17 18 17H6C5 17 4 16 4 15Z"
-                fill="#F4F1EA"
-              />
-              <path
-                d="M9 13V10M12 13V9M15 13V10"
-                stroke="#A9501A"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-              />
-            </svg>
-          </div>
-          {isExpanded && (
-            <div className="flex flex-col leading-none">
-              <div className="flex items-center tracking-tight font-extrabold text-sm uppercase">
-                <span className="sr-only">{brandTitle}</span>
-                <span className="text-verdigris">CADENCE</span>
-                <span className="text-copper ml-1">PLATFORM</span>
-              </div>
-              {brandSubtitle && (
-                <span className="text-[9px] font-bold tracking-wider text-verdigris bg-verdigris/10 px-1.5 py-0.5 rounded mt-0.5 inline-block w-fit">
-                  {brandSubtitle}
-                </span>
-              )}
-            </div>
+          {isExpanded ? (
+            <img src={cadenceLogoUrl} alt="Cadence" className="h-9 w-auto rounded-md" />
+          ) : (
+            <img
+              src={cadenceMarkUrl}
+              alt="Cadence"
+              className="w-8 h-8 rounded-lg shadow-xs shrink-0"
+            />
           )}
         </Link>
 
@@ -190,24 +170,8 @@ function SidebarBody({
         )}
       </div>
 
-      {/* Tenant & Branch Scope Badge */}
-      {isExpanded && (actor.tenantName || actor.branchName) && (
-        <div className="px-4 py-2 bg-[#F9F7F1] border-b border-[#E5E0D0] text-xs shrink-0">
-          {actor.tenantName && (
-            <div className="font-bold text-oven-black truncate leading-tight">
-              {actor.tenantName}
-            </div>
-          )}
-          {actor.branchName && (
-            <div className="text-[11px] text-verdigris font-semibold truncate mt-0.5">
-              {actor.branchName}
-            </div>
-          )}
-        </div>
-      )}
-
       {/* Navigation Groups */}
-      <nav className="flex-1 overflow-y-auto px-2.5 py-4 space-y-4">
+      <nav aria-label={navigationLabel} className="flex-1 overflow-y-auto px-2.5 py-4 space-y-4">
         {visibleGroups.map((group, groupIdx) => (
           <div key={`${group.groupTitle}-${groupIdx}`} className="space-y-1">
             {groupIdx > 0 && <div className="border-t border-[#E5E0D0] my-2.5 mx-1.5" />}
@@ -256,11 +220,30 @@ function SidebarBody({
         ))}
       </nav>
 
-      {/* Optional Custom Footer Slot */}
-      {footerSlot && (
-        <div className="p-3 border-t border-[#E5E0D0] space-y-2 bg-[#F9F7F1]/40 shrink-0">
+      {/* Optional Custom Footer Slot (expanded mode, matching admin sidebar) */}
+      {isExpanded && footerSlot ? (
+        <div className="p-3 border-t border-[#E5E0D0] bg-flour/30 text-xs text-oven-black/60 shrink-0">
           {footerSlot}
         </div>
+      ) : (
+        isExpanded &&
+        (actor.tenantName || actor.branchName) && (
+          <div className="p-3 border-t border-[#E5E0D0] bg-flour/30 text-xs text-oven-black/60 flex items-center justify-between gap-2 shrink-0">
+            <div className="flex flex-col truncate pr-2">
+              {actor.tenantName && (
+                <span className="truncate font-semibold text-oven-black">{actor.tenantName}</span>
+              )}
+              {actor.branchName && (
+                <span className="text-[11px] text-oven-black/50 truncate">{actor.branchName}</span>
+              )}
+            </div>
+            {_brandSubtitle && (
+              <span className="font-semibold text-verdigris tracking-wide text-[11px] bg-verdigris/10 px-2 py-0.5 rounded-full shrink-0">
+                {_brandSubtitle}
+              </span>
+            )}
+          </div>
+        )
       )}
     </div>
   );
@@ -281,6 +264,7 @@ export function AuthenticatedSidebar({
   brandTitle = 'CADENCE',
   brandSubtitle,
   brandHomeHref = '/',
+  navigationLabel = 'Main navigation',
   footerSlot,
 }: AuthenticatedSidebarProps): React.ReactElement {
   const [isHovered, setIsHovered] = useState(false);
@@ -310,7 +294,7 @@ export function AuthenticatedSidebar({
   // Desktop hover expansion state
   const isDesktopExpanded = !isCollapsed || isHovered;
   const isFloatingHover = isCollapsed && isHovered;
-  const sidebarWidth = isDesktopExpanded ? 'w-64' : 'w-16';
+  const sidebarWidth = isDesktopExpanded ? 'w-80' : 'w-16';
 
   return (
     <>
@@ -329,6 +313,7 @@ export function AuthenticatedSidebar({
           brandTitle={brandTitle}
           brandSubtitle={brandSubtitle}
           brandHomeHref={brandHomeHref}
+          navigationLabel={navigationLabel}
           footerSlot={footerSlot}
           onHoverStart={() => {
             if (isCollapsed) setIsHovered(true);
@@ -367,6 +352,7 @@ export function AuthenticatedSidebar({
               brandTitle={brandTitle}
               brandSubtitle={brandSubtitle}
               brandHomeHref={brandHomeHref}
+              navigationLabel={navigationLabel}
               footerSlot={footerSlot}
             />
           </div>

@@ -11,8 +11,16 @@ type Role =
 
 const M: Role[] = ['MANAGER'];
 const MR: Role[] = ['MANAGER', 'RECEPTIONIST'];
+/** Routes even the owner is refused. */
+const ONLY_RECEPTION = new Set(['post /orders']);
 const MP: Role[] = ['MANAGER', 'PRODUCTION_SUPERVISOR'];
 const MD: Role[] = ['MANAGER', 'DISPATCH_OFFICER'];
+const ALL: Role[] = [
+  'MANAGER',
+  'RECEPTIONIST',
+  'PRODUCTION_SUPERVISOR',
+  'DISPATCH_OFFICER',
+];
 const ID = '00000000-0000-4000-8000-000000000000';
 
 /** Every operating route and the starter roles (besides the owner) that may call it. */
@@ -29,15 +37,22 @@ const ROUTES: [method: 'get' | 'post', path: string, roles: Role[]][] = [
   ['get', '/production/options', MP],
   ['post', '/production/batches', MP],
   ['get', '/production/batches', MP],
+  ['get', '/production/summary', MP],
   ['get', `/production/batches/${ID}`, MP],
+  ['post', `/production/batches/${ID}/send`, MP],
   ['post', `/production/batches/${ID}/reverse`, M],
   [
     'get',
     '/transfers/pending',
     ['MANAGER', 'PRODUCTION_SUPERVISOR', 'DISPATCH_OFFICER'],
   ],
+  [
+    'get',
+    '/transfers/accepted',
+    ['MANAGER', 'PRODUCTION_SUPERVISOR', 'DISPATCH_OFFICER'],
+  ],
   ['post', `/transfers/${ID}/accept`, MD],
-  ['post', '/orders', MR],
+  ['post', '/orders', ['RECEPTIONIST']],
   ['get', '/orders', ['MANAGER', 'RECEPTIONIST', 'DISPATCH_OFFICER']],
   ['get', `/orders/${ID}`, ['MANAGER', 'RECEPTIONIST', 'DISPATCH_OFFICER']],
   ['post', `/orders/${ID}/payments`, MR],
@@ -45,6 +60,7 @@ const ROUTES: [method: 'get' | 'post', path: string, roles: Role[]][] = [
   ['get', '/orders/dispatch-departments', MR],
   ['post', `/orders/${ID}/push`, MR],
   ['get', '/fulfillment/queue', MD],
+  ['get', '/fulfillment/summary', MD],
   ['post', `/orders/${ID}/fulfill`, MD],
   ['get', `/customers/${ID}/ledger`, MR],
   ['post', `/customers/${ID}/repayments`, MR],
@@ -54,6 +70,7 @@ const ROUTES: [method: 'get' | 'post', path: string, roles: Role[]][] = [
     ['MANAGER', 'PRODUCTION_SUPERVISOR', 'DISPATCH_OFFICER'],
   ],
   ['get', '/inventory/movements', M],
+  ['get', '/inventory/history', MD],
   [
     'get',
     '/inventory/availability',
@@ -63,6 +80,17 @@ const ROUTES: [method: 'get' | 'post', path: string, roles: Role[]][] = [
   ['get', '/inventory/counts', MD],
   ['post', '/inventory/adjustments', M],
   ['get', '/incidents', M],
+  ['get', '/procurement/purchase-orders/summary', M],
+  ['get', '/finances/summary', M],
+  ['get', '/finances/movements', M],
+  ['post', '/finances/income', M],
+  ['post', `/finances/income/${ID}/reverse`, M],
+  ['get', '/shifts/on-duty', ALL],
+  ['get', '/shifts/handovers', ALL],
+  ['get', '/shifts/assignments', ALL],
+  ['get', '/shifts/assignable', M],
+  ['post', '/shifts/assignments', M],
+  ['post', '/shifts/assignments/copy', M],
 ];
 
 describe('Operating boundaries', () => {
@@ -94,7 +122,9 @@ describe('Operating boundaries', () => {
   describe('TEST-OPW-SEC-001 route matrix', () => {
     it.each(ROUTES)('%s %s', async (method, path, roles) => {
       const owner = await call(method, path, op.owner);
-      expect(owner.status, 'OWNER').not.toBe(403);
+      if (ONLY_RECEPTION.has(`${method} ${path}`))
+        expect(owner.status, 'OWNER').toBe(403);
+      else expect(owner.status, 'OWNER').not.toBe(403);
       for (const role of Object.keys(actors) as Role[]) {
         const response = await call(method, path, actors[role]);
         const where = `${role} ${method} ${path}: ${JSON.stringify(response.body)}`;
@@ -112,7 +142,10 @@ describe('Operating boundaries', () => {
     it.each(ROUTES.filter(([method]) => method === 'post'))(
       '%s %s needs an idempotency key',
       async (method, path) => {
-        const response = await api(method, path, op.owner).send({});
+        const who = ONLY_RECEPTION.has(`${method} ${path}`)
+          ? actors.RECEPTIONIST
+          : op.owner;
+        const response = await api(method, path, who).send({});
         // Body validation may answer first; nothing may be accepted without a key.
         expect([400, 404]).toContain(response.status);
       },
@@ -137,7 +170,6 @@ describe('Operating boundaries', () => {
         {
           departmentId: line2,
           sourceDepartmentId: op.departments.store,
-          destinationDepartmentId: op.departments.dispatch,
           materials: [{ itemId: op.items.flour, quantity: '1' }],
           outputs: [{ itemId: op.items.loaf, quantity: '1' }],
         },

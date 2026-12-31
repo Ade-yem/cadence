@@ -11,13 +11,27 @@ import {
   type OffsetPage,
   type ProductionBatchDto,
   type ProductionOptionsDto,
+  type ProductionSummaryDto,
+  type TransferStatus,
 } from '@repo/shared';
-import { and, asc, count, desc, eq, inArray } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  exists,
+  gte,
+  ilike,
+  inArray,
+  or,
+  sql,
+  type SQL,
+} from 'drizzle-orm';
 import { AuditService } from '../audit/audit.service.js';
 import type { ActorContext } from '../auth/actor-context.js';
 import {
   normalizeOffsetPagination,
-  OffsetPaginationQueryDto,
   paginate,
 } from '../common/pagination/index.js';
 import * as schema from '../database/schema/index.js';
@@ -25,6 +39,8 @@ import {
   TenantDbService,
   type TenantTx,
 } from '../database/tenant-db.service.js';
+import { Optional } from '@nestjs/common';
+import { CapabilityService } from '../ledger/capability.service.js';
 import { DocumentNumberService } from '../ledger/document-number.service.js';
 import {
   InventoryLedgerService,
@@ -32,8 +48,15 @@ import {
 } from '../ledger/inventory-ledger.service.js';
 import { LedgerMutationService } from '../ledger/ledger-mutation.service.js';
 import { LocationService } from '../ledger/location.service.js';
+import { IncidentService } from '../incidents/incident.service.js';
+import { liveShiftId } from '../shifts/live-shift.js';
 import { fromScaled, parseQuantity, toScaled } from '../ledger/money.js';
-import type { CreateBatchDto } from './production.dto.js';
+import type {
+  BatchSummaryQueryDto,
+  CreateBatchDto,
+  ListBatchesQueryDto,
+  SendBatchDto,
+} from './production.dto.js';
 
 const SOURCE = 'production_batch';
 type BatchRow = typeof schema.productionBatches.$inferSelect;
@@ -51,8 +74,8 @@ function percentOf(variance: bigint, expected: bigint): string {
 }
 
 /**
- * Batches: materials and waste leave the store when recorded; output becomes stock only when
- * Dispatch accepts the pending transfer created here.
+ * Batches: materials and waste leave the store when recorded. The output stays in Production until
+ * the batch is sent, and becomes stock only when Dispatch accepts the transfer that sending makes.
  */
 @Injectable()
 export class ProductionService {
@@ -63,6 +86,8 @@ export class ProductionService {
     private readonly locations: LocationService,
     private readonly numbers: DocumentNumberService,
     private readonly audit: AuditService,
+    private readonly incidents: IncidentService,
+    @Optional() private readonly capabilities?: CapabilityService,
   ) {}
 
   create(
@@ -91,19 +116,28 @@ export class ProductionService {
           dto.departmentId,
           'PRODUCTION',
         );
+        if (this.capabilities) {
+          await this.capabilities.assert(
+            tx,
+            actor,
+            own.departmentId,
+            'record_batches',
+          );
+          if (waste.length > 0) {
+            await this.capabilities.assert(
+              tx,
+              actor,
+              own.departmentId,
+              'record_waste',
+            );
+          }
+        }
         const counterpart = { branchId: own.branchId, outsideScope: true };
         await this.locations.assert(
           tx,
           actor,
           dto.sourceDepartmentId,
           'STORE',
-          counterpart,
-        );
-        await this.locations.assert(
-          tx,
-          actor,
-          dto.destinationDepartmentId,
-          'DISPATCH',
           counterpart,
         );
 
@@ -135,6 +169,12 @@ export class ProductionService {
           return {
             item,
             quantity: fromScaled(parseQuantity(line.quantity, item.uom)),
+            countedLeft:
+              line.countedLeft === undefined
+                ? null
+                : parseQuantity(line.countedLeft, item.uom, {
+                    allowZero: true,
+                  }),
           };
         });
         const outputLines = dto.outputs.map((line) => {
@@ -173,7 +213,6 @@ export class ProductionService {
             branchId: own.branchId,
             departmentId: own.departmentId,
             sourceDepartmentId: dto.sourceDepartmentId,
-            destinationDepartmentId: dto.destinationDepartmentId,
             number: await this.numbers.next(
               tx,
               actor.tenantId,
@@ -181,6 +220,7 @@ export class ProductionService {
               'BAT',
             ),
             notes: dto.notes || null,
+            shiftId: await liveShiftId(tx, actor.tenantId, own.departmentId),
             createdByMembershipId: actor.membershipId,
           })
           .returning();
@@ -246,37 +286,250 @@ export class ProductionService {
           ],
         });
 
+        const saved = await this.recordCount(tx, actor, batch!, dto, {
+          lines: materialLines,
+          savedIds: new Map(savedMaterials.map((m) => [m.itemId, m.id])),
+        });
+        const short = outputLines.filter((l) =>
+          l.yieldVariance?.startsWith('-'),
+        );
+        if (short.length)
+          await this.incidents.raise(tx, {
+            tenantId: actor.tenantId,
+            branchId: own.branchId,
+            departmentId: own.departmentId,
+            type: 'YIELD_SHORTFALL',
+            severity: 'LOW',
+            subjectType: SOURCE,
+            subjectId: batch!.id,
+            summary: {
+              number: batch!.number,
+              reason: dto.notes || null,
+              lines: short.map((l) => ({
+                itemId: l.item.id,
+                expected: l.expectedQuantity,
+                counted: l.quantity,
+              })),
+            },
+          });
+        await this.log(actor, 'production_batch:create', batch!.id, {
+          number: batch!.number,
+        });
+        return (await this.toDtos(tx, actor.tenantId, [saved]))[0]!;
+      },
+    );
+  }
+
+  /**
+   * Keeps what was counted in the store beside what should have been left. The count moves no
+   * stock: a difference needs a reason, and becomes an incident for the manager to settle.
+   */
+  private async recordCount(
+    tx: TenantTx,
+    actor: ActorContext,
+    batch: BatchRow,
+    dto: CreateBatchDto,
+    {
+      lines,
+      savedIds,
+    }: {
+      lines: { item: { id: string }; countedLeft: bigint | null }[];
+      savedIds: Map<string, string>;
+    },
+  ): Promise<BatchRow> {
+    const counted = lines.filter((l) => l.countedLeft !== null);
+    if (!counted.length) return batch;
+    // The balances were just written by this transaction, so nobody else can move them.
+    const balances = await tx
+      .select({
+        itemId: schema.inventoryBalances.itemId,
+        quantity: schema.inventoryBalances.quantity,
+      })
+      .from(schema.inventoryBalances)
+      .where(
+        and(
+          eq(schema.inventoryBalances.tenantId, actor.tenantId),
+          eq(schema.inventoryBalances.departmentId, batch.sourceDepartmentId),
+          inArray(
+            schema.inventoryBalances.itemId,
+            counted.map((l) => l.item.id),
+          ),
+        ),
+      );
+    const results = counted.map((l) => ({
+      itemId: l.item.id,
+      expected: toScaled(
+        balances.find((b) => b.itemId === l.item.id)?.quantity ?? '0',
+      ),
+      counted: l.countedLeft!,
+    }));
+    const differences = results.filter((r) => r.counted !== r.expected);
+    const reason = dto.differenceReason || null;
+    if (differences.length && !reason)
+      throw new ConflictException({
+        code: ERROR_CODES.DISCREPANCY_REASON_REQUIRED,
+        message:
+          'What you counted is not what should be left. Say what happened.',
+        details: {
+          lines: differences.map((d) => ({
+            itemId: d.itemId,
+            expected: fromScaled(d.expected),
+          })),
+        },
+      });
+    for (const r of results)
+      await tx
+        .update(schema.productionBatchMaterials)
+        .set({
+          expectedLeft: fromScaled(r.expected),
+          countedLeft: fromScaled(r.counted),
+        })
+        .where(eq(schema.productionBatchMaterials.id, savedIds.get(r.itemId)!));
+    if (!differences.length) return batch;
+    const [updated] = await tx
+      .update(schema.productionBatches)
+      .set({ differenceReason: reason })
+      .where(eq(schema.productionBatches.id, batch.id))
+      .returning();
+    await this.incidents.raise(tx, {
+      tenantId: actor.tenantId,
+      branchId: batch.branchId,
+      departmentId: batch.departmentId,
+      type: 'MATERIAL_DIFFERENCE',
+      severity: differences.some((d) => d.counted < d.expected)
+        ? 'MEDIUM'
+        : 'LOW',
+      subjectType: SOURCE,
+      subjectId: batch.id,
+      summary: {
+        number: batch.number,
+        reason,
+        lines: differences.map((d) => ({
+          itemId: d.itemId,
+          expected: fromScaled(d.expected),
+          counted: fromScaled(d.counted),
+        })),
+      },
+    });
+    return updated!;
+  }
+
+  send(
+    actor: ActorContext,
+    id: string,
+    dto: SendBatchDto,
+    idempotencyKey: string | undefined,
+  ) {
+    return this.mutations.run(
+      actor,
+      {
+        idempotencyKey,
+        operation: 'production_batch:send',
+        path: `/production/batches/${id}/send`,
+        body: dto,
+      },
+      async (tx) => {
+        const batch = await this.find(tx, actor, id, true);
+        const [existing] = await this.transfersOf(tx, actor.tenantId, [id]);
+        if (batch.status !== 'POSTED' || existing)
+          throw new ConflictException({
+            code: ERROR_CODES.INVALID_STATUS_TRANSITION,
+            message: existing
+              ? 'This batch was already sent to Dispatch.'
+              : 'A reversed batch cannot be sent.',
+          });
+        const destination = await this.locations.assert(
+          tx,
+          actor,
+          dto.destinationDepartmentId ??
+            (await this.onlyDispatch(tx, actor.tenantId, batch)),
+          'DISPATCH',
+          { branchId: batch.branchId, outsideScope: true },
+        );
+        const outputs = await tx
+          .select()
+          .from(schema.productionBatchOutputs)
+          .where(
+            and(
+              eq(schema.productionBatchOutputs.tenantId, actor.tenantId),
+              eq(schema.productionBatchOutputs.batchId, id),
+            ),
+          );
         const [transfer] = await tx
           .insert(schema.stockTransfers)
           .values({
             tenantId: actor.tenantId,
-            branchId: own.branchId,
-            batchId: batch!.id,
-            sourceDepartmentId: own.departmentId,
-            destinationDepartmentId: dto.destinationDepartmentId,
+            branchId: batch.branchId,
+            batchId: id,
+            sourceDepartmentId: batch.departmentId,
+            destinationDepartmentId: destination.departmentId,
+            sentByMembershipId: actor.membershipId,
             number: await this.numbers.next(
               tx,
               actor.tenantId,
-              own.branchId,
+              batch.branchId,
               'TRF',
             ),
           })
           .returning();
         await tx.insert(schema.stockTransferLines).values(
-          outputLines.map((l) => ({
+          outputs.map((l) => ({
             tenantId: actor.tenantId,
             transferId: transfer!.id,
-            itemId: l.item.id,
+            itemId: l.itemId,
             submittedQuantity: l.quantity,
           })),
         );
-        await this.log(actor, 'production_batch:create', batch!.id, {
-          number: batch!.number,
+        const [updated] = await tx
+          .update(schema.productionBatches)
+          .set({ destinationDepartmentId: destination.departmentId })
+          .where(eq(schema.productionBatches.id, id))
+          .returning();
+        await this.log(actor, 'production_batch:send', id, {
+          number: batch.number,
           transferNumber: transfer!.number,
         });
-        return (await this.toDtos(tx, actor.tenantId, [batch!]))[0]!;
+        return (await this.toDtos(tx, actor.tenantId, [updated!]))[0]!;
       },
     );
+  }
+
+  /** The branch's dispatch department, when there is only one to choose. */
+  private async onlyDispatch(
+    tx: TenantTx,
+    tenantId: string,
+    batch: BatchRow,
+  ): Promise<string> {
+    const choices = await tx
+      .select({ id: schema.departments.id })
+      .from(schema.departments)
+      .where(
+        and(
+          eq(schema.departments.tenantId, tenantId),
+          eq(schema.departments.branchId, batch.branchId),
+          eq(schema.departments.type, 'DISPATCH'),
+          eq(schema.departments.status, 'ACTIVE'),
+        ),
+      )
+      .limit(2);
+    if (choices.length === 1) return choices[0]!.id;
+    throw invalid(
+      choices.length
+        ? 'Choose which dispatch department should receive this batch.'
+        : 'This branch has no dispatch department to send to.',
+    );
+  }
+
+  private transfersOf(tx: TenantTx, tenantId: string, batchIds: string[]) {
+    return tx
+      .select()
+      .from(schema.stockTransfers)
+      .where(
+        and(
+          eq(schema.stockTransfers.tenantId, tenantId),
+          inArray(schema.stockTransfers.batchId, batchIds),
+        ),
+      );
   }
 
   reverse(
@@ -294,8 +547,8 @@ export class ProductionService {
         body: { reason },
       },
       async (tx) => {
-        const batch = await this.find(tx, actor, id);
-        // Locking the transfer serialises this against acceptance.
+        // The batch lock serialises this against sending, the transfer lock against acceptance.
+        const batch = await this.find(tx, actor, id, true);
         const [transfer] = await tx
           .select()
           .from(schema.stockTransfers)
@@ -306,7 +559,10 @@ export class ProductionService {
             ),
           )
           .for('update');
-        if (batch.status !== 'POSTED' || transfer?.status !== 'PENDING')
+        if (
+          batch.status !== 'POSTED' ||
+          (transfer && transfer.status !== 'PENDING')
+        )
           throw new ConflictException({
             code: ERROR_CODES.INVALID_STATUS_TRANSITION,
             message: 'This batch can no longer be reversed.',
@@ -334,13 +590,19 @@ export class ProductionService {
             reversesMovementId: m.id,
           })),
         });
-        await tx
-          .update(schema.stockTransfers)
-          .set({ status: 'CANCELLED', version: transfer.version + 1 })
-          .where(eq(schema.stockTransfers.id, transfer.id));
+        if (transfer)
+          await tx
+            .update(schema.stockTransfers)
+            .set({ status: 'CANCELLED', version: transfer.version + 1 })
+            .where(eq(schema.stockTransfers.id, transfer.id));
         const [updated] = await tx
           .update(schema.productionBatches)
-          .set({ status: 'REVERSED', reversalReason: reason })
+          .set({
+            status: 'REVERSED',
+            reversalReason: reason,
+            reversedByMembershipId: actor.membershipId,
+            reversedAt: new Date(),
+          })
           .where(eq(schema.productionBatches.id, id))
           .returning();
         await this.log(actor, 'production_batch:reverse', id, {
@@ -365,7 +627,7 @@ export class ProductionService {
 
   list(
     actor: ActorContext,
-    query: OffsetPaginationQueryDto,
+    query: ListBatchesQueryDto,
   ): Promise<OffsetPage<ProductionBatchDto>> {
     const norm = normalizeOffsetPagination(query, ['createdAt']);
     const table = schema.productionBatches;
@@ -373,6 +635,9 @@ export class ProductionService {
       const where = and(
         eq(table.tenantId, actor.tenantId),
         this.locations.scope(actor, table.branchId, table.departmentId),
+        query.from ? gte(table.createdAt, new Date(query.from)) : undefined,
+        this.inStage(tx, query.stage),
+        this.matches(tx, query.search),
       );
       const page = await paginate(
         () =>
@@ -398,7 +663,140 @@ export class ProductionService {
     });
   }
 
-  /** What a production supervisor may choose from: names and units, never prices. */
+  private inStage(
+    tx: TenantTx,
+    stage: ListBatchesQueryDto['stage'],
+  ): SQL | undefined {
+    const batch = schema.productionBatches;
+    const transfer = schema.stockTransfers;
+    if (!stage) return undefined;
+    if (stage === 'REVERSED') return eq(batch.status, 'REVERSED');
+    const having = (status?: string) =>
+      exists(
+        tx
+          .select({ id: transfer.id })
+          .from(transfer)
+          .where(
+            and(
+              eq(transfer.tenantId, batch.tenantId),
+              eq(transfer.batchId, batch.id),
+              status ? eq(transfer.status, status) : undefined,
+            ),
+          ),
+      );
+    return and(
+      eq(batch.status, 'POSTED'),
+      stage === 'NOT_SENT'
+        ? sql`NOT ${having()}`
+        : having(
+            {
+              WAITING: 'PENDING',
+              ACCEPTED: 'ACCEPTED',
+              ACCEPTED_WITH_DIFFERENCE: 'ACCEPTED_WITH_DISCREPANCY',
+            }[stage],
+          ),
+    );
+  }
+
+  /** A batch number, or the name of something it made. */
+  private matches(tx: TenantTx, search: string | undefined): SQL | undefined {
+    if (!search?.trim()) return undefined;
+    const pattern = `%${search.trim().replace(/[\\%_]/g, '\\$&')}%`;
+    const batch = schema.productionBatches;
+    const output = schema.productionBatchOutputs;
+    return or(
+      ilike(batch.number, pattern),
+      exists(
+        tx
+          .select({ id: output.id })
+          .from(output)
+          .innerJoin(
+            schema.catalogItems,
+            eq(schema.catalogItems.id, output.itemId),
+          )
+          .where(
+            and(
+              eq(output.tenantId, batch.tenantId),
+              eq(output.batchId, batch.id),
+              ilike(schema.catalogItems.name, pattern),
+            ),
+          ),
+      ),
+    );
+  }
+
+  /** What was made and wasted, added up from the batches themselves. */
+  summary(
+    actor: ActorContext,
+    query: BatchSummaryQueryDto,
+  ): Promise<ProductionSummaryDto> {
+    const batch = schema.productionBatches;
+    const item = schema.catalogItems;
+    return this.tenantDb.withTenantTransaction(actor.tenantId, async (tx) => {
+      const counted = and(
+        eq(batch.tenantId, actor.tenantId),
+        eq(batch.status, 'POSTED'),
+        this.locations.scope(actor, batch.branchId, batch.departmentId),
+        query.departmentId
+          ? eq(batch.departmentId, query.departmentId)
+          : undefined,
+        query.from ? gte(batch.createdAt, new Date(query.from)) : undefined,
+      );
+      const output = schema.productionBatchOutputs;
+      const waste = schema.productionBatchWaste;
+      const products = await tx
+        .select({
+          itemId: item.id,
+          itemName: item.name,
+          uom: item.uom,
+          made: sql<string>`SUM(${output.quantity})::numeric(19,4)::text`,
+          expected: sql<
+            string | null
+          >`SUM(${output.expectedQuantity})::numeric(19,4)::text`,
+          difference: sql<
+            string | null
+          >`SUM(${output.yieldVariance})::numeric(19,4)::text`,
+        })
+        .from(output)
+        .innerJoin(batch, eq(batch.id, output.batchId))
+        .innerJoin(item, eq(item.id, output.itemId))
+        .where(counted)
+        .groupBy(item.id)
+        .orderBy(asc(item.name));
+      const wasted = await tx
+        .select({
+          itemId: item.id,
+          itemName: item.name,
+          uom: item.uom,
+          quantity: sql<string>`SUM(${waste.quantity})::numeric(19,4)::text`,
+        })
+        .from(waste)
+        .innerJoin(batch, eq(batch.id, waste.batchId))
+        .innerJoin(item, eq(item.id, waste.itemId))
+        .where(counted)
+        .groupBy(item.id)
+        .orderBy(asc(item.name));
+      const [numbers] = await tx
+        .select({
+          batches: count(),
+          sent: count(schema.stockTransfers.id),
+        })
+        .from(batch)
+        .leftJoin(
+          schema.stockTransfers,
+          eq(schema.stockTransfers.batchId, batch.id),
+        )
+        .where(counted);
+      return {
+        batches: Number(numbers?.batches ?? 0),
+        sent: Number(numbers?.sent ?? 0),
+        products,
+        waste: wasted,
+      };
+    });
+  }
+
+  /** What a production supervisor may choose from: names and quantities, never prices. */
   options(actor: ActorContext): Promise<ProductionOptionsDto> {
     return this.tenantDb.withTenantTransaction(actor.tenantId, async (tx) => {
       const items = await tx
@@ -407,6 +805,7 @@ export class ProductionService {
           name: schema.catalogItems.name,
           uom: schema.catalogItems.uom,
           type: schema.catalogItems.itemType,
+          reorderLevel: schema.catalogItems.reorderLevel,
         })
         .from(schema.catalogItems)
         .where(
@@ -447,11 +846,44 @@ export class ProductionService {
         items
           .filter((i) => i.type === type)
           .map(({ id, name, uom }) => ({ id, name, uom }));
+      const materials = items
+        .filter((i) => i.type === 'RAW_MATERIAL')
+        .map(({ id, name, uom, reorderLevel }) => ({
+          id,
+          name,
+          uom,
+          reorderLevel,
+        }));
+      const stores = ofType('STORE');
+      const stock =
+        materials.length && stores.length
+          ? await tx
+              .select({
+                departmentId: schema.inventoryBalances.departmentId,
+                itemId: schema.inventoryBalances.itemId,
+                quantity: schema.inventoryBalances.quantity,
+              })
+              .from(schema.inventoryBalances)
+              .where(
+                and(
+                  eq(schema.inventoryBalances.tenantId, actor.tenantId),
+                  inArray(
+                    schema.inventoryBalances.departmentId,
+                    stores.map((s) => s.id),
+                  ),
+                  inArray(
+                    schema.inventoryBalances.itemId,
+                    materials.map((m) => m.id),
+                  ),
+                ),
+              )
+          : [];
       return {
-        materials: itemsOfType('RAW_MATERIAL'),
+        materials,
         products: itemsOfType('FINISHED_GOOD'),
-        stores: ofType('STORE'),
+        stores,
         dispatch: ofType('DISPATCH'),
+        stock,
       };
     });
   }
@@ -460,8 +892,9 @@ export class ProductionService {
     tx: TenantTx,
     actor: ActorContext,
     id: string,
+    lock = false,
   ): Promise<BatchRow> {
-    const [batch] = await tx
+    const query = tx
       .select()
       .from(schema.productionBatches)
       .where(
@@ -470,6 +903,7 @@ export class ProductionService {
           eq(schema.productionBatches.id, id),
         ),
       );
+    const [batch] = lock ? await query.for('update') : await query;
     if (!batch)
       throw new NotFoundException({
         code: ERROR_CODES.RESOURCE_NOT_FOUND,
@@ -506,53 +940,104 @@ export class ProductionService {
       .select()
       .from(schema.productionBatchWaste)
       .where(byBatch(schema.productionBatchWaste));
-    const transfers = await tx
-      .select()
-      .from(schema.stockTransfers)
+    const transfers = await this.transfersOf(tx, tenantId, ids);
+    const accepted = transfers.length
+      ? await tx
+          .select()
+          .from(schema.stockTransferLines)
+          .where(
+            and(
+              eq(schema.stockTransferLines.tenantId, tenantId),
+              inArray(
+                schema.stockTransferLines.transferId,
+                transfers.map((t) => t.id),
+              ),
+            ),
+          )
+      : [];
+    const items = await tx
+      .select({
+        id: schema.catalogItems.id,
+        name: schema.catalogItems.name,
+        uom: schema.catalogItems.uom,
+      })
+      .from(schema.catalogItems)
       .where(
         and(
-          eq(schema.stockTransfers.tenantId, tenantId),
-          inArray(schema.stockTransfers.batchId, ids),
+          eq(schema.catalogItems.tenantId, tenantId),
+          inArray(schema.catalogItems.id, [
+            ...new Set(
+              [...materials, ...outputs, ...waste].map((l) => l.itemId),
+            ),
+          ]),
         ),
       );
+    const people = await tx
+      .select({
+        id: schema.tenantMemberships.id,
+        name: schema.tenantMemberships.displayName,
+      })
+      .from(schema.tenantMemberships)
+      .where(
+        and(
+          eq(schema.tenantMemberships.tenantId, tenantId),
+          inArray(schema.tenantMemberships.id, [
+            ...new Set([
+              ...batches.map((b) => b.createdByMembershipId),
+              ...transfers.flatMap((t) => t.sentByMembershipId ?? []),
+            ]),
+          ]),
+        ),
+      );
+    const nameOf = (id: string) =>
+      people.find((p) => p.id === id)?.name ?? 'Staff';
+    const itemOf = (itemId: string) => {
+      const item = items.find((i) => i.id === itemId)!;
+      return { itemId, itemName: item.name, uom: item.uom };
+    };
 
     return batches.map((batch) => {
-      const transfer = transfers.find((t) => t.batchId === batch.id)!;
+      const transfer = transfers.find((t) => t.batchId === batch.id);
       const mine = <T extends { batchId: string }>(rows: T[]) =>
         rows.filter((r) => r.batchId === batch.id);
       return {
-        ...omit(batch, 'tenantId'),
+        ...omit(batch, 'tenantId', 'reversedAt', 'reversedByMembershipId'),
         status: batch.status as ProductionBatchDto['status'],
+        createdByName: nameOf(batch.createdByMembershipId),
         createdAt: batch.createdAt.toISOString(),
-        transfer: {
-          id: transfer.id,
-          number: transfer.number,
-          status: transfer.status as ProductionBatchDto['transfer']['status'],
-        },
-        materials: mine(materials).map(({ itemId, quantity }) => ({
-          itemId,
-          quantity,
+        transfer: transfer
+          ? {
+              id: transfer.id,
+              number: transfer.number,
+              status: transfer.status as TransferStatus,
+              sentAt: transfer.createdAt.toISOString(),
+              sentByName: nameOf(
+                transfer.sentByMembershipId ?? batch.createdByMembershipId,
+              ),
+            }
+          : null,
+        materials: mine(materials).map((m) => ({
+          ...itemOf(m.itemId),
+          quantity: m.quantity,
+          expectedLeft: m.expectedLeft,
+          countedLeft: m.countedLeft,
         })),
-        outputs: mine(outputs).map(
-          ({
-            itemId,
-            quantity,
-            expectedQuantity,
-            yieldVariance,
-            yieldVariancePercent,
-          }) => ({
-            itemId,
-            quantity,
-            expectedQuantity,
-            yieldVariance,
-            yieldVariancePercent,
-          }),
-        ),
-        waste: mine(waste).map(({ itemId, quantity, reason, note }) => ({
-          itemId,
-          quantity,
-          reason: reason as ProductionBatchDto['waste'][number]['reason'],
-          note,
+        outputs: mine(outputs).map((o) => ({
+          ...itemOf(o.itemId),
+          quantity: o.quantity,
+          expectedQuantity: o.expectedQuantity,
+          yieldVariance: o.yieldVariance,
+          yieldVariancePercent: o.yieldVariancePercent,
+          acceptedQuantity:
+            accepted.find(
+              (l) => l.transferId === transfer?.id && l.itemId === o.itemId,
+            )?.acceptedQuantity ?? null,
+        })),
+        waste: mine(waste).map((w) => ({
+          ...itemOf(w.itemId),
+          quantity: w.quantity,
+          reason: w.reason as ProductionBatchDto['waste'][number]['reason'],
+          note: w.note,
         })),
       };
     });

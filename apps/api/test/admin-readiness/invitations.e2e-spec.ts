@@ -324,6 +324,8 @@ describe('ADM-06 staff invitations', () => {
       inviterName: expect.any(String),
       expiresAt: expect.any(String),
       emailHint: 'j***@cadence.test',
+      displayName: 'Invited Staff',
+      hasAccount: false,
     });
     for (const account of [unverified, unrelated]) {
       const response = await accept(token, account);
@@ -513,6 +515,92 @@ describe('ADM-06 staff invitations', () => {
 
     // The username now belongs to an account, so nobody else can be invited with it.
     assertStatus(await inviteWith(freshEmail(), handle), 409, 'CONFLICT');
+  });
+
+  const setPassword = (token: string, password = 'FirstPass123!') =>
+    api('post', '/invitations/set-password').send({ token, password });
+  const signIn = (email: string, password: string) =>
+    request(server()).post('/api/auth/sign-in/email').send({ email, password });
+
+  it('TEST-W2R-INV-001 sets a first password, joins and signs in', async () => {
+    const { email, id, token } = await issued();
+    assertStatus(await setPassword(token, 'short'), 400);
+    expect(assertStatus(await setPassword(token), 200)).toEqual({ email });
+    expect((await stored(id)).status).toBe('ACCEPTED');
+    const login = await signIn(email, 'FirstPass123!');
+    expect(login.status).toBe(200);
+    const me = await request(server())
+      .get('/api/v1/me')
+      .set('Cookie', login.headers['set-cookie'] as unknown as string[])
+      .set('x-tenant-id', owner.tenantId);
+    expect(assertStatus(me, 200).activeContext).toMatchObject({
+      departments: [expect.objectContaining({ id: owner.departmentId })],
+    });
+    // The link works once, and cannot be used to change the password later.
+    assertStatus(
+      await setPassword(token, 'OtherPass123!'),
+      410,
+      'INVITATION_UNAVAILABLE',
+    );
+    expect((await signIn(email, 'OtherPass123!')).status).toBe(401);
+  });
+
+  it('TEST-W2R-INV-002 lets one of two simultaneous submissions through', async () => {
+    const { email, token } = await issued();
+    const results = await Promise.all([setPassword(token), setPassword(token)]);
+    expect(results.map((r) => r.status).sort((a, b) => a - b)).toEqual([
+      200, 410,
+    ]);
+    const { rowCount } = await db.query(
+      'SELECT 1 FROM "user" WHERE email = $1',
+      [email],
+    );
+    expect(rowCount).toBe(1);
+  });
+
+  it('TEST-W2R-INV-003 never changes the password of a verified account', async () => {
+    const { email, id, token } = await issued();
+    await identity(email);
+    expect(assertStatus(await preview(token), 200).hasAccount).toBe(true);
+    assertStatus(await setPassword(token), 409, 'CONFLICT');
+    expect((await stored(id)).status).toBe('PENDING');
+    expect((await signIn(email, 'AdmTestPassword123!')).status).toBe(200);
+  });
+
+  it('TEST-W2R-INV-004 discards the password and sessions of an unverified sign-up', async () => {
+    const { email, token } = await issued();
+    const squatter = await identity(email, false);
+    assertStatus(await setPassword(token), 200);
+    assertStatus(await api('get', '/me', squatter), 401);
+    expect((await signIn(email, 'AdmTestPassword123!')).status).toBe(401);
+    expect((await signIn(email, 'FirstPass123!')).status).toBe(200);
+  });
+
+  it('TEST-W2R-INV-005 creates nothing when the invitation cannot be used', async () => {
+    const [expired, revoked, full] = [
+      await issued(),
+      await issued(),
+      await issued(),
+    ];
+    await db.query(
+      "UPDATE staff_invitations SET expires_at = now() - interval '1 day' WHERE id = $1",
+      [expired.id],
+    );
+    assertStatus(await revoke(revoked.id), 204);
+    for (const { token } of [expired, revoked])
+      assertStatus(await setPassword(token), 410, 'INVITATION_UNAVAILABLE');
+    assertStatus(
+      await setPassword(randomBytes(32).toString('base64url')),
+      410,
+      'INVITATION_UNAVAILABLE',
+    );
+    await setPlan(db, owner.tenantId, { maxStaff: 1 });
+    assertStatus(await setPassword(full.token), 403, 'PLAN_LIMIT_REACHED');
+    const { rowCount } = await db.query(
+      'SELECT 1 FROM "user" WHERE email = ANY($1)',
+      [[expired.email, revoked.email, full.email]],
+    );
+    expect(rowCount).toBe(0);
   });
 
   it('TEST-ADM-INV-015 documents the legacy authUserId path as deprecated', async () => {

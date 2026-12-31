@@ -3,6 +3,7 @@ import { useWorkspace as useFormWorkspace } from '../../integration/workspace';
 import { useStaffActions } from '../policy';
 import { useWorkspace } from '../../integration/workspace';
 import { useState } from 'react';
+import { toast } from 'sonner';
 import { StaffHeading } from '../StaffPages';
 import { submitOutgoing, signIncoming, type CountLine } from './model';
 import './handover.css';
@@ -19,7 +20,6 @@ export function HandoverPage({ department, lines, actor }: Props) {
   const [note, setNote] = useState('');
   const [checked, setChecked] = useState(false);
   const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
   const record = workspace.data.handover;
   const signed = record?.status === 'SEALED_PENDING_SYNC';
   const format = (value: number, line: CountLine) =>
@@ -111,7 +111,6 @@ export function HandoverPage({ department, lines, actor }: Props) {
             onSubmit={async (e) => {
               e.preventDefault();
               setError('');
-              setNotice('');
               try {
                 permissions.require(record ? 'handover:sign' : 'handover:submit');
                 if (!checked)
@@ -119,13 +118,13 @@ export function HandoverPage({ department, lines, actor }: Props) {
                 if (!record) {
                   submitOutgoing(lines, counts, note, actor);
                   await workspace.submit({ type: 'handover:submit', counts, note });
-                  setNotice(
+                  toast.success(
                     'Outgoing handover submitted. The incoming lead must independently verify and co-sign.'
                   );
                 } else {
                   signIncoming(record, counts, note, actor, lines);
                   await workspace.submit({ type: 'handover:sign', counts, note });
-                  setNotice(
+                  toast.success(
                     'Incoming verification recorded. Handover is pending server acknowledgement.'
                   );
                 }
@@ -208,11 +207,6 @@ export function HandoverPage({ department, lines, actor }: Props) {
               </div>
             </fieldset>
           </form>
-        )}
-        {notice && (
-          <p role="status" className="sw-callout">
-            {notice}
-          </p>
         )}
       </>
     </>

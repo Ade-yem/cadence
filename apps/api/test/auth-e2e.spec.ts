@@ -159,7 +159,7 @@ describe('Authentication & Session Flow (e2e)', () => {
         .post('/api/auth/update-user')
         .set('Cookie', Array.isArray(cookie) ? cookie : [String(cookie)])
         .send({ username: `renamed.${suffix}` })
-        .expect(400);
+        .expect(200);
 
       await request(app.getHttpServer())
         .get(`/api/auth/is-username-available?username=${username}`)

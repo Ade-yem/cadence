@@ -19,9 +19,11 @@ import {
   desc,
   ilike,
   inArray,
+  ne,
   sql,
   type SQL,
 } from 'drizzle-orm';
+import { AuthService } from '../auth/auth.service.js';
 import { PermissionResolutionService } from '../access-control/permission-resolution.service.js';
 import { AuditService } from '../audit/audit.service.js';
 import type { ActorContext } from '../auth/actor-context.js';
@@ -81,6 +83,8 @@ export class StaffService {
     private readonly tenantDb?: TenantDbService,
     @Optional()
     private readonly entitlementService?: EntitlementService,
+    @Optional()
+    private readonly authService?: AuthService,
   ) {}
 
   private withTenant<T>(
@@ -298,6 +302,9 @@ export class StaffService {
         norm.status === 'INVITED'
       ) {
         conditions.push(eq(schema.tenantMemberships.status, norm.status));
+      } else {
+        // ADM-08.6: Removed (INACTIVE) staff are left out of the default staff list.
+        conditions.push(ne(schema.tenantMemberships.status, 'INACTIVE'));
       }
       if (query.roleKey) {
         conditions.push(eq(schema.tenantMemberships.roleKey, query.roleKey));
@@ -349,13 +356,16 @@ export class StaffService {
   /**
    * Attaches branch and department scope IDs, so clients can edit access without clearing it.
    */
-  private async withScopes<T extends { id: string }>(
+  private async withScopes<T extends { id: string; authUserId?: string }>(
     client: Database,
     tenantId: string,
     rows: T[],
   ) {
     if (rows.length === 0) return [];
     const ids = rows.map((row) => row.id);
+    const authUserIds = rows
+      .map((row) => row.authUserId)
+      .filter((id): id is string => typeof id === 'string' && id.length > 0);
     const branches = await client
       .select()
       .from(schema.membershipBranches)
@@ -374,8 +384,29 @@ export class StaffService {
           inArray(schema.membershipDepartments.membershipId, ids),
         ),
       );
+    const users =
+      authUserIds.length > 0
+        ? await this.db
+            .select({
+              id: schema.user.id,
+              lastSignInAt: schema.user.lastSignInAt,
+            })
+            .from(schema.user)
+            .where(inArray(schema.user.id, authUserIds))
+        : [];
+    const lastSignInByUser = new Map(
+      users.map((u) => [
+        u.id,
+        u.lastSignInAt instanceof Date
+          ? u.lastSignInAt.toISOString()
+          : (u.lastSignInAt ?? null),
+      ]),
+    );
     return rows.map((row) => ({
       ...row,
+      lastSignInAt: row.authUserId
+        ? (lastSignInByUser.get(row.authUserId) ?? null)
+        : null,
       branchIds: branches
         .filter((b) => b.membershipId === row.id)
         .map((b) => b.branchId),
@@ -874,18 +905,98 @@ export class StaffService {
         )
         .returning();
 
+      if (status !== 'ACTIVE') {
+        await this.revokeSessionsIfNoOtherActiveBusiness(
+          membership.authUserId,
+          tenantId,
+        );
+      }
+
       return updated!;
     });
   }
 
   /**
-   * Removes a staff member from the tenant.
-   * Enforces the invariant that a tenant must retain at least one active OWNER.
-   * Cleans up all branch and department associations atomically.
+   * Deletes a user's active sessions if they hold no other ACTIVE tenant membership.
+   */
+  private async revokeSessionsIfNoOtherActiveBusiness(
+    authUserId: string,
+    excludedTenantId: string,
+  ): Promise<void> {
+    const otherActive = await this.db
+      .select({ id: schema.tenantMemberships.id })
+      .from(schema.tenantMemberships)
+      .where(
+        and(
+          eq(schema.tenantMemberships.authUserId, authUserId),
+          ne(schema.tenantMemberships.tenantId, excludedTenantId),
+          eq(schema.tenantMemberships.status, 'ACTIVE'),
+        ),
+      )
+      .limit(1);
+
+    if (otherActive.length === 0) {
+      await this.db
+        .delete(schema.session)
+        .where(eq(schema.session.userId, authUserId));
+    }
+  }
+
+  /**
+   * Requests a Better Auth password-reset email for a staff member in the caller's tenant
+   * without returning the reset link or token.
+   */
+  async sendPasswordLink(
+    tenantId: string,
+    membershipId: string,
+    actor?: ActorContext,
+  ): Promise<{ sent: true }> {
+    return this.withTenant(tenantId, async () => {
+      const [membership] = await this.client
+        .select()
+        .from(schema.tenantMemberships)
+        .where(
+          and(
+            eq(schema.tenantMemberships.id, membershipId),
+            eq(schema.tenantMemberships.tenantId, tenantId),
+          ),
+        )
+        .limit(1);
+
+      if (!membership) {
+        throw new NotFoundException('Staff membership not found');
+      }
+
+      await this.assertCanMutateMember(tenantId, membership, actor);
+
+      const [userRow] = await this.db
+        .select({ email: schema.user.email })
+        .from(schema.user)
+        .where(eq(schema.user.id, membership.authUserId))
+        .limit(1);
+
+      if (!userRow?.email) {
+        throw new NotFoundException('Staff account email not found');
+      }
+
+      if (this.authService?.auth?.api?.requestPasswordReset) {
+        await this.authService.auth.api.requestPasswordReset({
+          body: { email: userRow.email },
+        });
+      }
+
+      return { sent: true };
+    });
+  }
+
+  /**
+   * Removes a staff member from the tenant by setting status to `INACTIVE`, keeping
+   * the row so historical records retain their name. Drops branch/department links
+   * and ends their sessions if they have no other active business.
    *
    * @param tenantId - The UUID of the tenant.
    * @param membershipId - The UUID of the membership to remove.
-   * @returns Deleted membership record.
+   * @returns Updated (INACTIVE) membership record.
    * @throws {NotFoundException} If the membership is not found within the tenant.
    * @throws {BadRequestException} If attempting to remove the last active OWNER.
    */
@@ -949,7 +1060,7 @@ export class StaffService {
         }
       }
 
-      return this.runTx(async (tx) => {
+      const updated = await this.runTx(async (tx) => {
         await tx
           .delete(schema.membershipBranches)
           .where(
@@ -968,8 +1079,9 @@ export class StaffService {
             ),
           );
 
-        const [deleted] = await tx
-          .delete(schema.tenantMemberships)
+        const [row] = await tx
+          .update(schema.tenantMemberships)
+          .set({ status: 'INACTIVE', updatedAt: new Date() })
           .where(
             and(
               eq(schema.tenantMemberships.id, membershipId),
@@ -978,8 +1090,15 @@ export class StaffService {
           )
           .returning();
 
-        return deleted!;
+        return row!;
       });
+
+      await this.revokeSessionsIfNoOtherActiveBusiness(
+        membership.authUserId,
+        tenantId,
+      );
+
+      return updated;
     });
   }
 }

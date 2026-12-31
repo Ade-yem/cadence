@@ -22,6 +22,7 @@ import {
   CurrentShiftQueryDto,
   DraftHandoverDto,
   OpenShiftDto,
+  SaveCountDto,
 } from './shifts.dto.js';
 import { ShiftsService } from './shifts.service.js';
 
@@ -53,6 +54,30 @@ export class ShiftsController {
     return this.shifts.current(actor, query.departmentId);
   }
 
+  @ApiOperation({
+    summary: 'The last closed shift of a department, or null',
+  })
+  @Get('previous')
+  @RequirePermission(PERMISSION_KEYS.SHIFTS_READ)
+  previous(
+    @CurrentActor() actor: ActorContext,
+    @Query() query: CurrentShiftQueryDto,
+  ) {
+    return this.shifts.previous(actor, query.departmentId);
+  }
+
+  @ApiOperation({
+    summary: 'A shift’s drawer: money in, money out and what should be there',
+  })
+  @Get(':id/cash')
+  @RequirePermission(PERMISSION_KEYS.EXPENSES_CREATE)
+  cash(
+    @CurrentActor() actor: ActorContext,
+    @Param('id', createUuidPipe()) id: string,
+  ) {
+    return this.shifts.cash(actor, id);
+  }
+
   @ApiOperation({ summary: 'Get a shift by id' })
   @Get(':id')
   @RequirePermission(PERMISSION_KEYS.SHIFTS_READ)
@@ -73,6 +98,20 @@ export class ShiftsController {
     @Param('id', createUuidPipe()) id: string,
   ) {
     return this.shifts.reconciliation(actor, id);
+  }
+
+  @ApiOperation({
+    summary: 'Save Dispatch’s blind closing count, which can’t change after',
+  })
+  @Post(':id/count')
+  @RequirePermission(PERMISSION_KEYS.SHIFTS_OPEN)
+  saveCount(
+    @CurrentActor() actor: ActorContext,
+    @Param('id', createUuidPipe()) id: string,
+    @Body() body: SaveCountDto,
+    @Headers('idempotency-key') key?: string,
+  ) {
+    return this.shifts.saveCount(actor, id, body, key);
   }
 
   @ApiOperation({ summary: 'Submit closing counts for handover' })

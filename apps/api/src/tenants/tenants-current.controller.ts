@@ -1,4 +1,16 @@
-import { Body, Controller, Get, Patch, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Patch,
+  Put,
+  Res,
+  UploadedFile,
+  UseGuards,
+  UseInterceptors,
+} from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import {
   ApiCookieAuth,
   ApiHeader,
@@ -6,6 +18,7 @@ import {
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
+import type { Response } from 'express';
 import type { ActorContext } from '../auth/actor-context.js';
 import { CurrentActor } from '../auth/decorators/current-actor.decorator.js';
 import { RequirePermission } from '../auth/decorators/require-permission.decorator.js';
@@ -19,9 +32,10 @@ import {
 } from './dto/tenant-profile.dto.js';
 import { TenantProfileService } from './tenant-profile.service.js';
 import { TenantSettingsService } from './tenant-settings.service.js';
+import { MAX_LOGO_BYTES, TenantLogoService } from './tenant-logo.service.js';
 
 /**
- * Controller exposing `GET/PATCH /tenants/current` and `GET/PATCH /tenants/current/settings`.
+ * Controller exposing `GET/PATCH /tenants/current`, logo routes, and `GET/PATCH /tenants/current/settings`.
  */
 @ApiTags('Tenants')
 @ApiCookieAuth('better-auth.session_token')
@@ -36,6 +50,7 @@ export class TenantsCurrentController {
   constructor(
     private readonly tenantProfileService: TenantProfileService,
     private readonly tenantSettingsService: TenantSettingsService,
+    private readonly tenantLogoService: TenantLogoService,
   ) {}
 
   @Get()
@@ -55,6 +70,42 @@ export class TenantsCurrentController {
     @Body() body: UpdateTenantProfileDto,
   ) {
     return this.tenantProfileService.updateCurrent(actor, body);
+  }
+
+  @Get('logo')
+  @ApiOperation({ summary: 'Get current tenant logo image' })
+  async getLogo(
+    @CurrentActor() actor: ActorContext,
+    @Res() res: Response,
+  ): Promise<void> {
+    const logo = await this.tenantLogoService.get(actor.tenantId);
+    res.setHeader('Content-Type', logo.contentType);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('ETag', `"${logo.sha256}"`);
+    res.setHeader('Cache-Control', 'private, max-age=86400');
+    res.status(200).send(logo.bytes);
+  }
+
+  @Put('logo')
+  @RequirePermission(PERMISSION_KEYS.TENANT_UPDATE)
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: MAX_LOGO_BYTES },
+    }),
+  )
+  @ApiOperation({ summary: 'Upload or replace current tenant logo' })
+  async putLogo(
+    @CurrentActor() actor: ActorContext,
+    @UploadedFile() file?: { buffer: Buffer },
+  ) {
+    return this.tenantLogoService.upsert(actor, file?.buffer);
+  }
+
+  @Delete('logo')
+  @RequirePermission(PERMISSION_KEYS.TENANT_UPDATE)
+  @ApiOperation({ summary: 'Delete current tenant logo' })
+  async deleteLogo(@CurrentActor() actor: ActorContext) {
+    return this.tenantLogoService.remove(actor);
   }
 
   @Get('settings')

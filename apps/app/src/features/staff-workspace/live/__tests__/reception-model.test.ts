@@ -1,71 +1,75 @@
 /**
- * @file Unit tests for the Reception rules: stages, payment labels, filtering, shift totals,
- * expected cash and the handover helpers.
+ * @file Unit tests for the Reception rules: stages, payment wording, credit left, drawer
+ * differences, the handover helpers and payment entry.
  */
 import { describe, expect, it } from 'vitest';
-import { formatMoney } from '../../../api/decimal';
+import { formatMoney, scaled } from '../../../api/decimal';
 import {
-  amountDue,
+  ORDER_TABS,
   cashDifference,
+  creditLeft,
   customerLabel,
-  expectedDrawerCash,
-  filterOrders,
+  differenceText,
   handoverPhase,
   handoverRole,
   isOpenAtReception,
   isReadyToPush,
+  itemsText,
   normalizeName,
   openingFloat,
   orderLog,
   orderStage,
-  paymentLabel,
-  queuedForDispatch,
-  shiftTotals,
-  signed,
+  paymentText,
   submittedCount,
-  sum,
+  toRecord,
 } from '../reception/model';
-import { expense, order, paidOrder, payment, shift, submittedShift } from './reception-fixtures';
+import { readTenders } from '../reception/PaymentForm';
+import { order, paidOrder, payment, shift, submittedShift } from './reception-fixtures';
 
 const money = (amount: string) => formatMoney(amount, 'NGN');
 
-describe('order stage and payment label', () => {
+describe('order stage and payment wording', () => {
   it.each([
     ['PENDING_SETTLEMENT', 'Awaiting payment'],
-    ['PAID_PENDING_DISPATCH', 'At Reception'],
-    ['CREDIT_APPROVED_PENDING_DISPATCH', 'At Reception'],
-    ['PUSHED', 'In dispatch'],
+    ['PAID_PENDING_DISPATCH', 'Ready to send'],
+    ['CREDIT_APPROVED_PENDING_DISPATCH', 'Ready to send'],
+    ['PUSHED', 'In Dispatch'],
     ['FULFILLED', 'Fulfilled'],
     ['CANCELLED', 'Cancelled'],
-  ] as const)('reads %s as "%s"', (status, stage) => {
+  ] as const)('reads %s as "%s", and the tab of that name lists it', (status, stage) => {
     expect(orderStage(order({ status }))).toBe(stage);
+    expect(ORDER_TABS.find((tab) => tab.label === stage)?.status).toContain(status);
   });
 
-  it('labels payment in the design vocabulary', () => {
-    expect(paymentLabel(order())).toBe('Unpaid');
-    expect(paymentLabel(order({ paymentStatus: 'PARTIALLY_PAID', payments: [payment()] }))).toBe(
-      'Part paid'
+  it('says how an order was paid in one phrase', () => {
+    expect(paymentText(order(), money)).toBe('Unpaid');
+    expect(paymentText(order({ paidAmount: '1000.0000', payments: [payment()] }), money)).toBe(
+      '₦2,600.00 to pay'
     );
-    expect(paymentLabel(paidOrder())).toBe('Paid');
+    expect(paymentText(paidOrder(), money)).toBe('Paid');
     expect(
-      paymentLabel(
+      paymentText(
         order({
           status: 'CREDIT_APPROVED_PENDING_DISPATCH',
           paymentStatus: 'CREDIT_OUTSTANDING',
+          paidAmount: '3600.0000',
           payments: [payment({ tenderType: 'DEBT', amount: '3600.0000' })],
-        })
+        }),
+        money
       )
-    ).toBe('Credit outstanding');
+    ).toBe('₦3,600.00 on credit');
+    expect(paymentText(order({ status: 'CANCELLED' }), money)).toBe('Unpaid');
   });
 
-  it('reports what is still due, never below zero and zero once cancelled', () => {
-    expect(amountDue(order())).toBe('3600.0000');
-    expect(amountDue(order({ payments: [payment({ amount: '1000.0000' })] }))).toBe('2600.0000');
-    expect(amountDue(paidOrder())).toBe('0.0000');
-    expect(amountDue(order({ status: 'CANCELLED' }))).toBe('0.0000');
+  it('reports what is still to record, never below zero and zero once cancelled', () => {
+    expect(toRecord(order())).toBe('3600.0000');
+    expect(toRecord(order({ paidAmount: '1000.0000' }))).toBe('2600.0000');
+    expect(toRecord(order({ paidAmount: '4000.0000' }))).toBe('0.0000');
+    expect(toRecord(paidOrder())).toBe('0.0000');
+    expect(toRecord(order({ status: 'CANCELLED' }))).toBe('0.0000');
   });
 
-  it('knows which orders can be pushed and which are still open at Reception', () => {
+  it('knows which orders can be sent and which are still open at Reception', () => {
     expect(isReadyToPush(paidOrder())).toBe(true);
     expect(isReadyToPush(order())).toBe(false);
     expect(isReadyToPush(order({ status: 'PUSHED' }))).toBe(false);
@@ -74,117 +78,59 @@ describe('order stage and payment label', () => {
     expect(isOpenAtReception(order({ status: 'CANCELLED' }))).toBe(false);
   });
 
-  it('shows the walk-in label for an order without a customer', () => {
+  it('names the customer and the items', () => {
     expect(customerLabel(order())).toBe('Walk-in customer');
     expect(customerLabel(order({ customerName: 'Grand Café' }))).toBe('Grand Café');
+    expect(itemsText(order())).toBe('3 Family Loaf');
   });
-});
 
-describe('searching and filtering orders', () => {
-  const orders = [
-    order({ id: '1', number: 'ORD-000001', customerName: 'Grand Café' }),
-    paidOrder({ id: '2', number: 'ORD-000002' }),
-    order({ id: '3', number: 'ORD-000003', status: 'PUSHED' }),
-    order({ id: '4', number: 'ORD-000004', status: 'FULFILLED', customerName: 'Maple Kitchen' }),
-  ];
-
-  it('ignores case, accents and surrounding spaces', () => {
+  it('ignores case, accents and surrounding spaces when searching', () => {
     expect(normalizeName('  GRAND Café ')).toBe('grand cafe');
   });
-
-  it('filters by stage, with Awaiting dispatch meaning the paid orders still at Reception', () => {
-    expect(filterOrders(orders, 'All orders', '')).toHaveLength(4);
-    expect(filterOrders(orders, 'Awaiting payment', '').map((o) => o.id)).toEqual(['1']);
-    expect(filterOrders(orders, 'Awaiting dispatch', '').map((o) => o.id)).toEqual(['2']);
-    expect(filterOrders(orders, 'In dispatch', '').map((o) => o.id)).toEqual(['3']);
-    expect(filterOrders(orders, 'Fulfilled', '').map((o) => o.id)).toEqual(['4']);
-  });
-
-  it('searches the order number and the customer name together with the filter', () => {
-    expect(filterOrders(orders, 'All orders', 'grand cafe').map((o) => o.id)).toEqual(['1']);
-    expect(filterOrders(orders, 'All orders', '000003').map((o) => o.id)).toEqual(['3']);
-    expect(filterOrders(orders, 'In dispatch', 'grand')).toEqual([]);
-    expect(filterOrders(orders, 'All orders', 'walk-in').map((o) => o.id)).toEqual(['2', '3']);
-  });
-
-  it('queues only the orders waiting for the push', () => {
-    expect(queuedForDispatch(orders).map((o) => o.id)).toEqual(['2']);
-  });
 });
 
-describe('shift totals and the expected drawer', () => {
-  const since = '2026-12-22T06:00:00.000Z';
-  const orders = [
-    order({
-      payments: [
-        payment({ tenderType: 'CASH', amount: '4000.0000', createdAt: '2026-12-22T07:00:00.000Z' }),
-        payment({
-          tenderType: 'TRANSFER',
-          amount: '1000.5000',
-          createdAt: '2026-12-22T07:30:00.000Z',
-        }),
-        payment({ tenderType: 'DEBT', amount: '600.0000', createdAt: '2026-12-22T08:00:00.000Z' }),
-        // Before the shift opened: belongs to the previous shift.
-        payment({ tenderType: 'CASH', amount: '9999.0000', createdAt: '2026-12-21T20:00:00.000Z' }),
-      ],
-    }),
-    order({
-      id: 'o2',
-      payments: [
-        payment({ tenderType: 'CASH', amount: '1000.0000', createdAt: '2026-12-22T09:00:00.000Z' }),
-        // A reversal subtracts.
-        payment({
-          tenderType: 'CASH',
-          amount: '-1000.0000',
-          reversesPaymentId: 'x',
-          createdAt: '2026-12-22T09:10:00.000Z',
-        }),
-      ],
-    }),
-  ];
-
-  it('adds cash, transfers and credit exactly, from this shift only, netting reversals', () => {
-    const totals = shiftTotals(orders, [], since);
-    expect(totals).toMatchObject({ cash: '4000.0000', transfers: '1000.5000', credit: '600.0000' });
+describe('credit and drawer arithmetic', () => {
+  it('takes debts and unpaid orders already sent off the limit, never below zero', () => {
+    const owes = { balance: '20000.0000', unpaidSentOrders: '5000.5000' };
+    expect(creditLeft('50000.0000', owes)).toBe('24999.5000');
+    expect(creditLeft('10000.0000', owes)).toBe('0.0000');
+    expect(creditLeft(null, { balance: '0', unpaidSentOrders: '0' })).toBe('0.0000');
   });
 
-  it('deducts only approved outflows and keeps pending ones apart', () => {
-    const totals = shiftTotals(
-      [],
-      [
-        expense({ amount: '1500.0000', status: 'APPROVED' }),
-        expense({ id: 'e2', amount: '700.0000', status: 'PENDING_APPROVAL' }),
-        expense({ id: 'e3', amount: '300.0000', status: 'REJECTED' }),
-        expense({
-          id: 'e4',
-          amount: '5000.0000',
-          status: 'APPROVED',
-          createdAt: '2026-12-21T09:00:00.000Z',
-        }),
-      ],
-      since
-    );
-    expect(totals.cashOutflow).toBe('1500.0000');
-    expect(totals.pendingOutflow).toBe('700.0000');
-  });
-
-  it('expects float + cash received − outflows in the drawer', () => {
-    const totals = shiftTotals(orders, [expense({ amount: '1500.0000' })], since);
-    expect(expectedDrawerCash('10000.0000', totals)).toBe('12500.0000');
-  });
-
-  it('computes the signed difference without floating-point error', () => {
+  it('computes and words the difference without floating-point error', () => {
     expect(cashDifference('12500.0000', '12500.0000')).toBe('0.0000');
     expect(cashDifference('12499.9000', '12500.0000')).toBe('-0.1000');
     expect(cashDifference('0.3000', '0.1000')).toBe('0.2000');
-    expect(signed('-200.0000', money)).toBe('−₦200.00');
-    expect(signed('50.0000', money)).toBe('+₦50.00');
-    expect(signed('0.0000', money)).toBe('₦0.00');
+    expect(differenceText('-200.0000', money)).toBe('₦200.00 short');
+    expect(differenceText('50.0000', money)).toBe('₦50.00 over');
+    expect(differenceText('0.0000', money)).toBe('None');
+  });
+});
+
+describe('payment entry', () => {
+  const due = scaled('3600');
+  it('turns the ticked ways of paying into tenders', () => {
+    expect(readTenders({ CASH: '1000', TRANSFER: '2600' }, ' TRF-9 ', due, money)).toEqual({
+      tenders: [
+        { tenderType: 'CASH', amount: '1000' },
+        { tenderType: 'TRANSFER', amount: '2600', bankReference: 'TRF-9' },
+      ],
+    });
   });
 
-  it('sums decimal strings exactly', () => {
-    expect(sum(['0.1000', '0.2000'])).toBe('0.3000');
-    expect(sum([])).toBe('0.0000');
+  it.each([
+    ['nothing ticked', {}, { form: 'Choose how they are paying.' }],
+    ['a blank amount', { CASH: '' }, { CASH: 'Enter an amount above zero, without commas' }],
+    ['a comma', { CASH: '12,5' }, { CASH: 'Enter an amount above zero, without commas' }],
+    ['zero', { DEBT: '0' }, { DEBT: 'Enter an amount above zero, without commas' }],
+    ['too much', { CASH: '3600.01' }, { form: 'This is ₦0.01 more than is left to pay.' }],
+    [
+      'a transfer without its reference',
+      { TRANSFER: '100' },
+      { reference: 'Enter the reference from the bank alert' },
+    ],
+  ])('refuses %s beside the right field', (_name, tenders, errors) => {
+    expect(readTenders(tenders, '', due, money)).toEqual({ errors });
   });
 });
 
@@ -222,14 +168,18 @@ describe('handover helpers', () => {
   });
 });
 
-describe('order log', () => {
-  it('lists the order history newest first from what the server recorded', () => {
+describe('order history', () => {
+  it('lists the history newest first from what the server recorded', () => {
     const log = orderLog(
       order({
         status: 'PUSHED',
         createdAt: '2026-12-22T07:00:00.000Z',
         payments: [
-          payment({ amount: '3600.0000', createdAt: '2026-12-22T07:05:00.000Z' }),
+          payment({
+            amount: '3500.0000',
+            createdByName: 'Adeola',
+            createdAt: '2026-12-22T07:05:00.000Z',
+          }),
           payment({
             tenderType: 'TRANSFER',
             amount: '100.0000',
@@ -238,22 +188,21 @@ describe('order log', () => {
           }),
         ],
         pushedAt: '2026-12-22T07:10:00.000Z',
-        pushedByName: 'Adeola',
-        dispatchDepartmentName: 'Dispatch',
+        pushedByName: 'Tunde',
+        dispatchDepartmentName: 'Bay A',
       }),
       money
     );
-    expect(log.map((entry) => entry.action)).toEqual([
-      'Sent to Dispatch',
-      'Payment recorded',
-      'Payment recorded',
-      'Order taken',
+    expect(log.map((entry) => entry.text)).toEqual([
+      'Sent to Bay A by Tunde',
+      'Bank transfer payment of ₦100.00 taken',
+      'Cash payment of ₦3,500.00 taken by Adeola',
+      'Order taken by Adeola',
     ]);
-    expect(log[0]).toMatchObject({ actor: 'Adeola', detail: 'Dispatch' });
-    expect(log[1]!.detail).toBe('Bank transfer ₦100.00 · TRF-1');
+    expect(log[1]!.detail).toBe('Reference TRF-1');
   });
 
-  it('records credit, reversals and cancellation', () => {
+  it('records credit, returned payments, fulfilment and cancellation', () => {
     const log = orderLog(
       order({
         status: 'CANCELLED',
@@ -276,12 +225,21 @@ describe('order log', () => {
       }),
       money
     );
-    expect(log.map((entry) => entry.action)).toEqual([
-      'Order cancelled',
-      'Payment reversed',
-      'Order credit recorded',
-      'Order taken',
+    expect(log.map((entry) => entry.text)).toEqual([
+      'Cancelled by Adeola',
+      '₦3,600.00 returned (cash)',
+      '₦3,600.00 put on credit',
+      'Order taken by Adeola',
     ]);
-    expect(log[0]).toMatchObject({ detail: 'Customer left', actor: 'Adeola' });
+    expect(log[0]!.detail).toBe('Customer left');
+    const [latest] = orderLog(
+      order({
+        status: 'FULFILLED',
+        fulfilledAt: '2099-01-01T00:00:00.000Z',
+        fulfilledByName: 'Kamal',
+      }),
+      money
+    );
+    expect(latest!.text).toBe('Fulfilled by Kamal');
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { loadReferenceData, createSupplier, createCustomer } from './reference-data';
+import { loadReferenceData } from './reference-data';
 import { sessionFor } from '../staff-workspace/__tests__/fixtures/data';
 import type { ApiClient } from '@repo/ui/api/http';
 const item = {
@@ -32,17 +32,6 @@ function setup(
   return { session, api: { request }, request };
 }
 describe('role-scoped live directories', () => {
-  it('blocks immediate retry when a write response cannot establish the created record', async () => {
-    const { api, session, request } = setup('procurement', ['suppliers:manage']);
-    for (const response of [{}, { ...supplier, tenantId: 'another-tenant' }]) {
-      request.mockResolvedValue(response);
-      await expect(createSupplier(api, session, { name: 'Vendor' })).rejects.toMatchObject({
-        code: 'INVALID_RESPONSE',
-        outcomeUnknown: true,
-      });
-    }
-    expect(request).toHaveBeenCalledTimes(2);
-  });
   it('keeps Dispatch quantity-only and never fetches customers or suppliers', async () => {
     const { api, session, request } = setup('disbursement', [
       'items:read',
@@ -90,56 +79,6 @@ describe('role-scoped live directories', () => {
       })
     );
   });
-  it('posts only authorized supplier payloads and verifies returned tenant', async () => {
-    const { api, session, request } = setup('procurement', ['suppliers:manage']);
-    request.mockResolvedValue(supplier);
-    await createSupplier(api, session, { name: 'Vendor', contactEmail: 'vendor@example.test' });
-    expect(request).toHaveBeenCalledWith(
-      '/api/v1/suppliers',
-      expect.objectContaining({
-        method: 'POST',
-        body: { name: 'Vendor', contactEmail: 'vendor@example.test' },
-      })
-    );
-    await expect(
-      createSupplier(api, { ...session, permissions: [] }, { name: 'Vendor' })
-    ).rejects.toMatchObject({ status: 403 });
-  });
-  it('does not allow customer creation in the wrong department', async () => {
-    const { api, session, request } = setup('production', ['customers:manage']);
-    await expect(
-      createCustomer(api, session, { displayName: 'Customer', currency: 'NGN' })
-    ).rejects.toMatchObject({
-      status: 403,
-    });
-    expect(request).not.toHaveBeenCalled();
-  });
-});
-
-it('requires an explicit currency and does not allow customer entry to grant credit', async () => {
-  const { api, session, request } = setup('reception', ['customers:manage']);
-  request.mockResolvedValue({
-    id: 'customer',
-    tenantId: session.tenantId,
-    displayName: 'Customer',
-    status: 'ACTIVE',
-    currency: 'NGN',
-    creditCeiling: '0.0000',
-  });
-  const input = {
-    displayName: 'Customer',
-    currency: 'NGN',
-    creditCeiling: '99999.0000',
-    tenantId: 'forged-tenant',
-  };
-  await createCustomer(api, session, input);
-  expect(request).toHaveBeenCalledWith(
-    '/api/v1/customers',
-    expect.objectContaining({ body: { displayName: 'Customer', currency: 'NGN' } })
-  );
-  await expect(
-    createCustomer(api, session, { displayName: 'Customer', currency: '' })
-  ).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
 });
 
 describe('TEST-OPW-CA-006 paginated reference data', () => {

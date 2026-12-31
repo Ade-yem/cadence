@@ -20,9 +20,7 @@ const NOT_MODALS = new Set([
 
 /** Staff-workspace dialogs, migrated in phase 6 once the staff pages are reviewed. Shrink only. */
 const PENDING_STAFF_MIGRATION = new Set([
-  'app/src/features/api/DirectoryDialog.tsx',
   'app/src/features/staff-workspace/BatchDraftDialog.tsx',
-  'app/src/features/staff-workspace/live/ConfirmPanel.tsx',
   'app/src/features/staff-workspace/live/kit.tsx',
   'app/src/features/staff-workspace/procurement/AddSupplierDialog.tsx',
   'app/src/features/staff-workspace/procurement/CreatePoDialog.tsx',

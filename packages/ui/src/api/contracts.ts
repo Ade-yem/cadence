@@ -298,6 +298,10 @@ export interface CatalogItem {
   status: string;
   currency: string | null;
   sellingPrice: string | null;
+  /** Managers and the owner only: the level to warn at. */
+  reorderLevel?: string | null;
+  /** Sent back as `expectedUpdatedAt`, so two people cannot overwrite each other. */
+  updatedAt?: string | null;
 }
 export function parseItem(value: unknown): CatalogItem {
   const v = record(value);
@@ -313,6 +317,8 @@ export function parseItem(value: unknown): CatalogItem {
     status: text(v.status),
     currency: optionalText(v.currency),
     sellingPrice,
+    reorderLevel: optionalText(v.reorderLevel),
+    updatedAt: optionalText(v.updatedAt),
   };
 }
 export interface ApiSupplier {
@@ -324,6 +330,9 @@ export interface ApiSupplier {
   contactPhone: string | null;
   contactEmail: string | null;
   status: string;
+  updatedAt?: string | null;
+  /** `YYYY-MM-DD`, from the list only. */
+  lastDeliveryOn?: string | null;
 }
 export function parseSupplier(value: unknown): ApiSupplier {
   const v = record(value);
@@ -336,6 +345,8 @@ export function parseSupplier(value: unknown): ApiSupplier {
     contactPhone: optionalText(v.contactPhone),
     contactEmail: optionalText(v.contactEmail),
     status: text(v.status),
+    updatedAt: optionalText(v.updatedAt),
+    lastDeliveryOn: optionalText(v.lastDeliveryOn),
   };
 }
 export interface ApiCustomer {
@@ -348,6 +359,7 @@ export interface ApiCustomer {
   creditCeiling: string | null;
   currency: string | null;
   status: string;
+  updatedAt?: string | null;
 }
 export function parseCustomer(value: unknown): ApiCustomer {
   const v = record(value);
@@ -363,5 +375,6 @@ export function parseCustomer(value: unknown): ApiCustomer {
     creditCeiling,
     currency: optionalText(v.currency),
     status: text(v.status),
+    updatedAt: optionalText(v.updatedAt),
   };
 }

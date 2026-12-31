@@ -25,9 +25,12 @@ import {
 } from 'drizzle-orm';
 import {
   BASE_ROLE_KEYS,
+  DEPARTMENT_CAPABILITIES,
   DEPARTMENT_TYPES,
   ERROR_CODES,
+  areCapabilitiesValidForType,
   type CreateDepartmentDto,
+  type DepartmentType,
   type OffsetPage,
   type UpdateDepartmentDto,
 } from '@repo/shared';
@@ -46,7 +49,10 @@ export class ListDepartmentsQueryDto extends OffsetPaginationQueryDto {
 }
 
 export type CreateDepartmentInput = CreateDepartmentDto;
-export type UpdateDepartmentInput = UpdateDepartmentDto;
+export type UpdateDepartmentInput = UpdateDepartmentDto & {
+  capabilities?: string[];
+  requiresShift?: boolean;
+};
 
 /**
  * Service managing tenant department catalog operations including creation,
@@ -253,6 +259,8 @@ export class DepartmentsService {
           name: input.name,
           code: input.code,
           type: input.type,
+          capabilities: [...DEPARTMENT_CAPABILITIES[input.type]],
+          requiresShift: true,
           description: input.description || null,
           status: 'ACTIVE',
         })
@@ -355,6 +363,16 @@ export class DepartmentsService {
         }
       }
 
+      const effectiveType = (input.type ?? department.type) as DepartmentType;
+      if (input.capabilities !== undefined) {
+        if (!areCapabilitiesValidForType(effectiveType, input.capabilities)) {
+          throw new BadRequestException({
+            code: ERROR_CODES.VALIDATION_FAILED,
+            message: `One or more capabilities are not valid for department type ${effectiveType}.`,
+          });
+        }
+      }
+
       // 3. Perform update
       const [updated] = await client
         .update(schema.departments)
@@ -362,6 +380,12 @@ export class DepartmentsService {
           ...(input.name !== undefined ? { name: input.name } : {}),
           ...(input.code !== undefined ? { code: input.code } : {}),
           ...(input.type !== undefined ? { type: input.type } : {}),
+          ...(input.capabilities !== undefined
+            ? { capabilities: input.capabilities }
+            : {}),
+          ...(input.requiresShift !== undefined
+            ? { requiresShift: input.requiresShift }
+            : {}),
           ...(input.description !== undefined
             ? { description: input.description }
             : {}),

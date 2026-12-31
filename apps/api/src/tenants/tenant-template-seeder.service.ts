@@ -3,6 +3,7 @@ import { getDrizzleToken } from '@nestjs/drizzle';
 import type { Database } from '../database/database.types.js';
 import { TenantDbService } from '../database/tenant-db.service.js';
 import * as schema from '../database/schema/index.js';
+import { DEPARTMENT_CAPABILITIES, type DepartmentType } from '@repo/shared';
 import { DEFAULT_ROLE_PERMISSIONS } from '../access-control/permissions.js';
 
 export interface SeedBaselineResult {
@@ -93,6 +94,10 @@ export class TenantTemplateSeederService {
             name: dept.name,
             code: dept.code,
             type: dept.type,
+            capabilities: [
+              ...DEPARTMENT_CAPABILITIES[dept.type as DepartmentType],
+            ],
+            requiresShift: true,
             description: dept.description,
             status: 'ACTIVE',
           })

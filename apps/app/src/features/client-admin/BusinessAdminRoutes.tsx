@@ -12,6 +12,7 @@ import { useTenant } from './context/tenant-context';
 import { BusinessAdminLayout } from './layout/BusinessAdminLayout';
 import { RouteSkeleton } from '../../components/loading/RouteSkeleton';
 import { ErrorState } from '../../components/shared/ErrorState';
+import { canAccessBusinessAdmin } from './permissions';
 import { subscriptionCallbackPath } from './subscriptions/subscriptions-api';
 
 // Lazy-loaded Client Admin Views
@@ -20,6 +21,9 @@ const BusinessOverviewPage = lazy(() =>
 );
 const BusinessProfilePage = lazy(() =>
   import('./profile/BusinessProfilePage').then((m) => ({ default: m.BusinessProfilePage }))
+);
+const YourProfilePage = lazy(() =>
+  import('./profile/YourProfilePage').then((m) => ({ default: m.YourProfilePage }))
 );
 const SubscriptionsPage = lazy(() =>
   import('./subscriptions/SubscriptionsPage').then((m) => ({ default: m.SubscriptionsPage }))
@@ -35,14 +39,17 @@ const BranchManagementPage = lazy(() =>
 const DepartmentBuilderPage = lazy(() =>
   import('./departments/DepartmentBuilderPage').then((m) => ({ default: m.DepartmentBuilderPage }))
 );
-const DepartmentConfigPage = lazy(() =>
-  import('./departments/DepartmentConfigPage').then((m) => ({ default: m.DepartmentConfigPage }))
-);
 const StaffManagementPage = lazy(() =>
   import('./staff/StaffManagementPage').then((m) => ({ default: m.StaffManagementPage }))
 );
+const InviteStaffPage = lazy(() =>
+  import('./staff/InviteStaffPage').then((m) => ({ default: m.InviteStaffPage }))
+);
 const RolesPermissionsPage = lazy(() =>
   import('./roles/RolesPermissionsPage').then((m) => ({ default: m.RolesPermissionsPage }))
+);
+const RoleFormPage = lazy(() =>
+  import('./roles/RoleFormPage').then((m) => ({ default: m.RoleFormPage }))
 );
 const ShiftSchedulingPage = lazy(() =>
   import('./shifts/ShiftSchedulingPage').then((m) => ({ default: m.ShiftSchedulingPage }))
@@ -52,6 +59,12 @@ const BusinessOperationsPage = lazy(() =>
 );
 const ReportsHistoryPage = lazy(() =>
   import('./reports/ReportsHistoryPage').then((m) => ({ default: m.ReportsHistoryPage }))
+);
+const BusinessLogsPage = lazy(() =>
+  import('./logs/BusinessLogsPage').then((m) => ({ default: m.BusinessLogsPage }))
+);
+const AdminCataloguePage = lazy(() =>
+  import('./catalogue/AdminCataloguePage').then((m) => ({ default: m.AdminCataloguePage }))
 );
 const BusinessSettingsPage = lazy(() =>
   import('./settings/BusinessSettingsPage').then((m) => ({ default: m.BusinessSettingsPage }))
@@ -91,7 +104,7 @@ function BusinessNotFound(): React.ReactElement {
 }
 
 function TenantSessionGate({ children }: { children: React.ReactNode }): React.ReactElement {
-  const { authStatus, authError } = useTenant();
+  const { authStatus, authError, actor } = useTenant();
   const auth = useAuth();
   const { pathname, search } = useLocation();
   const signInPath =
@@ -146,6 +159,13 @@ function TenantSessionGate({ children }: { children: React.ReactNode }): React.R
     );
   }
 
+  if (!canAccessBusinessAdmin(actor)) {
+    const fallback = auth.session?.departmentId
+      ? `/workspace/${auth.session.departmentId}`
+      : '/workspace';
+    return <Navigate to={fallback} replace />;
+  }
+
   return <>{children}</>;
 }
 
@@ -165,19 +185,28 @@ export function BusinessAdminRoutes({ api }: { api?: ApiClient } = {}): React.Re
               <Route index element={<Navigate to="dashboard" replace />} />
               <Route path="dashboard" element={<BusinessOverviewPage />} />
               <Route path="profile" element={<BusinessProfilePage />} />
+              <Route path="me" element={<YourProfilePage />} />
               <Route path="subscriptions" element={<SubscriptionsPage />} />
               <Route path="subscriptions/callback" element={<SubscriptionCallbackPage />} />
               <Route path="branches" element={<BranchManagementPage />} />
               <Route path="departments" element={<DepartmentBuilderPage />} />
-              <Route path="departments/config" element={<DepartmentConfigPage />} />
+              <Route
+                path="departments/config"
+                element={<Navigate to="/business/departments" replace />}
+              />
               <Route path="staff" element={<StaffManagementPage />} />
+              <Route path="staff/new" element={<InviteStaffPage />} />
               <Route path="roles" element={<RolesPermissionsPage />} />
+              <Route path="roles/new" element={<RoleFormPage />} />
+              <Route path="roles/:roleId/edit" element={<RoleFormPage />} />
               <Route path="shifts" element={<ShiftSchedulingPage />} />
               <Route
                 path="operations/payments"
                 element={<Navigate to="/business/operations/expenses" replace />}
               />
+              <Route path="operations/catalogue" element={<AdminCataloguePage />} />
               <Route path="operations/:moduleKey" element={<BusinessOperationsPage />} />
+              <Route path="logs" element={<BusinessLogsPage />} />
               <Route path="reports" element={<ReportsHistoryPage />} />
               <Route path="settings" element={<BusinessSettingsPage />} />
               <Route path="*" element={<BusinessNotFound />} />

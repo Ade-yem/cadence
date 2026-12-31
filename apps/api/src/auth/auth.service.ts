@@ -76,6 +76,7 @@ export function createBetterAuthInstance(
     }),
     emailAndPassword: {
       enabled: true,
+      minPasswordLength: 10,
       requireEmailVerification,
       autoSignIn: !requireEmailVerification,
       async sendResetPassword({ user, url }) {
@@ -99,6 +100,18 @@ export function createBetterAuthInstance(
           'Confirm your Cadence email address',
           `<p>Welcome to Cadence, ${user.name || 'there'}!</p><p>Please confirm your email address by clicking the link below:</p><p><a href="${url}">Confirm email address</a></p>`,
         );
+      },
+    },
+    databaseHooks: {
+      session: {
+        create: {
+          after: async (session) => {
+            await db
+              .update(schema.user)
+              .set({ lastSignInAt: new Date() })
+              .where(eq(schema.user.id, session.userId));
+          },
+        },
       },
     },
     plugins: [

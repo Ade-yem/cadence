@@ -1,403 +1,400 @@
 /**
- * @file Reception order detail: lines, payments, push to Dispatch, cancellation and the order log.
+ * @file One order at Reception: what was ordered, how it is paid, sending it to Dispatch and its
+ * history.
  */
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { useSearchParams, Link } from 'react-router';
-import { Send } from 'lucide-react';
-import { deriveOrderProgress, type OrderDto } from '@repo/shared';
-import { ConfirmModal } from '@repo/ui/component/ConfirmModal';
-import { Modal, ModalFooter } from '@repo/ui/component/Modal';
-import { formatMoney, formatQuantity, scaled } from '../../../api/decimal';
-import { parseDepartmentChoices, parseOrder } from '../../../api/operations';
-import { Confirmation, Problem } from '../kit';
-import { can, useOnline, useSubmit, type LiveContext } from '../kit-hooks';
+import React, { useEffect, useId, useRef, useState } from 'react';
+import { toast } from 'sonner';
+import type { ApiCustomer } from '@repo/ui/api/contracts';
 import {
-  amountDue,
+  Button,
+  Columns,
+  DataTable,
+  EmptyMessage,
+  Facts,
+  HistoryList,
+  Modal,
+  ModalFooter,
+  Notice,
+  PageHeader,
+  Panel,
+  SelectField,
+  Status,
+  TextAreaField,
+} from '@repo/ui/kit';
+import { deriveOrderProgress } from '@repo/shared';
+import { formatMoney, formatQuantity, scaled, unscaled } from '../../../api/decimal';
+import { parseCustomerLedger, parseDepartmentChoices, parseOrder } from '../../../api/operations';
+import { can, useOnline, useResource, useSubmit, type LiveContext } from '../kit-hooks';
+import { whenExactly } from '../common';
+import {
+  creditLeft,
   customerLabel,
   isOpenAtReception,
   isReadyToPush,
   orderLog,
   orderStage,
-  paymentLabel,
-  tenderName,
+  stageTone,
+  toRecord,
 } from './model';
-import {
-  Back,
-  ExpandableRow,
-  Facts,
-  PageTitle,
-  Rx,
-  SectionTitle,
-  formatDate,
-  formatTime,
-} from './parts';
 import { PaymentForm } from './PaymentForm';
+
+function CancelDialog({
+  number,
+  busy,
+  error,
+  onKeep,
+  onConfirm,
+}: {
+  number: string;
+  busy: boolean;
+  error: string | null;
+  onKeep: () => void;
+  onConfirm: (reason: string) => void;
+}) {
+  const formId = useId();
+  const [reason, setReason] = useState('');
+  const [checked, setChecked] = useState(false);
+  return (
+    <Modal
+      open
+      size="sm"
+      title={`Cancel ${number}?`}
+      description="The order stays in the records as cancelled. Any payment on it is returned."
+      busy={busy}
+      onClose={onKeep}
+      footer={
+        <ModalFooter>
+          <Button onClick={onKeep} disabled={busy}>
+            Keep order
+          </Button>
+          <Button type="submit" form={formId} tone="danger" busy={busy}>
+            Cancel order
+          </Button>
+        </ModalFooter>
+      }
+    >
+      <form
+        id={formId}
+        className="cd-form"
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          setChecked(true);
+          if (reason.trim()) onConfirm(reason.trim());
+        }}
+      >
+        <TextAreaField
+          label="Reason"
+          value={reason}
+          maxLength={500}
+          onChange={setReason}
+          error={checked && !reason.trim() ? 'Say why it is being cancelled' : null}
+        />
+        {error && <Notice tone="problem" title={error} />}
+      </form>
+    </Modal>
+  );
+}
 
 export function OrderDetailPage({
   context,
   id,
+  customers,
 }: {
   context: LiveContext;
   id: string;
+  customers: ApiCustomer[];
 }): React.ReactElement {
-  const { api, scope, session } = context;
-  const [search] = useSearchParams();
+  const { session } = context;
   const base = `/workspace/${session.departmentId}`;
-  const [order, setOrder] = useState<OrderDto | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
-  const [saved, setSaved] = useState<string | null>(null);
+  const back = { to: `${base}/records`, label: 'Orders' };
+  const {
+    data: order,
+    error: loadError,
+    reload,
+  } = useResource(context, `/api/v1/orders/${id}`, parseOrder);
   const [cancelling, setCancelling] = useState(false);
-  const [reason, setReason] = useState('');
-  const [pushing, setPushing] = useState<{
-    choices: { id: string; name: string }[];
-    target: string;
-  } | null>(null);
-  const action = useSubmit(context);
+  const [target, setTarget] = useState('');
+  const push = useSubmit(context);
+  const cancel = useSubmit(context);
   const online = useOnline();
-  const reasonRef = useRef<HTMLInputElement>(null);
 
-  const load = useCallback(async () => {
-    try {
-      setOrder(parseOrder(await api.request(`/api/v1/orders/${id}`, { scope })));
-      setLoadError(null);
-    } catch (error) {
-      setLoadError(error instanceof Error ? error.message : 'Could not load this order.');
-    }
-  }, [api, scope, id]);
+  const openHere = order ? isOpenAtReception(order) : false;
+  const canPush = can(session, 'orders:push') && openHere;
+  const dispatch = useResource(
+    context,
+    '/api/v1/orders/dispatch-departments',
+    parseDepartmentChoices,
+    canPush
+  );
+  const owing = order ? scaled(toRecord(order)) > 0n : false;
+  const account = useResource(
+    context,
+    `/api/v1/customers/${order?.customerId}/ledger`,
+    parseCustomerLedger,
+    Boolean(order?.customerId) && owing && can(session, 'customers:ledger:read')
+  );
+  const { reload: reloadAccount } = account;
+  // What a customer owes moves with every payment, so read it again with the order.
+  const paid = useRef(order?.paidAmount);
   useEffect(() => {
-    void load();
-  }, [load]);
+    if (order && paid.current !== undefined && paid.current !== order.paidAmount) reloadAccount();
+    paid.current = order?.paidAmount;
+  }, [order, reloadAccount]);
 
   if (loadError)
     return (
-      <Rx>
-        <Back to={`${base}/records`}>Orders</Back>
-        <p role="alert" className="message error">
-          {loadError}
-        </p>
-        <button className="button outline" onClick={() => void load()}>
-          Retry
-        </button>
-      </Rx>
+      <>
+        <PageHeader title="Order" back={back} />
+        <Panel>
+          <div role="alert">
+            <EmptyMessage
+              title="Couldn’t load this order"
+              action={<Button onClick={reload}>Try again</Button>}
+            >
+              {loadError}
+            </EmptyMessage>
+          </div>
+        </Panel>
+      </>
     );
-  if (!order) return <p role="status">Loading order…</p>;
+  if (!order)
+    return (
+      <>
+        <PageHeader title="Order" back={back} />
+        <p role="status">Loading this order…</p>
+      </>
+    );
 
-  const progress = deriveOrderProgress(order);
-  const stage = orderStage(order);
-  const due = amountDue(order);
-  const open = isOpenAtReception(order);
-  const owing = scaled(due) > 0n && order.status !== 'CANCELLED';
-  const canPay = can(session, 'payments:create');
-  const canPush = can(session, 'orders:push');
-  const canCancel = can(session, 'orders:cancel');
-  const onCredit = order.status === 'PENDING_SETTLEMENT' && owing;
-  const hasCustomer = Boolean(order.customerId);
   const money = (amount: string) => formatMoney(amount, order.currency);
-  const from = search.get('from');
-  const customerId = search.get('customer');
-  const back =
-    from === 'credit' && customerId
-      ? {
-          to: `${base}/credits/${customerId}`,
-          label: `${order.customerName ?? 'Customer'} credit activity`,
-        }
-      : from === 'shift'
-        ? { to: `${base}/shift`, label: 'Shift' }
-        : { to: `${base}/records`, label: 'Orders' };
+  const { payment } = deriveOrderProgress(order);
+  const due = toRecord(order);
+  const sent = order.status === 'PUSHED' || order.status === 'FULFILLED';
+  const limit = customers.find((c) => c.id === order.customerId)?.creditCeiling ?? null;
+  // The server counts a sent unpaid order as used credit; for this order that is not extra.
+  const otherSent = account.data
+    ? unscaled(scaled(account.data.unpaidSentOrders) - (sent ? scaled(due) : 0n))
+    : '0';
+  const left = account.data
+    ? creditLeft(limit, { balance: account.data.balance, unpaidSentOrders: otherSent })
+    : null;
+  const fits = left !== null && scaled(due) <= scaled(left);
+  const mayPay = can(session, 'payments:create') && owing && order.status !== 'CANCELLED';
 
-  const refresh = async (message: string) => {
-    await load();
-    setSaved(message);
-  };
+  const creditHint = !order.customerId
+    ? undefined
+    : sent
+      ? 'This order already counts against their limit'
+      : left === null
+        ? 'Adds it to what this customer owes'
+        : `${money(left)} left of their limit`;
 
-  const startPush = async () => {
-    action.setError(null);
-    try {
-      const choices = parseDepartmentChoices(
-        await api.request('/api/v1/orders/dispatch-departments', { scope })
-      );
-      if (!choices.length)
-        return action.setError('There is no active dispatch department to send this to.');
-      setPushing({ choices, target: choices.length === 1 ? choices[0]!.id : '' });
-    } catch (error) {
-      action.setError(
-        error instanceof Error ? error.message : 'Could not load dispatch departments.'
-      );
-    }
-  };
-
-  const confirmPush = async () => {
-    if (!pushing) return;
-    if (!pushing.target) return action.setError('Choose a dispatch department.');
-    const target = pushing.target;
-    // Selling on credit books the unpaid balance to the customer's account first.
-    if (onCredit) {
-      const credited = await action.submit(
-        `/api/v1/orders/${order.id}/payments`,
-        { tenders: [{ tenderType: 'DEBT', amount: due }] },
-        parseOrder
-      );
-      if (!credited) return setPushing(null);
-    }
-    const pushed = await action.submit(
+  const send = async () => {
+    const choices = dispatch.data ?? [];
+    if (dispatch.data && !choices.length)
+      return push.setError('There is no active Dispatch department to send this to.');
+    if (choices.length > 1 && !target)
+      return push.setError('Choose which Dispatch department gets this order.');
+    const done = await push.submit(
       `/api/v1/orders/${order.id}/push`,
-      { dispatchDepartmentId: target },
+      choices.length ? { dispatchDepartmentId: target || choices[0]!.id } : {},
       parseOrder
     );
-    setPushing(null);
-    if (pushed) await refresh(`${pushed.number} sent to Dispatch.`);
-    else await load();
+    reload();
+    if (done) toast.success(`${done.number} sent to Dispatch`);
   };
 
-  const cancel = async () => {
-    if (!reason.trim()) return action.setError('Enter the reason for cancelling.');
-    const result = await action.submit(
-      `/api/v1/orders/${order.id}/cancel`,
-      { reason: reason.trim() },
-      parseOrder
-    );
-    setCancelling(false);
-    setReason('');
-    if (result) await refresh(`${result.number} cancelled.`);
-  };
+  const dispatchChoice = (dispatch.data?.length ?? 0) > 1 && (
+    <SelectField
+      label="Send to"
+      placeholder="Choose a Dispatch department"
+      value={target}
+      onChange={setTarget}
+      options={dispatch.data!.map((d) => ({ value: d.id, label: d.name }))}
+    />
+  );
+  const sendProblem = push.error && <Notice tone="problem" title={push.error} />;
 
-  const log = orderLog(order, money);
+  const later = canPush && order.status === 'PENDING_SETTLEMENT' && (
+    <div className="cd-form">
+      {(!order.customerId || fits) && dispatchChoice}
+      <div>
+        <Button
+          wide
+          busy={push.busy}
+          busyLabel="Sending…"
+          disabled={!order.customerId || (left !== null && !fits) || !online}
+          onClick={() => void send()}
+        >
+          Send now, take payment later
+        </Button>
+        <p className="cd-hint">
+          {!order.customerId
+            ? 'Walk-in customers pay before the order is sent.'
+            : left === null
+              ? 'Uses the credit this customer has left.'
+              : fits
+                ? `Uses ${money(due)} of the ${money(left)} credit they have left.`
+                : `They have ${money(left)} of credit left and ${money(due)} is still to pay.`}
+        </p>
+      </div>
+      {sendProblem}
+    </div>
+  );
 
   return (
-    <Rx>
-      <Back to={back.to}>{back.label}</Back>
-      <PageTitle title={`Order ${order.number}`}>
-        {canCancel && open && (
-          <button className="button outline" onClick={() => setCancelling(true)}>
-            Cancel order
-          </button>
-        )}
-      </PageTitle>
-      <Confirmation message={saved} />
-      <Problem message={action.error} />
-      <div className="split">
-        <section className="panel padded">
-          <SectionTitle title="Order details" />
-          <Facts
-            items={[
-              ['Customer', customerLabel(order)],
-              ['Taken by', order.createdByName ?? '—'],
-              ['Order date', `${formatDate(order.createdAt)} · ${formatTime(order.createdAt)}`],
-              ['Order progress', stage],
-              ['Payment', paymentLabel(order)],
-            ]}
-          />
-          <table className="line-table">
-            <thead>
-              <tr>
-                <th scope="col">Product</th>
-                <th scope="col" className="number">
-                  Qty
-                </th>
-                <th scope="col" className="number">
-                  Amount
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {order.items.map((line) => (
-                <ExpandableRow
-                  key={line.itemId}
-                  label={line.name}
-                  details={[['Unit price', money(line.unitPrice)]]}
-                >
-                  <td className="number mono">{formatQuantity(line.quantity)}</td>
-                  <td className="number mono">{money(line.lineTotal)}</td>
-                </ExpandableRow>
-              ))}
-            </tbody>
-          </table>
-          <div className="total-line">
-            <span>Order total</span>
-            <strong>{money(order.totalAmount)}</strong>
-          </div>
-          {canPush && (isReadyToPush(order) || (onCredit && hasCustomer)) && (
-            <div className="dispatch-action">
-              {onCredit && (
-                <p id="dispatch-credit-note" className="field-hint muted">
-                  {money(due)} will be added to {order.customerName}’s credit balance.
-                </p>
-              )}
-              <button
-                className="button primary wide"
-                type="button"
-                aria-describedby={onCredit ? 'dispatch-credit-note' : undefined}
-                disabled={action.busy || !online}
-                onClick={() => void startPush()}
-              >
-                <Send size={17} />
-                {onCredit ? 'Push to Dispatch on credit' : 'Push to Dispatch'}
-              </button>
-            </div>
-          )}
-          {onCredit && !hasCustomer && (
-            <p className="field-hint muted">
-              Walk-in orders must be paid in full before they go to Dispatch. To sell on credit,
-              start the order with a customer account.
-            </p>
-          )}
-          {order.status === 'PUSHED' && (
-            <p className="message success" role="status">
-              Sent to Dispatch for fulfillment.
-            </p>
-          )}
-          {order.status === 'CANCELLED' && (
-            <p className="message error" role="status">
-              {progress.headline}
-            </p>
-          )}
-        </section>
-        <section className="panel padded">
-          <SectionTitle title="Payment" />
-          <div className="settlement-summary" aria-live="polite">
-            <Facts
-              items={[
-                ['Amount received', money(progress.payment.received)],
-                ...(scaled(progress.payment.onCredit) > 0n
-                  ? ([['On customer credit', money(progress.payment.onCredit)]] as [
-                      string,
-                      React.ReactNode,
-                    ][])
-                  : []),
-                [
-                  'Balance due',
-                  <strong key="due" className={owing ? 'attention-text' : ''}>
-                    {money(due)}
-                  </strong>,
-                ],
+    <>
+      <PageHeader
+        title={`Order ${order.number}`}
+        back={back}
+        description={`${customerLabel(order)}${order.createdByName ? `, taken by ${order.createdByName}` : ''}, ${whenExactly(order.createdAt)}`}
+        actions={
+          can(session, 'orders:cancel') &&
+          openHere && <Button onClick={() => setCancelling(true)}>Cancel order</Button>
+        }
+      />
+      {sent && owing && (
+        <Notice tone="waiting" title="This order was sent before it was paid">
+          {money(due)} counts against {customerLabel(order)}’s credit limit until you record the
+          payment.
+        </Notice>
+      )}
+      {order.status === 'CANCELLED' && (
+        <Notice title="This order was cancelled">{order.cancelReason}</Notice>
+      )}
+      <Columns>
+        <div>
+          <Panel
+            title="Items"
+            aside={
+              <span>
+                <Status tone={stageTone(order)}>{orderStage(order)}</Status>{' '}
+                {sent && owing && <Status tone="waiting">Not paid</Status>}
+              </span>
+            }
+          >
+            <DataTable
+              label="Items"
+              rows={order.items}
+              rowKey={(item) => item.itemId}
+              empty={{ title: 'No items' }}
+              total={{ label: 'Total', value: money(order.totalAmount) }}
+              columns={[
+                { key: 'name', header: 'Product', phone: 'title', cell: (item) => item.name },
+                {
+                  key: 'quantity',
+                  header: 'Quantity',
+                  numeric: true,
+                  phone: 'detail',
+                  phoneLabel: 'Quantity',
+                  cell: (item) => formatQuantity(item.quantity),
+                },
+                {
+                  key: 'price',
+                  header: 'Price',
+                  numeric: true,
+                  cell: (item) => money(item.unitPrice),
+                },
+                {
+                  key: 'amount',
+                  header: 'Amount',
+                  numeric: true,
+                  phone: 'value',
+                  cell: (item) => money(item.lineTotal),
+                },
               ]}
             />
-          </div>
-          {order.payments.map((payment) => (
-            <div className="ledger-line" key={payment.id}>
-              <div>
-                <strong>
-                  {payment.reversesPaymentId ? 'Reversal · ' : ''}
-                  {tenderName(payment.tenderType)}
-                </strong>
-                {payment.bankReference && <small>{payment.bankReference}</small>}
-                <small>
-                  {formatDate(payment.createdAt)} · {formatTime(payment.createdAt)}
-                </small>
-              </div>
-              <span className="mono">{money(payment.amount)}</span>
-            </div>
-          ))}
-          {canPay && open && owing && (
+          </Panel>
+          <Panel title="History" padded>
+            <HistoryList
+              items={orderLog(order, money).map((entry, index) => ({
+                id: String(index),
+                at: entry.at,
+                time: whenExactly(entry.at),
+                text: (
+                  <>
+                    {entry.text}
+                    {entry.detail && <p className="cd-hint">{entry.detail}</p>}
+                  </>
+                ),
+              }))}
+            />
+          </Panel>
+        </div>
+        <Panel title={mayPay ? 'Take payment' : 'Payment'} padded>
+          {scaled(payment.received) + scaled(payment.onCredit) !== 0n || !mayPay ? (
+            <Facts
+              items={[
+                { label: 'Received', value: money(payment.received) },
+                ...(scaled(payment.onCredit) > 0n
+                  ? [{ label: 'On credit', value: money(payment.onCredit) }]
+                  : []),
+                { label: 'Balance due', value: money(due), total: true },
+              ]}
+            />
+          ) : null}
+          {mayPay && (
             <PaymentForm
               key={order.payments.length}
               context={context}
               order={order}
-              onDone={(updated) =>
-                void refresh(`${updated.number} is now ${paymentLabel(updated).toLowerCase()}.`)
-              }
+              creditHint={creditHint}
+              onSaved={() => {
+                reload();
+                toast.success('Payment saved');
+              }}
             />
           )}
-        </section>
-      </div>
-      <section className="panel padded activity-panel">
-        <SectionTitle title="Logs" />
-        <div className="table-scroll">
-          <table className="line-table audit-table">
-            <thead>
-              <tr>
-                <th scope="col">Action</th>
-                <th scope="col">By</th>
-                <th scope="col">When</th>
-              </tr>
-            </thead>
-            <tbody>
-              {log.map((entry, index) => (
-                <ExpandableRow
-                  key={index}
-                  label={entry.action}
-                  subtitle={entry.detail}
-                  details={[
-                    ['Action', entry.action],
-                    ['By', entry.actor ?? '—'],
-                    ['When', `${formatDate(entry.at)} · ${formatTime(entry.at)}`],
-                    ...(entry.detail
-                      ? ([['Details', entry.detail]] as [string, React.ReactNode][])
-                      : []),
-                  ]}
-                >
-                  <td>{entry.actor ?? '—'}</td>
-                  <td className="mono muted">
-                    {formatDate(entry.at)} · {formatTime(entry.at)}
-                  </td>
-                </ExpandableRow>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-      <ConfirmModal
-        open={Boolean(pushing)}
-        title={`Send ${order.number} to Dispatch`}
-        tone="primary"
-        confirmLabel={onCredit ? 'Push to Dispatch on credit' : 'Push to Dispatch'}
-        busy={action.busy}
-        message={
-          pushing && pushing.choices.length > 1 ? (
-            <label>
-              Dispatch department{' '}
-              <select
-                value={pushing.target}
-                onChange={(event) => setPushing({ ...pushing, target: event.target.value })}
+          {later}
+          {canPush && isReadyToPush(order) && (
+            <div className="cd-form">
+              <p className="cd-hint">Once sent, the order can’t be changed or cancelled.</p>
+              {dispatchChoice}
+              {sendProblem}
+              <Button
+                tone="primary"
+                wide
+                busy={push.busy}
+                busyLabel="Sending…"
+                disabled={!online}
+                onClick={() => void send()}
               >
-                <option value="">Choose</option>
-                {pushing.choices.map((choice) => (
-                  <option key={choice.id} value={choice.id}>
-                    {choice.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ) : (
-            `${pushing?.choices[0]?.name ?? 'Dispatch'} will see this order. It can no longer be changed or cancelled here.`
-          )
-        }
-        onConfirm={() => void confirmPush()}
-        onCancel={() => setPushing(null)}
-      />
-      <Modal
-        open={cancelling}
-        onClose={() => setCancelling(false)}
-        title={`Cancel ${order.number}`}
-        size="sm"
-        busy={action.busy}
-        initialFocusRef={reasonRef}
-        footer={
-          <ModalFooter>
-            <button type="button" onClick={() => setCancelling(false)}>
-              Keep order
-            </button>
-            <button type="button" disabled={action.busy} onClick={() => void cancel()}>
-              Confirm cancellation
-            </button>
-          </ModalFooter>
-        }
-      >
-        <label>
-          Reason
-          <input
-            ref={reasonRef}
-            maxLength={500}
-            value={reason}
-            onChange={(event) => setReason(event.target.value)}
-          />
-        </label>
-      </Modal>
-      {from === 'shift' && (
-        <p className="field-hint muted">
-          <Link to={`${base}/shift`}>Back to the shift</Link>
-        </p>
+                Send to Dispatch
+              </Button>
+            </div>
+          )}
+          {sent && (
+            <p className="cd-hint">
+              {order.status === 'FULFILLED'
+                ? 'Dispatch has fulfilled this order.'
+                : 'Sent to Dispatch.'}{' '}
+              It can no longer be changed or cancelled here.
+            </p>
+          )}
+        </Panel>
+      </Columns>
+      {cancelling && (
+        <CancelDialog
+          number={order.number}
+          busy={cancel.busy}
+          error={cancel.error}
+          onKeep={() => {
+            cancel.setError(null);
+            setCancelling(false);
+          }}
+          onConfirm={async (reason) => {
+            const done = await cancel.submit(
+              `/api/v1/orders/${order.id}/cancel`,
+              { reason },
+              parseOrder
+            );
+            if (!done) return;
+            setCancelling(false);
+            reload();
+            toast.success(`${done.number} cancelled`);
+          }}
+        />
       )}
-    </Rx>
+    </>
   );
 }

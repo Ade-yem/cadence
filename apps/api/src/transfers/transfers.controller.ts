@@ -18,7 +18,7 @@ import { SessionGuard } from '../auth/guards/session.guard.js';
 import { TenantScopeGuard } from '../auth/guards/tenant-scope.guard.js';
 import { OffsetPaginationQueryDto } from '../common/pagination/index.js';
 import { createUuidPipe } from '../common/pipes/parse-uuid.pipe.js';
-import { AcceptTransferDto } from './transfers.dto.js';
+import { AcceptTransferDto, AcceptedQueryDto } from './transfers.dto.js';
 import { TransfersService } from './transfers.service.js';
 
 @ApiTags('Transfers')
@@ -36,6 +36,16 @@ export class TransfersController {
     @Query() query: OffsetPaginationQueryDto,
   ) {
     return this.transfers.pending(actor, query);
+  }
+
+  @ApiOperation({ summary: 'Transfers already counted in, latest first' })
+  @Get('accepted')
+  @RequirePermission(PERMISSION_KEYS.TRANSFER_READ)
+  accepted(
+    @CurrentActor() actor: ActorContext,
+    @Query() query: AcceptedQueryDto,
+  ) {
+    return this.transfers.accepted(actor, query);
   }
 
   @ApiOperation({ summary: 'Accept a transfer with counted quantities' })

@@ -375,7 +375,7 @@ async function main() {
 
   // ── Production and transfers ──────────────────────────────────────────────
   step('Production batches and transfers');
-  const batch = (
+  const record = (
     key: string,
     materials: object[],
     outputs: object[],
@@ -384,11 +384,20 @@ async function main() {
     send(baker, '/production/batches', key, {
       departmentId: production,
       sourceDepartmentId: store,
-      destinationDepartmentId: dispatch,
       materials,
       outputs,
       ...(wasteLines ? { waste: wasteLines } : {}),
     });
+  /** Records a batch and sends it to Dispatch. */
+  const batch = async (...args: Parameters<typeof record>) => {
+    const recorded = await record(...args);
+    return send(
+      baker,
+      `/production/batches/${recorded.id}/send`,
+      `${args[0]}-send`,
+      { destinationDepartmentId: dispatch },
+    );
+  };
 
   const b1 = await batch(
     'batch1',
@@ -425,8 +434,8 @@ async function main() {
     ],
     [{ itemId: sourdough.id, quantity: '30', expectedQuantity: '32' }],
   );
-  // Reversed before anyone accepts it.
-  const b4 = await batch(
+  // Reversed before it is sent.
+  const b4 = await record(
     'batch4',
     [{ itemId: flour.id, quantity: '10' }],
     [{ itemId: loaf.id, quantity: '20', expectedQuantity: '20' }],

@@ -21,6 +21,7 @@ import {
   type FlwVerifiedTransaction,
   FlutterwaveService,
 } from './flutterwave.service.js';
+import { CrosspointService } from './crosspoint.service.js';
 import { AuditService } from '../audit/audit.service.js';
 import { IdempotencyService } from '../common/idempotency/idempotency.service.js';
 import { EntitlementService } from './entitlement.service.js';
@@ -57,6 +58,8 @@ export class SubscriptionsService {
     private readonly tenantDb?: TenantDbService,
     @Optional()
     private readonly entitlementService?: EntitlementService,
+    @Optional()
+    _crosspoint?: CrosspointService,
   ) {}
 
   private withTenant<T>(

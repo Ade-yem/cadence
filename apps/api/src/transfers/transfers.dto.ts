@@ -1,16 +1,25 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   ArrayMinSize,
   IsArray,
+  IsISO8601,
   IsOptional,
   IsString,
   IsUUID,
   MaxLength,
   ValidateNested,
 } from 'class-validator';
+import { OffsetPaginationQueryDto } from '../common/pagination/index.js';
 import { Trim } from '../common/validation.js';
+
+export class AcceptedQueryDto extends OffsetPaginationQueryDto {
+  @ApiPropertyOptional({ description: 'Transfers accepted at or after this' })
+  @IsOptional()
+  @IsISO8601({ strict: true })
+  from?: string;
+}
 
 export class CountedLineDto {
   @ApiProperty() @IsUUID('4') lineId!: string;

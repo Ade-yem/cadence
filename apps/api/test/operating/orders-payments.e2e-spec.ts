@@ -98,8 +98,11 @@ describe('Orders, payments and customer credit', () => {
       local = await setup();
       remote = await setup();
       const create = async (target: Operating, status: string) => {
+        const taker = await actor(target, 'RECEPTIONIST', [
+          target.departments.reception,
+        ]);
         const order = assertStatus(
-          await post('/orders', target.owner, {
+          await post('/orders', taker, {
             departmentId: target.departments.reception,
             lines: [{ itemId: target.items.loaf, quantity: '1' }],
           }),
@@ -293,7 +296,7 @@ describe('Orders, payments and customer credit', () => {
         'VALIDATION_FAILED',
       );
       await db.query(
-        "UPDATE catalog_items SET selling_price = 5, currency = 'NGN' WHERE id = $1",
+        "UPDATE catalog_items SET selling_price = 5, currency = 'USD' WHERE id = $1",
         [free.id],
       );
       assertStatus(
@@ -563,6 +566,130 @@ describe('Orders, payments and customer credit', () => {
     });
   });
 
+  describe('TEST-W2R-ORD-001..008 sending before payment', () => {
+    const push = (id: string, key?: string) =>
+      post(`/orders/${id}/push`, cashier, {}, key);
+    const orderRow = async (id: string) =>
+      (
+        await db.query(
+          'SELECT status, payment_status FROM orders WHERE id = $1',
+          [id],
+        )
+      ).rows[0];
+
+    it('001 lets only Reception create an order', async () => {
+      const before = await snapshot();
+      for (const who of [op.owner as unknown as Actor, manager])
+        assertStatus(await place({}, who), 403, 'SCOPE_FORBIDDEN');
+      expect(await snapshot()).toEqual(before);
+    });
+
+    it('002 refuses a walk-in order that is not fully paid', async () => {
+      const unpaid = await ordered();
+      const part = await ordered({ tenders: [cash('1000')] });
+      for (const order of [unpaid, part]) {
+        assertStatus(await push(order.id), 409, 'INVALID_STATUS_TRANSITION');
+        expect((await orderRow(order.id)).status).toBe('PENDING_SETTLEMENT');
+      }
+    });
+
+    it('003 sends a named customer’s order up to exactly their limit', async () => {
+      const exact = await ordered({ customerId: await newCustomer('3600') });
+      expect(assertStatus(await push(exact.id), 201)).toMatchObject({
+        status: 'PUSHED',
+        paymentStatus: 'UNPAID',
+      });
+      const over = await ordered({ customerId: await newCustomer('3599.99') });
+      assertStatus(await push(over.id), 422, 'CREDIT_CEILING_EXCEEDED');
+      expect((await orderRow(over.id)).status).toBe('PENDING_SETTLEMENT');
+      const none = await ordered({ customerId: await newCustomer('0') });
+      assertStatus(await push(none.id), 422, 'CREDIT_CEILING_EXCEEDED');
+    });
+
+    it('004 counts only what is left after a part payment', async () => {
+      const customerId = await newCustomer('2600');
+      const order = await ordered({ customerId, tenders: [cash('1000')] });
+      expect(assertStatus(await push(order.id), 201).paymentStatus).toBe(
+        'PARTIALLY_PAID',
+      );
+      expect((await ledger(customerId)).unpaidSentOrders).toBe('2600.0000');
+    });
+
+    it('005 never lets the same limit be used twice', async () => {
+      const customerId = await newCustomer('5000');
+      const [first, second] = [
+        await ordered({ customerId }),
+        await ordered({ customerId }),
+      ];
+      const results = await Promise.all([push(first.id), push(second.id)]);
+      expect(results.map((r) => r.status).sort()).toEqual([201, 422]);
+      // A credit sale sees the sent order as well: 3600 + 2000 is over 5000.
+      assertStatus(
+        await place({ customerId, tenders: [debt('2000')] }),
+        422,
+        'CREDIT_CEILING_EXCEEDED',
+      );
+      await ordered({ customerId, tenders: [debt('1400')] });
+    });
+
+    it('006 counts existing debt, and repaying it frees the limit', async () => {
+      const customerId = await newCustomer('5000');
+      await ordered({ customerId, tenders: [debt('2000')] });
+      const order = await ordered({ customerId });
+      assertStatus(await push(order.id), 422, 'CREDIT_CEILING_EXCEEDED');
+      assertStatus(
+        await post(`/customers/${customerId}/repayments`, cashier, {
+          departmentId: op.departments.reception,
+          amount: '600',
+          tenderType: 'CASH',
+        }),
+        201,
+      );
+      assertStatus(await push(order.id), 201);
+    });
+
+    it('007 takes payment after sending and after fulfilment', async () => {
+      const customerId = await newCustomer('5000');
+      const order = await ordered({ customerId });
+      assertStatus(await push(order.id), 201);
+      expect(
+        assertStatus(await pay(order.id, [cash('1600')]), 201),
+      ).toMatchObject({ status: 'PUSHED', paymentStatus: 'PARTIALLY_PAID' });
+      // Stock movement on fulfilment has its own suite; only the status matters here.
+      await db.query("UPDATE orders SET status = 'FULFILLED' WHERE id = $1", [
+        order.id,
+      ]);
+      expect((await ledger(customerId)).unpaidSentOrders).toBe('2000.0000');
+      expect(
+        assertStatus(await pay(order.id, [transfer('2000')]), 201),
+      ).toMatchObject({ status: 'FULFILLED', paymentStatus: 'PAID' });
+      expect((await ledger(customerId)).unpaidSentOrders).toBe('0.0000');
+      assertStatus(
+        await pay(order.id, [cash('1')]),
+        422,
+        'TENDER_EXCEEDS_TOTAL',
+      );
+    });
+
+    it('008 moves a sent order onto credit without counting it twice', async () => {
+      const customerId = await newCustomer('3600');
+      const order = await ordered({ customerId });
+      const key = randomUUID();
+      const sent = assertStatus(await push(order.id, key), 201);
+      expect(assertStatus(await push(order.id, key), 201)).toEqual(sent);
+      expect(
+        assertStatus(await pay(order.id, [debt('3600')]), 201),
+      ).toMatchObject({
+        status: 'PUSHED',
+        paymentStatus: 'CREDIT_OUTSTANDING',
+      });
+      expect(await ledger(customerId)).toMatchObject({
+        balance: '3600.0000',
+        unpaidSentOrders: '0.0000',
+      });
+    });
+  });
+
   describe('TEST-OPW-CRD-002/003 ceiling', () => {
     it('blocks debt above the ceiling and writes nothing', async () => {
       const customerId = await newCustomer('5000');
@@ -578,7 +705,7 @@ describe('Orders, payments and customer credit', () => {
       expect(await owed(customerId)).toBe(5000);
     });
 
-    it('allows it when blocking is off, and records an incident', async () => {
+    it('always stops a sale over the credit limit even if stored settings have blockSalesOverCeiling=false (ADM-12.5)', async () => {
       const fresh = await setup();
       await db.query(
         `UPDATE tenants SET settings = jsonb_set(settings, '{operations}', '{"credit":{"blockSalesOverCeiling":false}}', true) WHERE id = $1`,
@@ -588,25 +715,19 @@ describe('Orders, payments and customer credit', () => {
         'UPDATE customers SET credit_ceiling = 100 WHERE id = $1',
         [fresh.customerId],
       );
-      const order = assertStatus(
-        await post('/orders', fresh.owner, {
+      const freshCashier = await actor(fresh, 'RECEPTIONIST', [
+        fresh.departments.reception,
+      ]);
+      assertStatus(
+        await post('/orders', freshCashier, {
           departmentId: fresh.departments.reception,
           lines: [{ itemId: fresh.items.loaf, quantity: '1' }],
           customerId: fresh.customerId,
           tenders: [debt('1200')],
         }),
-        201,
+        422,
+        'CREDIT_CEILING_EXCEEDED',
       );
-      const { rows } = await db.query(
-        'SELECT * FROM incidents WHERE tenant_id = $1',
-        [fresh.owner.tenantId],
-      );
-      expect(rows).toHaveLength(1);
-      expect(rows[0]).toMatchObject({
-        type: 'DEBT_CEILING_BREACH',
-        subject_id: order.id,
-        status: 'OPEN',
-      });
     });
 
     it('refuses debt for an inactive customer', async () => {

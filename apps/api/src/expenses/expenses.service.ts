@@ -5,13 +5,27 @@ import {
   Inject,
   Injectable,
   NotFoundException,
+  UnprocessableEntityException,
 } from '@nestjs/common';
 import {
+  BASE_ROLE_KEYS,
   ERROR_CODES,
   type CashExpenseDto,
+  type CashRecipientDto,
   type OffsetPage,
 } from '@repo/shared';
-import { and, count, desc, eq, inArray } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  exists,
+  inArray,
+  isNull,
+  or,
+} from 'drizzle-orm';
+import { shiftCash } from '../shifts/shift-cash.js';
 import { liveShiftId } from '../shifts/live-shift.js';
 import { AuditService } from '../audit/audit.service.js';
 import type { ActorContext } from '../auth/actor-context.js';
@@ -41,6 +55,9 @@ type ExpenseRow = typeof schema.cashExpenses.$inferSelect;
 
 const toDto = (row: ExpenseRow): CashExpenseDto => ({
   ...omit(row, 'tenantId'),
+  kind: row.kind as CashExpenseDto['kind'],
+  method: row.method as CashExpenseDto['method'],
+  receivedAt: row.receivedAt?.toISOString() ?? null,
   category: row.category as CashExpenseDto['category'],
   status: row.status as CashExpenseDto['status'],
   decidedAt: row.decidedAt?.toISOString() ?? null,
@@ -73,6 +90,21 @@ export class ExpensesService {
     idempotencyKey: string | undefined,
   ) {
     const value = parseAmount(dto.amount);
+    const handover = dto.kind === 'HANDOVER';
+    const method = dto.method ?? 'CASH';
+    const invalid = (message: string) =>
+      new UnprocessableEntityException({
+        code: ERROR_CODES.VALIDATION_FAILED,
+        message,
+      });
+    if (dto.recipientMembershipId && !handover)
+      throw invalid('Only cash given to someone can name who received it.');
+    if (handover && method !== 'CASH')
+      throw invalid('Only cash can be handed to someone.');
+    if (handover && !dto.recipientMembershipId && !dto.payee)
+      throw invalid('Say who the cash was given to.');
+    if (dto.recipientMembershipId === actor.membershipId)
+      throw invalid('You cannot hand cash to yourself.');
     return this.mutations.run(
       actor,
       {
@@ -96,8 +128,41 @@ export class ExpensesService {
           extractOperationsSettings(tenant?.settings).thresholds
             .expenseApprovalAmount,
         );
+        const shiftId = await liveShiftId(
+          tx,
+          actor.tenantId,
+          location.departmentId,
+        );
+        if (shiftId && method === 'CASH') {
+          // Locked so two people cannot both take the last of the cash.
+          const [shift] = await tx
+            .select()
+            .from(schema.shifts)
+            .where(
+              and(
+                eq(schema.shifts.tenantId, actor.tenantId),
+                eq(schema.shifts.id, shiftId),
+              ),
+            )
+            .for('update');
+          const drawer = await shiftCash(tx, actor.tenantId, shift!);
+          if (value > toScaled(drawer.expected))
+            throw new UnprocessableEntityException({
+              code: ERROR_CODES.DRAWER_INSUFFICIENT,
+              message: 'There is not that much cash in the drawer.',
+              details: { available: drawer.expected },
+            });
+        }
+        const recipient = dto.recipientMembershipId
+          ? (await this.findRecipients(tx, actor, location.branchId)).find(
+              (r) => r.membershipId === dto.recipientMembershipId,
+            )
+          : undefined;
+        if (dto.recipientMembershipId && !recipient)
+          throw invalid('That person cannot receive cash from this branch.');
+        // Handing cash over spends nothing, so there is nothing to approve.
         const status =
-          threshold > 0n && value <= threshold
+          handover || (threshold > 0n && value <= threshold)
             ? 'APPROVED'
             : 'PENDING_APPROVAL';
 
@@ -106,6 +171,7 @@ export class ExpensesService {
           .values({
             tenantId: actor.tenantId,
             branchId: location.branchId,
+            method,
             departmentId: location.departmentId,
             number: await this.numbers.next(
               tx,
@@ -113,6 +179,8 @@ export class ExpensesService {
               location.branchId,
               'EXP',
             ),
+            kind: dto.kind ?? 'SPENDING',
+            recipientMembershipId: recipient?.membershipId ?? null,
             category: dto.category,
             amount: fromScaled(value),
             currency: await tenantCurrency(
@@ -120,14 +188,10 @@ export class ExpensesService {
               actor.tenantId,
             ),
             reason: dto.reason,
-            payee: dto.payee || null,
+            payee: recipient?.displayName ?? (dto.payee || null),
             reference: dto.reference || null,
             status,
-            shiftId: await liveShiftId(
-              tx,
-              actor.tenantId,
-              location.departmentId,
-            ),
+            shiftId,
             createdByMembershipId: actor.membershipId,
           })
           .returning();
@@ -168,7 +232,7 @@ export class ExpensesService {
           });
         if (expense.createdByMembershipId === actor.membershipId)
           throw new ForbiddenException({
-            code: ERROR_CODES.SCOPE_FORBIDDEN,
+            code: ERROR_CODES.SELF_APPROVAL_FORBIDDEN,
             message: 'Someone else must decide your own expense.',
           });
         const [updated] = await tx
@@ -178,6 +242,11 @@ export class ExpensesService {
             decidedByMembershipId: actor.membershipId,
             decidedAt: new Date(),
             decisionNote: dto.note || null,
+            // The cash leaves the drawer now, whichever shift asked for it.
+            shiftId:
+              (decision === 'APPROVED'
+                ? await liveShiftId(tx, actor.tenantId, expense.departmentId)
+                : null) ?? expense.shiftId,
             version: expense.version + 1,
           })
           .where(eq(schema.cashExpenses.id, id))
@@ -208,40 +277,187 @@ export class ExpensesService {
         const original = await this.lock(tx, actor, id);
         if (original.status !== 'APPROVED' || original.reversesExpenseId)
           throw wrongState('Only an approved expense can be reversed.');
-        const [reversal] = await tx
-          .insert(schema.cashExpenses)
-          .values({
-            tenantId: actor.tenantId,
-            branchId: original.branchId,
-            departmentId: original.departmentId,
-            number: await this.numbers.next(
-              tx,
-              actor.tenantId,
-              original.branchId,
-              'EXP',
-            ),
-            category: original.category,
-            amount: fromScaled(-toScaled(original.amount)),
-            currency: original.currency,
-            reason,
-            status: 'APPROVED',
-            decidedByMembershipId: actor.membershipId,
-            decidedAt: new Date(),
-            reversesExpenseId: original.id,
-            createdByMembershipId: actor.membershipId,
-          })
-          .returning();
-        await tx
-          .update(schema.cashExpenses)
-          .set({ status: 'REVERSED', version: original.version + 1 })
-          .where(eq(schema.cashExpenses.id, id));
-        await this.log(actor, 'expense:reverse', reversal!.id, {
-          number: reversal!.number,
-          reversedNumber: original.number,
-        });
-        return toDto(reversal!);
+        return this.reverseRow(tx, actor, original, reason, 'expense:reverse');
       },
     );
+  }
+
+  /** Adds the opposite record and marks the original reversed. */
+  private async reverseRow(
+    tx: TenantTx,
+    actor: ActorContext,
+    original: ExpenseRow,
+    reason: string,
+    action: string,
+  ): Promise<CashExpenseDto> {
+    const [reversal] = await tx
+      .insert(schema.cashExpenses)
+      .values({
+        tenantId: actor.tenantId,
+        branchId: original.branchId,
+        departmentId: original.departmentId,
+        number: await this.numbers.next(
+          tx,
+          actor.tenantId,
+          original.branchId,
+          'EXP',
+        ),
+        category: original.category,
+        amount: fromScaled(-toScaled(original.amount)),
+        currency: original.currency,
+        reason,
+        status: 'APPROVED',
+        decidedByMembershipId: actor.membershipId,
+        decidedAt: new Date(),
+        kind: original.kind,
+        method: original.method,
+        payee: original.payee,
+        shiftId: await liveShiftId(tx, actor.tenantId, original.departmentId),
+        reversesExpenseId: original.id,
+        createdByMembershipId: actor.membershipId,
+      })
+      .returning();
+    await tx
+      .update(schema.cashExpenses)
+      .set({ status: 'REVERSED', version: original.version + 1 })
+      .where(eq(schema.cashExpenses.id, original.id));
+    await this.log(actor, action, reversal!.id, {
+      number: reversal!.number,
+      reversedNumber: original.number,
+    });
+    return toDto(reversal!);
+  }
+
+  /** The person named says the cash never reached them, so it goes back to the drawer's figures. */
+  denyReceipt(
+    actor: ActorContext,
+    id: string,
+    note: string | undefined,
+    idempotencyKey: string | undefined,
+  ) {
+    return this.mutations.run(
+      actor,
+      {
+        idempotencyKey,
+        operation: 'expense:deny-receipt',
+        path: `/expenses/${id}/deny-receipt`,
+        body: { note },
+      },
+      async (tx) => {
+        const expense = await this.lock(tx, actor, id);
+        this.assertAwaiting(actor, expense);
+        return this.reverseRow(
+          tx,
+          actor,
+          expense,
+          ['Not received', note].filter(Boolean).join(': '),
+          'expense:deny-receipt',
+        );
+      },
+    );
+  }
+
+  private assertAwaiting(actor: ActorContext, expense: ExpenseRow) {
+    if (expense.recipientMembershipId !== actor.membershipId)
+      throw new ForbiddenException({
+        code: ERROR_CODES.SCOPE_FORBIDDEN,
+        message: 'Only the person given the cash can confirm it.',
+      });
+    if (expense.status !== 'APPROVED' || expense.receivedAt)
+      throw wrongState('This has already been confirmed or reversed.');
+  }
+
+  async recipients(
+    actor: ActorContext,
+    departmentId: string,
+  ): Promise<CashRecipientDto[]> {
+    return this.tenantDb.withTenantTransaction(actor.tenantId, async (tx) => {
+      const location = await this.locations.assert(
+        tx,
+        actor,
+        departmentId,
+        null,
+      );
+      return (await this.findRecipients(tx, actor, location.branchId)).filter(
+        (r) => r.membershipId !== actor.membershipId,
+      );
+    });
+  }
+
+  confirmReceipt(
+    actor: ActorContext,
+    id: string,
+    idempotencyKey: string | undefined,
+  ) {
+    return this.mutations.run(
+      actor,
+      {
+        idempotencyKey,
+        operation: 'expense:confirm-receipt',
+        path: `/expenses/${id}/confirm-receipt`,
+        body: {},
+      },
+      async (tx) => {
+        const expense = await this.lock(tx, actor, id);
+        this.assertAwaiting(actor, expense);
+        const [updated] = await tx
+          .update(schema.cashExpenses)
+          .set({ receivedAt: new Date(), version: expense.version + 1 })
+          .where(eq(schema.cashExpenses.id, id))
+          .returning();
+        await this.log(actor, 'expense:confirm-receipt', id, {
+          number: expense.number,
+        });
+        return toDto(updated!);
+      },
+    );
+  }
+
+  /** Active owners, and active managers of the branch. */
+  private findRecipients(
+    tx: TenantTx,
+    actor: ActorContext,
+    branchId: string,
+  ): Promise<CashRecipientDto[]> {
+    const member = schema.tenantMemberships;
+    const role = schema.tenantRoles;
+    const branch = schema.membershipBranches;
+    return tx
+      .select({
+        membershipId: member.id,
+        displayName: member.displayName,
+        roleName: role.name,
+      })
+      .from(member)
+      .innerJoin(
+        role,
+        and(eq(role.tenantId, member.tenantId), eq(role.code, member.roleKey)),
+      )
+      .where(
+        and(
+          eq(member.tenantId, actor.tenantId),
+          eq(member.status, 'ACTIVE'),
+          or(
+            eq(role.baseRoleKey, BASE_ROLE_KEYS.OWNER),
+            and(
+              eq(role.baseRoleKey, BASE_ROLE_KEYS.MANAGER),
+              exists(
+                tx
+                  .select({ id: branch.membershipId })
+                  .from(branch)
+                  .where(
+                    and(
+                      eq(branch.tenantId, actor.tenantId),
+                      eq(branch.membershipId, member.id),
+                      eq(branch.branchId, branchId),
+                    ),
+                  ),
+              ),
+            ),
+          ),
+        ),
+      )
+      .orderBy(asc(member.displayName));
   }
 
   list(
@@ -258,6 +474,14 @@ export class ExpensesService {
           ? eq(table.departmentId, query.departmentId)
           : undefined,
         query.status ? eq(table.status, query.status) : undefined,
+        query.shiftId ? eq(table.shiftId, query.shiftId) : undefined,
+        query.awaitingMyReceipt
+          ? and(
+              eq(table.recipientMembershipId, actor.membershipId),
+              eq(table.status, 'APPROVED'),
+              isNull(table.receivedAt),
+            )
+          : undefined,
       );
       const page = await paginate(
         () =>

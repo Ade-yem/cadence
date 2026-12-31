@@ -2,6 +2,8 @@ import {
   BadRequestException,
   Controller,
   Get,
+  HttpCode,
+  HttpStatus,
   Post,
   Put,
   Patch,
@@ -281,6 +283,28 @@ export class StaffController {
       actor.tenantId,
       membershipId,
       body.status,
+      actor,
+    );
+  }
+
+  /**
+   * Sends a password reset link to a staff member without returning the link or token.
+   */
+  @Post(':membershipId/password-link')
+  @HttpCode(HttpStatus.OK)
+  @RequirePermission(PERMISSION_KEYS.STAFF_MANAGE)
+  @ApiOperation({
+    summary: 'Send password reset link to staff member',
+    description:
+      'Triggers a password reset email for the staff member without exposing the reset link.',
+  })
+  async sendPasswordLink(
+    @CurrentActor() actor: ActorContext,
+    @Param('membershipId') membershipId: string,
+  ) {
+    return this.staffService.sendPasswordLink(
+      actor.tenantId,
+      membershipId,
       actor,
     );
   }

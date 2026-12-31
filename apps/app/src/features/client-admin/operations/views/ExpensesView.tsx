@@ -5,15 +5,18 @@ import { Modal } from '@repo/ui/component/Modal';
 import { Button } from '../../../../components/shared';
 import { formatMoney } from '../../../api/decimal';
 import { parseExpense } from '../../../api/operations';
+import { CashHandedToYou } from '../../../staff-workspace/live/CashHandedToYou';
 import { OffsetList } from '../OperationLists';
-import { ledgerDate, statusLabel, useOperationNames } from '../operation-data';
+import { ledgerDate, statusLabel, useOperationNames, useOperationScope } from '../operation-data';
 
 /** Petty-cash money paid out. Click a row to see who recorded and who decided it. */
 export default function ExpensesView() {
   const [selected, select] = useState<CashExpenseDto | null>(null);
   const { departmentName } = useOperationNames();
+  const context = useOperationScope();
   return (
     <div className="grid gap-gutter-lg">
+      <CashHandedToYou context={context} />
       <OffsetList
         title="Expenses"
         emptyTitle="No expenses"

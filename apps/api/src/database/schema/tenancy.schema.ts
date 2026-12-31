@@ -2,6 +2,7 @@ import {
   boolean,
   char,
   check,
+  customType,
   foreignKey,
   index,
   integer,
@@ -69,6 +70,24 @@ export const tenants = pgTable(
   ],
 );
 
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({
+  dataType() {
+    return 'bytea';
+  },
+});
+
+export const tenantLogos = pgTable('tenant_logos', {
+  tenantId: uuid('tenant_id')
+    .primaryKey()
+    .references(() => tenants.id, { onDelete: 'cascade' }),
+  contentType: varchar('content_type', { length: 50 }).notNull(),
+  bytes: bytea('bytes').notNull(),
+  sha256: char('sha256', { length: 64 }).notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
+
 export const branches = pgTable(
   'branches',
   {
@@ -107,6 +126,11 @@ export const departments = pgTable(
     name: varchar('name', { length: 160 }).notNull(),
     code: varchar('code', { length: 50 }).notNull(),
     type: varchar('type', { length: 100 }).default('PRODUCTION').notNull(),
+    capabilities: text('capabilities')
+      .array()
+      .default(sql`'{}'::text[]`)
+      .notNull(),
+    requiresShift: boolean('requires_shift').default(true).notNull(),
     description: text('description'),
     status: recordStatusEnum('status').default('ACTIVE').notNull(),
     ...timestamps,
@@ -406,3 +430,5 @@ export type RoleDepartment = typeof roleDepartments.$inferSelect;
 export type NewRoleDepartment = typeof roleDepartments.$inferInsert;
 export type StaffInvitation = typeof staffInvitations.$inferSelect;
 export type NewStaffInvitation = typeof staffInvitations.$inferInsert;
+export type TenantLogo = typeof tenantLogos.$inferSelect;
+export type NewTenantLogo = typeof tenantLogos.$inferInsert;
