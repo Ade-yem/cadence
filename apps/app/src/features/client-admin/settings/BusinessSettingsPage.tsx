@@ -28,10 +28,10 @@ export function BusinessSettingsPage(): React.ReactElement {
         description="Configure fiscal currency, VAT rates, shift handover tolerances, and notification rules."
       />
 
-      <div className="bg-white rounded-2xl border border-rule shadow-2xs p-6">
+      <div className="rounded-2xl border border-rule bg-white p-6 shadow-2xs">
         <EmptyState
           variant="no-data"
-          icon={<Settings className="w-6 h-6" />}
+          icon={<Settings className="size-6" />}
           title="Workspace Settings Awaiting Backend API"
           description="Tenant operational preferences and fiscal configuration endpoints are not yet exposed by the backend API."
         />

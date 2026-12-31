@@ -138,7 +138,7 @@ export function validateLoginForm(values: LoginFormValues): FormValidationResult
 export function validateRegisterForm(values: RegisterFormValues): FormValidationResult<RegisterFormValues> {
   const errors: Partial<Record<keyof RegisterFormValues, string>> = {};
 
-  const bizCheck = validateRequired(values.businessName, 'Bakery business name');
+  const bizCheck = validateRequired(values.businessName, 'Business name');
   if (!bizCheck.isValid && bizCheck.error) errors.businessName = bizCheck.error;
 
   const nameCheck = validateRequired(values.fullName, 'Full name');

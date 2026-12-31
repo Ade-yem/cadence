@@ -38,8 +38,8 @@ export function AuditMobileFilters({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-oven-black/50 backdrop-blur-xs font-sans">
-      <div className="w-full max-w-md bg-white rounded-t-2xl sm:rounded-2xl border border-[#D9D3C0] shadow-xl p-5 space-y-4 max-h-[85vh] overflow-y-auto">
-        <div className="flex items-center justify-between border-b border-[#D9D3C0] pb-3">
+      <div className="w-full max-w-md bg-white rounded-t-2xl sm:rounded-2xl border border-rule shadow-xl p-5 space-y-4 max-h-[85vh] overflow-y-auto">
+        <div className="flex items-center justify-between border-b border-rule pb-3">
           <h3 className="text-base font-bold text-oven-black">Filter Audit Logs</h3>
           <button
             type="button"
@@ -59,7 +59,7 @@ export function AuditMobileFilters({
           <select
             value={filters.module}
             onChange={(e) => onChange({ ...filters, module: e.target.value })}
-            className="w-full px-3 py-2 text-xs font-semibold rounded-lg border border-[#D9D3C0] bg-[#FDFCF7] text-oven-black"
+            className="w-full px-3 py-2 text-xs font-semibold rounded-lg border border-rule bg-[#FDFCF7] text-oven-black"
           >
             <option value="all">All Modules</option>
             {modules.map((m) => (
@@ -83,7 +83,7 @@ export function AuditMobileFilters({
                 onClick={() => onChange({ ...filters, status: st })}
                 className={`py-2 px-2 text-xs font-semibold rounded-lg border capitalize transition-colors ${filters.status === st
                   ? 'bg-verdigris text-white border-verdigris'
-                  : 'bg-[#FDFCF7] text-oven-black border-[#D9D3C0]'
+                  : 'bg-[#FDFCF7] text-oven-black border-rule'
                   }`}
               >
                 {st === 'all' ? 'All' : st}
@@ -93,11 +93,11 @@ export function AuditMobileFilters({
         </div>
 
         {/* Actions */}
-        <div className="flex items-center gap-3 pt-3 border-t border-[#D9D3C0]">
+        <div className="flex items-center gap-3 pt-3 border-t border-rule">
           <button
             type="button"
             onClick={onReset}
-            className="flex-1 py-2.5 px-4 text-xs font-bold rounded-lg border border-[#D9D3C0] text-oven-black/80 hover:bg-flour"
+            className="flex-1 py-2.5 px-4 text-xs font-bold rounded-lg border border-rule text-oven-black/80 hover:bg-flour"
           >
             Reset Filters
           </button>

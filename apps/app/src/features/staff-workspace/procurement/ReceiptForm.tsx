@@ -54,7 +54,7 @@ export function ReceiptForm({
     setError('');
     setNotice('');
   };
-  let total = '—';
+  let total = '-';
   try {
     total = formatMoney(
       receiptTotal(values.quantity, values.unitCost) +

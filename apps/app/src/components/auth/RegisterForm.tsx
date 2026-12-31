@@ -122,15 +122,15 @@ export function RegisterForm(): React.ReactElement {
       {statusNotice && (
         <div
           role={statusNotice.type === 'error' ? 'alert' : 'status'}
-          className={`mb-5 p-4 rounded-r-xl rounded-l-md border-l-4 text-sm flex items-start gap-3 shadow-xs ${statusNotice.type === 'error'
-              ? 'bg-status-unbalanced/8 border-status-unbalanced text-status-unbalanced'
-              : 'bg-status-balanced/8 border-status-balanced text-status-balanced'
+          className={`mb-5 flex items-start gap-3 rounded-l-md rounded-r-xl border-l-4 p-4 text-sm shadow-xs ${statusNotice.type === 'error'
+              ? 'border-status-unbalanced bg-status-unbalanced/8 text-status-unbalanced'
+              : 'border-status-balanced bg-status-balanced/8 text-status-balanced'
             }`}
         >
           {statusNotice.type === 'error' ? (
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-status-unbalanced" />
+            <AlertCircle className="mt-0.5 size-4 shrink-0 text-status-unbalanced" />
           ) : (
-            <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-status-balanced" />
+            <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-status-balanced" />
           )}
           <span>{statusNotice.message}</span>
         </div>
@@ -141,11 +141,11 @@ export function RegisterForm(): React.ReactElement {
           {/* Bakery Business Name */}
           <div>
             <div
-              className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${errors.businessName ? 'border-[#B3261E]' : 'border-rule'
+              className={`flex items-center overflow-hidden rounded-md border bg-white transition-all focus-within:ring-2 focus-within:ring-verdigris ${errors.businessName ? 'border-[#B3261E]' : 'border-rule'
                 }`}
             >
-              <div className="flex items-center justify-center px-3.5 py-2.5 text-verdigris border-r border-[#E5E0D0] bg-[#F9F7F1]/60">
-                <Building2 className="w-4 h-4" />
+              <div className="flex items-center justify-center border-r border-[#E5E0D0] bg-[#F9F7F1]/60 px-3.5 py-2.5 text-verdigris">
+                <Building2 className="size-4" />
               </div>
               <input
                 id="reg-biz-name"
@@ -158,11 +158,11 @@ export function RegisterForm(): React.ReactElement {
                 aria-label="Business Name"
                 aria-invalid={!!errors.businessName}
                 aria-describedby={errors.businessName ? 'reg-biz-err' : undefined}
-                className="w-full px-3.5 py-2.5 text-sm text-oven-black placeholder-oven-black/40 focus:outline-none bg-transparent"
+                className="w-full bg-transparent px-3.5 py-2.5 text-sm text-oven-black placeholder-oven-black/40 focus:outline-none"
               />
             </div>
             {errors.businessName && (
-              <p id="reg-biz-err" className="text-xs text-[#B3261E] mt-1 pl-1">
+              <p id="reg-biz-err" className="mt-1 pl-1 text-xs text-[#B3261E]">
                 {errors.businessName}
               </p>
             )}
@@ -172,11 +172,11 @@ export function RegisterForm(): React.ReactElement {
           <div className="grid grid-cols-1 gap-3">
             <div>
               <div
-                className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${errors.fullName ? 'border-[#B3261E]' : 'border-rule'
+                className={`flex items-center overflow-hidden rounded-md border bg-white transition-all focus-within:ring-2 focus-within:ring-verdigris ${errors.fullName ? 'border-[#B3261E]' : 'border-rule'
                   }`}
               >
-                <div className="flex items-center justify-center px-3 py-2.5 text-verdigris border-r border-[#E5E0D0] bg-[#F9F7F1]/60">
-                  <User className="w-4 h-4" />
+                <div className="flex items-center justify-center border-r border-[#E5E0D0] bg-[#F9F7F1]/60 px-3 py-2.5 text-verdigris">
+                  <User className="size-4" />
                 </div>
                 <input
                   id="reg-full-name"
@@ -188,11 +188,11 @@ export function RegisterForm(): React.ReactElement {
                   aria-label="Full Name"
                   aria-invalid={!!errors.fullName}
                   aria-describedby={errors.fullName ? 'reg-fname-err' : undefined}
-                  className="w-full px-3 py-2.5 text-sm text-oven-black placeholder-oven-black/40 focus:outline-none bg-transparent"
+                  className="w-full bg-transparent px-3 py-2.5 text-sm text-oven-black placeholder-oven-black/40 focus:outline-none"
                 />
               </div>
               {errors.fullName && (
-                <p id="reg-fname-err" className="text-xs text-[#B3261E] mt-1 pl-1">
+                <p id="reg-fname-err" className="mt-1 pl-1 text-xs text-[#B3261E]">
                   {errors.fullName}
                 </p>
               )}
@@ -202,11 +202,11 @@ export function RegisterForm(): React.ReactElement {
           {/* Email Address */}
           <div>
             <div
-              className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${errors.email ? 'border-[#B3261E]' : 'border-rule'
+              className={`flex items-center overflow-hidden rounded-md border bg-white transition-all focus-within:ring-2 focus-within:ring-verdigris ${errors.email ? 'border-[#B3261E]' : 'border-rule'
                 }`}
             >
-              <div className="flex items-center justify-center px-3.5 py-2.5 text-verdigris border-r border-[#E5E0D0] bg-[#F9F7F1]/60">
-                <Mail className="w-4 h-4" />
+              <div className="flex items-center justify-center border-r border-[#E5E0D0] bg-[#F9F7F1]/60 px-3.5 py-2.5 text-verdigris">
+                <Mail className="size-4" />
               </div>
               <input
                 id="reg-email"
@@ -218,11 +218,11 @@ export function RegisterForm(): React.ReactElement {
                 aria-label="e-Mail Address"
                 aria-invalid={!!errors.email}
                 aria-describedby={errors.email ? 'reg-email-err' : undefined}
-                className="w-full px-3.5 py-2.5 text-sm text-oven-black placeholder-oven-black/40 focus:outline-none bg-transparent"
+                className="w-full bg-transparent px-3.5 py-2.5 text-sm text-oven-black placeholder-oven-black/40 focus:outline-none"
               />
             </div>
             {errors.email && (
-              <p id="reg-email-err" className="text-xs text-[#B3261E] mt-1 pl-1">
+              <p id="reg-email-err" className="mt-1 pl-1 text-xs text-[#B3261E]">
                 {errors.email}
               </p>
             )}
@@ -231,11 +231,11 @@ export function RegisterForm(): React.ReactElement {
           {/* Password */}
           <div>
             <div
-              className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${errors.password ? 'border-[#B3261E]' : 'border-rule'
+              className={`flex items-center overflow-hidden rounded-md border bg-white transition-all focus-within:ring-2 focus-within:ring-verdigris ${errors.password ? 'border-[#B3261E]' : 'border-rule'
                 }`}
             >
-              <div className="flex items-center justify-center px-3.5 py-2.5 text-verdigris border-r border-[#E5E0D0] bg-[#F9F7F1]/60">
-                <Lock className="w-4 h-4" />
+              <div className="flex items-center justify-center border-r border-[#E5E0D0] bg-[#F9F7F1]/60 px-3.5 py-2.5 text-verdigris">
+                <Lock className="size-4" />
               </div>
               <input
                 id="reg-password"
@@ -249,19 +249,19 @@ export function RegisterForm(): React.ReactElement {
                 aria-describedby={
                   errors.password ? 'reg-pw-err reg-pw-helpers' : 'reg-pw-helpers'
                 }
-                className="w-full px-3.5 py-2.5 text-sm text-oven-black placeholder-oven-black/40 focus:outline-none bg-transparent"
+                className="w-full bg-transparent px-3.5 py-2.5 text-sm text-oven-black placeholder-oven-black/40 focus:outline-none"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="px-3 text-oven-black/50 hover:text-oven-black cursor-pointer"
+                className="cursor-pointer px-3 text-oven-black/50 hover:text-oven-black"
               >
-                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
               </button>
             </div>
             {errors.password && (
-              <p id="reg-pw-err" className="text-xs text-[#B3261E] mt-1 pl-1">
+              <p id="reg-pw-err" className="mt-1 pl-1 text-xs text-[#B3261E]">
                 {errors.password}
               </p>
             )}
@@ -274,11 +274,11 @@ export function RegisterForm(): React.ReactElement {
           {/* Confirm Password */}
           <div>
             <div
-              className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${errors.confirmPassword ? 'border-[#B3261E]' : 'border-rule'
+              className={`flex items-center overflow-hidden rounded-md border bg-white transition-all focus-within:ring-2 focus-within:ring-verdigris ${errors.confirmPassword ? 'border-[#B3261E]' : 'border-rule'
                 }`}
             >
-              <div className="flex items-center justify-center px-3.5 py-2.5 text-verdigris border-r border-[#E5E0D0] bg-[#F9F7F1]/60">
-                <Lock className="w-4 h-4" />
+              <div className="flex items-center justify-center border-r border-[#E5E0D0] bg-[#F9F7F1]/60 px-3.5 py-2.5 text-verdigris">
+                <Lock className="size-4" />
               </div>
               <input
                 id="reg-confirm-password"
@@ -290,11 +290,11 @@ export function RegisterForm(): React.ReactElement {
                 aria-label="Confirm Password"
                 aria-invalid={!!errors.confirmPassword}
                 aria-describedby={errors.confirmPassword ? 'reg-cpw-err' : undefined}
-                className="w-full px-3.5 py-2.5 text-sm text-oven-black placeholder-oven-black/40 focus:outline-none bg-transparent"
+                className="w-full bg-transparent px-3.5 py-2.5 text-sm text-oven-black placeholder-oven-black/40 focus:outline-none"
               />
             </div>
             {errors.confirmPassword && (
-              <p id="reg-cpw-err" className="text-xs text-[#B3261E] mt-1 pl-1">
+              <p id="reg-cpw-err" className="mt-1 pl-1 text-xs text-[#B3261E]">
                 {errors.confirmPassword}
               </p>
             )}
@@ -304,7 +304,7 @@ export function RegisterForm(): React.ReactElement {
           <div className="pt-1">
             <label
               htmlFor="reg-agree-terms"
-              className="flex items-start gap-2 cursor-pointer select-none"
+              className="flex cursor-pointer items-start gap-2 select-none"
             >
               <input
                 id="reg-agree-terms"
@@ -314,10 +314,10 @@ export function RegisterForm(): React.ReactElement {
                 onChange={handleChange}
                 aria-invalid={!!errors.agreeToTerms}
                 aria-describedby={errors.agreeToTerms ? 'reg-terms-err' : undefined}
-                className={`w-4 h-4 mt-0.5 rounded border text-verdigris focus:ring-verdigris focus:ring-offset-0 cursor-pointer accent-verdigris shrink-0 transition-colors ${errors.agreeToTerms ? 'border-[#B3261E] ring-1 ring-[#B3261E]' : 'border-rule'
+                className={`mt-0.5 size-4 shrink-0 cursor-pointer rounded border text-verdigris accent-verdigris transition-colors focus:ring-verdigris focus:ring-offset-0 ${errors.agreeToTerms ? 'border-[#B3261E] ring-1 ring-[#B3261E]' : 'border-rule'
                   }`}
               />
-              <span className="text-xs text-oven-black/80 leading-snug">
+              <span className="text-xs leading-snug text-oven-black/80">
                 I agree to the{' '}
                 <a
                   href="/terms"
@@ -341,7 +341,7 @@ export function RegisterForm(): React.ReactElement {
               </span>
             </label>
             {errors.agreeToTerms && (
-              <p id="reg-terms-err" className="text-xs text-[#B3261E] mt-1 pl-6 font-medium">
+              <p id="reg-terms-err" className="mt-1 pl-6 text-xs font-medium text-[#B3261E]">
                 {errors.agreeToTerms}
               </p>
             )}
@@ -351,7 +351,7 @@ export function RegisterForm(): React.ReactElement {
           <button
             type="submit"
             disabled={pending || !auth.client}
-            className="w-full mt-2 py-2.5 px-4 rounded-md bg-verdigris hover:bg-[#08484E] text-white font-medium text-sm transition-all shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-verdigris cursor-pointer"
+            className="mt-2 w-full cursor-pointer rounded-md bg-verdigris px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-all hover:bg-[#08484E] focus:ring-2 focus:ring-verdigris focus:ring-offset-2 focus:outline-none"
           >
             Create Business Account
           </button>

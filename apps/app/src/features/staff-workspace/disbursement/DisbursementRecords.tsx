@@ -100,7 +100,7 @@ export function DisbursementRecords({
                   </td>
                   <td>
                     <Link
-                      className="sw-inline"
+                      className="inline"
                       aria-label={`Review ${item.id}`}
                       to={`${base}/records/${item.id}`}
                     >

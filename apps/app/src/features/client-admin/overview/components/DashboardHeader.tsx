@@ -32,17 +32,17 @@ export function DashboardHeader({
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-4 pb-2">
-      <div className="flex items-center gap-3 min-w-0">
+      <div className="flex min-w-0 items-center gap-3">
         <BusinessMark name={businessName} logoUrl={logoUrl} size="md" />
         <div className="min-w-0">
           <h1
             id={DASHBOARD_HEADING_ID}
             tabIndex={-1}
-            className="text-xl sm:text-2xl font-extrabold text-oven-black tracking-tight truncate focus:outline-none"
+            className="truncate text-xl font-extrabold tracking-tight text-oven-black focus:outline-none sm:text-2xl"
           >
             {businessName}
           </h1>
-          {subtitle && <p className="text-xs sm:text-sm text-oven-black/60 mt-0.5">{subtitle}</p>}
+          {subtitle && <p className="mt-0.5 text-xs text-oven-black/60 sm:text-sm">{subtitle}</p>}
         </div>
       </div>
       {actions}

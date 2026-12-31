@@ -43,15 +43,15 @@ export function WelcomeSplashView({
       onTransitionEnd={(event) => {
         if (event.target === event.currentTarget && event.propertyName === 'opacity') onFadeEnd();
       }}
-      className={`fixed inset-0 z-[60] grid place-items-center bg-flour font-sans cursor-default transition-opacity duration-500 ease-out motion-reduce:transition-none ${
+      className={`fixed inset-0 z-60 grid cursor-default place-items-center bg-flour font-sans transition-opacity duration-500 ease-out motion-reduce:transition-none ${
         phase === 'leaving' ? 'opacity-0' : 'opacity-100'
       }`}
     >
-      <div className="flex flex-col items-center text-center px-6">
+      <div className="flex flex-col items-center px-6 text-center">
         <BusinessMark name={businessName} logoUrl={logoUrl} size="lg" announce />
         <div role="status" aria-live="polite" className="mt-6">
           <p className="text-sm font-medium text-oven-black/60">{greeting}</p>
-          <p className="mt-1 text-2xl sm:text-3xl font-extrabold tracking-tight text-oven-black">
+          <p className="mt-1 text-2xl font-extrabold tracking-tight text-oven-black sm:text-3xl">
             {welcomeLine}
           </p>
         </div>

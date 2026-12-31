@@ -121,7 +121,7 @@ export function Ambient3DBackground(): React.ReactElement {
   return (
     <div
       ref={mountRef}
-      className="pointer-events-none absolute inset-0 w-full h-full z-0 overflow-hidden"
+      className="pointer-events-none absolute inset-0 z-0 overflow-hidden size-full"
       aria-hidden="true"
     />
   );

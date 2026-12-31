@@ -44,7 +44,7 @@ export function BusinessTable({
   }
 
   return (
-    <div className="bg-white border border-[#D9D3C0] rounded-2xl shadow-xs overflow-hidden font-sans">
+    <div className="bg-white border border-rule rounded-2xl shadow-xs overflow-hidden font-sans">
       {/* Mobile Card Layout (Visible on Small Screens) */}
       <div className="md:hidden divide-y divide-[#E5E0D0]">
         {businesses.map((biz) => (
@@ -61,7 +61,7 @@ export function BusinessTable({
       <div className="hidden md:block overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-[#D9D3C0] bg-flour/60 text-xs font-bold text-oven-black/80 tracking-wider">
+            <tr className="border-b border-rule bg-flour/60 text-xs font-bold text-oven-black/80 tracking-wider">
               <th scope="col" className="py-3.5 px-4 sm:px-6">Business Name</th>
               <th scope="col" className="py-3.5 px-4 hidden md:table-cell">Business Email</th>
               <th scope="col" className="py-3.5 px-4">Primary Admin</th>

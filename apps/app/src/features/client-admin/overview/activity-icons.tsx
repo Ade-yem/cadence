@@ -7,12 +7,12 @@ import { Activity, CreditCard, Package, ShieldCheck, Store, Users } from 'lucide
 import type { ActivityCategory } from './activity-copy';
 
 const CATEGORY_ICONS: Record<ActivityCategory, React.ReactNode> = {
-  business: <Store className="w-4 h-4 text-verdigris" />,
-  roles: <ShieldCheck className="w-4 h-4 text-verdigris" />,
-  catalog: <Package className="w-4 h-4 text-copper" />,
-  people: <Users className="w-4 h-4 text-status-balanced" />,
-  billing: <CreditCard className="w-4 h-4 text-copper" />,
-  general: <Activity className="w-4 h-4 text-oven-black/60" />,
+  business: <Store className="size-4 text-verdigris" />,
+  roles: <ShieldCheck className="size-4 text-verdigris" />,
+  catalog: <Package className="size-4 text-copper" />,
+  people: <Users className="size-4 text-status-balanced" />,
+  billing: <CreditCard className="size-4 text-copper" />,
+  general: <Activity className="size-4 text-oven-black/60" />,
 };
 
 /**

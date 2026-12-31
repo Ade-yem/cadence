@@ -39,10 +39,10 @@ export function AdminPageHeader({
   return (
     <header className={`mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between ${className}`}>
       <div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-oven-black font-sans">{title}</h1>
-        {description && <p className="text-sm text-oven-black/75 mt-1">{description}</p>}
+        <h1 className="font-sans text-2xl font-extrabold tracking-tight text-oven-black sm:text-3xl">{title}</h1>
+        {description && <p className="mt-1 text-sm text-oven-black/75">{description}</p>}
       </div>
-      {action && <div className="flex items-center gap-2.5 shrink-0 self-start sm:self-auto flex-wrap">{action}</div>}
+      {action && <div className="flex shrink-0 flex-wrap items-center gap-2.5 self-start sm:self-auto">{action}</div>}
     </header>
   );
 }

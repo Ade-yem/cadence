@@ -10,10 +10,11 @@ import type { MutationResult } from '../../context/TenantContext';
 import { Button } from '../../../../components/shared/Button';
 
 const DEPARTMENT_TYPE_LABELS: Record<DepartmentType, string> = {
-  RECEPTION: 'RECEPTION — Orders & Cash Collection',
-  PRODUCTION: 'PRODUCTION — Production & Bakehouse',
-  DISPATCH: 'DISPATCH — Fulfillment & Staging',
-  STORE: 'STORE — Raw Materials & Procurement',
+  RECEPTION: 'RECEPTION - Orders & Cash Collection',
+  PRODUCTION: 'PRODUCTION - Production & Bakehouse',
+  DISPATCH: 'DISPATCH - Fulfillment & Staging',
+  STORE: 'STORE - Raw Materials & Procurement',
+  MANAGER: 'MANAGER - Business Management',
 };
 
 export interface DepartmentModalSubmitPayload {
@@ -112,19 +113,19 @@ export function DepartmentModal({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs font-sans animate-in fade-in duration-150"
+      className="animate-ping ease-in fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 font-sans backdrop-blur-xs duration-150"
     >
-      <div className="bg-white rounded-3xl border border-[#D9D3C0] max-w-md w-full p-6 sm:p-8 shadow-xl space-y-6 animate-in zoom-in-95 duration-150">
-        <div className="flex items-center justify-between pb-4 border-b border-[#D9D3C0]/60">
+      <div className="animate-ping zoom-95 w-full max-w-md space-y-6 rounded-3xl border border-rule bg-white p-6 shadow-xl duration-150 sm:p-8">
+        <div className="flex items-center justify-between border-b border-rule/60 pb-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-verdigris/10 text-verdigris flex items-center justify-center">
+            <div className="flex size-10 items-center justify-center rounded-2xl bg-verdigris/10 text-verdigris">
               <FolderTree size={20} />
             </div>
             <div>
               <h3 className="text-lg font-black text-oven-black">
                 {department ? 'Edit Department' : 'Create Department'}
               </h3>
-              <p className="text-2xs text-oven-black/60">
+              <p className="text-2xl text-oven-black/60">
                 Define an operational department within a branch
               </p>
             </div>
@@ -133,14 +134,14 @@ export function DepartmentModal({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="p-1 rounded-xl text-oven-black/50 hover:text-oven-black hover:bg-flour"
+            className="rounded-xl p-1 text-oven-black/50 hover:bg-flour hover:text-oven-black"
           >
             <X size={20} />
           </button>
         </div>
 
         {error && (
-          <div className="p-3.5 rounded-2xl bg-[#8C1D18]/10 text-[#8C1D18] border border-[#8C1D18]/20 text-xs flex items-center gap-2">
+          <div className="flex items-center gap-2 rounded-2xl border border-[#8C1D18]/20 bg-[#8C1D18]/10 p-3.5 text-xs text-[#8C1D18]">
             <AlertCircle size={16} className="shrink-0" />
             <span>{error}</span>
           </div>
@@ -149,13 +150,13 @@ export function DepartmentModal({
         <form onSubmit={handleSubmit} className="space-y-4">
           {!department && (
             <div>
-              <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
+              <label className="mb-1 block text-2xl font-bold tracking-wider text-oven-black/70">
                 Branch *
               </label>
               <select
                 value={branchId}
                 onChange={(e) => setBranchId(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white"
+                className="w-full rounded-xl border border-rule bg-flour/30 px-3.5 py-2 text-xs focus:border-verdigris focus:bg-white focus:outline-none sm:text-sm"
                 required
               >
                 <option value="">Select branch...</option>
@@ -169,7 +170,7 @@ export function DepartmentModal({
           )}
 
           <div>
-            <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
+            <label className="mb-1 block text-2xl font-bold tracking-wider text-oven-black/70">
               Department Name *
             </label>
             <input
@@ -177,13 +178,13 @@ export function DepartmentModal({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Specialty Pastry Lab"
-              className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white"
+              className="w-full rounded-xl border border-rule bg-flour/30 px-3.5 py-2 text-xs focus:border-verdigris focus:bg-white focus:outline-none sm:text-sm"
               required
             />
           </div>
 
           <div>
-            <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
+            <label className="mb-1 block text-2xl font-bold tracking-wider text-oven-black/70">
               Department Code *
             </label>
             <input
@@ -191,7 +192,7 @@ export function DepartmentModal({
               value={code}
               onChange={(e) => setCode(e.target.value.toUpperCase())}
               placeholder="e.g. PASTRY"
-              className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white font-mono"
+              className="w-full rounded-xl border border-rule bg-flour/30 px-3.5 py-2 font-mono text-xs focus:border-verdigris focus:bg-white focus:outline-none sm:text-sm"
               required
             />
           </div>
@@ -199,7 +200,7 @@ export function DepartmentModal({
           <div>
             <label
               htmlFor="department-type-select"
-              className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1"
+              className="mb-1 block text-2xl font-bold tracking-wider text-oven-black/70"
             >
               Operational Type *
             </label>
@@ -209,7 +210,7 @@ export function DepartmentModal({
               onChange={(e) => setType(e.target.value as DepartmentType | '')}
               aria-required="true"
               required
-              className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white"
+              className="w-full rounded-xl border border-rule bg-flour/30 px-3.5 py-2 text-xs focus:border-verdigris focus:bg-white focus:outline-none sm:text-sm"
             >
               <option value="">Select operational type...</option>
               {DEPARTMENT_TYPES.map((deptType) => (
@@ -221,7 +222,7 @@ export function DepartmentModal({
           </div>
 
           <div>
-            <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
+            <label className="mb-1 block text-2xl font-bold tracking-wider text-oven-black/70">
               Operational Description
             </label>
             <textarea
@@ -229,11 +230,11 @@ export function DepartmentModal({
               onChange={(e) => setDescription(e.target.value)}
               rows={3}
               placeholder="Describe department operational scope..."
-              className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white"
+              className="w-full rounded-xl border border-rule bg-flour/30 px-3.5 py-2 text-xs focus:border-verdigris focus:bg-white focus:outline-none sm:text-sm"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[#D9D3C0]/60">
+          <div className="flex items-center justify-end gap-2.5 border-t border-rule/60 pt-4">
             <Button variant="ghost" size="sm" onClick={onClose} disabled={isSubmitting}>
               Cancel
             </Button>

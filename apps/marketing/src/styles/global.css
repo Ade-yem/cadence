@@ -3,11 +3,13 @@
 
 @theme {
   --font-sans: 'Figtree', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --color-oven-black: #10201F;
   --color-verdigris: #0B5C63;
   --color-verdigris-lift: #0F7480;
   --color-copper: #A9501A;
+  --color-copper-lift: #C25E21;
   --color-flour: #F6F3EA;
   --color-ledger: #EFEBDB;
   --color-rule: #D9D3C0;
@@ -17,6 +19,7 @@
   --color-status-unbalanced: #B3261E;
 
   --color-dark-ground: #0C1716;
+  --color-dark-surface: #122322;
   --color-dark-paper: #E9E4D2;
   --color-dark-verdigris: #52C2C9;
   --color-dark-copper: #F09A5E;
@@ -26,38 +29,42 @@
 }
 
 html {
-  scroll-behavior: smooth;
-  font-family: var(--font-family-base);
+  font-family: var(--font-sans);
   background-color: #F6F3EA;
   color: #10201F;
 }
 
 body {
-  font-family: var(--font-family-base);
+  font-family: var(--font-sans);
   background-color: #F6F3EA;
   color: #10201F;
   margin: 0;
   padding: 0;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
 }
 
-/* Subtle ledger graph pattern for architectural / financial SaaS feel */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle ledger graph pattern for architectural / reconciliation feel */
 .bg-ledger-pattern {
-  background-size: 28px 28px;
-  background-image: 
-    linear-gradient(to right, rgba(217, 211, 192, 0.45) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(217, 211, 192, 0.45) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-image:
+    linear-gradient(to right, rgba(217, 211, 192, 0.4) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(217, 211, 192, 0.4) 1px, transparent 1px);
 }
 
 .bg-dark-grid {
-  background-size: 28px 28px;
-  background-image: 
-    linear-gradient(to right, rgba(82, 194, 201, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(82, 194, 201, 0.08) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-image:
+    linear-gradient(to right, rgba(82, 194, 201, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(82, 194, 201, 0.06) 1px, transparent 1px);
 }
 
-/* Continuous self-smooth marquee slider */
+/* Continuous smooth marquee with pause and reduced-motion respect */
 @keyframes marquee-scroll {
   0% {
     transform: translateX(0%);
@@ -70,10 +77,16 @@ body {
 .animate-marquee-scroll {
   display: flex;
   width: max-content;
-  animation: marquee-scroll 38s linear infinite;
+  animation: marquee-scroll 42s linear infinite;
 }
 
-.animate-marquee-scroll:hover {
+.animate-marquee-scroll:hover,
+.animate-marquee-scroll:focus-within {
   animation-play-state: paused;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee-scroll {
+    animation: none;
+  }
+}

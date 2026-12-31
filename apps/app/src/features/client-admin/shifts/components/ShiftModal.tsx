@@ -146,19 +146,19 @@ export function ShiftModal({ isOpen, shift, onClose, onSave }: ShiftModalProps):
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs font-sans animate-in fade-in duration-150"
+      className="animate-ping ease-in fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 font-sans backdrop-blur-xs duration-150"
     >
-      <div className="bg-white rounded-3xl border border-[#D9D3C0] max-w-xl w-full p-6 sm:p-8 shadow-xl space-y-6 max-h-[90vh] overflow-y-auto animate-in zoom-in-95 duration-150">
-        <div className="flex items-center justify-between pb-4 border-b border-[#D9D3C0]/60">
+      <div className="animate-ping zoom-95 max-h-[90vh] w-full max-w-xl space-y-6 overflow-y-auto rounded-3xl border border-rule bg-white p-6 shadow-xl duration-150 sm:p-8">
+        <div className="flex items-center justify-between border-b border-rule/60 pb-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-verdigris/10 text-verdigris flex items-center justify-center">
+            <div className="flex size-10 items-center justify-center rounded-2xl bg-verdigris/10 text-verdigris">
               <CalendarClock size={20} />
             </div>
             <div>
               <h3 className="text-lg font-black text-oven-black">
                 {shift ? 'Edit Shift Schedule' : 'Schedule New Shift'}
               </h3>
-              <p className="text-2xs text-oven-black/60">
+              <p className="text-2xl text-oven-black/60">
                 Configure timing, staff assignments, and rotation patterns
               </p>
             </div>
@@ -167,14 +167,14 @@ export function ShiftModal({ isOpen, shift, onClose, onSave }: ShiftModalProps):
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="p-1 rounded-xl text-oven-black/50 hover:text-oven-black hover:bg-flour"
+            className="rounded-xl p-1 text-oven-black/50 hover:bg-flour hover:text-oven-black"
           >
             <X size={20} />
           </button>
         </div>
 
         {error && (
-          <div className="p-3.5 rounded-2xl bg-[#8C1D18]/10 text-[#8C1D18] border border-[#8C1D18]/20 text-xs flex items-center gap-2">
+          <div className="flex items-center gap-2 rounded-2xl border border-[#8C1D18]/20 bg-[#8C1D18]/10 p-3.5 text-xs text-[#8C1D18]">
             <AlertCircle size={16} className="shrink-0" />
             <span>{error}</span>
           </div>
@@ -182,12 +182,12 @@ export function ShiftModal({ isOpen, shift, onClose, onSave }: ShiftModalProps):
 
         {/* Live Conflict Warnings */}
         {conflicts.length > 0 && (
-          <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-900 text-xs space-y-1">
+          <div className="space-y-1 rounded-2xl border border-amber-500/20 bg-amber-500/10 p-3.5 text-xs text-amber-900">
             <div className="flex items-center gap-1.5 font-bold text-amber-800">
               <AlertTriangle size={15} />
               <span>Scheduling Conflict Detected ({conflicts.length})</span>
             </div>
-            <ul className="list-disc pl-5 space-y-0.5 text-2xs">
+            <ul className="list-disc space-y-0.5 pl-5 text-2xl">
               {conflicts.map((c, i) => (
                 <li key={i}>{c.message}</li>
               ))}
@@ -196,9 +196,9 @@ export function ShiftModal({ isOpen, shift, onClose, onSave }: ShiftModalProps):
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
+              <label className="mb-1 block text-2xl font-bold tracking-wider text-oven-black/70">
                 Shift Name *
               </label>
               <input
@@ -206,19 +206,19 @@ export function ShiftModal({ isOpen, shift, onClose, onSave }: ShiftModalProps):
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 placeholder="e.g. Morning Oven Bake Shift"
-                className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white"
+                className="w-full rounded-xl border border-rule bg-flour/30 px-3.5 py-2 text-xs focus:border-verdigris focus:bg-white focus:outline-none sm:text-sm"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
+              <label className="mb-1 block text-2xl font-bold tracking-wider text-oven-black/70">
                 Shift Type
               </label>
               <select
                 value={formData.shiftType}
                 onChange={(e) => setFormData({ ...formData, shiftType: e.target.value as any })}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-white text-xs sm:text-sm focus:outline-none focus:border-verdigris"
+                className="w-full rounded-xl border border-rule bg-white px-3.5 py-2 text-xs focus:border-verdigris focus:outline-none sm:text-sm"
               >
                 <option value="day">Day Shift</option>
                 <option value="evening">Evening Shift</option>
@@ -228,13 +228,13 @@ export function ShiftModal({ isOpen, shift, onClose, onSave }: ShiftModalProps):
             </div>
 
             <div>
-              <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
+              <label className="mb-1 block text-2xl font-bold tracking-wider text-oven-black/70">
                 Rotation Pattern
               </label>
               <select
                 value={formData.rotationPattern}
                 onChange={(e) => setFormData({ ...formData, rotationPattern: e.target.value as any })}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-white text-xs sm:text-sm focus:outline-none focus:border-verdigris"
+                className="w-full rounded-xl border border-rule bg-white px-3.5 py-2 text-xs focus:border-verdigris focus:outline-none sm:text-sm"
               >
                 <option value="fixed">Fixed Roster</option>
                 <option value="weekly_rotation">Weekly Rotation</option>
@@ -243,39 +243,39 @@ export function ShiftModal({ isOpen, shift, onClose, onSave }: ShiftModalProps):
             </div>
 
             <div>
-              <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
+              <label className="mb-1 block text-2xl font-bold tracking-wider text-oven-black/70">
                 Start Time (HH:mm) *
               </label>
               <input
                 type="time"
                 value={formData.startTime}
                 onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white font-mono"
+                className="w-full rounded-xl border border-rule bg-flour/30 px-3.5 py-2 font-mono text-xs focus:border-verdigris focus:bg-white focus:outline-none sm:text-sm"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
+              <label className="mb-1 block text-2xl font-bold tracking-wider text-oven-black/70">
                 End Time (HH:mm) *
               </label>
               <input
                 type="time"
                 value={formData.endTime}
                 onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white font-mono"
+                className="w-full rounded-xl border border-rule bg-flour/30 px-3.5 py-2 font-mono text-xs focus:border-verdigris focus:bg-white focus:outline-none sm:text-sm"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
+              <label className="mb-1 block text-2xl font-bold tracking-wider text-oven-black/70">
                 Assigned Department *
               </label>
               <select
                 value={formData.assignedDepartmentId}
                 onChange={(e) => setFormData({ ...formData, assignedDepartmentId: e.target.value })}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-white text-xs sm:text-sm focus:outline-none focus:border-verdigris"
+                className="w-full rounded-xl border border-rule bg-white px-3.5 py-2 text-xs focus:border-verdigris focus:outline-none sm:text-sm"
                 required
               >
                 {departments.map((d) => (
@@ -288,13 +288,13 @@ export function ShiftModal({ isOpen, shift, onClose, onSave }: ShiftModalProps):
 
             {subscription?.isMultiBranchSupported && branches.length > 0 && (
               <div>
-                <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
+                <label className="mb-1 block text-2xl font-bold tracking-wider text-oven-black/70">
                   Branch Location
                 </label>
                 <select
                   value={formData.assignedBranchId}
                   onChange={(e) => setFormData({ ...formData, assignedBranchId: e.target.value })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-white text-xs sm:text-sm focus:outline-none focus:border-verdigris"
+                  className="w-full rounded-xl border border-rule bg-white px-3.5 py-2 text-xs focus:border-verdigris focus:outline-none sm:text-sm"
                 >
                   <option value="">All Branches</option>
                   {branches.map((b) => (
@@ -309,7 +309,7 @@ export function ShiftModal({ isOpen, shift, onClose, onSave }: ShiftModalProps):
 
           {/* Shift Days Selection */}
           <div className="space-y-1.5 pt-2">
-            <label className="block text-2xs font-bold tracking-wider text-oven-black/70">
+            <label className="block text-2xl font-bold tracking-wider text-oven-black/70">
               Shift Days *
             </label>
             <div className="flex flex-wrap gap-1.5">
@@ -320,7 +320,7 @@ export function ShiftModal({ isOpen, shift, onClose, onSave }: ShiftModalProps):
                     key={d.key}
                     type="button"
                     onClick={() => handleToggleDay(d.key as any)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${isSelected
+                    className={`cursor-pointer rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${isSelected
                       ? 'bg-verdigris text-white shadow-xs'
                       : 'bg-flour text-oven-black/70 hover:bg-[#EFE9D9]'
                       }`}
@@ -334,18 +334,18 @@ export function ShiftModal({ isOpen, shift, onClose, onSave }: ShiftModalProps):
 
           {/* Assigned Staff Checkbox List */}
           <div className="space-y-1.5 pt-2">
-            <label className="block text-2xs font-bold tracking-wider text-oven-black/70">
+            <label className="block text-2xl font-bold tracking-wider text-oven-black/70">
               Assign Staff Members ({formData.assignedStaffIds.length} assigned)
             </label>
-            <div className="max-h-36 overflow-y-auto p-2 rounded-2xl border border-[#D9D3C0] bg-flour/30 space-y-1 text-xs">
+            <div className="max-h-36 space-y-1 overflow-y-auto rounded-2xl border border-rule bg-flour/30 p-2 text-xs">
               {staff.map((s) => (
                 <label
                   key={s.id}
-                  className="flex items-center justify-between p-1.5 rounded-xl hover:bg-white cursor-pointer"
+                  className="flex cursor-pointer items-center justify-between rounded-xl p-1.5 hover:bg-white"
                 >
                   <div className="truncate">
                     <span className="font-bold text-oven-black">{s.fullName}</span>
-                    <span className="text-3xs text-oven-black/60 ml-2">({s.roleName})</span>
+                    <span className="ml-2 text-3xl text-oven-black/60">({s.roleName})</span>
                   </div>
                   <input
                     type="checkbox"
@@ -358,7 +358,7 @@ export function ShiftModal({ isOpen, shift, onClose, onSave }: ShiftModalProps):
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[#D9D3C0]/60">
+          <div className="flex items-center justify-end gap-2.5 border-t border-rule/60 pt-4">
             <Button variant="ghost" size="sm" onClick={onClose}>
               Cancel
             </Button>

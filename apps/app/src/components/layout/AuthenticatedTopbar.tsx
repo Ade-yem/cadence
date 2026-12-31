@@ -27,31 +27,31 @@ export function AuthenticatedTopbar({
   profilePath,
 }: AuthenticatedTopbarProps): React.ReactElement {
   return (
-    <header className="sticky top-0 z-20 h-14 bg-white/95 backdrop-blur-xs border-b border-[#D9D3C0] px-4 sm:px-6 flex items-center justify-between font-sans">
+    <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-rule bg-white/95 px-4 font-sans backdrop-blur-xs sm:px-6">
       {/* Left: Mobile trigger & Page Title / Breadcrumbs */}
       <div className="flex items-center gap-3">
         <button
           type="button"
           onClick={onToggleMobileSidebar}
           aria-label="Open sidebar menu"
-          className="md:hidden p-1.5 rounded-md text-oven-black/70 hover:text-oven-black hover:bg-flour transition-colors focus:outline-none focus:ring-2 focus:ring-verdigris"
+          className="rounded-md p-1.5 text-oven-black/70 transition-colors hover:bg-flour hover:text-oven-black focus:ring-2 focus:ring-verdigris focus:outline-none md:hidden"
         >
-          <Menu className="w-5 h-5" />
+          <Menu className="size-5" />
         </button>
 
         <div>
           {title && (
-            <h1 className="text-base sm:text-lg font-bold text-oven-black tracking-tight">
+            <h1 className="text-base font-bold tracking-tight text-oven-black sm:text-lg">
               {title}
             </h1>
           )}
           {breadcrumbs && breadcrumbs.length > 0 && (
-            <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-oven-black/70 mt-0.5">
+            <nav aria-label="Breadcrumb" className="mt-0.5 flex items-center gap-1.5 text-sm text-oven-black/70">
               {breadcrumbs.map((crumb, idx) => (
                 <span key={idx} className="flex items-center gap-1.5">
                   {idx > 0 && <span>/</span>}
                   {crumb.to ? (
-                    <a href={crumb.to} className="hover:text-verdigris transition-colors">
+                    <a href={crumb.to} className="transition-colors hover:text-verdigris">
                       {crumb.label}
                     </a>
                   ) : (
@@ -68,7 +68,7 @@ export function AuthenticatedTopbar({
       <div className="flex items-center gap-2 sm:gap-4">
         {actions && <div className="flex items-center gap-2">{actions}</div>}
 
-        <div className="h-6 w-px bg-[#E5E0D0] hidden sm:block" />
+        <div className="hidden h-6 w-px bg-[#E5E0D0] sm:block" />
 
         <UserAccountDropdown
           actor={actor}

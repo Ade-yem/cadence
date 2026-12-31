@@ -95,7 +95,7 @@ export function TiltCard({
       {isDesktop && (
         <div
           style={glareStyle}
-          className="pointer-events-none absolute inset-0 rounded-3xl overflow-hidden z-20"
+          className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-3xl"
           aria-hidden="true"
         />
       )}

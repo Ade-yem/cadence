@@ -105,7 +105,7 @@ export function StaffHome({ base, onBatch }: Props) {
             <article className="sw-task-row" key={task.id}>
               <span className="sw-task-number">0{i + 1}</span>
               <div>
-                <span className="sw-mini">{task.id}</span>
+                <span className="w-min">{task.id}</span>
                 <h3>{task.title}</h3>
                 <p>{task.detail}</p>
               </div>

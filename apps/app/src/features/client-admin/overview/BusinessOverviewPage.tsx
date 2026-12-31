@@ -59,8 +59,8 @@ export function BusinessOverviewPage(): React.ReactElement {
   });
 
   return (
-    <div className="font-sans lg:grid lg:grid-cols-[minmax(0,1fr)_3.5rem] lg:gap-6 lg:items-start">
-      <div className="space-y-6 min-w-0">
+    <div className="font-sans lg:grid lg:grid-cols-[minmax(0,1fr)_3.5rem] lg:items-start lg:gap-6">
+      <div className="min-w-0 space-y-6">
         <DashboardHeader
           businessName={businessName}
           logoUrl={business.logoUrl}
@@ -83,14 +83,14 @@ export function BusinessOverviewPage(): React.ReactElement {
             onRetry={refreshAll}
           />
         ) : isLoading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <SkeletonCard />
             <SkeletonCard />
             <SkeletonCard />
             <SkeletonCard />
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <MetricCard
               label="Branches"
               value={branches.length}
@@ -101,7 +101,7 @@ export function BusinessOverviewPage(): React.ReactElement {
                     ? `${branches.length} of ${subscription.maxBranches} plan limit`
                     : 'Registered locations'
               }
-              icon={<Store className="w-5 h-5" />}
+              icon={<Store className="size-5" />}
             />
 
             <MetricCard
@@ -112,7 +112,7 @@ export function BusinessOverviewPage(): React.ReactElement {
                   ? 'Restricted by permissions'
                   : `${departments.filter((d) => d.status === 'active').length} active units`
               }
-              icon={<FolderTree className="w-5 h-5" />}
+              icon={<FolderTree className="size-5" />}
             />
 
             <MetricCard
@@ -125,7 +125,7 @@ export function BusinessOverviewPage(): React.ReactElement {
                     ? `${staff.length} of ${subscription.maxStaff} plan seats`
                     : 'Active memberships'
               }
-              icon={<Users className="w-5 h-5" />}
+              icon={<Users className="size-5" />}
             />
 
             <MetricCard
@@ -136,13 +136,13 @@ export function BusinessOverviewPage(): React.ReactElement {
                   ? 'Restricted by permissions'
                   : `${roles.filter((r) => !r.isSystem).length} custom roles`
               }
-              icon={<ShieldCheck className="w-5 h-5" />}
+              icon={<ShieldCheck className="size-5" />}
             />
           </div>
         )}
 
         {/* Charts & Alerts Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           <div className="lg:col-span-2">
             <SalesTrendCard />
           </div>
@@ -156,7 +156,7 @@ export function BusinessOverviewPage(): React.ReactElement {
       </div>
 
       {quickActions.length > 0 && (
-        <div className="hidden lg:block lg:sticky lg:top-6">
+        <div className="hidden lg:sticky lg:top-6 lg:block">
           <QuickActionRail actions={quickActions} orientation="vertical" />
         </div>
       )}

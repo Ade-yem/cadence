@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "test": "vitest run",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "fix:tw": "oxlint -A all -W tailwindcss/enforce-sort-order -W tailwindcss/enforce-canonical -W tailwindcss/enforce-shorthand -W tailwindcss/no-duplicate-classes -W tailwindcss/no-unnecessary-whitespace -D tailwindcss/no-deprecated-classes -D tailwindcss/no-unknown-classes -D tailwindcss/no-conflicting-classes --fix --fix-suggestions"
   },
   "dependencies": {
     "@repo/shared": "workspace:*",
@@ -29,6 +30,7 @@
     "@vitejs/plugin-react": "^6.1.2",
     "babel-plugin-react-compiler": "^1.0.0",
     "oxlint": "^1.90.0",
+    "oxlint-tailwindcss": "^1.18.0",
     "tailwindcss": "^4.3.3",
     "typescript": "~7.0.2",
     "vite": "^8.3.5",

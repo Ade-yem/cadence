@@ -82,7 +82,7 @@ export function BusinessAdminLayout({ children }: BusinessAdminLayoutProps): Rea
   return (
     <>
       <div
-        className="flex h-screen bg-flour text-oven-black overflow-hidden font-sans"
+        className="flex h-screen overflow-hidden bg-flour font-sans text-oven-black"
         inert={splashActive || undefined}
         aria-hidden={splashActive || undefined}
       >
@@ -96,10 +96,10 @@ export function BusinessAdminLayout({ children }: BusinessAdminLayoutProps): Rea
         />
 
         {/* Main Content Viewport */}
-        <div className="flex-1 flex flex-col min-w-0 max-w-full overflow-y-auto overflow-x-hidden">
+        <div className="flex max-w-full min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto">
           <BusinessAdminTopbar onToggleSidebar={() => setMobileOpen(true)} />
 
-          <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full min-w-0">
+          <main className="mx-auto w-full max-w-7xl min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
             {children || <Outlet />}
           </main>
         </div>

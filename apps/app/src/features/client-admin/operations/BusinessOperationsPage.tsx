@@ -53,10 +53,10 @@ export function BusinessOperationsPage(): React.ReactElement {
         description="Operational ledger records and real-time department activity."
       />
 
-      <div className="bg-white rounded-2xl border border-rule shadow-2xs p-6">
+      <div className="rounded-2xl border border-rule bg-white p-6 shadow-2xs">
         <EmptyState
           variant="no-data"
-          icon={<Package className="w-6 h-6" />}
+          icon={<Package className="size-6" />}
           title={`${MODULE_TITLES[key] || 'Module'} Awaiting Backend API`}
           description="Transactional ledger endpoints for stock movements, sales, orders, production batches, procurement, payments, and customer credits are not yet implemented on the backend API."
         />

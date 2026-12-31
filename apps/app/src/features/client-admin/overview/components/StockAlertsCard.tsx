@@ -12,10 +12,10 @@ import { EmptyState } from '../../../../components/shared/EmptyState';
  */
 export function StockAlertsCard(): React.ReactElement {
   return (
-    <div className="rounded-2xl bg-white border border-rule shadow-2xs p-5 sm:p-6 flex flex-col justify-between font-sans h-full">
-      <div className="flex items-center gap-2.5 pb-4 border-b border-[#E5E0D0]">
-        <div className="p-2 rounded-xl bg-copper/10 text-copper border border-copper/20">
-          <AlertTriangle className="w-5 h-5" />
+    <div className="flex h-full flex-col justify-between rounded-2xl border border-rule bg-white p-5 font-sans shadow-2xs sm:p-6">
+      <div className="flex items-center gap-2.5 border-b border-[#E5E0D0] pb-4">
+        <div className="rounded-xl border border-copper/20 bg-copper/10 p-2 text-copper">
+          <AlertTriangle className="size-5" />
         </div>
         <div>
           <h2 className="text-base font-bold text-oven-black">Stock Alerts</h2>
@@ -28,7 +28,7 @@ export function StockAlertsCard(): React.ReactElement {
       <div className="py-6">
         <EmptyState
           variant="no-data"
-          icon={<AlertTriangle className="w-6 h-6" />}
+          icon={<AlertTriangle className="size-6" />}
           title="Stock Alerts Awaiting Backend API"
           description="Inventory threshold alerts will appear here once the backend stock-level ledger endpoint is available."
         />

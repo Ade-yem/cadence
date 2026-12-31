@@ -36,36 +36,36 @@ import { filterNavGroupsByPermissions } from './permission-filter';
 import type { AuthenticatedSidebarProps, LayoutNavItem } from './types';
 
 const ICON_REGISTRY: Record<string, React.ReactElement> = {
-  LayoutDashboard: <LayoutDashboard className="w-5 h-5 shrink-0" />,
-  TrendingUp: <TrendingUp className="w-5 h-5 shrink-0" />,
-  Building2: <Building2 className="w-5 h-5 shrink-0" />,
-  CreditCard: <CreditCard className="w-5 h-5 shrink-0" />,
-  Layers: <Layers className="w-5 h-5 shrink-0" />,
-  Receipt: <Receipt className="w-5 h-5 shrink-0" />,
-  Users: <Users className="w-5 h-5 shrink-0" />,
-  LifeBuoy: <LifeBuoy className="w-5 h-5 shrink-0" />,
-  Bell: <Bell className="w-5 h-5 shrink-0" />,
-  Settings: <Settings className="w-5 h-5 shrink-0" />,
-  ClipboardList: <ClipboardList className="w-5 h-5 shrink-0" />,
-  Files: <Files className="w-5 h-5 shrink-0" />,
-  History: <History className="w-5 h-5 shrink-0" />,
-  CalendarDays: <CalendarDays className="w-5 h-5 shrink-0" />,
-  UserRound: <UserRound className="w-5 h-5 shrink-0" />,
-  Store: <Store className="w-5 h-5 shrink-0" />,
-  DollarSign: <DollarSign className="w-5 h-5 shrink-0" />,
-  Package: <Package className="w-5 h-5 shrink-0" />,
-  FileText: <FileText className="w-5 h-5 shrink-0" />,
-  Clock: <Clock className="w-5 h-5 shrink-0" />,
-  Sparkles: <Sparkles className="w-5 h-5 shrink-0" />,
-  Shield: <Shield className="w-5 h-5 shrink-0" />,
-  ShieldAlert: <ShieldAlert className="w-5 h-5 shrink-0" />,
-  Lock: <Lock className="w-5 h-5 shrink-0" />,
+  LayoutDashboard: <LayoutDashboard className="size-5 shrink-0" />,
+  TrendingUp: <TrendingUp className="size-5 shrink-0" />,
+  Building2: <Building2 className="size-5 shrink-0" />,
+  CreditCard: <CreditCard className="size-5 shrink-0" />,
+  Layers: <Layers className="size-5 shrink-0" />,
+  Receipt: <Receipt className="size-5 shrink-0" />,
+  Users: <Users className="size-5 shrink-0" />,
+  LifeBuoy: <LifeBuoy className="size-5 shrink-0" />,
+  Bell: <Bell className="size-5 shrink-0" />,
+  Settings: <Settings className="size-5 shrink-0" />,
+  ClipboardList: <ClipboardList className="size-5 shrink-0" />,
+  Files: <Files className="size-5 shrink-0" />,
+  History: <History className="size-5 shrink-0" />,
+  CalendarDays: <CalendarDays className="size-5 shrink-0" />,
+  UserRound: <UserRound className="size-5 shrink-0" />,
+  Store: <Store className="size-5 shrink-0" />,
+  DollarSign: <DollarSign className="size-5 shrink-0" />,
+  Package: <Package className="size-5 shrink-0" />,
+  FileText: <FileText className="size-5 shrink-0" />,
+  Clock: <Clock className="size-5 shrink-0" />,
+  Sparkles: <Sparkles className="size-5 shrink-0" />,
+  Shield: <Shield className="size-5 shrink-0" />,
+  ShieldAlert: <ShieldAlert className="size-5 shrink-0" />,
+  Lock: <Lock className="size-5 shrink-0" />,
 };
 
 function renderItemIcon(icon: LayoutNavItem['icon']): React.ReactElement {
   if (React.isValidElement(icon)) return icon;
   if (typeof icon === 'string' && ICON_REGISTRY[icon]) return ICON_REGISTRY[icon];
-  return <Sparkles className="w-5 h-5 shrink-0" />;
+  return <Sparkles className="size-5 shrink-0" />;
 }
 
 interface SidebarBodyProps {
@@ -110,24 +110,24 @@ function SidebarBody({
     <div
       onMouseEnter={onHoverStart}
       onMouseLeave={onHoverEnd}
-      className={`flex flex-col h-full bg-white text-oven-black border-r border-[#D9D3C0] font-sans select-none ${isMobile
+      className={`flex h-full flex-col border-r border-rule bg-white font-sans text-oven-black select-none ${isMobile
         ? 'w-full rounded-none'
-        : 'rounded-t-2xl md:rounded-tr-2xl md:rounded-br-2xl transition-all duration-200'
+        : 'rounded-t-2xl transition-all duration-200 md:rounded-r-2xl'
         } overflow-hidden ${isFloatingHover ? 'shadow-2xl ring-1 ring-oven-black/10' : 'shadow-xs'}`}
     >
       {/* Brand Header */}
       <div
-        className={`h-14 flex items-center ${!isExpanded ? 'justify-center' : 'justify-between px-4'
-          } border-b border-[#E5E0D0] shrink-0`}
+        className={`flex h-14 items-center ${!isExpanded ? 'justify-center' : 'justify-between px-4'
+          } shrink-0 border-b border-[#E5E0D0]`}
       >
         <Link
           to={brandHomeHref}
           onClick={isMobile ? onCloseMobile : undefined}
           className="flex items-center gap-2.5 overflow-hidden"
         >
-          <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-verdigris text-flour shadow-xs shrink-0">
+          <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-verdigris text-flour shadow-xs">
             <svg
-              className="w-4 h-4"
+              className="size-4"
               viewBox="0 0 24 24"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
@@ -147,13 +147,13 @@ function SidebarBody({
           </div>
           {isExpanded && (
             <div className="flex flex-col leading-none">
-              <div className="flex items-center tracking-tight font-extrabold text-sm uppercase">
+              <div className="flex items-center text-sm font-extrabold tracking-tight uppercase">
                 <span className="sr-only">{brandTitle}</span>
                 <span className="text-verdigris">CADENCE</span>
-                <span className="text-[#A9501A] ml-1">PLATFORM</span>
+                <span className="ml-1 text-[#A9501A]">PLATFORM</span>
               </div>
               {brandSubtitle && (
-                <span className="text-[9px] font-bold tracking-wider text-verdigris bg-verdigris/10 px-1.5 py-0.5 rounded mt-0.5 inline-block w-fit">
+                <span className="mt-0.5 inline-block w-fit rounded bg-verdigris/10 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-verdigris">
                   {brandSubtitle}
                 </span>
               )}
@@ -169,9 +169,9 @@ function SidebarBody({
                 onClick={onToggleCollapse}
                 title={isCollapsed ? 'Pin expanded' : 'Collapse sidebar'}
                 aria-label={isCollapsed ? 'Pin expanded' : 'Collapse sidebar'}
-                className="p-1.5 text-oven-black/50 hover:text-oven-black hover:bg-flour rounded-lg transition-colors cursor-pointer"
+                className="cursor-pointer rounded-lg p-1.5 text-oven-black/50 transition-colors hover:bg-flour hover:text-oven-black"
               >
-                <PanelLeftClose className="w-4 h-4" />
+                <PanelLeftClose className="size-4" />
               </button>
             )}
             {isMobile && onCloseMobile && (
@@ -179,9 +179,9 @@ function SidebarBody({
                 type="button"
                 aria-label="Close navigation"
                 onClick={onCloseMobile}
-                className="p-1.5 text-oven-black/60 hover:text-oven-black hover:bg-flour rounded-lg transition-colors cursor-pointer"
+                className="cursor-pointer rounded-lg p-1.5 text-oven-black/60 transition-colors hover:bg-flour hover:text-oven-black"
               >
-                <X className="w-5 h-5" />
+                <X className="size-5" />
               </button>
             )}
           </div>
@@ -190,14 +190,14 @@ function SidebarBody({
 
       {/* Tenant & Branch Scope Badge */}
       {isExpanded && (actor.tenantName || actor.branchName) && (
-        <div className="px-4 py-2 bg-[#F9F7F1] border-b border-[#E5E0D0] text-xs shrink-0">
+        <div className="shrink-0 border-b border-[#E5E0D0] bg-[#F9F7F1] px-4 py-2 text-xs">
           {actor.tenantName && (
-            <div className="font-bold text-oven-black truncate leading-tight">
+            <div className="truncate leading-tight font-bold text-oven-black">
               {actor.tenantName}
             </div>
           )}
           {actor.branchName && (
-            <div className="text-[11px] text-verdigris font-semibold truncate mt-0.5">
+            <div className="mt-0.5 truncate text-[11px] font-semibold text-verdigris">
               {actor.branchName}
             </div>
           )}
@@ -205,12 +205,12 @@ function SidebarBody({
       )}
 
       {/* Navigation Groups */}
-      <nav className="flex-1 overflow-y-auto px-2.5 py-4 space-y-4">
+      <nav className="flex-1 space-y-4 overflow-y-auto px-2.5 py-4">
         {visibleGroups.map((group, groupIdx) => (
           <div key={`${group.groupTitle}-${groupIdx}`} className="space-y-1">
-            {groupIdx > 0 && <div className="border-t border-[#E5E0D0] my-2.5 mx-1.5" />}
+            {groupIdx > 0 && <div className="mx-1.5 my-2.5 border-t border-[#E5E0D0]" />}
             {isExpanded && (
-              <h2 className="px-3 pt-1 pb-1 text-xs font-bold tracking-wider text-oven-black/50">
+              <h2 className="px-3 py-1 text-xs font-bold tracking-wider text-oven-black/50">
                 {group.groupTitle}
               </h2>
             )}
@@ -235,12 +235,12 @@ function SidebarBody({
                       }`
                     }
                   >
-                    <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex min-w-0 items-center gap-3">
                       {renderItemIcon(item.icon)}
                       {isExpanded && <span className="truncate">{item.label}</span>}
                     </div>
                     {isExpanded && item.badge && (
-                      <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-oven-black/10 text-oven-black shrink-0">
+                      <span className="shrink-0 rounded-full bg-oven-black/10 px-2 py-0.5 text-xs font-semibold text-oven-black">
                         {item.badge}
                       </span>
                     )}
@@ -254,7 +254,7 @@ function SidebarBody({
 
       {/* Optional Custom Footer Slot */}
       {footerSlot && (
-        <div className="p-3 border-t border-[#E5E0D0] space-y-2 bg-[#F9F7F1]/40 shrink-0">
+        <div className="shrink-0 space-y-2 border-t border-[#E5E0D0] bg-[#F9F7F1]/40 p-3">
           {footerSlot}
         </div>
       )}
@@ -312,7 +312,7 @@ export function AuthenticatedSidebar({
     <>
       {/* Desktop Sticky Rail (Hidden on mobile) */}
       <aside
-        className={`hidden md:block shrink-0 transition-all duration-200 z-30 sticky top-0 h-screen ${sidebarWidth}`}
+        className={`sticky top-0 z-30 hidden h-screen shrink-0 transition-all duration-200 md:block ${sidebarWidth}`}
       >
         <SidebarBody
           actor={actor}
@@ -342,7 +342,7 @@ export function AuthenticatedSidebar({
           role="dialog"
           aria-modal="true"
           aria-label="Navigation drawer"
-          className="md:hidden fixed inset-0 z-50 flex"
+          className="fixed inset-0 z-50 flex md:hidden"
         >
           {/* Backdrop Overlay */}
           <div
@@ -352,7 +352,7 @@ export function AuthenticatedSidebar({
           />
 
           {/* Slide-In Drawer Panel: always expanded with full icons and labels */}
-          <div className="relative flex-1 flex flex-col w-72 sm:w-80 max-w-[85vw] bg-white z-50 shadow-2xl transition-transform duration-300 transform translate-x-0">
+          <div className="relative z-50 flex w-72 max-w-[85vw] flex-1 translate-x-0 transform flex-col bg-white shadow-2xl transition-transform duration-300 sm:w-80">
             <SidebarBody
               actor={actor}
               visibleGroups={visibleGroups}

@@ -8,6 +8,8 @@ import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { ScrollToTop } from './components/layout/ScrollToTop';
 import { ScrollUpButton } from './components/layout/ScrollUpButton';
+import { LiveChatWidget } from './components/layout/LiveChatWidget';
+import { RouteMetaManager } from './components/layout/RouteMetaManager';
 import { SmoothScrollProvider } from './components/motion/SmoothScroll';
 import { ScrollRevealManager } from './components/motion/ScrollReveal';
 
@@ -21,20 +23,18 @@ import { PrivacyPolicy } from './pages/PrivacyPolicy';
 import { TermsOfService } from './pages/TermsOfService';
 
 /**
- * @description Master marketing application router providing layout shell and all public website routes.
+ * @description Master marketing application router providing layout shell, metadata sync, and all public routes.
  * @returns {React.ReactElement} The rendered React tree.
  */
 export function App(): React.ReactElement {
   return (
     <BrowserRouter>
       <ScrollToTop />
+      <RouteMetaManager />
       <SmoothScrollProvider />
       <ScrollRevealManager />
-      <div className="min-h-screen flex flex-col bg-flour text-oven-black selection:bg-verdigris selection:text-flour font-sans antialiased">
-        {/* Global Navigation Header */}
+      <div className="flex min-h-screen flex-col bg-flour font-sans text-oven-black antialiased selection:bg-verdigris selection:text-flour">
         <Navbar />
-
-        {/* Main Content View */}
         <main className="flex-1">
           <Routes>
             <Route path="/" element={<Home />} />
@@ -45,15 +45,11 @@ export function App(): React.ReactElement {
             <Route path="/contact" element={<Contact />} />
             <Route path="/privacy" element={<PrivacyPolicy />} />
             <Route path="/terms" element={<TermsOfService />} />
-            {/* Fallback to Home */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>
-
-        {/* Global Footer */}
         <Footer />
-
-        {/* Floating Scroll-Up Button */}
+        <LiveChatWidget />
         <ScrollUpButton />
       </div>
     </BrowserRouter>

@@ -19,11 +19,11 @@ const APP_FEATURES = [
  */
 export function AppDownloadBanner(): React.ReactElement {
   return (
-    <section className="relative py-20 sm:py-28 bg-flour border-b border-rule overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+    <section className="relative overflow-hidden border-b border-rule bg-flour py-20 sm:py-28">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
           {/* Left: Device illustration (5 cols) */}
-          <div className="lg:col-span-5 flex justify-center">
+          <div className="flex justify-center lg:col-span-5">
             <svg
               viewBox="0 0 320 280"
               fill="none"
@@ -64,34 +64,34 @@ export function AppDownloadBanner(): React.ReactElement {
           </div>
 
           {/* Right: Content block (7 cols) */}
-          <div className="lg:col-span-7 space-y-6">
+          <div className="space-y-6 lg:col-span-7">
             <div className="inline-flex items-center gap-2">
-              <svg className="w-4 h-4 text-[#A9501A]" viewBox="0 0 16 16" fill="none">
+              <svg className="text-[#A9501A] size-4" viewBox="0 0 16 16" fill="none">
                 <circle cx="8" cy="2" r="1.5" fill="#A9501A" />
                 <circle cx="14" cy="8" r="1.5" fill="#0B5C63" />
                 <circle cx="8" cy="14" r="1.5" fill="#A9501A" />
                 <circle cx="2" cy="8" r="1.5" fill="#0B5C63" />
               </svg>
-              <span className="text-sm font-semibold text-verdigris tracking-wide">
+              <span className="text-sm font-semibold tracking-wide text-verdigris">
                 Terminal & Handheld Apps
               </span>
             </div>
 
-            <h2 className="text-3xl sm:text-4xl lg:text-[40px] font-extrabold text-oven-black tracking-tight leading-[1.2]">
+            <h2 className="text-3xl leading-[1.2] font-extrabold tracking-tight text-oven-black sm:text-4xl lg:text-[40px]">
               Get Our Apps for Rapid Shift & Operations Management
             </h2>
 
-            <p className="text-base sm:text-lg text-oven-black/75 leading-relaxed font-normal max-w-2xl">
+            <p className="max-w-2xl text-base leading-relaxed font-normal text-oven-black/75 sm:text-lg">
               Turn any tablet or smartphone into an offline-first workstation. Operational crews track production runs while sales teams process customer orders without missing a beat.
             </p>
 
             {/* Checklist */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-3.5 gap-x-6 pt-2">
+            <div className="grid grid-cols-1 gap-x-6 gap-y-3.5 pt-2 sm:grid-cols-2">
               {APP_FEATURES.map((feat) => (
                 <div key={feat} className="flex items-center gap-2.5">
                   <span className="inline-flex items-center text-verdigris">
-                    <Check className="w-4 h-4 -mr-2" strokeWidth={2.5} />
-                    <Check className="w-4 h-4" strokeWidth={2.5} />
+                    <Check className="-mr-2 size-4" strokeWidth={2.5} />
+                    <Check className="size-4" strokeWidth={2.5} />
                   </span>
                   <span className="text-sm font-semibold text-oven-black/90">{feat}</span>
                 </div>
@@ -99,11 +99,11 @@ export function AppDownloadBanner(): React.ReactElement {
             </div>
 
             {/* App download pills matching Finview */}
-            <div className="pt-4 flex flex-wrap gap-4">
-              <div className="inline-flex items-center gap-3 px-5 py-2.5 rounded-full bg-oven-black text-flour text-xs font-semibold hover:bg-oven-black/90 transition-colors cursor-pointer">
+            <div className="flex flex-wrap gap-4 pt-4">
+              <div className="inline-flex cursor-pointer items-center gap-3 rounded-full bg-oven-black px-5 py-2.5 text-xs font-semibold text-flour transition-colors hover:bg-oven-black/90">
                 <span>Google Play</span>
               </div>
-              <div className="inline-flex items-center gap-3 px-5 py-2.5 rounded-full bg-verdigris text-flour text-xs font-semibold hover:bg-verdigris-lift transition-colors cursor-pointer">
+              <div className="inline-flex cursor-pointer items-center gap-3 rounded-full bg-verdigris px-5 py-2.5 text-xs font-semibold text-flour transition-colors hover:bg-verdigris-lift">
                 <span>App Store</span>
               </div>
             </div>

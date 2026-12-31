@@ -23,7 +23,7 @@ export function NotificationsSection({
   disabled = false,
 }: NotificationsSectionProps): React.ReactElement {
   return (
-    <div className="p-5 rounded-xl border border-[#D9D3C0] bg-white space-y-4 font-sans">
+    <div className="p-5 rounded-xl border border-rule bg-white space-y-4 font-sans">
       <div className="flex items-center gap-2 text-verdigris">
         <Bell className="w-4 h-4" />
         <h2 className="text-sm font-bold tracking-wider text-oven-black">
@@ -33,13 +33,13 @@ export function NotificationsSection({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {/* Toggle: New Registrations */}
-        <label className="flex items-start gap-3 p-3.5 rounded-xl border border-[#D9D3C0] bg-[#FDFCF7] cursor-pointer hover:bg-flour transition-colors">
+        <label className="flex items-start gap-3 p-3.5 rounded-xl border border-rule bg-[#FDFCF7] cursor-pointer hover:bg-flour transition-colors">
           <input
             type="checkbox"
             disabled={disabled}
             checked={settings.notifyNewRegistration}
             onChange={(e) => onChange('notifyNewRegistration', e.target.checked)}
-            className="mt-0.5 rounded border-[#D9D3C0] text-verdigris focus:ring-verdigris disabled:opacity-50"
+            className="mt-0.5 rounded border-rule text-verdigris focus:ring-verdigris disabled:opacity-50"
           />
           <div>
             <span className="text-xs font-bold text-oven-black block">
@@ -52,13 +52,13 @@ export function NotificationsSection({
         </label>
 
         {/* Toggle: Subscription Expiry */}
-        <label className="flex items-start gap-3 p-3.5 rounded-xl border border-[#D9D3C0] bg-[#FDFCF7] cursor-pointer hover:bg-flour transition-colors">
+        <label className="flex items-start gap-3 p-3.5 rounded-xl border border-rule bg-[#FDFCF7] cursor-pointer hover:bg-flour transition-colors">
           <input
             type="checkbox"
             disabled={disabled}
             checked={settings.notifySubscriptionExpiry}
             onChange={(e) => onChange('notifySubscriptionExpiry', e.target.checked)}
-            className="mt-0.5 rounded border-[#D9D3C0] text-verdigris focus:ring-verdigris disabled:opacity-50"
+            className="mt-0.5 rounded border-rule text-verdigris focus:ring-verdigris disabled:opacity-50"
           />
           <div>
             <span className="text-xs font-bold text-oven-black block">
@@ -71,13 +71,13 @@ export function NotificationsSection({
         </label>
 
         {/* Toggle: Payment Failure */}
-        <label className="flex items-start gap-3 p-3.5 rounded-xl border border-[#D9D3C0] bg-[#FDFCF7] cursor-pointer hover:bg-flour transition-colors">
+        <label className="flex items-start gap-3 p-3.5 rounded-xl border border-rule bg-[#FDFCF7] cursor-pointer hover:bg-flour transition-colors">
           <input
             type="checkbox"
             disabled={disabled}
             checked={settings.notifyPaymentFailure}
             onChange={(e) => onChange('notifyPaymentFailure', e.target.checked)}
-            className="mt-0.5 rounded border-[#D9D3C0] text-verdigris focus:ring-verdigris disabled:opacity-50"
+            className="mt-0.5 rounded border-rule text-verdigris focus:ring-verdigris disabled:opacity-50"
           />
           <div>
             <span className="text-xs font-bold text-oven-black block">
@@ -90,13 +90,13 @@ export function NotificationsSection({
         </label>
 
         {/* Toggle: Admin Alerts */}
-        <label className="flex items-start gap-3 p-3.5 rounded-xl border border-[#D9D3C0] bg-[#FDFCF7] cursor-pointer hover:bg-flour transition-colors">
+        <label className="flex items-start gap-3 p-3.5 rounded-xl border border-rule bg-[#FDFCF7] cursor-pointer hover:bg-flour transition-colors">
           <input
             type="checkbox"
             disabled={disabled}
             checked={settings.notifyAdminAlerts}
             onChange={(e) => onChange('notifyAdminAlerts', e.target.checked)}
-            className="mt-0.5 rounded border-[#D9D3C0] text-verdigris focus:ring-verdigris disabled:opacity-50"
+            className="mt-0.5 rounded border-rule text-verdigris focus:ring-verdigris disabled:opacity-50"
           />
           <div>
             <span className="text-xs font-bold text-oven-black block">
@@ -110,7 +110,7 @@ export function NotificationsSection({
       </div>
 
       {/* Alert Recipient Email */}
-      <div className="pt-2 border-t border-[#D9D3C0]/60 max-w-md">
+      <div className="pt-2 border-t border-rule/60 max-w-md">
         <label className="block text-xs font-bold text-oven-black/80 mb-1">
           Administrative Alert Recipient Email
         </label>
@@ -119,7 +119,7 @@ export function NotificationsSection({
           disabled={disabled}
           value={settings.alertEmail}
           onChange={(e) => onChange('alertEmail', e.target.value)}
-          className="w-full px-3 py-2 text-sm rounded-lg border border-[#D9D3C0] bg-[#FDFCF7] text-oven-black disabled:bg-flour disabled:text-oven-black/60 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-verdigris"
+          className="w-full px-3 py-2 text-sm rounded-lg border border-rule bg-[#FDFCF7] text-oven-black disabled:bg-flour disabled:text-oven-black/60 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-verdigris"
         />
       </div>
     </div>

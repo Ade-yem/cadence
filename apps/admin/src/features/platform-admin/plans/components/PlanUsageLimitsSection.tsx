@@ -27,7 +27,7 @@ export function PlanUsageLimitsSection({
   onStorageAllowanceChange,
 }: PlanUsageLimitsSectionProps): React.ReactElement {
   return (
-    <div className="p-5 rounded-xl border border-[#D9D3C0] bg-white space-y-4 font-sans">
+    <div className="p-5 rounded-xl border border-rule bg-white space-y-4 font-sans">
       <h3 className="text-sm font-bold tracking-wider text-verdigris">
         Usage Limits
       </h3>
@@ -50,7 +50,7 @@ export function PlanUsageLimitsSection({
             value={staffUnlimited ? '' : staffCount}
             onChange={(e) => onStaffCountChange(Number(e.target.value))}
             placeholder={staffUnlimited ? 'Unlimited' : 'Max staff accounts'}
-            className="w-full px-3 py-2 text-sm rounded-lg border border-[#D9D3C0] bg-[#FDFCF7] text-oven-black disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-verdigris"
+            className="w-full px-3 py-2 text-sm rounded-lg border border-rule bg-[#FDFCF7] text-oven-black disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-verdigris"
           />
         </div>
         <div>
@@ -62,7 +62,7 @@ export function PlanUsageLimitsSection({
             value={storageAllowance}
             onChange={(e) => onStorageAllowanceChange(e.target.value)}
             placeholder="e.g. 20 GB"
-            className="w-full px-3 py-2 text-sm rounded-lg border border-[#D9D3C0] bg-[#FDFCF7] text-oven-black focus:outline-none focus:ring-2 focus:ring-verdigris"
+            className="w-full px-3 py-2 text-sm rounded-lg border border-rule bg-[#FDFCF7] text-oven-black focus:outline-none focus:ring-2 focus:ring-verdigris"
           />
         </div>
       </div>

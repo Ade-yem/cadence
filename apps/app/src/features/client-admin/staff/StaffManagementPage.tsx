@@ -145,9 +145,9 @@ export function StaffManagementPage(): React.ReactElement {
                 setIsModalOpen(true);
               }}
               disabled={maxStaffReached || state.status === 'loading'}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-verdigris hover:bg-verdigris-lift text-flour text-sm font-semibold shadow-xs transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-verdigris disabled:opacity-60 disabled:cursor-not-allowed"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-verdigris px-5 py-2.5 text-sm font-semibold text-flour shadow-xs transition-colors hover:bg-verdigris-lift focus:outline-none focus-visible:ring-2 focus-visible:ring-verdigris disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="size-4" />
               <span>Add Staff</span>
             </button>
           ) : undefined
@@ -157,9 +157,9 @@ export function StaffManagementPage(): React.ReactElement {
       {feedback && (
         <div
           role="status"
-          className={`px-4 py-3 rounded-2xl text-xs font-semibold border ${feedback.type === 'success'
-            ? 'bg-[#EBF3E8] border-[#CBE2C4] text-status-balanced'
-            : 'bg-[#8C1D18]/10 border-[#8C1D18]/20 text-[#8C1D18]'
+          className={`rounded-2xl border px-4 py-3 text-xs font-semibold ${feedback.type === 'success'
+            ? 'border-[#CBE2C4] bg-[#EBF3E8] text-status-balanced'
+            : 'border-[#8C1D18]/20 bg-[#8C1D18]/10 text-[#8C1D18]'
             }`}
         >
           {feedback.message}
@@ -180,7 +180,7 @@ export function StaffManagementPage(): React.ReactElement {
         ]}
       />
 
-      <div className="bg-white rounded-2xl border border-rule shadow-2xs overflow-hidden">
+      <div className="overflow-hidden rounded-2xl border border-rule bg-white shadow-2xs">
         {state.status === 'loading' ? (
           <div className="p-4">
             <SkeletonTable rows={5} columns={5} />
@@ -205,7 +205,7 @@ export function StaffManagementPage(): React.ReactElement {
         ) : filteredStaff.length === 0 ? (
           <EmptyState
             variant={hasFilters ? 'no-search-results' : 'no-data'}
-            icon={<Users className="w-6 h-6" />}
+            icon={<Users className="size-6" />}
             title={hasFilters ? 'No Matching Staff' : 'No Staff Members Found'}
             description={
               hasFilters
@@ -229,28 +229,28 @@ export function StaffManagementPage(): React.ReactElement {
         ) : (
           <>
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
+              <table className="w-full border-collapse text-left">
                 <thead>
                   <tr className="border-b border-[#E5E0D0] bg-flour/50 text-xs font-bold tracking-wider text-oven-black/60">
-                    <th className="py-3.5 px-5">Staff Member</th>
-                    <th className="py-3.5 px-5">Role</th>
-                    <th className="py-3.5 px-5">Status</th>
-                    {canManage && <th className="py-3.5 px-5 text-right">Actions</th>}
+                    <th className="px-5 py-3.5">Staff Member</th>
+                    <th className="px-5 py-3.5">Role</th>
+                    <th className="px-5 py-3.5">Status</th>
+                    {canManage && <th className="px-5 py-3.5 text-right">Actions</th>}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E5E0D0] text-sm">
                   {paginatedStaff.map((member) => (
-                    <tr key={member.id} className="hover:bg-flour/40 transition-colors">
-                      <td className="py-4 px-5">
+                    <tr key={member.id} className="transition-colors hover:bg-flour/40">
+                      <td className="px-5 py-4">
                         <div className="font-semibold text-oven-black">{member.fullName}</div>
                         <div className="text-xs text-oven-black/60">{member.email || member.staffId}</div>
                       </td>
-                      <td className="py-4 px-5 text-xs font-semibold text-verdigris">{member.roleName}</td>
-                      <td className="py-4 px-5">
+                      <td className="px-5 py-4 text-xs font-semibold text-verdigris">{member.roleName}</td>
+                      <td className="px-5 py-4">
                         <StatusBadge status={member.status} />
                       </td>
                       {canManage && (
-                        <td className="py-4 px-5 text-right">
+                        <td className="px-5 py-4 text-right">
                           <div className="inline-flex items-center gap-1.5">
                             <button
                               type="button"
@@ -260,27 +260,27 @@ export function StaffManagementPage(): React.ReactElement {
                                 setIsModalOpen(true);
                               }}
                               aria-label={`Edit ${member.fullName}`}
-                              className="p-2 rounded-xl text-oven-black/70 hover:text-verdigris hover:bg-verdigris/10 transition-colors cursor-pointer"
+                              className="cursor-pointer rounded-xl p-2 text-oven-black/70 transition-colors hover:bg-verdigris/10 hover:text-verdigris"
                             >
-                              <Edit2 className="w-4 h-4" />
+                              <Edit2 className="size-4" />
                             </button>
                             <button
                               type="button"
                               onClick={() => handleToggleStatus(member)}
                               disabled={busyId === member.id}
                               aria-label={`Toggle status for ${member.fullName}`}
-                              className="p-2 rounded-xl text-oven-black/70 hover:text-[#A9501A] hover:bg-[#A9501A]/10 transition-colors cursor-pointer disabled:opacity-50"
+                              className="cursor-pointer rounded-xl p-2 text-oven-black/70 transition-colors hover:bg-[#A9501A]/10 hover:text-[#A9501A] disabled:opacity-50"
                             >
-                              <Power className="w-4 h-4" />
+                              <Power className="size-4" />
                             </button>
                             <button
                               type="button"
                               onClick={() => setConfirmRemove(member)}
                               disabled={busyId === member.id}
                               aria-label={`Remove ${member.fullName}`}
-                              className="p-2 rounded-xl text-oven-black/70 hover:text-[#8C1D18] hover:bg-[#8C1D18]/10 transition-colors cursor-pointer disabled:opacity-50"
+                              className="cursor-pointer rounded-xl p-2 text-oven-black/70 transition-colors hover:bg-[#8C1D18]/10 hover:text-[#8C1D18] disabled:opacity-50"
                             >
-                              <Trash2 className="w-4 h-4" />
+                              <Trash2 className="size-4" />
                             </button>
                           </div>
                         </td>

@@ -42,9 +42,9 @@ export function ScrollUpButton(): React.ReactElement | null {
       type="button"
       onClick={scrollToTop}
       aria-label="Scroll to top of page"
-      className="fixed bottom-6 right-6 z-50 w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-verdigris hover:bg-verdigris-lift text-flour shadow-xl hover:shadow-2xl flex items-center justify-center transition-all duration-300 transform hover:-translate-y-1 focus:outline-none focus:ring-2 focus:ring-verdigris focus:ring-offset-2 border border-verdigris-lift/40"
+      className="fixed right-6 bottom-6 z-50 flex transform items-center justify-center rounded-xl border border-verdigris-lift/40 bg-verdigris text-flour shadow-xl transition-all duration-300 hover:-translate-y-1 hover:bg-verdigris-lift hover:shadow-2xl focus:ring-2 focus:ring-verdigris focus:ring-offset-2 focus:outline-none sm:size-12 size-11"
     >
-      <ChevronsUp className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={2.5} />
+      <ChevronsUp className="sm:size-6 size-5" strokeWidth={2.5} />
     </button>
   );
 }

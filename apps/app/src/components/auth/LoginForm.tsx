@@ -80,9 +80,9 @@ export function LoginForm({ onSuccess }: LoginFormProps): React.ReactElement {
       {statusNotice && (
         <div
           role="alert"
-          className="mb-5 p-4 rounded-r-xl rounded-l-md border-l-4 text-sm flex items-start gap-3 bg-status-unbalanced/8 border-status-unbalanced text-[#8C1D18]"
+          className="mb-5 flex items-start gap-3 rounded-l-md rounded-r-xl border-l-4 border-status-unbalanced bg-status-unbalanced/8 p-4 text-sm text-[#8C1D18]"
         >
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+          <AlertCircle className="mt-0.5 size-4 shrink-0" />
           <span>{statusNotice}</span>
         </div>
       )}
@@ -92,11 +92,11 @@ export function LoginForm({ onSuccess }: LoginFormProps): React.ReactElement {
           {/* Email Address Field */}
           <div>
             <div
-              className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${errors.identifier ? 'border-[#B3261E]' : 'border-rule'
+              className={`flex items-center overflow-hidden rounded-md border bg-white transition-all focus-within:ring-2 focus-within:ring-verdigris ${errors.identifier ? 'border-[#B3261E]' : 'border-rule'
                 }`}
             >
-              <div className="flex items-center justify-center px-3.5 py-2.5 text-verdigris border-r border-[#E5E0D0] bg-[#F9F7F1]/60">
-                <Mail className="w-4 h-4" />
+              <div className="flex items-center justify-center border-r border-[#E5E0D0] bg-[#F9F7F1]/60 px-3.5 py-2.5 text-verdigris">
+                <Mail className="size-4" />
               </div>
               <input
                 id="login-identifier"
@@ -109,11 +109,11 @@ export function LoginForm({ onSuccess }: LoginFormProps): React.ReactElement {
                 aria-label="e-Mail Address"
                 aria-invalid={!!errors.identifier}
                 aria-describedby={errors.identifier ? 'login-id-err' : undefined}
-                className="w-full px-3.5 py-2.5 text-sm text-oven-black placeholder-oven-black/40 focus:outline-none bg-transparent"
+                className="w-full bg-transparent px-3.5 py-2.5 text-sm text-oven-black placeholder-oven-black/40 focus:outline-none"
               />
             </div>
             {errors.identifier && (
-              <p id="login-id-err" className="text-xs text-[#B3261E] mt-1 pl-1">
+              <p id="login-id-err" className="mt-1 pl-1 text-xs text-[#B3261E]">
                 {errors.identifier}
               </p>
             )}
@@ -122,11 +122,11 @@ export function LoginForm({ onSuccess }: LoginFormProps): React.ReactElement {
           {/* Password Field */}
           <div>
             <div
-              className={`flex items-center rounded-md border bg-white overflow-hidden transition-all focus-within:ring-2 focus-within:ring-verdigris ${errors.password ? 'border-[#B3261E]' : 'border-rule'
+              className={`flex items-center overflow-hidden rounded-md border bg-white transition-all focus-within:ring-2 focus-within:ring-verdigris ${errors.password ? 'border-[#B3261E]' : 'border-rule'
                 }`}
             >
-              <div className="flex items-center justify-center px-3.5 py-2.5 text-verdigris border-r border-[#E5E0D0] bg-[#F9F7F1]/60">
-                <Lock className="w-4 h-4" />
+              <div className="flex items-center justify-center border-r border-[#E5E0D0] bg-[#F9F7F1]/60 px-3.5 py-2.5 text-verdigris">
+                <Lock className="size-4" />
               </div>
               <input
                 id="login-password"
@@ -139,19 +139,19 @@ export function LoginForm({ onSuccess }: LoginFormProps): React.ReactElement {
                 aria-label="Password"
                 aria-invalid={!!errors.password}
                 aria-describedby={errors.password ? 'login-pw-err' : undefined}
-                className="w-full px-3.5 py-2.5 text-sm text-oven-black placeholder-oven-black/40 focus:outline-none bg-transparent"
+                className="w-full bg-transparent px-3.5 py-2.5 text-sm text-oven-black placeholder-oven-black/40 focus:outline-none"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="px-3 text-oven-black/50 hover:text-oven-black cursor-pointer"
+                className="cursor-pointer px-3 text-oven-black/50 hover:text-oven-black"
               >
-                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
               </button>
             </div>
             {errors.password && (
-              <p id="login-pw-err" className="text-xs text-[#B3261E] mt-1 pl-1">
+              <p id="login-pw-err" className="mt-1 pl-1 text-xs text-[#B3261E]">
                 {errors.password}
               </p>
             )}
@@ -161,13 +161,13 @@ export function LoginForm({ onSuccess }: LoginFormProps): React.ReactElement {
           <button
             type="submit"
             disabled={pending || !auth.client}
-            className="w-full mt-2 py-2.5 px-4 rounded-md bg-verdigris hover:bg-[#08484E] text-white font-medium text-sm transition-all shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-verdigris cursor-pointer"
+            className="mt-2 w-full cursor-pointer rounded-md bg-verdigris px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-all hover:bg-[#08484E] focus:ring-2 focus:ring-verdigris focus:ring-offset-2 focus:outline-none"
           >
             {pending ? 'Signing in…' : 'Login'}
           </button>
 
           {/* Forgot Password Link */}
-          <div className="text-center pt-2">
+          <div className="pt-2 text-center">
             <Link to="/forgot-password" className="text-xs text-verdigris hover:underline">
               Forgot your Password? Click here to reset it.
             </Link>

@@ -28,10 +28,10 @@ export function ShiftSchedulingPage(): React.ReactElement {
         description="Manage department shift rosters, operating hours, and staff assignments."
       />
 
-      <div className="bg-white rounded-2xl border border-rule shadow-2xs p-6">
+      <div className="rounded-2xl border border-rule bg-white p-6 shadow-2xs">
         <EmptyState
           variant="no-data"
-          icon={<CalendarClock className="w-6 h-6" />}
+          icon={<CalendarClock className="size-6" />}
           title="Shift Scheduling Awaiting Backend API"
           description="Shift creation, roster assignments, and handover schedules are not yet exposed by the backend API."
         />

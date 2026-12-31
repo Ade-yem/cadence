@@ -42,7 +42,7 @@ export function OrderTable({ orders, base }: Props) {
               </td>
               <td>
                 <Link
-                  className="sw-inline"
+                  className="inline"
                   aria-label={`View order ${order.id}`}
                   to={`${base}/records/${order.id}`}
                 >
@@ -100,7 +100,7 @@ export function ReceptionOrders({ orders, base }: Props) {
       <div className="rc-toolbar">
         <label className="sw-search">
           <Search size={16} />
-          <span className="sw-sr-only">Search orders</span>
+          <span className="not-sr-only">Search orders</span>
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
@@ -108,7 +108,7 @@ export function ReceptionOrders({ orders, base }: Props) {
           />
         </label>
         <label className="rc-filter">
-          <span className="sw-sr-only">Dispatch state</span>
+          <span className="not-sr-only">Dispatch state</span>
           <select value={status} onChange={(event) => setStatus(event.target.value)}>
             <option value="All">All dispatch states</option>
             {Object.entries(statusLabels).map(([value, label]) => (

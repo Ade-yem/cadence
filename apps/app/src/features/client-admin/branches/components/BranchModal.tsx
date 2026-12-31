@@ -67,19 +67,19 @@ export function BranchModal({ isOpen, branch, onClose, onSave }: BranchModalProp
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs font-sans animate-in fade-in duration-150"
+      className="animate-ping ease-in fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 font-sans backdrop-blur-xs duration-150"
     >
-      <div className="bg-white rounded-3xl border border-[#D9D3C0] max-w-lg w-full p-6 sm:p-8 shadow-xl space-y-6 animate-in zoom-in-95 duration-150">
-        <div className="flex items-center justify-between pb-4 border-b border-[#D9D3C0]/60">
+      <div className="animate-ping zoom-95 w-full max-w-lg space-y-6 rounded-3xl border border-rule bg-white p-6 shadow-xl duration-150 sm:p-8">
+        <div className="flex items-center justify-between border-b border-rule/60 pb-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-verdigris/10 text-verdigris flex items-center justify-center">
+            <div className="flex size-10 items-center justify-center rounded-2xl bg-verdigris/10 text-verdigris">
               <Store size={20} />
             </div>
             <div>
               <h3 className="text-lg font-black text-oven-black">
                 {branch ? 'Branch Details' : 'Create New Branch'}
               </h3>
-              <p className="text-2xs text-oven-black/60">
+              <p className="text-2xl text-oven-black/60">
                 Add an operational location to your tenant
               </p>
             </div>
@@ -88,23 +88,23 @@ export function BranchModal({ isOpen, branch, onClose, onSave }: BranchModalProp
             type="button"
             onClick={onClose}
             aria-label="Close branch modal"
-            className="p-1 rounded-xl text-oven-black/50 hover:text-oven-black hover:bg-flour"
+            className="rounded-xl p-1 text-oven-black/50 hover:bg-flour hover:text-oven-black"
           >
             <X size={20} />
           </button>
         </div>
 
         {error && (
-          <div className="p-3.5 rounded-2xl bg-[#8C1D18]/10 text-[#8C1D18] border border-[#8C1D18]/20 text-xs flex items-center gap-2">
+          <div className="flex items-center gap-2 rounded-2xl border border-[#8C1D18]/20 bg-[#8C1D18]/10 p-3.5 text-xs text-[#8C1D18]">
             <AlertCircle size={16} className="shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
+              <label className="mb-1 block text-2xl font-bold tracking-wider text-oven-black/70">
                 Branch Name *
               </label>
               <input
@@ -112,13 +112,13 @@ export function BranchModal({ isOpen, branch, onClose, onSave }: BranchModalProp
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Lekki Main Branch"
-                className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white"
+                className="w-full rounded-xl border border-rule bg-flour/30 px-3.5 py-2 text-xs focus:border-verdigris focus:bg-white focus:outline-none sm:text-sm"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
+              <label className="mb-1 block text-2xl font-bold tracking-wider text-oven-black/70">
                 Branch Code *
               </label>
               <input
@@ -126,13 +126,13 @@ export function BranchModal({ isOpen, branch, onClose, onSave }: BranchModalProp
                 value={code}
                 onChange={(e) => setCode(e.target.value.toUpperCase())}
                 placeholder="e.g. LEK1"
-                className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white font-mono"
+                className="w-full rounded-xl border border-rule bg-flour/30 px-3.5 py-2 font-mono text-xs focus:border-verdigris focus:bg-white focus:outline-none sm:text-sm"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
+              <label className="mb-1 block text-2xl font-bold tracking-wider text-oven-black/70">
                 Timezone
               </label>
               <input
@@ -140,12 +140,12 @@ export function BranchModal({ isOpen, branch, onClose, onSave }: BranchModalProp
                 value={timezone}
                 onChange={(e) => setTimezone(e.target.value)}
                 placeholder="Africa/Lagos"
-                className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white"
+                className="w-full rounded-xl border border-rule bg-flour/30 px-3.5 py-2 text-xs focus:border-verdigris focus:bg-white focus:outline-none sm:text-sm"
               />
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[#D9D3C0]/60">
+          <div className="flex items-center justify-end gap-2.5 border-t border-rule/60 pt-4">
             <Button variant="ghost" size="sm" onClick={onClose} disabled={isSubmitting}>
               Cancel
             </Button>

@@ -54,26 +54,26 @@ export function ResetPassword(): React.ReactElement {
   };
 
   return (
-    <div className="relative min-h-screen flex flex-col justify-center items-center py-10 px-4 sm:px-6 font-sans">
-      <div className="w-full max-w-120 bg-white rounded-xl shadow-2xl border border-white/60 overflow-hidden">
-        <div className="pt-8 pb-3 px-8 text-center flex flex-col items-center">
+    <div className="relative flex min-h-screen flex-col items-center justify-center px-4 py-10 font-sans sm:px-6">
+      <div className="w-full max-w-120 overflow-hidden rounded-xl border border-white/60 bg-white shadow-2xl">
+        <div className="flex flex-col items-center px-8 pt-8 pb-3 text-center">
           <Logo showTagline={true} />
         </div>
-        <div className="px-8 pb-8 pt-2">
+        <div className="px-8 pt-2 pb-8">
           <div className="mb-6">
-            <h1 className="text-xl font-bold text-oven-black tracking-tight">Set a new password</h1>
-            <div className="w-10 h-1 bg-copper mt-1.5 rounded-full" />
+            <h1 className="text-xl font-bold tracking-tight text-oven-black">Set a new password</h1>
+            <div className="mt-1.5 h-1 w-10 rounded-full bg-copper" />
           </div>
 
           {done ? (
             <div role="status" className="space-y-4 text-sm text-oven-black">
-              <div className="p-4 rounded-r-xl rounded-l-md border-l-4 bg-status-balanced/[0.08] border-status-balanced text-[#2C571D] flex items-start gap-3">
-                <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+              <div className="flex items-start gap-3 rounded-l-md rounded-r-xl border-l-4 border-status-balanced bg-status-balanced/8 p-4 text-[#2C571D]">
+                <CheckCircle2 className="mt-0.5 size-4 shrink-0" />
                 <span>Your password has been updated. You can now sign in.</span>
               </div>
               <Link
                 to="/login"
-                className="block w-full text-center py-2.5 px-4 rounded-md bg-verdigris hover:bg-[#08484E] text-white font-medium text-sm transition-all"
+                className="block w-full rounded-md bg-verdigris px-4 py-2.5 text-center text-sm font-medium text-white transition-all hover:bg-[#08484E]"
               >
                 Go to Login
               </Link>
@@ -83,15 +83,15 @@ export function ResetPassword(): React.ReactElement {
               {error && (
                 <div
                   role="alert"
-                  className="p-4 rounded-r-xl rounded-l-md border-l-4 text-sm flex items-start gap-3 bg-status-unbalanced/8 border-status-unbalanced text-[#8C1D18]"
+                  className="flex items-start gap-3 rounded-l-md rounded-r-xl border-l-4 border-status-unbalanced bg-status-unbalanced/8 p-4 text-sm text-[#8C1D18]"
                 >
-                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <AlertCircle className="mt-0.5 size-4 shrink-0" />
                   <span>{error}</span>
                 </div>
               )}
-              <div className="flex items-center rounded-md border border-rule bg-white overflow-hidden focus-within:ring-2 focus-within:ring-verdigris">
-                <div className="flex items-center justify-center px-3.5 py-2.5 text-verdigris border-r border-[#E5E0D0] bg-[#F9F7F1]/60">
-                  <Lock className="w-4 h-4" />
+              <div className="flex items-center overflow-hidden rounded-md border border-rule bg-white focus-within:ring-2 focus-within:ring-verdigris">
+                <div className="flex items-center justify-center border-r border-[#E5E0D0] bg-[#F9F7F1]/60 px-3.5 py-2.5 text-verdigris">
+                  <Lock className="size-4" />
                 </div>
                 <input
                   type="password"
@@ -100,12 +100,12 @@ export function ResetPassword(): React.ReactElement {
                   placeholder="New Password"
                   aria-label="New Password"
                   required
-                  className="w-full px-3.5 py-2.5 text-sm text-oven-black focus:outline-none bg-transparent"
+                  className="w-full bg-transparent px-3.5 py-2.5 text-sm text-oven-black focus:outline-none"
                 />
               </div>
-              <div className="flex items-center rounded-md border border-rule bg-white overflow-hidden focus-within:ring-2 focus-within:ring-verdigris">
-                <div className="flex items-center justify-center px-3.5 py-2.5 text-verdigris border-r border-[#E5E0D0] bg-[#F9F7F1]/60">
-                  <Lock className="w-4 h-4" />
+              <div className="flex items-center overflow-hidden rounded-md border border-rule bg-white focus-within:ring-2 focus-within:ring-verdigris">
+                <div className="flex items-center justify-center border-r border-[#E5E0D0] bg-[#F9F7F1]/60 px-3.5 py-2.5 text-verdigris">
+                  <Lock className="size-4" />
                 </div>
                 <input
                   type="password"
@@ -114,13 +114,13 @@ export function ResetPassword(): React.ReactElement {
                   placeholder="Confirm New Password"
                   aria-label="Confirm New Password"
                   required
-                  className="w-full px-3.5 py-2.5 text-sm text-oven-black focus:outline-none bg-transparent"
+                  className="w-full bg-transparent px-3.5 py-2.5 text-sm text-oven-black focus:outline-none"
                 />
               </div>
               <button
                 type="submit"
                 disabled={pending || !auth.client}
-                className="w-full py-2.5 px-4 rounded-md bg-verdigris hover:bg-[#08484E] text-white font-medium text-sm transition-all cursor-pointer"
+                className="w-full cursor-pointer rounded-md bg-verdigris px-4 py-2.5 text-sm font-medium text-white transition-all hover:bg-[#08484E]"
               >
                 {pending ? 'Updating password…' : 'Reset Password'}
               </button>

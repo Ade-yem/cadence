@@ -41,23 +41,23 @@ export interface BusinessAdminSidebarProps {
 }
 
 const ICON_MAP: Record<string, React.ReactElement> = {
-  LayoutDashboard: <LayoutDashboard className="w-5 h-5 shrink-0" />,
-  Building2: <Building2 className="w-5 h-5 shrink-0" />,
-  Store: <Store className="w-5 h-5 shrink-0" />,
-  FolderTree: <FolderTree className="w-5 h-5 shrink-0" />,
-  Sliders: <Sliders className="w-5 h-5 shrink-0" />,
-  Users: <Users className="w-5 h-5 shrink-0" />,
-  ShieldCheck: <ShieldCheck className="w-5 h-5 shrink-0" />,
-  CalendarClock: <CalendarClock className="w-5 h-5 shrink-0" />,
-  Package: <Package className="w-5 h-5 shrink-0" />,
-  BadgePercent: <BadgePercent className="w-5 h-5 shrink-0" />,
-  ShoppingCart: <ShoppingCart className="w-5 h-5 shrink-0" />,
-  Truck: <Truck className="w-5 h-5 shrink-0" />,
-  Flame: <Flame className="w-5 h-5 shrink-0" />,
-  CreditCard: <CreditCard className="w-5 h-5 shrink-0" />,
-  Wallet: <Wallet className="w-5 h-5 shrink-0" />,
-  FileBarChart: <FileBarChart className="w-5 h-5 shrink-0" />,
-  Settings: <Settings className="w-5 h-5 shrink-0" />,
+  LayoutDashboard: <LayoutDashboard className="size-5 shrink-0" />,
+  Building2: <Building2 className="size-5 shrink-0" />,
+  Store: <Store className="size-5 shrink-0" />,
+  FolderTree: <FolderTree className="size-5 shrink-0" />,
+  Sliders: <Sliders className="size-5 shrink-0" />,
+  Users: <Users className="size-5 shrink-0" />,
+  ShieldCheck: <ShieldCheck className="size-5 shrink-0" />,
+  CalendarClock: <CalendarClock className="size-5 shrink-0" />,
+  Package: <Package className="size-5 shrink-0" />,
+  BadgePercent: <BadgePercent className="size-5 shrink-0" />,
+  ShoppingCart: <ShoppingCart className="size-5 shrink-0" />,
+  Truck: <Truck className="size-5 shrink-0" />,
+  Flame: <Flame className="size-5 shrink-0" />,
+  CreditCard: <CreditCard className="size-5 shrink-0" />,
+  Wallet: <Wallet className="size-5 shrink-0" />,
+  FileBarChart: <FileBarChart className="size-5 shrink-0" />,
+  Settings: <Settings className="size-5 shrink-0" />,
 };
 
 interface SidebarBodyProps {
@@ -89,15 +89,15 @@ function SidebarBody({
     <div
       onMouseEnter={onHoverStart}
       onMouseLeave={onHoverEnd}
-      className={`flex flex-col h-full bg-white text-oven-black border-r border-rule font-sans select-none ${isMobile
+      className={`flex h-full flex-col border-r border-rule bg-white font-sans text-oven-black select-none ${isMobile
         ? 'w-full rounded-none'
-        : 'rounded-t-none md:rounded-tr-none md:rounded-br-2xl transition-all duration-200'
+        : 'rounded-t-none transition-all duration-200 md:rounded-tr-none md:rounded-br-2xl'
         } overflow-hidden ${isFloatingHover ? 'shadow-2xl ring-1 ring-oven-black/10' : 'shadow-xs'}`}
     >
       {/* Brand Header */}
       <div
-        className={`h-20 flex items-center ${!isExpanded ? 'justify-center' : 'justify-between px-4'
-          } border-b border-[#E5E0D0] shrink-0`}
+        className={`flex h-20 items-center ${!isExpanded ? 'justify-center' : 'justify-between px-4'
+          } shrink-0 border-b border-[#E5E0D0]`}
       >
         <Link
           to="/business/dashboard"
@@ -115,7 +115,7 @@ function SidebarBody({
             <img
               src={cadenceMarkUrl}
               alt="Cadence"
-              className="w-8 h-8 rounded-lg shadow-xs shrink-0"
+              className="size-8 shrink-0 rounded-lg shadow-xs"
             />
           )}
         </Link>
@@ -128,9 +128,9 @@ function SidebarBody({
                 onClick={onToggle}
                 title={isCollapsed ? 'Pin expanded' : 'Collapse sidebar'}
                 aria-label={isCollapsed ? 'Pin expanded' : 'Collapse sidebar'}
-                className="p-1.5 text-oven-black/50 hover:text-oven-black hover:bg-flour rounded-lg transition-colors cursor-pointer"
+                className="cursor-pointer rounded-lg p-1.5 text-oven-black/50 transition-colors hover:bg-flour hover:text-oven-black"
               >
-                <PanelLeftClose className="w-4 h-4" />
+                <PanelLeftClose className="size-4" />
               </button>
             )}
             {isMobile && onCloseMobile && (
@@ -138,9 +138,9 @@ function SidebarBody({
                 type="button"
                 onClick={onCloseMobile}
                 aria-label="Close navigation"
-                className="p-1.5 text-oven-black/60 hover:text-oven-black hover:bg-flour rounded-lg transition-colors cursor-pointer"
+                className="cursor-pointer rounded-lg p-1.5 text-oven-black/60 transition-colors hover:bg-flour hover:text-oven-black"
               >
-                <X className="w-5 h-5" />
+                <X className="size-5" />
               </button>
             )}
           </div>
@@ -148,12 +148,12 @@ function SidebarBody({
       </div>
 
       {/* Navigation Groups */}
-      <nav className="flex-1 overflow-y-auto px-2.5 py-4 space-y-4">
+      <nav className="flex-1 space-y-4 overflow-y-auto px-2.5 py-4">
         {groups.map((group, groupIdx) => (
           <div key={group.groupTitle} className="space-y-1">
-            {groupIdx > 0 && <div className="border-t border-[#E5E0D0] my-2.5 mx-1.5" />}
+            {groupIdx > 0 && <div className="mx-1.5 my-2.5 border-t border-[#E5E0D0]" />}
             {isExpanded && (
-              <h2 className="px-3 pt-1 pb-1 text-xs font-bold tracking-wider text-oven-black/50">
+              <h2 className="px-3 py-1 text-xs font-bold tracking-wider text-oven-black/50">
                 {group.groupTitle}
               </h2>
             )}
@@ -178,14 +178,14 @@ function SidebarBody({
                       }`
                     }
                   >
-                    <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex min-w-0 items-center gap-3">
                       {ICON_MAP[typeof item.icon === 'string' ? item.icon : 'LayoutDashboard'] || (
-                        <LayoutDashboard className="w-5 h-5 shrink-0" />
+                        <LayoutDashboard className="size-5 shrink-0" />
                       )}
                       {isExpanded && <span className="truncate">{item.label}</span>}
                     </div>
                     {isExpanded && item.badge && (
-                      <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-oven-black/10 text-oven-black shrink-0">
+                      <span className="shrink-0 rounded-full bg-oven-black/10 px-2 py-0.5 text-xs font-semibold text-oven-black">
                         {item.badge}
                       </span>
                     )}
@@ -199,7 +199,7 @@ function SidebarBody({
 
       {/* Footer info in expanded mode */}
       {isExpanded && (
-        <div className="p-3 border-t border-[#E5E0D0] bg-flour/30 text-xs text-oven-black/60 flex items-center justify-between">
+        <div className="flex items-center justify-between border-t border-[#E5E0D0] bg-flour/30 p-3 text-xs text-oven-black/60">
           <div className="flex flex-col truncate pr-2">
             <span className="truncate font-semibold text-oven-black">{getBusinessDisplayName(business)}</span>
             {subscription && (
@@ -207,7 +207,7 @@ function SidebarBody({
             )}
           </div>
           {subscription && (
-            <span className="font-semibold text-verdigris tracking-wide text-[11px] bg-verdigris/10 px-2 py-0.5 rounded-full shrink-0">
+            <span className="shrink-0 rounded-full bg-verdigris/10 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-verdigris">
               {formatRoleLabel(subscription.tier)}
             </span>
           )}
@@ -254,7 +254,7 @@ export function BusinessAdminSidebar({
     <>
       {/* Desktop Sticky Rail (Hidden on mobile) */}
       <aside
-        className={`hidden md:block shrink-0 transition-all duration-200 z-30 sticky top-0 h-screen ${sidebarWidth}`}
+        className={`sticky top-0 z-30 hidden h-screen shrink-0 transition-all duration-200 md:block ${sidebarWidth}`}
       >
         <SidebarBody
           groups={groups}
@@ -284,7 +284,7 @@ export function BusinessAdminSidebar({
           />
 
           {/* Drawer Content */}
-          <div className="relative flex-1 flex flex-col max-w-xs w-full bg-white shadow-xl z-10">
+          <div className="relative z-10 flex w-full max-w-xs flex-1 flex-col bg-white shadow-xl">
             <SidebarBody
               groups={groups}
               isExpanded={true}

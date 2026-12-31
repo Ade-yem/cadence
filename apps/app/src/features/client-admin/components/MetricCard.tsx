@@ -24,24 +24,24 @@ export function MetricCard({
   trendDirection = 'neutral',
 }: MetricCardProps): React.ReactElement {
   return (
-    <div className="p-5 rounded-2xl bg-white border border-rule shadow-2xs flex flex-col justify-between h-full transition-all duration-200 hover:shadow-xs hover:border-[#C8C2AD] group font-sans">
+    <div className="group flex h-full flex-col justify-between rounded-2xl border border-rule bg-white p-5 font-sans shadow-2xs transition-all duration-200 hover:border-[#C8C2AD] hover:shadow-xs">
       <div className="flex items-center justify-between">
-        <span className="text-sm font-semibold text-oven-black/70 group-hover:text-oven-black transition-colors">
+        <span className="text-sm font-semibold text-oven-black/70 transition-colors group-hover:text-oven-black">
           {label}
         </span>
-        <div className="p-2.5 rounded-xl bg-flour border border-[#E5E0D0] text-verdigris shadow-2xs group-hover:bg-[#EFEBDB] transition-colors">
-          {icon || <Activity className="w-5 h-5 text-verdigris" />}
+        <div className="rounded-xl border border-[#E5E0D0] bg-flour p-2.5 text-verdigris shadow-2xs transition-colors group-hover:bg-[#EFEBDB]">
+          {icon || <Activity className="size-5 text-verdigris" />}
         </div>
       </div>
 
       <div className="mt-4">
-        <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-oven-black">
+        <div className="text-2xl font-extrabold tracking-tight text-oven-black sm:text-3xl">
           {value}
         </div>
-        <div className="flex items-center gap-2 mt-1">
+        <div className="mt-1 flex items-center gap-2">
           {trend && (
             <span
-              className={`inline-flex items-center gap-0.5 text-xs font-semibold px-2 py-0.5 rounded-full ${
+              className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-semibold ${
                 trendDirection === 'up'
                   ? 'bg-emerald-50 text-emerald-800'
                   : trendDirection === 'down'
@@ -49,13 +49,13 @@ export function MetricCard({
                   : 'bg-ledger text-oven-black/70'
               }`}
             >
-              {trendDirection === 'up' && <ArrowUpRight className="w-3 h-3" />}
-              {trendDirection === 'down' && <ArrowDownRight className="w-3 h-3" />}
+              {trendDirection === 'up' && <ArrowUpRight className="size-3" />}
+              {trendDirection === 'down' && <ArrowDownRight className="size-3" />}
               {trend}
             </span>
           )}
           {subtitle && (
-            <span className="text-xs text-oven-black/60 truncate">
+            <span className="truncate text-xs text-oven-black/60">
               {subtitle}
             </span>
           )}

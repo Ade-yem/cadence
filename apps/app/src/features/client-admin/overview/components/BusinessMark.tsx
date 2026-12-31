@@ -44,7 +44,7 @@ export function BusinessMark({
         height={px}
         style={style}
         onError={() => setFailedUrl(logoUrl)}
-        className={`${radius} shrink-0 object-contain bg-white border border-rule shadow-2xs`}
+        className={`${radius} shrink-0 border border-rule bg-white object-contain shadow-2xs`}
       />
     );
   }
@@ -52,7 +52,7 @@ export function BusinessMark({
   return (
     <span
       style={style}
-      className={`${radius} ${text} shrink-0 grid place-items-center bg-verdigris text-white font-bold tracking-tight select-none shadow-2xs`}
+      className={`${radius} ${text} grid shrink-0 place-items-center bg-verdigris font-bold tracking-tight text-white shadow-2xs select-none`}
       {...(announce ? { role: 'img', 'aria-label': name } : { 'aria-hidden': true })}
     >
       {getMonogram(name)}

@@ -89,34 +89,34 @@ export function EmptyState({
 
   const variantConfigs: Record<EmptyStateVariant, VariantConfig> = {
     'no-data': {
-      icon: <Inbox className={compact ? 'w-6 h-6' : 'w-8 h-8'} aria-hidden="true" />,
+      icon: <Inbox className={compact ? 'size-6' : 'size-8'} aria-hidden="true" />,
       defaultTitle: 'No records available',
       defaultDescription: 'There are no items recorded in this view yet.',
     },
     'no-search-results': {
-      icon: <SearchX className={compact ? 'w-6 h-6' : 'w-8 h-8'} aria-hidden="true" />,
+      icon: <SearchX className={compact ? 'size-6' : 'size-8'} aria-hidden="true" />,
       defaultTitle: 'No results found',
       defaultDescription: searchQuery
         ? `No records matching "${searchQuery}". Check your spelling or try searching with different keywords.`
         : 'Check your spelling or try searching with different keywords.',
     },
     'no-filter-match': {
-      icon: <FilterX className={compact ? 'w-6 h-6' : 'w-8 h-8'} aria-hidden="true" />,
+      icon: <FilterX className={compact ? 'size-6' : 'size-8'} aria-hidden="true" />,
       defaultTitle: 'No matching filters',
       defaultDescription: 'No records matched your selected criteria. Try adjusting or clearing filters.',
     },
     'no-activity': {
-      icon: <Clock className={compact ? 'w-6 h-6' : 'w-8 h-8'} aria-hidden="true" />,
+      icon: <Clock className={compact ? 'size-6' : 'size-8'} aria-hidden="true" />,
       defaultTitle: 'No activity recorded',
       defaultDescription: 'Operational events and actions will appear here as they occur.',
     },
     'no-period-data': {
-      icon: <CalendarX className={compact ? 'w-6 h-6' : 'w-8 h-8'} aria-hidden="true" />,
+      icon: <CalendarX className={compact ? 'size-6' : 'size-8'} aria-hidden="true" />,
       defaultTitle: 'No data for selected period',
       defaultDescription: 'No transactions or metrics were logged within this date range.',
     },
     custom: {
-      icon: <Inbox className={compact ? 'w-6 h-6' : 'w-8 h-8'} aria-hidden="true" />,
+      icon: <Inbox className={compact ? 'size-6' : 'size-8'} aria-hidden="true" />,
       defaultTitle: 'No records',
       defaultDescription: '',
     },
@@ -133,11 +133,11 @@ export function EmptyState({
     <div
       role="status"
       aria-label={renderedTitle}
-      className={`w-full flex flex-col items-center justify-center text-center font-sans ${containerPadding} ${className}`}
+      className={`flex w-full flex-col items-center justify-center text-center font-sans ${containerPadding} ${className}`}
     >
       {/* Visual Badge Icon */}
       <div
-        className={`rounded-2xl bg-[#EFEBDB]/70 border border-[#D9D3C0] text-verdigris flex items-center justify-center mb-4 shadow-2xs ${compact ? 'w-10 h-10' : 'w-14 h-14'
+        className={`mb-4 flex items-center justify-center rounded-2xl border border-rule bg-[#EFEBDB]/70 text-verdigris shadow-2xs ${compact ? 'size-10' : 'size-14'
           }`}
       >
         {renderedIcon}
@@ -145,7 +145,7 @@ export function EmptyState({
 
       {/* Heading */}
       <h3
-        className={`font-extrabold text-oven-black tracking-tight mb-2 ${compact ? 'text-sm' : 'text-base sm:text-lg'
+        className={`mb-2 font-extrabold tracking-tight text-oven-black ${compact ? 'text-sm' : 'text-base sm:text-lg'
           }`}
       >
         {renderedTitle}
@@ -154,7 +154,7 @@ export function EmptyState({
       {/* Description */}
       {renderedDescription && (
         <p
-          className={`text-oven-black/70 max-w-sm sm:max-w-md leading-relaxed ${compact ? 'text-xs mb-4' : 'text-xs sm:text-sm mb-6'
+          className={`max-w-sm leading-relaxed text-oven-black/70 sm:max-w-md ${compact ? 'mb-4 text-xs' : 'mb-6 text-xs sm:text-sm'
             }`}
         >
           {renderedDescription}

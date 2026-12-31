@@ -1,88 +1,157 @@
 /**
- * @file Finview-styled Contact page with Dark Header Banner and clear contact layout.
+ * @file Contact page with phone, WhatsApp, live chat, and interactive demo scheduling form.
  */
 
-import React from 'react';
-import { Mail, Phone, MapPin } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { useSearchParams } from 'react-router';
+import { Mail, Phone, MapPin, MessageCircle, Calendar, ArrowUpRight } from 'lucide-react';
 import { InnerPageHero } from '../components/shared/InnerPageHero';
 import { ContactForm } from '../components/shared/ContactForm';
+import { CONTACT_INFO, getAppUrl } from '../utils/appUrl';
 
 /**
- * @description Dedicated Contact page with inquiry form and contact card info.
+ * @description Renders the Contact & Demo Scheduling page.
  * @returns {React.ReactElement} Contact page view.
  */
 export function Contact(): React.ReactElement {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const formRef = useRef<HTMLDivElement>(null);
+  const [manualIntent, setManualIntent] = useState<string | null>(null);
+  const activeIntent = manualIntent ?? searchParams.get('intent');
+
+  const handleScheduleDemo = () => {
+    setManualIntent('demo');
+    setSearchParams({ intent: 'demo' });
+    formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   return (
-    <div className="bg-flour text-oven-black font-sans">
-      {/* 1. Cinematic Full-Width Photographic Hero */}
+    <div className="bg-flour font-sans text-oven-black">
       <InnerPageHero
-        heading="Let's Talk About Your Business."
-        description="Have questions about Cadence? Contact our team for product information, assistance, and support."
-        backgroundImage="/images/4880311.jpg"
-        primaryCta={{
-          text: 'Get Started Free',
-          href: import.meta.env.VITE_PUBLIC_APP_URL || "",
-        }}
-        secondaryCta={{
-          text: 'Explore Features',
-          href: '/features',
-        }}
+        eyebrow="Contact & Support"
+        heading="Let's Walk Through Your Shift Workflow."
+        description="Reach our team directly on WhatsApp, phone, email or schedule a tailored demo for your branches and departments."
+        backgroundImage="/images/hero-contact-studio.jpg"
+        primaryCta={{ text: 'Get Started Free', href: getAppUrl('/register') }}
+        secondaryCta={{ text: 'WhatsApp Live Chat', href: CONTACT_INFO.whatsappHref }}
       />
 
-      {/* 2. Contact Information & Form Split */}
-      <section className="py-20 sm:py-28 border-b border-rule">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-            {/* Left: Contact Info Placeholders (5 cols) */}
-            <div className="lg:col-span-5 space-y-6 center lg:items-start text-center lg:text-left">
+      <section className="border-b border-rule bg-ledger/40 py-20 sm:py-28">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-14">
+            {/* Left Contact Info & Quick Actions */}
+            <div className="space-y-6 text-left lg:col-span-5">
               <div>
-                <h2 className="text-3xl sm:text-4xl font-extrabold text-oven-black tracking-tight mt-1 mb-3">
-                  Get in touch
+                <p className="mb-2 text-xs font-bold tracking-widest text-verdigris uppercase">
+                  Get in Touch
+                </p>
+                <h2 className="text-3xl font-extrabold tracking-tight text-oven-black sm:text-4xl">
+                  Talk to a Real Team
                 </h2>
+                <p className="mt-2 text-sm leading-relaxed text-oven-black/75 sm:text-base">
+                  Based in {CONTACT_INFO.location}. Supporting shift-based teams{' '}
+                  {CONTACT_INFO.hours}.
+                </p>
               </div>
 
-              <div className="space-y-4 pt-2">
-                <div className="p-5 rounded-2xl bg-ledger border border-rule flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-xl bg-verdigris/10 text-verdigris flex items-center justify-center shrink-0">
-                    <MapPin className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <span className="text-sm font-bold text-oven-black block">Central Office</span>
-                    <span className="text-xs sm:text-sm text-oven-black/75 mt-0.5 block">
-                      Abuja, Nigeria
-                    </span>
-                  </div>
-                </div>
+              {/* Action Buttons: Live Chat + Schedule Demo */}
+              <div className="flex flex-wrap gap-3">
+                <a
+                  href={CONTACT_INFO.whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full bg-verdigris px-5 py-3 text-sm font-bold text-flour shadow-xs transition-colors hover:bg-verdigris-lift"
+                >
+                  <MessageCircle className="size-4" aria-hidden="true" />
+                  <span>Live Chat on WhatsApp</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={handleScheduleDemo}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-copper px-5 py-3 text-sm font-bold text-flour shadow-xs transition-colors hover:bg-copper-lift"
+                >
+                  <Calendar className="size-4" aria-hidden="true" />
+                  <span>Schedule a Demo</span>
+                </button>
+              </div>
 
-                <div className="p-5 rounded-2xl bg-ledger border border-rule flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-xl bg-verdigris/10 text-verdigris flex items-center justify-center shrink-0">
-                    <Phone className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <span className="text-sm font-bold text-oven-black block">Phone Support</span>
-                    <span className="text-xs sm:text-sm text-oven-black/75 mt-0.5 block">
-                      (Mon–Fri, 6am–6pm UTC)
+              {/* Direct Channel Cards */}
+              <div className="space-y-3 pt-2">
+                <a
+                  href={CONTACT_INFO.phoneHref}
+                  className="flex items-center justify-between gap-4 rounded-2xl border border-rule bg-flour p-5 transition-colors hover:border-verdigris/60"
+                >
+                  <span className="flex items-start gap-3.5">
+                    <span className="flex shrink-0 items-center justify-center rounded-xl bg-verdigris/10 text-verdigris size-10">
+                      <Phone className="size-5" aria-hidden="true" />
                     </span>
-                  </div>
-                </div>
+                    <span>
+                      <span className="block text-sm font-bold text-oven-black">Phone Support</span>
+                      <span className="mt-0.5 block font-mono text-sm text-oven-black/80 tabular-nums">
+                        {CONTACT_INFO.phoneDisplay}
+                      </span>
+                      <span className="block text-xs text-oven-black/60">{CONTACT_INFO.hours}</span>
+                    </span>
+                  </span>
+                  <ArrowUpRight className="shrink-0 text-oven-black/40 size-4" aria-hidden="true" />
+                </a>
 
-                <div className="p-5 rounded-2xl bg-ledger border border-rule flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-xl bg-verdigris/10 text-verdigris flex items-center justify-center shrink-0">
-                    <Mail className="w-5 h-5" />
-                  </div>
+                <a
+                  href={CONTACT_INFO.whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between gap-4 rounded-2xl border border-rule bg-flour p-5 transition-colors hover:border-verdigris/60"
+                >
+                  <span className="flex items-start gap-3.5">
+                    <span className="flex shrink-0 items-center justify-center rounded-xl bg-status-balanced/15 text-status-balanced size-10">
+                      <MessageCircle className="size-5" aria-hidden="true" />
+                    </span>
+                    <span>
+                      <span className="block text-sm font-bold text-oven-black">WhatsApp Direct</span>
+                      <span className="mt-0.5 block font-mono text-sm text-oven-black/80 tabular-nums">
+                        {CONTACT_INFO.phoneDisplay}
+                      </span>
+                      <span className="block text-xs text-oven-black/60">Quick chat &amp; onboarding help</span>
+                    </span>
+                  </span>
+                  <ArrowUpRight className="shrink-0 text-oven-black/40 size-4" aria-hidden="true" />
+                </a>
+
+                <a
+                  href={`mailto:${CONTACT_INFO.email}`}
+                  className="flex items-center justify-between gap-4 rounded-2xl border border-rule bg-flour p-5 transition-colors hover:border-verdigris/60"
+                >
+                  <span className="flex items-start gap-3.5">
+                    <span className="flex shrink-0 items-center justify-center rounded-xl bg-copper/10 text-copper size-10">
+                      <Mail className="size-5" aria-hidden="true" />
+                    </span>
+                    <span>
+                      <span className="block text-sm font-bold text-oven-black">Email Inquiries</span>
+                      <span className="mt-0.5 block text-sm text-oven-black/80">
+                        {CONTACT_INFO.email}
+                      </span>
+                    </span>
+                  </span>
+                  <ArrowUpRight className="shrink-0 text-oven-black/40 size-4" aria-hidden="true" />
+                </a>
+
+                <div className="flex items-start gap-3.5 rounded-2xl border border-rule bg-flour p-5">
+                  <span className="flex shrink-0 items-center justify-center rounded-xl bg-verdigris/10 text-verdigris size-10">
+                    <MapPin className="size-5" aria-hidden="true" />
+                  </span>
                   <div>
-                    <span className="text-sm font-bold text-oven-black block">Email Inquiries</span>
-                    <span className="text-xs sm:text-sm text-oven-black/75 mt-0.5 block">
-                      support@cadence.com
+                    <span className="block text-sm font-bold text-oven-black">Central Office</span>
+                    <span className="mt-0.5 block text-sm text-oven-black/75">
+                      {CONTACT_INFO.location}
                     </span>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Right: Contact Form (7 cols) */}
-            <div className="lg:col-span-7 bg-ledger/50 p-8 sm:p-10 rounded-3xl border border-rule">
-              <ContactForm />
+            {/* Right Single Clean Form Card */}
+            <div ref={formRef} className="scroll-mt-28 lg:col-span-7">
+              <ContactForm initialIntent={activeIntent} />
             </div>
           </div>
         </div>

@@ -75,7 +75,7 @@ describe('1. Standardized EmptyState Component', () => {
     const html = renderToStaticMarkup(
       <MemoryRouter>
         <EmptyState
-          icon={<Sparkles data-testid="custom-icon" className="w-8 h-8" />}
+          icon={<Sparkles data-testid="custom-icon" className="size-8" />}
           title="Custom Staff Empty Title"
           description="Custom Staff Empty Description"
         />

@@ -125,7 +125,7 @@ export function UserAccountDropdown({
         <div
           role="menu"
           aria-labelledby="user-menu-button"
-          className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-1.5rem)] rounded-xl bg-white border border-[#D9D3C0] shadow-lg py-2 z-50 animate-fade-in focus:outline-none"
+          className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-1.5rem)] rounded-xl bg-white border border-rule shadow-lg py-2 z-50 animate-fade-in focus:outline-none"
         >
           {/* Header Profile Section */}
           <div className="px-4 py-3.5 border-b border-[#E5E0D0] bg-[#F9F7F1]/50">

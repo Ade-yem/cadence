@@ -106,9 +106,9 @@ export function BranchManagementPage(): React.ReactElement {
                 setIsModalOpen(true);
               }}
               disabled={maxBranchesReached || state.status === 'loading'}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-verdigris hover:bg-verdigris-lift text-flour text-sm font-semibold shadow-xs transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-verdigris disabled:opacity-60 disabled:cursor-not-allowed"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-verdigris px-5 py-2.5 text-sm font-semibold text-flour shadow-xs transition-colors hover:bg-verdigris-lift focus:outline-none focus-visible:ring-2 focus-visible:ring-verdigris disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="size-4" />
               <span>Add Branch</span>
             </button>
           ) : undefined
@@ -118,7 +118,7 @@ export function BranchManagementPage(): React.ReactElement {
       {feedback && (
         <div
           role="status"
-          className="px-4 py-3 rounded-2xl bg-[#EBF3E8] border border-[#CBE2C4] text-status-balanced text-xs font-semibold"
+          className="rounded-2xl border border-[#CBE2C4] bg-[#EBF3E8] px-4 py-3 text-xs font-semibold text-status-balanced"
         >
           {feedback}
         </div>
@@ -137,7 +137,7 @@ export function BranchManagementPage(): React.ReactElement {
         ]}
       />
 
-      <div className="bg-white rounded-2xl border border-rule shadow-2xs overflow-hidden">
+      <div className="overflow-hidden rounded-2xl border border-rule bg-white shadow-2xs">
         {state.status === 'loading' ? (
           <div className="p-4">
             <SkeletonTable rows={5} columns={4} />
@@ -162,7 +162,7 @@ export function BranchManagementPage(): React.ReactElement {
         ) : filteredBranches.length === 0 ? (
           <EmptyState
             variant={hasFilters ? 'no-search-results' : 'no-data'}
-            icon={<Store className="w-6 h-6" />}
+            icon={<Store className="size-6" />}
             title={hasFilters ? 'No Matching Branches' : 'No Branches Registered'}
             description={
               hasFilters
@@ -186,25 +186,25 @@ export function BranchManagementPage(): React.ReactElement {
         ) : (
           <>
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
+              <table className="w-full border-collapse text-left">
                 <thead>
                   <tr className="border-b border-[#E5E0D0] bg-flour/50 text-xs font-bold tracking-wider text-oven-black/60">
-                    <th className="py-3.5 px-5">Branch</th>
-                    <th className="py-3.5 px-5">Code</th>
-                    <th className="py-3.5 px-5">Status</th>
-                    <th className="py-3.5 px-5">Created</th>
+                    <th className="px-5 py-3.5">Branch</th>
+                    <th className="px-5 py-3.5">Code</th>
+                    <th className="px-5 py-3.5">Status</th>
+                    <th className="px-5 py-3.5">Created</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E5E0D0] text-sm">
                   {paginatedBranches.map((branch) => (
-                    <tr key={branch.id} className="hover:bg-flour/40 transition-colors">
-                      <td className="py-4 px-5 font-semibold text-oven-black">{branch.name}</td>
-                      <td className="py-4 px-5 font-mono text-xs text-verdigris">{branch.code}</td>
-                      <td className="py-4 px-5">
+                    <tr key={branch.id} className="transition-colors hover:bg-flour/40">
+                      <td className="px-5 py-4 font-semibold text-oven-black">{branch.name}</td>
+                      <td className="px-5 py-4 font-mono text-xs text-verdigris">{branch.code}</td>
+                      <td className="px-5 py-4">
                         <StatusBadge status={branch.status} />
                       </td>
-                      <td className="py-4 px-5 text-xs text-oven-black/60">
-                        {branch.createdAt ? branch.createdAt.slice(0, 10) : '—'}
+                      <td className="px-5 py-4 text-xs text-oven-black/60">
+                        {branch.createdAt ? branch.createdAt.slice(0, 10) : 'no date'}
                       </td>
                     </tr>
                   ))}

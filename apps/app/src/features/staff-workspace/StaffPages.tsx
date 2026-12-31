@@ -91,7 +91,7 @@ export function StaffRecords({ base }: Pick<Props, 'base'>) {
       />
       <label className="sw-search">
         <Search size={17} />
-        <span className="sw-sr-only">Search batches</span>
+        <span className="not-sr-only">Search batches</span>
         <input
           value={query}
           onChange={(event) => setQuery(event.target.value)}

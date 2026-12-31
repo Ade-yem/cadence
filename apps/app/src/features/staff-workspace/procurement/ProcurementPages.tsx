@@ -194,7 +194,7 @@ export function ProcurementHistory({ receipts, base }: { receipts: Receipt[]; ba
           .map((r) => (
             <article className="sw-task-row" key={r.id}>
               <div>
-                <span className="sw-mini">
+                <span className="w-min">
                   {new Date(r.recordedAt).toLocaleString('en-GB', { timeZone: 'Africa/Lagos' })} WAT
                 </span>
                 <h2>Material receipt recorded</h2>

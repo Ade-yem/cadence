@@ -31,11 +31,11 @@ export function BusinessProfilePage(): React.ReactElement {
         description="Authenticated tenant identity and subscription limits."
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white rounded-2xl border border-rule shadow-2xs p-6 space-y-4">
-          <div className="flex items-center gap-3 pb-3 border-b border-[#E5E0D0]">
-            <div className="p-2.5 rounded-xl bg-verdigris/10 text-verdigris">
-              <Building2 className="w-5 h-5" />
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="space-y-4 rounded-2xl border border-rule bg-white p-6 shadow-2xs">
+          <div className="flex items-center gap-3 border-b border-[#E5E0D0] pb-3">
+            <div className="rounded-xl bg-verdigris/10 p-2.5 text-verdigris">
+              <Building2 className="size-5" />
             </div>
             <div>
               <h2 className="text-base font-bold text-oven-black">Tenant Session Context</h2>
@@ -50,16 +50,16 @@ export function BusinessProfilePage(): React.ReactElement {
             </div>
             <div className="flex items-center justify-between">
               <dt className="text-xs font-semibold text-oven-black/60">Signed-in User</dt>
-              <dd className="text-xs font-semibold text-oven-black">{actor?.fullName || '—'}</dd>
+              <dd className="text-xs font-semibold text-oven-black">{actor?.fullName || '-'}</dd>
             </div>
             <div className="flex items-center justify-between">
               <dt className="text-xs font-semibold text-oven-black/60">Role</dt>
-              <dd className="text-xs font-semibold text-verdigris">{actor?.designation || '—'}</dd>
+              <dd className="text-xs font-semibold text-verdigris">{actor?.designation || '-'}</dd>
             </div>
           </dl>
 
-          <div className="p-3.5 rounded-xl bg-flour border border-[#D9D3C0]/60 text-xs text-oven-black/70 flex items-start gap-2.5">
-            <Info className="w-4 h-4 text-verdigris shrink-0 mt-0.5" />
+          <div className="flex items-start gap-2.5 rounded-xl border border-rule/60 bg-flour p-3.5 text-xs text-oven-black/70">
+            <Info className="mt-0.5 size-4 shrink-0 text-verdigris" />
             <span>
               Business profile metadata editing (legal name, contact email, phone, address, and logo)
               is awaiting a backend `GET/PATCH /api/v1/tenants/current` endpoint.
@@ -67,10 +67,10 @@ export function BusinessProfilePage(): React.ReactElement {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-rule shadow-2xs p-6 space-y-4">
-          <div className="flex items-center gap-3 pb-3 border-b border-[#E5E0D0]">
-            <div className="p-2.5 rounded-xl bg-[#A9501A]/10 text-[#A9501A]">
-              <CreditCard className="w-5 h-5" />
+        <div className="space-y-4 rounded-2xl border border-rule bg-white p-6 shadow-2xs">
+          <div className="flex items-center gap-3 border-b border-[#E5E0D0] pb-3">
+            <div className="rounded-xl bg-copper/10 p-2.5 text-copper">
+              <CreditCard className="size-5" />
             </div>
             <div>
               <h2 className="text-base font-bold text-oven-black">Subscription Plan</h2>

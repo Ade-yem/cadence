@@ -41,7 +41,7 @@ export function StaffTable({ base, query = '' }: Props) {
               </td>
               <td>
                 <Link
-                  className="sw-inline"
+                  className="inline"
                   to={`${base}/records/${record.id}`}
                   aria-label={`View batch ${record.id}`}
                 >

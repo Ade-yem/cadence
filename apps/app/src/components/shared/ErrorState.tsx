@@ -128,11 +128,11 @@ export function ErrorState({
     <div
       role="alert"
       aria-label={renderedTitle}
-      className={`w-full flex flex-col items-center justify-center text-center font-sans ${containerPadding} ${className}`}
+      className={`flex w-full flex-col items-center justify-center text-center font-sans ${containerPadding} ${className}`}
     >
       {/* Icon Badge */}
       <div
-        className={`rounded-2xl border flex items-center justify-center mb-3.5 shadow-2xs ${compact ? 'w-9 h-9' : 'w-12 h-12'
+        className={`mb-3.5 flex items-center justify-center rounded-2xl border shadow-2xs ${compact ? 'size-9' : 'size-12'
           } ${activeConfig.badgeStyle}`}
       >
         {activeConfig.icon}
@@ -140,7 +140,7 @@ export function ErrorState({
 
       {/* Heading */}
       <h3
-        className={`font-extrabold text-oven-black tracking-tight mb-1.5 ${compact ? 'text-xs sm:text-sm' : 'text-base sm:text-lg'
+        className={`mb-1.5 font-extrabold tracking-tight text-oven-black ${compact ? 'text-xs sm:text-sm' : 'text-base sm:text-lg'
           }`}
       >
         {renderedTitle}
@@ -148,7 +148,7 @@ export function ErrorState({
 
       {/* Safe Description (Never outputs raw stack trace or internal error strings) */}
       <p
-        className={`text-oven-black/70 max-w-sm sm:max-w-md leading-relaxed ${compact ? 'text-xs mb-3' : 'text-xs sm:text-sm mb-5'
+        className={`max-w-sm leading-relaxed text-oven-black/70 sm:max-w-md ${compact ? 'mb-3 text-xs' : 'mb-5 text-xs sm:text-sm'
           }`}
       >
         {renderedDescription}
@@ -161,7 +161,7 @@ export function ErrorState({
             variant="primary"
             size={compact ? 'sm' : 'md'}
             onClick={onRetry}
-            icon={<RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />}
+            icon={<RefreshCw className="size-3.5" aria-hidden="true" />}
             iconPosition="left"
           >
             {retryLabel}
@@ -173,7 +173,7 @@ export function ErrorState({
             variant="primary"
             size={compact ? 'sm' : 'md'}
             to={loginPath}
-            icon={<LogIn className="w-3.5 h-3.5" aria-hidden="true" />}
+            icon={<LogIn className="size-3.5" aria-hidden="true" />}
             iconPosition="left"
           >
             Sign In Again

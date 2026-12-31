@@ -63,7 +63,7 @@ export function AuthenticatedAppLayout({
   };
 
   return (
-    <div className="flex h-screen bg-flour text-oven-black overflow-hidden font-sans">
+    <div className="flex h-screen overflow-hidden bg-flour font-sans text-oven-black">
       {/* Shared Responsive Sidebar */}
       <AuthenticatedSidebar
         actor={actor}
@@ -79,7 +79,7 @@ export function AuthenticatedAppLayout({
       />
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 max-w-full overflow-y-auto overflow-x-hidden">
+      <div className="flex max-w-full min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto">
         <AuthenticatedTopbar
           actor={actor}
           title={title}
@@ -91,7 +91,7 @@ export function AuthenticatedAppLayout({
           profilePath={profilePath}
         />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full min-w-0">
+        <main className="mx-auto w-full max-w-7xl min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
           {children || <Outlet />}
         </main>
       </div>

@@ -41,20 +41,20 @@ export function ActivityList({
         return (
           <li
             key={item.id}
-            className="py-3.5 flex items-start gap-3.5 hover:bg-flour/40 -mx-2 px-2 rounded-xl transition-colors"
+            className="-mx-2 flex items-start gap-3.5 rounded-xl px-2 py-3.5 transition-colors hover:bg-flour/40"
           >
             <div
-              className="p-2 rounded-xl bg-flour border border-rule shrink-0 shadow-2xs"
+              className="shrink-0 rounded-xl border border-rule bg-flour p-2 shadow-2xs"
               aria-hidden="true"
             >
               {getActivityIcon(category)}
             </div>
-            <div className="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-3 pt-1">
+            <div className="flex min-w-0 flex-1 flex-col gap-1 pt-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
               <p className="text-sm font-medium text-oven-black">{sentence}</p>
               <time
                 dateTime={item.timestamp}
                 title={time.full || undefined}
-                className="text-xs text-oven-black/50 shrink-0 font-medium"
+                className="shrink-0 text-xs font-medium text-oven-black/50"
               >
                 {time.label}
               </time>
@@ -76,12 +76,12 @@ export function RecentActivityFeed(): React.ReactElement {
   const [now] = useState(() => new Date());
 
   return (
-    <div className="rounded-2xl bg-white border border-rule shadow-2xs p-5 sm:p-6 flex flex-col justify-between font-sans">
+    <div className="flex flex-col justify-between rounded-2xl border border-rule bg-white p-5 font-sans shadow-2xs sm:p-6">
       <div>
-        <div className="flex items-center justify-between pb-4 border-b border-[#E5E0D0]">
+        <div className="flex items-center justify-between border-b border-[#E5E0D0] pb-4">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-verdigris/10 text-verdigris border border-verdigris/20">
-              <Activity className="w-5 h-5" />
+            <div className="rounded-xl border border-verdigris/20 bg-verdigris/10 p-2 text-verdigris">
+              <Activity className="size-5" />
             </div>
             <div>
               <h2 className="text-base font-bold text-oven-black">Recent activity</h2>
@@ -93,10 +93,10 @@ export function RecentActivityFeed(): React.ReactElement {
 
           <Link
             to="/business/reports"
-            className="text-xs font-semibold text-verdigris hover:text-verdigris-lift transition-colors flex items-center gap-1 group"
+            className="group flex items-center gap-1 text-xs font-semibold text-verdigris transition-colors hover:text-verdigris-lift"
           >
             <span>View full log</span>
-            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+            <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
           </Link>
         </div>
 

@@ -86,7 +86,7 @@ export function ReceiptRecords({ receipts, base }: { receipts: Receipt[]; base: 
                   <td>
                     <Link
                       aria-label={`View ${r.id}`}
-                      className="sw-inline"
+                      className="inline"
                       to={`${base}/records/${r.id}`}
                     >
                       <ArrowUpRight size={16} />

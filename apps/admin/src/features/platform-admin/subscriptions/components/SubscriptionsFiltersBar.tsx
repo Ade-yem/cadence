@@ -46,7 +46,7 @@ export function SubscriptionsFiltersBar({
   };
 
   return (
-    <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 p-3 sm:p-4 rounded-xl border border-[#D9D3C0] bg-white shadow-xs font-sans">
+    <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 p-3 sm:p-4 rounded-xl border border-rule bg-white shadow-xs font-sans">
       {/* Search Input */}
       <div className="relative flex-1">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-oven-black/40" />
@@ -55,7 +55,7 @@ export function SubscriptionsFiltersBar({
           value={filters.search}
           onChange={(e) => onChange({ ...filters, search: e.target.value })}
           placeholder="Search by business name or subscription ID..."
-          className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-[#D9D3C0] bg-[#FDFCF7] text-oven-black placeholder:text-oven-black/40 focus:outline-none focus:ring-2 focus:ring-verdigris"
+          className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-rule bg-[#FDFCF7] text-oven-black placeholder:text-oven-black/40 focus:outline-none focus:ring-2 focus:ring-verdigris"
         />
       </div>
 
@@ -70,7 +70,7 @@ export function SubscriptionsFiltersBar({
             })
           }
           aria-label="Filter by subscription status"
-          className="px-3 py-2 text-xs font-semibold rounded-lg border border-[#D9D3C0] bg-[#FDFCF7] text-oven-black focus:outline-none focus:ring-2 focus:ring-verdigris"
+          className="px-3 py-2 text-xs font-semibold rounded-lg border border-rule bg-[#FDFCF7] text-oven-black focus:outline-none focus:ring-2 focus:ring-verdigris"
         >
           <option value="all">All Subscription Statuses</option>
           <option value="active">Active</option>
@@ -88,7 +88,7 @@ export function SubscriptionsFiltersBar({
             })
           }
           aria-label="Filter by payment status"
-          className="px-3 py-2 text-xs font-semibold rounded-lg border border-[#D9D3C0] bg-[#FDFCF7] text-oven-black focus:outline-none focus:ring-2 focus:ring-verdigris"
+          className="px-3 py-2 text-xs font-semibold rounded-lg border border-rule bg-[#FDFCF7] text-oven-black focus:outline-none focus:ring-2 focus:ring-verdigris"
         >
           <option value="all">All Payment Statuses</option>
           <option value="paid">Paid</option>
@@ -101,7 +101,7 @@ export function SubscriptionsFiltersBar({
           value={filters.plan}
           onChange={(e) => onChange({ ...filters, plan: e.target.value })}
           aria-label="Filter by plan"
-          className="px-3 py-2 text-xs font-semibold rounded-lg border border-[#D9D3C0] bg-[#FDFCF7] text-oven-black focus:outline-none focus:ring-2 focus:ring-verdigris"
+          className="px-3 py-2 text-xs font-semibold rounded-lg border border-rule bg-[#FDFCF7] text-oven-black focus:outline-none focus:ring-2 focus:ring-verdigris"
         >
           <option value="all">All Plans</option>
           {planNames.map((p) => (
@@ -115,7 +115,7 @@ export function SubscriptionsFiltersBar({
           type="button"
           onClick={handleClear}
           disabled={!isFiltered}
-          className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border border-[#D9D3C0] text-oven-black/70 hover:text-oven-black hover:bg-flour disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border border-rule text-oven-black/70 hover:text-oven-black hover:bg-flour disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
         >
           <X className="w-3.5 h-3.5" />
           <span>Clear Filters</span>
@@ -127,7 +127,7 @@ export function SubscriptionsFiltersBar({
         <button
           type="button"
           onClick={onOpenMobileFilters}
-          className="flex-1 inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg border border-[#D9D3C0] bg-[#FDFCF7] text-oven-black"
+          className="flex-1 inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg border border-rule bg-[#FDFCF7] text-oven-black"
         >
           <SlidersHorizontal className="w-4 h-4 text-verdigris" />
           <span>Filters</span>
@@ -138,7 +138,7 @@ export function SubscriptionsFiltersBar({
           type="button"
           onClick={handleClear}
           disabled={!isFiltered}
-          className="px-3 py-2 text-xs font-semibold rounded-lg border border-[#D9D3C0] text-oven-black/70 disabled:opacity-40"
+          className="px-3 py-2 text-xs font-semibold rounded-lg border border-rule text-oven-black/70 disabled:opacity-40"
         >
           Clear
         </button>

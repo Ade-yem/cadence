@@ -22,23 +22,23 @@ export function PageHeaderBanner({
   subtitle,
 }: PageHeaderBannerProps): React.ReactElement {
   return (
-    <section className="relative bg-[#0C1716] text-[#E9E4D2] pt-14 pb-16 sm:py-20 border-b border-verdigris-lift/30 overflow-hidden">
+    <section className="relative overflow-hidden border-b border-verdigris-lift/30 bg-[#0C1716] pt-14 pb-16 text-[#E9E4D2] sm:py-20">
       {/* Subtle background glow */}
       <div
-        className="pointer-events-none absolute -top-24 right-0 w-96 h-96 rounded-full bg-[#52C2C9]/10 blur-3xl"
+        className="pointer-events-none absolute -top-24 right-0 rounded-full bg-[#52C2C9]/10 blur-3xl size-96"
         aria-hidden="true"
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
+      <div className="relative z-10 mx-auto flex max-w-7xl flex-col items-center justify-between gap-8 px-4 sm:px-6 md:flex-row lg:px-8">
         {/* Left: Breadcrumbs & Page Title */}
         <div className="space-y-3 text-center md:text-left">
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#E9E4D2] tracking-tight">
+          <h1 className="text-3xl font-extrabold tracking-tight text-[#E9E4D2] sm:text-4xl lg:text-5xl">
             {title}
           </h1>
 
           {/* Breadcrumb links */}
-          <div className="flex items-center justify-center md:justify-start gap-2 text-xs sm:text-sm text-[#E9E4D2]/60 font-medium">
-            <Link to="/" className="hover:text-[#52C2C9] transition-colors">
+          <div className="flex items-center justify-center gap-2 text-xs font-medium text-[#E9E4D2]/60 sm:text-sm md:justify-start">
+            <Link to="/" className="transition-colors hover:text-[#52C2C9]">
               Home
             </Link>
             <span>›</span>
@@ -48,19 +48,19 @@ export function PageHeaderBanner({
           </div>
 
           {subtitle && (
-            <p className="pt-2 text-sm sm:text-base text-[#E9E4D2]/75 max-w-xl font-normal">
+            <p className="max-w-xl pt-2 text-sm font-normal text-[#E9E4D2]/75 sm:text-base">
               {subtitle}
             </p>
           )}
         </div>
 
         {/* Right: Floating Vector Illustration in Dark Pill Badge matching Finview */}
-        <div className="shrink-0 w-48 sm:w-56 h-36 sm:h-40 rounded-3xl bg-oven-black border border-[#52C2C9]/20 p-4 flex items-center justify-center relative shadow-lg">
+        <div className="relative flex h-36 w-48 shrink-0 items-center justify-center rounded-3xl border border-[#52C2C9]/20 bg-oven-black p-4 shadow-lg sm:h-40 sm:w-56">
           <svg
             viewBox="0 0 200 140"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
-            className="w-full h-full select-none"
+            className="select-none size-full"
           >
             {/* Background graph bars in copper & teal */}
             <rect x="25" y="80" width="10" height="35" rx="2" fill="#F09A5E" />

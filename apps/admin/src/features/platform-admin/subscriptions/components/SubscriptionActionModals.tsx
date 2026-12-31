@@ -43,8 +43,8 @@ export function SubscriptionActionModals({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-oven-black/50 backdrop-blur-xs font-sans">
-      <div className="w-full max-w-md bg-white rounded-2xl border border-[#D9D3C0] shadow-2xl p-6 space-y-4 animate-in fade-in zoom-in-95">
-        <div className="flex items-center justify-between border-b border-[#D9D3C0] pb-3">
+      <div className="w-full max-w-md bg-white rounded-2xl border border-rule shadow-2xl p-6 space-y-4 animate-in fade-in zoom-in-95">
+        <div className="flex items-center justify-between border-b border-rule pb-3">
           <div className="flex items-center gap-2">
             {modalType === 'change_plan' && <RefreshCw className="w-5 h-5 text-verdigris" />}
             {modalType === 'extend' && <CalendarPlus className="w-5 h-5 text-[#2C571D]" />}
@@ -76,7 +76,7 @@ export function SubscriptionActionModals({
             <select
               value={selectedPlanId}
               onChange={(e) => setSelectedPlanId(e.target.value)}
-              className="w-full px-3 py-2 text-sm rounded-lg border border-[#D9D3C0] bg-[#FDFCF7] text-oven-black"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-rule bg-[#FDFCF7] text-oven-black"
             >
               {MOCK_SUBSCRIPTION_PLANS.filter((p) => p.status === 'active').map((p) => (
                 <option key={p.id} value={p.id}>
@@ -97,7 +97,7 @@ export function SubscriptionActionModals({
             <select
               value={extendDays}
               onChange={(e) => setExtendDays(Number(e.target.value))}
-              className="w-full px-3 py-2 text-sm rounded-lg border border-[#D9D3C0] bg-[#FDFCF7] text-oven-black"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-rule bg-[#FDFCF7] text-oven-black"
             >
               <option value={14}>14 Days (Grace Period)</option>
               <option value={30}>30 Days (1 Month)</option>
@@ -120,7 +120,7 @@ export function SubscriptionActionModals({
               value={cancelReason}
               onChange={(e) => setCancelReason(e.target.value)}
               placeholder="Provide reason for cancelling this subscription..."
-              className="w-full px-3 py-2 text-sm rounded-lg border border-[#D9D3C0] bg-[#FDFCF7] text-oven-black"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-rule bg-[#FDFCF7] text-oven-black"
             />
             <p className="text-[11px] text-[#A9501A]">
               Warning: Cancelling revokes write privileges for the client business upon cycle expiration.
@@ -129,11 +129,11 @@ export function SubscriptionActionModals({
         )}
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-3 pt-3 border-t border-[#D9D3C0]">
+        <div className="flex items-center gap-3 pt-3 border-t border-rule">
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 py-2 px-4 rounded-lg border border-[#D9D3C0] text-xs font-semibold text-oven-black/80 hover:bg-flour"
+            className="flex-1 py-2 px-4 rounded-lg border border-rule text-xs font-semibold text-oven-black/80 hover:bg-flour"
           >
             Close
           </button>

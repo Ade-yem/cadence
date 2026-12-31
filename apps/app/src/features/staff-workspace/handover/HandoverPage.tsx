@@ -79,7 +79,7 @@ export function HandoverPage({ department, lines, actor }: Props) {
                     <td>
                       {record?.incoming
                         ? format(record.incoming.counts[line.id] - line.expected, line)
-                        : '—'}
+                        : '-'}
                     </td>
                   </tr>
                 ))}

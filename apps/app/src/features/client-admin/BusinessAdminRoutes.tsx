@@ -52,26 +52,26 @@ const BusinessSettingsPage = lazy(() =>
  */
 function BusinessNotFound(): React.ReactElement {
   return (
-    <div className="w-full py-8 px-4 flex flex-col items-center justify-center font-sans text-oven-black text-center bg-white animate-fade-in">
+    <div className="animate-fade-in flex w-full flex-col items-center justify-center bg-white px-4 py-8 text-center font-sans text-oven-black">
       {/* 404 illustrator image matching background */}
-      <div className="w-full max-w-md mb-4 flex justify-center">
+      <div className="mb-4 flex w-full max-w-md justify-center">
         <img
           src="/images/error_page.jpg"
           alt="Workspace Page Not Found Illustration"
-          className="w-full max-h-56 sm:max-h-64 object-contain mix-blend-multiply select-none"
+          className="max-h-56 w-full object-contain mix-blend-multiply select-none sm:max-h-64"
           loading="eager"
         />
       </div>
-      <h2 className="text-xl sm:text-2xl font-extrabold text-oven-black tracking-tight mb-2">
+      <h2 className="mb-2 text-xl font-extrabold tracking-tight text-oven-black sm:text-2xl">
         Workspace Page Not Found
       </h2>
-      <p className="text-xs sm:text-sm text-oven-black/70 max-w-md mb-6 leading-relaxed">
+      <p className="mb-6 max-w-md text-xs leading-relaxed text-oven-black/70 sm:text-sm">
         The requested business administration section does not exist or has been relocated.
       </p>
       <div>
         <Link
           to="/business/dashboard"
-          className="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-verdigris text-white text-xs sm:text-sm font-semibold shadow-xs hover:bg-[#0F7480] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-verdigris"
+          className="inline-flex items-center justify-center rounded-full bg-verdigris px-5 py-2.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#0F7480] focus:outline-none focus-visible:ring-2 focus-visible:ring-verdigris sm:text-sm"
         >
           Return to Business Overview
         </Link>
@@ -105,8 +105,8 @@ function TenantSessionGate({ children }: { children: React.ReactNode }): React.R
         : authError || 'Please sign in with an authorized business account to access the Client Admin dashboard.';
 
     return (
-      <div className="min-h-screen bg-flour flex items-center justify-center p-6">
-        <div className="max-w-lg w-full space-y-4">
+      <div className="flex min-h-screen items-center justify-center bg-flour p-6">
+        <div className="w-full max-w-lg space-y-4">
           <ErrorState
             variant={authStatus === 'unauthenticated' || authStatus === 'no_tenant' ? 'unauthorized' : 'server'}
             title={title}
@@ -116,7 +116,7 @@ function TenantSessionGate({ children }: { children: React.ReactNode }): React.R
           <div className="text-center">
             <Link
               to="/login"
-              className="inline-flex items-center justify-center px-5 py-2 rounded-full bg-verdigris text-white text-xs font-semibold hover:bg-[#0F7480] transition-colors"
+              className="inline-flex items-center justify-center rounded-full bg-verdigris px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#0F7480]"
             >
               Go to Sign In
             </Link>

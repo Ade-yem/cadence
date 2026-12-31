@@ -128,9 +128,9 @@ export function RolesPermissionsPage(): React.ReactElement {
                 setIsModalOpen(true);
               }}
               disabled={state.status === 'loading'}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-verdigris hover:bg-verdigris-lift text-flour text-sm font-semibold shadow-xs transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-verdigris disabled:opacity-60"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-verdigris px-5 py-2.5 text-sm font-semibold text-flour shadow-xs transition-colors hover:bg-verdigris-lift focus:outline-none focus-visible:ring-2 focus-visible:ring-verdigris disabled:opacity-60"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="size-4" />
               <span>Create Role</span>
             </button>
           ) : undefined
@@ -140,9 +140,9 @@ export function RolesPermissionsPage(): React.ReactElement {
       {feedback && (
         <div
           role="status"
-          className={`px-4 py-3 rounded-2xl text-xs font-semibold border ${feedback.type === 'success'
-            ? 'bg-[#EBF3E8] border-[#CBE2C4] text-status-balanced'
-            : 'bg-[#8C1D18]/10 border-[#8C1D18]/20 text-[#8C1D18]'
+          className={`rounded-2xl border px-4 py-3 text-xs font-semibold ${feedback.type === 'success'
+            ? 'border-[#CBE2C4] bg-[#EBF3E8] text-status-balanced'
+            : 'border-[#8C1D18]/20 bg-[#8C1D18]/10 text-[#8C1D18]'
             }`}
         >
           {feedback.message}
@@ -162,7 +162,7 @@ export function RolesPermissionsPage(): React.ReactElement {
         ]}
       />
 
-      <div className="bg-white rounded-2xl border border-rule shadow-2xs overflow-hidden">
+      <div className="overflow-hidden rounded-2xl border border-rule bg-white shadow-2xs">
         {state.status === 'loading' ? (
           <div className="p-4">
             <SkeletonTable rows={5} columns={4} />
@@ -187,7 +187,7 @@ export function RolesPermissionsPage(): React.ReactElement {
         ) : filteredRoles.length === 0 ? (
           <EmptyState
             variant={hasFilters ? 'no-search-results' : 'no-data'}
-            icon={<ShieldCheck className="w-6 h-6" />}
+            icon={<ShieldCheck className="size-6" />}
             title={hasFilters ? 'No Matching Roles' : 'No Roles Configured'}
             description={
               hasFilters
@@ -211,37 +211,37 @@ export function RolesPermissionsPage(): React.ReactElement {
         ) : (
           <>
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
+              <table className="w-full border-collapse text-left">
                 <thead>
                   <tr className="border-b border-[#E5E0D0] bg-flour/50 text-xs font-bold tracking-wider text-oven-black/60">
-                    <th className="py-3.5 px-5">Role</th>
-                    <th className="py-3.5 px-5">Code</th>
-                    <th className="py-3.5 px-5">Permissions</th>
-                    {canManage && <th className="py-3.5 px-5 text-right">Actions</th>}
+                    <th className="px-5 py-3.5">Role</th>
+                    <th className="px-5 py-3.5">Code</th>
+                    <th className="px-5 py-3.5">Permissions</th>
+                    {canManage && <th className="px-5 py-3.5 text-right">Actions</th>}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E5E0D0] text-sm">
                   {paginatedRoles.map((role) => (
-                    <tr key={role.id} className="hover:bg-flour/40 transition-colors">
-                      <td className="py-4 px-5">
+                    <tr key={role.id} className="transition-colors hover:bg-flour/40">
+                      <td className="px-5 py-4">
                         <div className="flex items-center gap-2">
                           <span className="font-semibold text-oven-black">{role.name}</span>
                           {role.isSystem && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-verdigris/10 text-verdigris">
-                              <Lock className="w-3 h-3" /> System
+                            <span className="inline-flex items-center gap-1 rounded-full bg-verdigris/10 px-2 py-0.5 text-[10px] font-bold text-verdigris">
+                              <Lock className="size-3" /> System
                             </span>
                           )}
                         </div>
                         {role.description && (
-                          <div className="text-xs text-oven-black/60 mt-0.5">{role.description}</div>
+                          <div className="mt-0.5 text-xs text-oven-black/60">{role.description}</div>
                         )}
                       </td>
-                      <td className="py-4 px-5 font-mono text-xs text-verdigris">{role.code}</td>
-                      <td className="py-4 px-5 text-xs text-oven-black/70">
+                      <td className="px-5 py-4 font-mono text-xs text-verdigris">{role.code}</td>
+                      <td className="px-5 py-4 text-xs text-oven-black/70">
                         {role.permissions.length} permission{role.permissions.length === 1 ? '' : 's'}
                       </td>
                       {canManage && (
-                        <td className="py-4 px-5 text-right">
+                        <td className="px-5 py-4 text-right">
                           <div className="inline-flex items-center gap-1.5">
                             <button
                               type="button"
@@ -252,18 +252,18 @@ export function RolesPermissionsPage(): React.ReactElement {
                                 setIsModalOpen(true);
                               }}
                               aria-label={`Edit ${role.name}`}
-                              className="p-2 rounded-xl text-oven-black/70 hover:text-verdigris hover:bg-verdigris/10 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                              className="cursor-pointer rounded-xl p-2 text-oven-black/70 transition-colors hover:bg-verdigris/10 hover:text-verdigris disabled:cursor-not-allowed disabled:opacity-40"
                             >
-                              <Edit2 className="w-4 h-4" />
+                              <Edit2 className="size-4" />
                             </button>
                             <button
                               type="button"
                               disabled={role.isSystem}
                               onClick={() => setConfirmDelete(role)}
                               aria-label={`Delete ${role.name}`}
-                              className="p-2 rounded-xl text-oven-black/70 hover:text-[#8C1D18] hover:bg-[#8C1D18]/10 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                              className="cursor-pointer rounded-xl p-2 text-oven-black/70 transition-colors hover:bg-[#8C1D18]/10 hover:text-[#8C1D18] disabled:cursor-not-allowed disabled:opacity-40"
                             >
-                              <Trash2 className="w-4 h-4" />
+                              <Trash2 className="size-4" />
                             </button>
                           </div>
                         </td>

@@ -81,7 +81,7 @@ export function ReportsHistoryPage(): React.ReactElement {
         <button
           type="button"
           onClick={() => setActiveTab('audit')}
-          className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer ${activeTab === 'audit'
+          className={`cursor-pointer border-b-2 px-4 py-2.5 text-xs font-bold transition-colors ${activeTab === 'audit'
             ? 'border-verdigris text-verdigris'
             : 'border-transparent text-oven-black/60 hover:text-oven-black'
             }`}
@@ -91,7 +91,7 @@ export function ReportsHistoryPage(): React.ReactElement {
         <button
           type="button"
           onClick={() => setActiveTab('reconciliation')}
-          className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer ${activeTab === 'reconciliation'
+          className={`cursor-pointer border-b-2 px-4 py-2.5 text-xs font-bold transition-colors ${activeTab === 'reconciliation'
             ? 'border-verdigris text-verdigris'
             : 'border-transparent text-oven-black/60 hover:text-oven-black'
             }`}
@@ -101,10 +101,10 @@ export function ReportsHistoryPage(): React.ReactElement {
       </div>
 
       {activeTab === 'reconciliation' ? (
-        <div className="bg-white rounded-2xl border border-rule shadow-2xs p-6">
+        <div className="rounded-2xl border border-rule bg-white p-6 shadow-2xs">
           <EmptyState
             variant="no-data"
-            icon={<FileBarChart className="w-6 h-6" />}
+            icon={<FileBarChart className="size-6" />}
             title="Reconciliation Reports & Exports Awaiting Backend API"
             description="Shift reconciliation summaries and CSV/PDF export endpoints are not yet available on the backend API."
           />
@@ -128,7 +128,7 @@ export function ReportsHistoryPage(): React.ReactElement {
             ]}
           />
 
-          <div className="bg-white rounded-2xl border border-rule shadow-2xs overflow-hidden">
+          <div className="overflow-hidden rounded-2xl border border-rule bg-white shadow-2xs">
             {state.status === 'loading' ? (
               <div className="p-4">
                 <SkeletonTable rows={5} columns={3} />
@@ -153,7 +153,7 @@ export function ReportsHistoryPage(): React.ReactElement {
             ) : filteredLogs.length === 0 ? (
               <EmptyState
                 variant={hasFilters ? 'no-search-results' : 'no-activity'}
-                icon={<Activity className="w-6 h-6" />}
+                icon={<Activity className="size-6" />}
                 title={hasFilters ? 'No Matching Audit Events' : 'No Audit Events Recorded'}
                 description={
                   hasFilters
@@ -175,31 +175,31 @@ export function ReportsHistoryPage(): React.ReactElement {
             ) : (
               <>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse">
+                  <table className="w-full border-collapse text-left">
                     <thead>
                       <tr className="border-b border-[#E5E0D0] bg-flour/50 text-xs font-bold tracking-wider text-oven-black/60">
-                        <th className="py-3.5 px-5">What happened</th>
-                        <th className="py-3.5 px-5">By</th>
-                        <th className="py-3.5 px-5">When</th>
+                        <th className="px-5 py-3.5">What happened</th>
+                        <th className="px-5 py-3.5">By</th>
+                        <th className="px-5 py-3.5">When</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#E5E0D0] text-sm">
                       {paginatedLogs.map(({ log, sentence, category }) => {
                         const time = formatRelativeTime(log.timestamp, now);
                         return (
-                          <tr key={log.id} className="hover:bg-flour/40 transition-colors">
-                            <td className="py-4 px-5 text-oven-black">
+                          <tr key={log.id} className="transition-colors hover:bg-flour/40">
+                            <td className="px-5 py-4 text-oven-black">
                               <div className="flex items-center gap-3">
-                                <span className="p-1.5 rounded-lg bg-flour border border-[#D9D3C0] shrink-0" aria-hidden="true">
+                                <span className="shrink-0 rounded-lg border border-rule bg-flour p-1.5" aria-hidden="true">
                                   {getActivityIcon(category)}
                                 </span>
                                 <span className="font-medium">{sentence}</span>
                               </div>
                             </td>
-                            <td className="py-4 px-5 text-xs font-medium text-verdigris">
-                              {log.actorName ?? '—'}
+                            <td className="px-5 py-4 text-xs font-medium text-verdigris">
+                              {log.actorName ?? '-'}
                             </td>
-                            <td className="py-4 px-5 text-xs text-oven-black/60 whitespace-nowrap">
+                            <td className="px-5 py-4 text-xs whitespace-nowrap text-oven-black/60">
                               <time dateTime={log.timestamp} title={time.full || undefined}>
                                 {time.label}
                               </time>

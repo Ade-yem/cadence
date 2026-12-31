@@ -44,7 +44,7 @@ export function ClientAdminDetailsModal({
       aria-labelledby="admin-details-title"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-oven-black/60 backdrop-blur-xs font-sans animate-fade-in"
     >
-      <div className="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto border border-[#D9D3C0] shadow-xl p-4 sm:p-6 space-y-4 sm:space-y-5">
+      <div className="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto border border-rule shadow-xl p-4 sm:p-6 space-y-4 sm:space-y-5">
         {/* Modal Header */}
         <div className="flex items-start justify-between border-b border-[#E5E0D0] pb-4">
           <div className="flex items-center gap-3">
@@ -78,14 +78,14 @@ export function ClientAdminDetailsModal({
             Contact Information
           </h4>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div className="flex items-center gap-2.5 p-3 rounded-xl bg-flour/60 border border-[#D9D3C0]/60">
+            <div className="flex items-center gap-2.5 p-3 rounded-xl bg-flour/60 border border-rule/60">
               <Mail className="w-4 h-4 text-verdigris shrink-0" />
               <div className="min-w-0">
                 <p className="text-oven-black/60">Email</p>
                 <p className="font-semibold text-oven-black truncate">{admin.email}</p>
               </div>
             </div>
-            <div className="flex items-center gap-2.5 p-3 rounded-xl bg-flour/60 border border-[#D9D3C0]/60">
+            <div className="flex items-center gap-2.5 p-3 rounded-xl bg-flour/60 border border-rule/60">
               <Phone className="w-4 h-4 text-verdigris shrink-0" />
               <div className="min-w-0">
                 <p className="text-oven-black/60">Phone</p>
@@ -100,7 +100,7 @@ export function ClientAdminDetailsModal({
           <h4 className="text-xs font-bold text-oven-black tracking-wider text-oven-black/70">
             Associated Business Entity
           </h4>
-          <div className="p-4 rounded-xl bg-flour/70 border border-[#D9D3C0] flex items-center justify-between">
+          <div className="p-4 rounded-xl bg-flour/70 border border-rule flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-verdigris/10 text-verdigris flex items-center justify-center">
                 <Building2 className="w-5 h-5" />
@@ -112,7 +112,7 @@ export function ClientAdminDetailsModal({
             </div>
             <Link
               to={`/admin/businesses/${admin.businessId}`}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-verdigris bg-white border border-[#D9D3C0] hover:bg-flour transition-colors"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-verdigris bg-white border border-rule hover:bg-flour transition-colors"
             >
               <span>View Business</span>
               <ExternalLink className="w-3.5 h-3.5" />

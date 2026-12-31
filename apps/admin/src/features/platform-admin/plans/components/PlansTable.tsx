@@ -33,7 +33,7 @@ export function PlansTable({
 
   return (
     <div className="space-y-4">
-      <div className="overflow-x-auto rounded-xl border border-[#D9D3C0] shadow-xs">
+      <div className="overflow-x-auto rounded-xl border border-rule shadow-xs">
         <table className="w-full text-left text-sm font-sans border-collapse">
           <thead>
             <tr className="bg-oven-black text-flour text-xs font-bold tracking-wider">
@@ -46,7 +46,7 @@ export function PlansTable({
               <th className="py-3.5 px-4 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#D9D3C0]/60">
+          <tbody className="divide-y divide-rule/60">
             {displayedPlans.map((plan) => {
               const isArchived = plan.status === 'archived';
 
@@ -169,7 +169,7 @@ export function PlansTable({
           <button
             type="button"
             onClick={() => setVisibleCount((prev) => prev + 10)}
-            className="px-5 py-2 text-xs font-bold rounded-lg border border-[#D9D3C0] bg-white text-oven-black hover:bg-flour shadow-xs transition-colors"
+            className="px-5 py-2 text-xs font-bold rounded-lg border border-rule bg-white text-oven-black hover:bg-flour shadow-xs transition-colors"
           >
             View More ({plans.length - visibleCount} remaining)
           </button>

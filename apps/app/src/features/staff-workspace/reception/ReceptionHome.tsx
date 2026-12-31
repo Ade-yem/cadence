@@ -114,7 +114,7 @@ export function ReceptionHome({ orders, base }: Props) {
             <article key={order.id} className="sw-task-row">
               <span className="sw-task-number">0{index + 1}</span>
               <div>
-                <span className="sw-mini">{order.id}</span>
+                <span className="w-min">{order.id}</span>
                 <h3>{order.customer}</h3>
                 <p>
                   {order.lines.reduce((sum, line) => sum + line.quantity, 0)} units · explicit push

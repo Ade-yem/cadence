@@ -56,7 +56,7 @@ export function BusinessStatusModal({
       aria-labelledby="status-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-oven-black/60 backdrop-blur-xs font-sans animate-fade-in"
     >
-      <div className="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto border border-[#D9D3C0] shadow-xl p-4 sm:p-6 space-y-4 sm:space-y-5">
+      <div className="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto border border-rule shadow-xl p-4 sm:p-6 space-y-4 sm:space-y-5">
         {/* Modal Header */}
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
@@ -124,7 +124,7 @@ export function BusinessStatusModal({
                 ? 'e.g. Non-payment of subscription dues / KYC verification follow-up'
                 : 'e.g. Identity and enterprise registration documents verified'
             }
-            className="w-full p-3 bg-flour/50 border border-[#D9D3C0] rounded-xl text-xs text-oven-black placeholder:text-oven-black/50 focus:outline-none focus:ring-2 focus:ring-verdigris focus:border-transparent transition-all"
+            className="w-full p-3 bg-flour/50 border border-rule rounded-xl text-xs text-oven-black placeholder:text-oven-black/50 focus:outline-none focus:ring-2 focus:ring-verdigris focus:border-transparent transition-all"
           />
         </div>
 
@@ -133,7 +133,7 @@ export function BusinessStatusModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2.5 rounded-xl border border-[#D9D3C0] text-xs font-semibold text-oven-black hover:bg-flour transition-colors cursor-pointer"
+            className="px-4 py-2.5 rounded-xl border border-rule text-xs font-semibold text-oven-black hover:bg-flour transition-colors cursor-pointer"
           >
             Cancel
           </button>

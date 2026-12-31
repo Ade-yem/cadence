@@ -48,29 +48,29 @@ export function BusinessAdminTopbar({ onToggleSidebar }: BusinessAdminTopbarProp
   }, [actor]);
 
   return (
-    <header className="sticky top-0 z-20 py-4 h-20 bg-white/95 backdrop-blur-xs border-b border-[#E5E0D0] px-4 sm:px-6 md:px-8 flex items-center justify-between font-sans">
+    <header className="sticky top-0 z-20 flex h-20 items-center justify-between border-b border-[#E5E0D0] bg-white/95 p-4 font-sans backdrop-blur-xs sm:px-6 md:px-8">
       {/* Left: Mobile Trigger & Route Title */}
-      <div className="flex items-center gap-3 min-w-0">
+      <div className="flex min-w-0 items-center gap-3">
         <button
           type="button"
           onClick={onToggleSidebar}
           aria-label="Open sidebar menu"
-          className="md:hidden p-2 rounded-lg text-oven-black/70 hover:text-oven-black hover:bg-flour transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-verdigris"
+          className="rounded-lg p-2 text-oven-black/70 transition-colors hover:bg-flour hover:text-oven-black focus:outline-none focus-visible:ring-2 focus-visible:ring-verdigris md:hidden"
         >
-          <Menu className="w-5 h-5" />
+          <Menu className="size-5" />
         </button>
       </div>
 
       {/* Right: Notifications & Profile */}
-      <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
+      <div className="flex shrink-0 items-center gap-2.5 sm:gap-3.5">
         {/* Notifications Icon Button (no fabricated unread badge) */}
         {/* Todo - Implement notifications */}
         <button
           type="button"
           aria-label="View notifications"
-          className="relative p-2 rounded-lg text-oven-black/70 hover:text-oven-black hover:bg-flour transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-verdigris cursor-pointer"
+          className="relative cursor-pointer rounded-lg p-2 text-oven-black/70 transition-colors hover:bg-flour hover:text-oven-black focus:outline-none focus-visible:ring-2 focus-visible:ring-verdigris"
         >
-          <Bell className="w-8 h-8" />
+          <Bell className="size-8" />
         </button>
 
         {normalizedActor && (

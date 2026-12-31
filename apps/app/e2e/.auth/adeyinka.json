@@ -1,0 +1,25 @@
+{
+  "cookies": [
+    {
+      "name": "better-auth.session_token",
+      "value": "3JlKaRxzV9MoGVxsehfGWyEPvoUqND5R.ef%2FWYZ%2BCTci55Nhgah4Qhvjrnp%2FL9tfYFOxBDXfzURE%3D",
+      "domain": "localhost",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "better-auth.dont_remember",
+      "value": "true.DTmv7FJSn8UdmCgoXIR%2F7l%2BEelkUkff2fPvoLslTKbU%3D",
+      "domain": "localhost",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    }
+  ],
+  "origins": []
+}

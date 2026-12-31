@@ -146,7 +146,7 @@ export function PlanForm({
           type="button"
           onClick={onCancel}
           disabled={isSubmitting}
-          className="px-5 py-2.5 rounded-lg border border-[#D9D3C0] text-sm font-semibold text-oven-black/80 hover:bg-flour disabled:opacity-50"
+          className="px-5 py-2.5 rounded-lg border border-rule text-sm font-semibold text-oven-black/80 hover:bg-flour disabled:opacity-50"
         >
           Cancel
         </button>

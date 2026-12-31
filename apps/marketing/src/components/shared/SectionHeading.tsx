@@ -36,9 +36,9 @@ export function SectionHeading({
       {eyebrow && (
         <div className={`mb-3 inline-flex items-center gap-2 ${isCenter ? 'justify-center' : ''}`}>
           <span
-            className={`inline-block px-3 py-1 text-xs font-semibold tracking-wider rounded-full border ${isDark
-              ? 'bg-[#52C2C9]/10 text-[#52C2C9] border-[#52C2C9]/30'
-              : 'bg-verdigris/10 text-verdigris border-verdigris/25'
+            className={`inline-block rounded-full border px-3 py-1 text-xs font-semibold tracking-wider ${isDark
+              ? 'border-[#52C2C9]/30 bg-[#52C2C9]/10 text-[#52C2C9]'
+              : 'border-verdigris/25 bg-verdigris/10 text-verdigris'
               }`}
           >
             {eyebrow}
@@ -47,7 +47,7 @@ export function SectionHeading({
       )}
 
       <h2
-        className={`text-3xl sm:text-4xl lg:text-4xl font-extrabold tracking-tight font-sans leading-tight ${isDark ? 'text-[#E9E4D2]' : 'text-oven-black'
+        className={`font-sans text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl lg:text-4xl ${isDark ? 'text-[#E9E4D2]' : 'text-oven-black'
           }`}
       >
         {title}
@@ -55,7 +55,7 @@ export function SectionHeading({
 
       {description && (
         <p
-          className={`mt-4 text-base sm:text-lg font-normal leading-relaxed ${isDark ? 'text-[#E9E4D2]/80' : 'text-oven-black/80'
+          className={`mt-4 text-base leading-relaxed font-normal sm:text-lg ${isDark ? 'text-[#E9E4D2]/80' : 'text-oven-black/80'
             }`}
         >
           {description}

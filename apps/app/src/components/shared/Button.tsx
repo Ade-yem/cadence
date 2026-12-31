@@ -75,7 +75,7 @@ export function Button({
 
   const content = loading ? (
     <>
-      <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />
+      <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden="true" />
       <span>{loadingText || children}</span>
     </>
   ) : (

@@ -175,7 +175,7 @@ export function StaffShell({
           {logoutError && <p role="alert">{logoutError}</p>}
         </div>
       </aside>
-      <div className="sw-main">
+      <div className="w-min">
         <header className="sw-topbar">
           <div>
             <button
@@ -193,7 +193,7 @@ export function StaffShell({
           <span className="sw-muted">{department}</span>
         </header>
         {showSyncStatus && <GlobalSyncStatus />}
-        <div className="sw-content" id="staff-content" tabIndex={-1}>
+        <div className="box-content" id="staff-content" tabIndex={-1}>
           {children}
           <footer className="sw-footer">
             <span>Cadence · Staff workspace</span>

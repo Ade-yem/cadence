@@ -140,19 +140,19 @@ export function RoleModal({ isOpen, role, onClose, onSave }: RoleModalProps): Re
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs font-sans animate-in fade-in duration-150 overflow-y-auto"
+      className="animate-ping ease-in fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-4 font-sans backdrop-blur-xs duration-150"
     >
-      <div className="bg-white rounded-3xl border border-[#D9D3C0] max-w-2xl w-full p-6 sm:p-8 shadow-xl space-y-6 my-8 animate-in zoom-in-95 duration-150">
-        <div className="flex items-center justify-between pb-4 border-b border-[#D9D3C0]/60">
+      <div className="animate-ping zoom-95 my-8 w-full max-w-2xl space-y-6 rounded-3xl border border-rule bg-white p-6 shadow-xl duration-150 sm:p-8">
+        <div className="flex items-center justify-between border-b border-rule/60 pb-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-verdigris/10 text-verdigris flex items-center justify-center">
+            <div className="flex size-10 items-center justify-center rounded-2xl bg-verdigris/10 text-verdigris">
               <ShieldCheck size={20} />
             </div>
             <div>
               <h3 className="text-lg font-black text-oven-black">
                 {role ? `Edit Role: ${role.name}` : 'Create Custom Role'}
               </h3>
-              <p className="text-2xs text-oven-black/60">
+              <p className="text-2xl text-oven-black/60">
                 Assign fine-grained backend permission keys
               </p>
             </div>
@@ -161,23 +161,23 @@ export function RoleModal({ isOpen, role, onClose, onSave }: RoleModalProps): Re
             type="button"
             onClick={onClose}
             aria-label="Close role modal"
-            className="p-1 rounded-xl text-oven-black/50 hover:text-oven-black hover:bg-flour"
+            className="rounded-xl p-1 text-oven-black/50 hover:bg-flour hover:text-oven-black"
           >
             <X size={20} />
           </button>
         </div>
 
         {error && (
-          <div className="p-3.5 rounded-2xl bg-[#8C1D18]/10 text-[#8C1D18] border border-[#8C1D18]/20 text-xs flex items-center gap-2">
+          <div className="flex items-center gap-2 rounded-2xl border border-[#8C1D18]/20 bg-[#8C1D18]/10 p-3.5 text-xs text-[#8C1D18]">
             <AlertCircle size={16} className="shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
+              <label className="mb-1 block text-2xl font-bold tracking-wider text-oven-black/70">
                 Role Name *
               </label>
               <input
@@ -185,13 +185,13 @@ export function RoleModal({ isOpen, role, onClose, onSave }: RoleModalProps): Re
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Shift Supervisor"
-                className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white"
+                className="w-full rounded-xl border border-rule bg-flour/30 px-3.5 py-2 text-xs focus:border-verdigris focus:bg-white focus:outline-none sm:text-sm"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
+              <label className="mb-1 block text-2xl font-bold tracking-wider text-oven-black/70">
                 Role Code *
               </label>
               <input
@@ -200,20 +200,20 @@ export function RoleModal({ isOpen, role, onClose, onSave }: RoleModalProps): Re
                 disabled={Boolean(role)}
                 onChange={(e) => setCode(e.target.value.toUpperCase())}
                 placeholder="e.g. SHIFT_SUPERVISOR"
-                className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white font-mono disabled:opacity-60"
+                className="w-full rounded-xl border border-rule bg-flour/30 px-3.5 py-2 font-mono text-xs focus:border-verdigris focus:bg-white focus:outline-none disabled:opacity-60 sm:text-sm"
                 required={!role}
               />
             </div>
 
             {!role && (
               <div className="sm:col-span-2">
-                <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
+                <label className="mb-1 block text-2xl font-bold tracking-wider text-oven-black/70">
                   Base Role Ceiling *
                 </label>
                 <select
                   value={baseRoleKey}
                   onChange={(e) => setBaseRoleKey(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white"
+                  className="w-full rounded-xl border border-rule bg-flour/30 px-3.5 py-2 text-xs focus:border-verdigris focus:bg-white focus:outline-none sm:text-sm"
                 >
                   <option value="MANAGER">Manager</option>
                   <option value="RECEPTIONIST">Receptionist</option>
@@ -224,7 +224,7 @@ export function RoleModal({ isOpen, role, onClose, onSave }: RoleModalProps): Re
             )}
 
             <div className="sm:col-span-2">
-              <label className="block text-2xs font-bold tracking-wider text-oven-black/70 mb-1">
+              <label className="mb-1 block text-2xl font-bold tracking-wider text-oven-black/70">
                 Description
               </label>
               <input
@@ -232,35 +232,35 @@ export function RoleModal({ isOpen, role, onClose, onSave }: RoleModalProps): Re
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Brief summary of responsibilities"
-                className="w-full px-3.5 py-2 rounded-xl border border-[#D9D3C0] bg-flour/30 text-xs sm:text-sm focus:outline-none focus:border-verdigris focus:bg-white"
+                className="w-full rounded-xl border border-rule bg-flour/30 px-3.5 py-2 text-xs focus:border-verdigris focus:bg-white focus:outline-none sm:text-sm"
               />
             </div>
           </div>
 
-          <div className="space-y-3 max-h-64 overflow-y-auto pr-1">
+          <div className="max-h-64 space-y-3 overflow-y-auto pr-1">
             {PERMISSION_GROUPS.map((group) => {
               const keys = group.perms.map((p) => p.key);
               const allChecked = keys.every((k) => selectedPermissions.includes(k));
               return (
-                <div key={group.category} className="p-3.5 rounded-2xl bg-flour/50 border border-[#D9D3C0]/60 space-y-2">
+                <div key={group.category} className="space-y-2 rounded-2xl border border-rule/60 bg-flour/50 p-3.5">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-oven-black">{group.category}</span>
                     <button
                       type="button"
                       onClick={() => handleSelectAllGroup(keys)}
-                      className="text-2xs font-semibold text-verdigris hover:underline cursor-pointer"
+                      className="cursor-pointer text-2xl font-semibold text-verdigris hover:underline"
                     >
                       {allChecked ? 'Deselect all' : 'Select all'}
                     </button>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     {group.perms.map((perm) => (
-                      <label key={perm.key} className="flex items-center gap-2 text-xs text-oven-black/80 cursor-pointer">
+                      <label key={perm.key} className="flex cursor-pointer items-center gap-2 text-xs text-oven-black/80">
                         <input
                           type="checkbox"
                           checked={selectedPermissions.includes(perm.key)}
                           onChange={() => handleTogglePermission(perm.key)}
-                          className="rounded border-[#D9D3C0] text-verdigris focus:ring-verdigris"
+                          className="rounded border-rule text-verdigris focus:ring-verdigris"
                         />
                         <span>{perm.label}</span>
                       </label>
@@ -271,7 +271,7 @@ export function RoleModal({ isOpen, role, onClose, onSave }: RoleModalProps): Re
             })}
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[#D9D3C0]/60">
+          <div className="flex items-center justify-end gap-2.5 border-t border-rule/60 pt-4">
             <Button variant="ghost" size="sm" onClick={onClose} disabled={isSubmitting}>
               Cancel
             </Button>

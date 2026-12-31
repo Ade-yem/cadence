@@ -79,7 +79,7 @@ export function PurchaseOrdersPage({
                 <th>Total</th>
                 <th>Status</th>
                 <th>
-                  <span className="pr-sr-only">Actions</span>
+                  <span className="not-sr-only">Actions</span>
                 </th>
               </tr>
             </thead>

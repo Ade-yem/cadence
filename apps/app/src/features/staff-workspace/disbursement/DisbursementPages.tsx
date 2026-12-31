@@ -83,7 +83,7 @@ export function DisbursementHome({ state, base }: { state: State; base: string }
             <article className="sw-task-row" key={item.id}>
               <span className="sw-task-number">0{i + 1}</span>
               <div>
-                <span className="sw-mini">{item.id}</span>
+                <span className="w-min">{item.id}</span>
                 <h3>{products[item.product]}</h3>
                 <p>
                   {'submitted' in item
@@ -144,7 +144,7 @@ export function DisbursementHistory({ state, base }: { state: State; base: strin
           [...state.events].reverse().map((event, index) => (
             <article className="sw-task-row" key={`${event.at}-${index}`}>
               <div>
-                <span className="sw-mini">
+                <span className="w-min">
                   {new Date(event.at).toLocaleString('en-GB', { timeZone: 'Africa/Lagos' })} WAT ·
                   Saved on device
                 </span>

@@ -133,45 +133,45 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       <div
         role="alert"
         aria-live="assertive"
-        className="min-h-screen w-full flex flex-col items-center justify-center px-4 py-6 sm:px-6 bg-white text-oven-black font-sans antialiased text-center"
+        className="flex min-h-screen w-full flex-col items-center justify-center bg-white px-4 py-6 text-center font-sans text-oven-black antialiased sm:px-6"
       >
-        <div className="w-full max-w-2xl flex flex-col items-center text-center animate-fade-in">
+        <div className="animate-fade-in flex w-full max-w-2xl flex-col items-center text-center">
           {/* System error artwork sized to fit viewport without scrolling */}
-          <div className="w-full max-w-md mb-4 flex justify-center">
+          <div className="mb-4 flex w-full max-w-md justify-center">
             <img
               src="/images/Computer_repair_404_flat_composition.jpg"
               alt="System Error Illustration"
-              className="w-full max-h-56 sm:max-h-72 object-contain mix-blend-multiply select-none"
+              className="max-h-56 w-full object-contain mix-blend-multiply select-none sm:max-h-72"
               loading="eager"
             />
           </div>
 
           {/* Heading */}
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-oven-black tracking-tight mb-2">
+          <h2 className="mb-2 text-2xl font-extrabold tracking-tight text-oven-black sm:text-3xl">
             {title}
           </h2>
 
           {/* Descriptive helper text */}
-          <p className="text-xs sm:text-sm text-oven-black/75 max-w-md mb-6 leading-relaxed">
+          <p className="mb-6 max-w-md text-xs leading-relaxed text-oven-black/75 sm:text-sm">
             {description}
           </p>
 
           {/* Action buttons */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 w-full sm:w-auto">
+          <div className="flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row">
             <button
               type="button"
               onClick={this.handleTryAgain}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold bg-verdigris text-flour hover:bg-verdigris-lift transition-colors cursor-pointer shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-verdigris"
+              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-verdigris px-5 py-2.5 text-sm font-semibold text-flour shadow-xs transition-colors hover:bg-verdigris-lift focus:outline-none focus-visible:ring-2 focus-visible:ring-verdigris sm:w-auto"
             >
-              <RefreshCw className="w-4 h-4" aria-hidden="true" />
+              <RefreshCw className="size-4" aria-hidden="true" />
               <span>Try Again</span>
             </button>
 
             <a
               href={homePath}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold bg-flour text-oven-black hover:bg-flour/80 border border-rule transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-verdigris"
+              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-rule bg-flour px-5 py-2.5 text-sm font-semibold text-oven-black transition-colors hover:bg-flour/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-verdigris sm:w-auto"
             >
-              <Home className="w-4 h-4" aria-hidden="true" />
+              <Home className="size-4" aria-hidden="true" />
               <span>{homeLabel}</span>
             </a>
           </div>

@@ -94,7 +94,7 @@ function AdminSidebarBody({
     <div
       onMouseEnter={onHoverStart}
       onMouseLeave={onHoverEnd}
-      className={`flex flex-col h-full bg-white text-oven-black border-r border-[#D9D3C0] font-sans select-none ${isMobile
+      className={`flex flex-col h-full bg-white text-oven-black border-r border-rule font-sans select-none ${isMobile
         ? 'w-full rounded-none'
         : 'rounded-t-2xl md:rounded-tr-2xl md:rounded-br-2xl transition-all duration-200'
         } overflow-hidden ${isFloatingHover ? 'shadow-2xl ring-1 ring-oven-black/10' : 'shadow-xs'}`}

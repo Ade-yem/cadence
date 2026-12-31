@@ -1,139 +1,105 @@
 /**
- * @file Hero section for the public homepage (Section 2).
- * Integrates 3D Operational SaaS dashboard background video with centered Finview layout
- * and typewriter animated keyword highlight.
+ * @file Flagship dark-ground homepage hero featuring the optimized 3D dashboard network video
+ * and high-contrast conversion actions.
  */
 
-import React, { useState, useEffect, useRef } from 'react';
-import { ArrowUpRight } from 'lucide-react';
-import { Link } from 'react-router';
-import { Ambient3DBackground } from '../motion/Ambient3DBackground';
+import React from 'react';
+import { ArrowRight, Calendar, ShieldCheck, WifiOff, Lock } from 'lucide-react';
+import { Button } from '../shared/Button';
+import { getAppUrl } from '../../utils/appUrl';
 
-// Official brand palette & operational highlight colors for cycling typewriter
-const TYPING_COLORS = [
-  '#A9501A', // Copper (Official Brand Accent)
-  '#0B5C63', // Verdigris (Official Primary Brand)
-  '#fcfdfd', // Verdigris Lift (Official Accent)
-  '#3F7A2A', // Rye (Official Reconciled / Balanced Green)
-  '#8A5A00', // Egg-wash (Official Operational Gold)
+const TRUST_SIGNALS = [
+  { icon: WifiOff, label: 'Offline-first PWA' },
+  { icon: Lock, label: 'Role-isolated stations' },
+  { icon: ShieldCheck, label: 'Append-only audit ledger' },
 ] as const;
 
 /**
- * @description Hero component displaying centered Finview-style narrative with multi-color typewriter
- * animated "Perfect Control" text and 3D Operational SaaS dashboard background video.
- * @returns {React.ReactElement} Hero section element with video background and typing animation.
+ * @description Renders the primary above-the-fold hero with zero layout shift and WCAG-compliant contrast.
+ * @returns {React.ReactElement} Dark hero section element.
  */
 export function HomeHero(): React.ReactElement {
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  // Typing animation state for "Perfect Control"
-  const targetText = 'Perfect Control';
-  const [displayedText, setDisplayedText] = useState('');
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [colorIndex, setColorIndex] = useState(0);
-
-  useEffect(() => {
-    let timeout: ReturnType<typeof setTimeout>;
-
-    if (!isDeleting && displayedText.length < targetText.length) {
-      // Typing next character
-      timeout = setTimeout(() => {
-        setDisplayedText(targetText.slice(0, displayedText.length + 1));
-      }, 120);
-    } else if (!isDeleting && displayedText.length === targetText.length) {
-      // Pause before backspacing
-      timeout = setTimeout(() => {
-        setIsDeleting(true);
-      }, 2500);
-    } else if (isDeleting && displayedText.length > 0) {
-      // Deleting character
-      timeout = setTimeout(() => {
-        setDisplayedText(targetText.slice(0, displayedText.length - 1));
-      }, 70);
-    } else if (isDeleting && displayedText.length === 0) {
-      // Pause before re-typing with next color
-      timeout = setTimeout(() => {
-        setColorIndex((prev: number) => (prev + 1) % TYPING_COLORS.length);
-        setIsDeleting(false);
-      }, 500);
-    }
-
-    return () => clearTimeout(timeout);
-  }, [displayedText, isDeleting]);
-
-  const currentColor = TYPING_COLORS[colorIndex];
-
   return (
-    <section className="relative flex items-center py-16 sm:py-20 overflow-hidden h-[80vh] bg-flour">
-      {/* Background Video Layer */}
-      <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none z-0">
+    <section className="relative flex min-h-[calc(100svh-4.5rem)] items-center overflow-hidden border-b border-white/10 bg-dark-ground text-flour sm:min-h-[calc(100svh-5rem)]">
+      {/* Optimized 3D Glassmorphic Copper/Verdigris Video Layer */}
+      <div className="pointer-events-none absolute inset-0 z-0">
         <video
-          ref={videoRef}
           autoPlay
           loop
           muted
           playsInline
-          className="w-full h-full object-cover object-center opacity-45 mix-blend-multiply transition-opacity duration-700"
-          src="/videos/hero-background.mp4"
+          preload="metadata"
+          poster="/images/hero-poster.jpg"
+          aria-hidden="true"
+          className="object-cover object-right opacity-85 motion-reduce:hidden size-full"
         >
           <source src="/videos/hero-background.mp4" type="video/mp4" />
         </video>
-        {/* Subtle Ambient 3D floating depth layer */}
-        <Ambient3DBackground />
+        <img
+          src="/images/hero-poster.jpg"
+          alt=""
+          aria-hidden="true"
+          className="hidden object-cover object-right opacity-80 motion-reduce:block size-full"
+        />
+        {/* Clean dark directional scrim ensuring crisp headline readability on left & mobile */}
+        <div className="absolute inset-0 bg-linear-to-r from-dark-ground via-dark-ground/90 to-dark-ground/35" />
+        <div className="absolute inset-0 bg-linear-to-b from-dark-ground/60 via-transparent to-dark-ground" />
       </div>
 
-      {/* Decorative floating dots matching Finview */}
-      <div className="absolute top-24 left-8 text-copper select-none pointer-events-none hidden sm:block z-10">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-          <circle cx="12" cy="4" r="2" />
-          <circle cx="20" cy="12" r="2" />
-          <circle cx="12" cy="20" r="2" />
-          <circle cx="4" cy="12" r="2" />
-        </svg>
-      </div>
+      {/* Subtle architectural grid overlay */}
+      <div className="bg-dark-grid pointer-events-none absolute inset-0 z-0 opacity-50" aria-hidden="true" />
 
-      {/* Centered Hero Content Container */}
-      <div className="relative z-10 max-w-4xl px-4 sm:px-6 lg:px-8 flex justify-center flex-col items-start">
-        {/* Finview 4-dot diamond cluster + Eyebrow */}
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pt-16 pb-20 sm:px-6 sm:pt-24 sm:pb-28 lg:px-8 lg:pt-28 lg:pb-32">
+        <div className="space-y-7">
+          {/* Eyebrow */}
+          <div className="inline-flex items-center gap-2 rounded-full border border-dark-verdigris/30 bg-white/5 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-dark-verdigris">
+            <span className="rounded-full bg-dark-copper size-1.5" aria-hidden="true" />
+            <span>Shift-Based Operations &amp; Reconciliation</span>
+          </div>
 
-        {/* Headline with multi-color typewriter animation on "Perfect Control" */}
-        <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-extrabold text-oven-black tracking-tight leading-[1.15] mb-6">
-          Find the{' '}
-          <span
-            style={{ color: currentColor }}
-            className="inline-block min-w-[2ch] transition-colors duration-300"
-          >
-            {displayedText}
-            <span
-              style={{ backgroundColor: currentColor }}
-              className="inline-block w-0.75 h-[0.9em] align-middle ml-1 animate-pulse"
-            />
-          </span>{' '}
-          for Your Operational Needs
-        </h1>
+          {/* Static, rock-steady display headline (no jumping typewriter) */}
+          <h1 className="flex flex-col text-4xl leading-[1.08] font-extrabold tracking-[-0.03em] text-flour sm:text-5xl lg:text-[60px]">
+            Every Shift Balanced.{' '}
+            <span className="text-dark-copper">Zero Blind Spots.</span>
+          </h1>
 
-        {/* Description */}
-        <p className="text-base sm:text-lg text-oven-black/85 leading-relaxed max-w-2xl mb-8">
-          Your all-in-one platform for managing business operations,
-          inventory, sales, staff, and finances with better control and accountability.
-        </p>
+          {/* Clear value proposition */}
+          <p className="max-w-xl text-base leading-relaxed text-dark-paper/85 sm:text-lg">
+            Connect raw materials, production runs, customer orders, dispatch, and cash drawer
+            handovers on one offline-first ledger so every unit and every payment reconciles to
+            the exact shift and person responsible.
+          </p>
 
-        {/* Finview Two Pill Buttons with Angled Arrow ↗ */}
-        <div className="flex flex-wrap items-center justify-center gap-4">
-          <Link
-            to={import.meta.env.VITE_PUBLIC_APP_URL || ""}
-            className="inline-flex items-center gap-1.5 px-7 py-3.5 rounded-full bg-verdigris text-flour text-sm font-semibold hover:bg-verdigris-lift transition-colors shadow-xs"
-          >
-            <span>Get Started</span>
-            <ArrowUpRight className="w-4 h-4" />
-          </Link>
-          <Link
-            to="/about"
-            className="inline-flex items-center gap-1.5 px-7 py-3.5 rounded-full bg-flour/80 backdrop-blur-xs border border-oven-black/30 text-oven-black text-sm font-semibold hover:bg-ledger transition-colors"
-          >
-            <span>About us</span>
-            <ArrowUpRight className="w-4 h-4" />
-          </Link>
+          {/* Primary + Secondary CTAs */}
+          <div className="flex flex-col gap-3.5 pt-1 sm:flex-row sm:items-center">
+            <Button
+              href={getAppUrl('/register')}
+              variant="copper"
+              size="lg"
+              icon={<ArrowRight className="size-4" />}
+            >
+              Get Started Free
+            </Button>
+            <Button
+              to="/contact?intent=demo"
+              variant="outlineLight"
+              size="lg"
+              icon={<Calendar className="size-4" />}
+              iconPosition="left"
+            >
+              Schedule a Demo
+            </Button>
+          </div>
+
+          {/* Micro Trust Signals */}
+          <div className="flex flex-wrap gap-x-6 gap-y-3 border-t border-white/10 pt-6">
+            {TRUST_SIGNALS.map(({ icon: Icon, label }) => (
+              <div key={label} className="inline-flex items-center gap-2 text-xs font-medium text-dark-paper/80">
+                <Icon className="shrink-0 text-dark-verdigris size-4" aria-hidden="true" />
+                <span>{label}</span>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>

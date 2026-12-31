@@ -19,30 +19,30 @@ export function SubscriptionGate({
   description = 'This operational capability is not included in your business subscription tier. Upgrade your workspace plan to unlock multi-branch management and automated workflows.',
 }: SubscriptionGateProps): React.ReactElement {
   return (
-    <div className="p-6 md:p-12 max-w-3xl mx-auto my-8">
-      <div className="bg-white rounded-3xl border border-[#D9D3C0] p-8 md:p-10 shadow-xs text-center space-y-6 font-sans">
-        <div className="w-16 h-16 rounded-3xl bg-verdigris/10 text-verdigris flex items-center justify-center mx-auto shadow-2xs">
+    <div className="mx-auto my-8 max-w-3xl p-6 md:p-12">
+      <div className="space-y-6 rounded-3xl border border-rule bg-white p-8 text-center font-sans shadow-xs md:p-10">
+        <div className="mx-auto flex size-16 items-center justify-center rounded-3xl bg-verdigris/10 text-verdigris shadow-2xs">
           <Sparkles size={32} />
         </div>
 
-        <div className="space-y-2 max-w-xl mx-auto">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-2xs font-extrabold tracking-wider bg-verdigris/10 text-verdigris border border-verdigris/20">
+        <div className="mx-auto max-w-xl space-y-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-verdigris/20 bg-verdigris/10 px-3 py-1 text-2xl font-extrabold tracking-wider text-verdigris">
             Subscription Upgrade Required
           </span>
-          <h2 className="text-2xl font-black text-oven-black tracking-tight">
+          <h2 className="text-2xl font-black tracking-tight text-oven-black">
             Unlock {featureName}
           </h2>
-          <p className="text-sm text-oven-black/70 leading-relaxed">
+          <p className="text-sm leading-relaxed text-oven-black/70">
             {description}
           </p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-flour border border-[#D9D3C0]/60 max-w-md mx-auto text-xs text-oven-black/80 flex items-center justify-between">
+        <div className="mx-auto flex max-w-md items-center justify-between rounded-2xl border border-rule/60 bg-flour p-4 text-xs text-oven-black/80">
           <span>Required Plan Tier:</span>
           <span className="font-bold text-verdigris">{requiredTier}</span>
         </div>
 
-        <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
           <Button
             variant="primary"
             size="md"

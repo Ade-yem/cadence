@@ -13,32 +13,32 @@ import { LoginForm } from '../components/auth/LoginForm';
  */
 export function Login(): React.ReactElement {
   return (
-    <div className="relative min-h-screen flex flex-col justify-between items-center py-10 px-4 sm:px-6 overflow-hidden font-sans">
+    <div className="relative flex min-h-screen flex-col items-center justify-between overflow-hidden px-4 py-10 font-sans sm:px-6">
       {/* Spacer to push card towards optical center */}
-      <div className="w-full h-2 z-10" />
+      <div className="z-10 h-2 w-full" />
 
       {/* Floating Center Card (Matching Reference Layout) */}
-      <div className="relative z-10 w-full max-w-120 bg-white rounded-xl shadow-2xl border border-white/60 overflow-hidden my-auto animate-fade-in">
+      <div className="animate-fade-in relative z-10 my-auto w-full max-w-120 overflow-hidden rounded-xl border border-white/60 bg-white shadow-2xl">
         {/* Top Logo Badge Matching Brand Header */}
-        <div className="pt-8 pb-3 px-8 text-center flex flex-col items-center">
+        <div className="flex flex-col items-center px-8 pt-8 pb-3 text-center">
           <Logo showTagline={true} />
         </div>
 
         {/* Card Content */}
-        <div className="px-8 pb-8 pt-2">
+        <div className="px-8 pt-2 pb-8">
           {/* Title & Amber Accent Line */}
           <div className="mb-6">
-            <h1 className="text-xl font-bold text-oven-black tracking-tight">
+            <h1 className="text-xl font-bold tracking-tight text-oven-black">
               Login to your account
             </h1>
-            <div className="w-10 h-1 bg-copper mt-1.5 rounded-full" />
+            <div className="mt-1.5 h-1 w-10 rounded-full bg-copper" />
           </div>
 
           {/* Form */}
           <LoginForm />
 
           {/* Switch to Register */}
-          <div className="mt-5 pt-4 border-t border-[#E5E0D0] text-center text-xs text-oven-black/70">
+          <div className="mt-5 border-t border-[#E5E0D0] pt-4 text-center text-xs text-oven-black/70">
             <span>Don&apos;t have a business account yet? </span>
             <Link to="/register" className="font-semibold text-verdigris hover:underline">
               Register here
