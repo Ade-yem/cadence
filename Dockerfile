@@ -18,7 +18,7 @@ FROM base AS builder
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/packages/shared/node_modules ./packages/shared/node_modules
 COPY --from=deps /app/apps/api/node_modules ./apps/api/node_modules
-COPY package.json pnpm-workspace.yaml ./
+COPY package.json pnpm-workspace.yaml tsconfig.json ./
 COPY packages/shared ./packages/shared
 COPY apps/api ./apps/api
 
@@ -30,7 +30,7 @@ ENV NODE_OPTIONS="--dns-result-order=ipv4first --no-network-family-autoselection
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/packages/shared/node_modules ./packages/shared/node_modules
 COPY --from=deps /app/apps/api/node_modules ./apps/api/node_modules
-COPY package.json pnpm-workspace.yaml ./
+COPY package.json pnpm-workspace.yaml tsconfig.json ./
 COPY apps/api/package.json ./apps/api/package.json
 COPY apps/api/drizzle.config.ts ./apps/api/drizzle.config.ts
 COPY apps/api/drizzle ./apps/api/drizzle
