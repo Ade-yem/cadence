@@ -157,7 +157,7 @@ jobs:
           docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" --profile migrate pull api migrate
 
           echo "-> Applying Drizzle PostgreSQL migrations..."
-          docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" --profile migrate run --rm migrate || {
+          docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" --profile migrate run --rm -T migrate </dev/null || {
             echo "ERROR: Drizzle migration failed. Aborting deployment."
             exit 1
           }
