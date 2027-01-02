@@ -55,7 +55,7 @@ COPY --from=builder --chown=nestjs:nodejs /app/packages/shared/dist ./packages/s
 COPY --from=deps --chown=nestjs:nodejs /app/apps/api/node_modules ./apps/api/node_modules
 COPY --from=builder --chown=nestjs:nodejs /app/apps/api/package.json ./apps/api/package.json
 COPY --from=builder --chown=nestjs:nodejs /app/apps/api/dist ./apps/api/dist
-COPY --chown=nestjs:nodejs packages/ui/src/assets/cadence-favicon.svg ./packages/ui/src/assets/cadence-favicon.svg
+COPY --chown=nestjs:nodejs packages/ui/src/assets ./packages/ui/src/assets
 
 USER nestjs
 WORKDIR /app/apps/api
