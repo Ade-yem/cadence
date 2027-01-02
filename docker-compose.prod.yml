@@ -23,7 +23,7 @@ services:
       - .env.prod
     ports:
       # Bind to localhost for Nginx/Caddy reverse proxy. Change to "3000:3000" to expose directly.
-      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:3001:3000"
     restart: unless-stopped
     healthcheck:
       test:
