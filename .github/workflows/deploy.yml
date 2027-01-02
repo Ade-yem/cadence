@@ -1,0 +1,185 @@
+name: Deploy API to VPS
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-vps
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  deploy:
+    name: Build in CI & Deploy to VPS
+    runs-on: ubuntu-latest
+    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set image names
+        id: image
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}-api"
+          echo "api=$image:${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+          echo "migrator=$image:${GITHUB_SHA}-migrator" >> "$GITHUB_OUTPUT"
+
+      - name: Build and push API image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          target: runner
+          push: true
+          tags: ${{ steps.image.outputs.api }}
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,mode=max,scope=api
+
+      - name: Build and push migrator image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          target: migrator
+          push: true
+          tags: ${{ steps.image.outputs.migrator }}
+          cache-from: type=gha,scope=migrator
+          cache-to: type=gha,mode=max,scope=migrator
+
+      - name: Configure SSH (key-pair only)
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          if [ -z "$VPS_HOST" ] || [ -z "$VPS_USER" ] || [ -z "$VPS_SSH_KEY" ]; then
+            echo "Missing required secrets: VPS_HOST, VPS_USER, and VPS_SSH_KEY"
+            exit 1
+          fi
+          SSH_PORT="${VPS_PORT:-22}"
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+
+          ssh-keyscan -p "$SSH_PORT" -H "$VPS_HOST" >> ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+
+          cat > ~/.ssh/config <<EOF
+          Host vps
+            HostName $VPS_HOST
+            User $VPS_USER
+            Port $SSH_PORT
+            IdentityFile ~/.ssh/id_deploy
+            IdentitiesOnly yes
+            PubkeyAuthentication yes
+            PasswordAuthentication no
+            KbdInteractiveAuthentication no
+            BatchMode yes
+            StrictHostKeyChecking yes
+          EOF
+          chmod 600 ~/.ssh/config
+
+      - name: Deploy prebuilt images to VPS
+        env:
+          VPS_APP_DIR: ${{ secrets.VPS_APP_DIR }}
+          ENV_PROD: ${{ secrets.ENV_PROD }}
+          GHCR_PAT: ${{ secrets.GHCR_PAT }}
+          GHCR_USER: ${{ secrets.GHCR_USER }}
+          DEPLOY_SHA: ${{ github.sha }}
+          API_IMAGE: ${{ steps.image.outputs.api }}
+          MIGRATOR_IMAGE: ${{ steps.image.outputs.migrator }}
+        run: |
+          if [ -z "$VPS_APP_DIR" ]; then
+            echo "Missing required secret: VPS_APP_DIR"
+            exit 1
+          fi
+          if [ -z "${GHCR_PAT:-}" ] || [ -z "${GHCR_USER:-}" ]; then
+            echo "Missing required secrets: GHCR_PAT and GHCR_USER"
+            exit 1
+          fi
+
+          # Optionally sync .env.prod from GitHub Secret if provided
+          if [ -n "${ENV_PROD:-}" ]; then
+            ENV_B64="$(printf '%s\n' "$ENV_PROD" | base64 -w 0)"
+            ssh vps \
+              "APP_DIR='$VPS_APP_DIR' ENV_B64='$ENV_B64' bash -s" <<'ENV_EOF'
+          set -euo pipefail
+          APP_DIR="${APP_DIR/#\~/$HOME}"
+          mkdir -p "$APP_DIR"
+          printf '%s' "$ENV_B64" | base64 -d > "$APP_DIR/.env.prod"
+          chmod 600 "$APP_DIR/.env.prod"
+          ENV_EOF
+          fi
+
+          ssh vps \
+            "DEPLOY_SHA='$DEPLOY_SHA' API_IMAGE='$API_IMAGE' MIGRATOR_IMAGE='$MIGRATOR_IMAGE' APP_DIR='$VPS_APP_DIR' GHCR_USER='$GHCR_USER' GHCR_PAT='$GHCR_PAT' bash -s" <<'EOF'
+          set -euo pipefail
+
+          COMPOSE_FILE="docker-compose.prod.yml"
+          ENV_FILE=".env.prod"
+          APP_DIR="${APP_DIR/#\~/$HOME}"
+
+          cd "$APP_DIR"
+
+          echo "-> Checking out deployment commit $DEPLOY_SHA..."
+          git fetch origin "$DEPLOY_SHA"
+          git checkout --detach "$DEPLOY_SHA"
+          git reset --hard "$DEPLOY_SHA"
+
+          if [ ! -f "$ENV_FILE" ]; then
+            echo "ERROR: $APP_DIR/$ENV_FILE not found. Create it on the VPS or set the ENV_PROD GitHub secret."
+            exit 1
+          fi
+
+          echo "-> Pulling prebuilt Docker images..."
+          printf '%s\n' "${GHCR_PAT}" | docker login ghcr.io -u "${GHCR_USER}" --password-stdin
+          unset GHCR_PAT
+          docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" --profile migrate pull api migrate
+
+          echo "-> Applying Drizzle PostgreSQL migrations..."
+          docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" --profile migrate run --rm migrate || {
+            echo "ERROR: Drizzle migration failed. Aborting deployment."
+            exit 1
+          }
+
+          echo "-> Starting API service with Docker Compose..."
+          docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" up -d --no-build --remove-orphans
+
+          echo "-> Waiting for /health/live..."
+          for i in $(seq 1 15); do
+            if curl -fsS "http://127.0.0.1:3000/health/live" >/dev/null 2>&1; then
+              echo "-> API is live! Checking /health/ready..."
+              curl -fsS --max-time 10 "http://127.0.0.1:3000/health/ready" >/dev/null || echo "WARN: /health/ready reported degraded database connectivity"
+              exit 0
+            fi
+            sleep 2
+          done
+
+          echo "ERROR: Health check failed. Recent container logs:"
+          docker compose -f "$COMPOSE_FILE" logs --tail 50 api || true
+          exit 1
+          EOF
+
+      - name: Cleanup SSH key
+        if: always()
+        run: rm -f ~/.ssh/id_deploy ~/.ssh/config
