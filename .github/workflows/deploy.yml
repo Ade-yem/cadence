@@ -170,6 +170,8 @@ jobs:
             if curl -fsS "http://127.0.0.1:3001/health/live" >/dev/null 2>&1; then
               echo "-> API is live! Checking /health/ready..."
               curl -fsS --max-time 10 "http://127.0.0.1:3001/health/ready" >/dev/null || echo "WARN: /health/ready reported degraded database connectivity"
+              echo "-> Cleaning up unused Docker images..."
+              docker image prune -af
               exit 0
             fi
             sleep 2
